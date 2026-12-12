@@ -25,12 +25,20 @@ public:
         float preampDb,
         const float* gainsDb,
         std::size_t gainCount) noexcept;
+    void setCorrectionEqBands(const float* gainsDb, std::size_t count) noexcept;
     void setCrossfeed(bool enabled, float levelDb, float cutoffHz) noexcept;
     void setCrossfeedPreset(int presetId) noexcept;
     void setEqualizerQ(float q) noexcept;
     void setSpatialAudio(bool enabled, float roomSize, float damping, float haasDelayMs, float widthRatio) noexcept;
     void setBitcrusher(bool enabled, int bits, int downsampleFactor) noexcept;
     void setVocalRemover(bool enabled, float strength = 0.85f) noexcept;
+    void setMbcPreset(int presetId) noexcept;
+    void setStereoBalance(float balance) noexcept;
+    void setMonoDownmix(bool enabled) noexcept;
+    void setHearingGuardLimitDb(float limitDb) noexcept;
+    void setLiveprogGainDb(float gainDb) noexcept;
+    void getAudioMeters(float& peakL, float& peakR, float& lufs, float& correlation) const noexcept;
+
     void process(
         float* interleaved,
         std::int32_t frameCount,
@@ -55,6 +63,7 @@ private:
         std::array<double, 2> z2{};
 
         static Biquad highPass(double sampleRate, double frequency, double q) noexcept;
+        static Biquad lowPass(double sampleRate, double frequency, double q) noexcept;
         static Biquad peaking(
             double sampleRate,
             double frequency,
@@ -76,7 +85,6 @@ private:
             const double output = b0 * value + z1[channel];
             z1[channel] = b1 * value - a1 * output + z2[channel];
             z2[channel] = b2 * value - a2 * output;
-            // Anti-denormal guard: protects against CPU penalty on budget ARM cores
             if (std::abs(z1[channel]) < 1.0e-20) z1[channel] = 0.0;
             if (std::abs(z2[channel]) < 1.0e-20) z2[channel] = 0.0;
             if (!std::isfinite(output) || !std::isfinite(z1[channel]) || !std::isfinite(z2[channel])) {
@@ -162,6 +170,19 @@ private:
     std::atomic<bool> vocalRemoverEnabled_{false};
     std::atomic<float> vocalRemoverStrength_{0.85f};
 
+    // Telemetry atomic meters
+    std::atomic<float> meterPeakLeft_{-96.0f};
+    std::atomic<float> meterPeakRight_{-96.0f};
+    std::atomic<float> meterLufs_{-70.0f};
+    std::atomic<float> meterCorrelation_{1.0f};
+
+    // Dynamic processing parameters
+    std::atomic<int> mbcPreset_{0};
+    std::atomic<float> stereoBalance_{0.0f};
+    std::atomic<bool> monoDownmixEnabled_{false};
+    std::atomic<float> hearingGuardLimitDb_{0.0f};
+    std::atomic<float> liveprogGainDb_{0.0f};
+
     struct SpatialReverb final {
         std::array<float, 4096> delayBufferLeft{};
         std::array<float, 4096> delayBufferRight{};
@@ -225,22 +246,26 @@ private:
             right = wetR;
         }
     } convolver_{};
+
     std::atomic<std::uint32_t> targetEqualizerRevision_{0};
     std::array<std::atomic<float>, kEqualizerBandCount> targetEqGainsDb_{};
+    std::array<std::atomic<float>, kEqualizerBandCount> correctionEqGainsDb_{};
     std::array<float, kEqualizerBandCount> currentEqGainsDb_{};
     std::array<Biquad, kEqualizerBandCount> equalizerBands_{};
+    std::array<Biquad, kEqualizerBandCount> correctionEqBands_{};
     std::int32_t equalizerUpdateCountdown_{0};
     std::int32_t equalizerHeadroomCountdown_{0};
     std::uint32_t appliedEqualizerRevision_{0};
     std::uint32_t activeEqualizerBands_{0};
+    std::uint32_t activeCorrectionBands_{0};
     float currentPreampDb_{0.0F};
     float currentPreampGain_{1.0F};
     float equalizerMaximumBoostDb_{0.0F};
     float limiterGain_{1.0F};
     float equalizerGainSmoothing_{0.1F};
     float limiterRelease_{0.001F};
-    // One-pole DC blocker (10 Hz). Removes stream DC offset so peaks keep the
-    // full symmetric headroom; transparent for DC-free program material.
+
+    // One-pole DC blocker (10 Hz).
     float dcBlockerR_{0.999F};
     std::array<double, 2> dcXPrev_{};
     std::array<double, 2> dcYPrev_{};
@@ -255,6 +280,8 @@ private:
     Biquad airDetail_{};
     Biquad monoBassFilter_{};
     Biquad airExciterFilter_{};
+    Biquad vocalHpf_{};
+    Biquad vocalLpf_{};
     Crossfeed crossfeed_{};
 };
 

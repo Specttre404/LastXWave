@@ -854,7 +854,7 @@ private fun InfiniteRadioHero(
                             )
                             Text(
                                 "LastXWave Instant Radio",
-                                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.1.sp),
+                                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.1.sp, fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
                                 maxLines = 1,

@@ -538,3 +538,92 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeRateAdaptationCount(
     const auto* engine = fromHandle(handle);
     return engine == nullptr ? 0 : static_cast<jlong>(engine->rateAdaptationCount());
 }
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeGetAudioMeters(
+    JNIEnv* env,
+    jobject,
+    jlong handle,
+    jfloatArray metersArray) {
+    if (metersArray == nullptr) return;
+    auto* engine = fromHandle(handle);
+    float peakL = -96.0f, peakR = -96.0f, lufs = -70.0f, correlation = 1.0f;
+    if (engine != nullptr) {
+        engine->getAudioMeters(peakL, peakR, lufs, correlation);
+    }
+    jfloat elems[4] = { peakL, peakR, lufs, correlation };
+    env->SetFloatArrayRegion(metersArray, 0, 4, elems);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetMbcPreset(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jint presetId) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setMbcPreset(presetId);
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetStereoBalance(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jfloat balance) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setStereoBalance(balance);
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetMonoDownmix(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jboolean enabled) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setMonoDownmix(enabled == JNI_TRUE);
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetHearingGuardLimitDb(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jfloat limitDb) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setHearingGuardLimitDb(limitDb);
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetCorrectionEqBands(
+    JNIEnv* env,
+    jobject,
+    jlong handle,
+    jfloatArray gainsDbArray) {
+    if (gainsDbArray == nullptr) return;
+    auto* engine = fromHandle(handle);
+    if (engine == nullptr) return;
+    const jsize count = env->GetArrayLength(gainsDbArray);
+    if (count <= 0) return;
+    jfloat* gains = env->GetFloatArrayElements(gainsDbArray, nullptr);
+    if (gains != nullptr) {
+        engine->setCorrectionEqBands(gains, static_cast<std::size_t>(count));
+        env->ReleaseFloatArrayElements(gainsDbArray, gains, JNI_ABORT);
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetLiveprogGainDb(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jfloat gainDb) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setLiveprogGainDb(gainDb);
+    }
+}

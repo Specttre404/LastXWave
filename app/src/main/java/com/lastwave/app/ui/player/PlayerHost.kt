@@ -1630,6 +1630,7 @@ private fun FullPlayer(
                                 onSeek = player::seekTo,
                                 loopA = state.loopA,
                                 loopB = state.loopB,
+                                automixProgress = player.automixProgress.collectAsStateWithLifecycle().value,
                             )
                             MainControls(state = state, player = player, ambientPrimary = ambientColor)
                             PlayerUtilityControls(
@@ -2124,6 +2125,7 @@ private fun FullPlayer(
                                         isTranslucent = false,
                                         loopA = state.loopA,
                                         loopB = state.loopB,
+                                        automixProgress = player.automixProgress.collectAsStateWithLifecycle().value,
                                     )
 
                                     Spacer(Modifier.height(12.dp))
@@ -2289,6 +2291,7 @@ private fun SeekBar(
     isTranslucent: Boolean = false,
     loopA: Long? = null,
     loopB: Long? = null,
+    automixProgress: Float? = null,
 ) {
     val progress by progressState.collectAsStateWithLifecycle()
 
@@ -2309,6 +2312,7 @@ private fun SeekBar(
         ambientColor = MaterialTheme.colorScheme.primary,
         loopA = loopA,
         loopB = loopB,
+        automixProgress = automixProgress,
     )
 }
 

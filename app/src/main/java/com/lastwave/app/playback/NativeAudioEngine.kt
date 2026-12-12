@@ -257,6 +257,35 @@ class NativeAudioEngine @Inject constructor(
         return accepted
     }
 
+    fun getAudioMeters(outputMeters: FloatArray = FloatArray(4)): FloatArray {
+        withHandle(Unit) { nativeGetAudioMeters(it, outputMeters) }
+        return outputMeters
+    }
+
+    fun setMbcPreset(presetId: Int) {
+        withHandle(Unit) { nativeSetMbcPreset(it, presetId) }
+    }
+
+    fun setStereoBalance(balance: Float) {
+        withHandle(Unit) { nativeSetStereoBalance(it, balance.coerceIn(-1.0f, 1.0f)) }
+    }
+
+    fun setMonoDownmix(enabled: Boolean) {
+        withHandle(Unit) { nativeSetMonoDownmix(it, enabled) }
+    }
+
+    fun setHearingGuardLimitDb(limitDb: Float) {
+        withHandle(Unit) { nativeSetHearingGuardLimitDb(it, limitDb) }
+    }
+
+    fun setCorrectionEqBands(gainsDb: FloatArray) {
+        withHandle(Unit) { nativeSetCorrectionEqBands(it, gainsDb) }
+    }
+
+    fun setLiveprogGainDb(gainDb: Float) {
+        withHandle(Unit) { nativeSetLiveprogGainDb(it, gainDb) }
+    }
+
     /** Drains libsoxr's delayed sinc tail at end-of-stream. */
     fun flushResampler() {
         withHandle(Unit) { nativeFlushResampler(it) }
@@ -358,6 +387,13 @@ class NativeAudioEngine @Inject constructor(
     private external fun nativeSetSpatialAudio(handle: Long, enabled: Boolean, roomSize: Float, damping: Float, haasDelayMs: Float, widthRatio: Float)
     private external fun nativeSetBitcrusher(handle: Long, enabled: Boolean, bits: Int, downsampleFactor: Int)
     private external fun nativeSetVocalRemover(handle: Long, enabled: Boolean, strength: Float)
+    private external fun nativeGetAudioMeters(handle: Long, meters: FloatArray)
+    private external fun nativeSetMbcPreset(handle: Long, presetId: Int)
+    private external fun nativeSetStereoBalance(handle: Long, balance: Float)
+    private external fun nativeSetMonoDownmix(handle: Long, enabled: Boolean)
+    private external fun nativeSetHearingGuardLimitDb(handle: Long, limitDb: Float)
+    private external fun nativeSetCorrectionEqBands(handle: Long, gainsDb: FloatArray)
+    private external fun nativeSetLiveprogGainDb(handle: Long, gainDb: Float)
     private external fun nativeConfigureMediaProcessor(
         handle: Long,
         inputSampleRate: Int,

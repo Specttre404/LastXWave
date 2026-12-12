@@ -34,6 +34,8 @@ bool AudioEngine::start(std::int32_t preferredOutputSampleRate) {
     return startLocked(preferredOutputSampleRate);
 }
 
+
+
 bool AudioEngine::startLocked(std::int32_t preferredOutputSampleRate) {
     if (stream_ != nullptr) return true;
 

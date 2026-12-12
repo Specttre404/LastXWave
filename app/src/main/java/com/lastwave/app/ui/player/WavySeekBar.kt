@@ -65,6 +65,7 @@ fun WavySeekBar(
     liquidGlass: Boolean = false,
     loopA: Long? = null,
     loopB: Long? = null,
+    automixProgress: Float? = null,
 ) {
     val interactionSource = remember(trackKey) { MutableInteractionSource() }
     val dragging by interactionSource.collectIsDraggedAsState()
@@ -121,6 +122,28 @@ fun WavySeekBar(
                     val height = size.height
                     val centerY = height / 2f
                     val thumbX = (shownFraction * width).coerceIn(0f, width)
+
+                    if (automixProgress != null) {
+                        val crossfadePuckX = (automixProgress.coerceIn(0f, 1f) * width)
+                        val deckBrush = Brush.horizontalGradient(
+                            colors = listOf(Color(0xFF7F52FF), Color(0xFF00E5FF)),
+                            startX = 0f,
+                            endX = width,
+                        )
+                        drawLine(
+                            brush = deckBrush,
+                            start = Offset(0f, centerY),
+                            end = Offset(width, centerY),
+                            strokeWidth = 6.dp.toPx(),
+                            cap = StrokeCap.Round,
+                        )
+                        drawCircle(
+                            color = Color.White,
+                            radius = 9.dp.toPx(),
+                            center = Offset(crossfadePuckX, centerY),
+                        )
+                        return@Canvas
+                    }
 
                     if (boundedDurationMs > 0L) {
                         loopA?.let { aMs ->

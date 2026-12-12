@@ -337,8 +337,6 @@ fun SettingsScreen(
     var showSyncPlaylistsSheet by remember { mutableStateOf(false) }
     var showYtLibraryVisibilitySheet by remember { mutableStateOf(false) }
     var showYtDisconnectConfirm by remember { mutableStateOf(false) }
-    var showLanguageDialog by remember { mutableStateOf(false) }
-    val currentLanguage = remember(misc.appLanguageTag) { AppLanguage.fromTag(misc.appLanguageTag) }
 
     // Sends the user to Android's own Notification Listener access screen
     // — the one permission this feature needs that the app can never grant
@@ -1181,12 +1179,17 @@ fun SettingsScreen(
                 AudiophileDspLabCard(
                     currentRoutingMode = misc.bitPerfectRoutingMode,
                     onSelectRoutingMode = viewModel::setBitPerfectRoutingMode,
+                    onSelectMbcPreset = viewModel::setMbcPreset,
+                    onChangeBalance = viewModel::setStereoBalance,
+                    onToggleMono = viewModel::setMonoDownmix,
+                    onChangeHearingGuard = viewModel::setHearingGuardLimitDb,
                     onApplyAutoEqText = { text ->
                         val result = com.lastwave.app.data.eq.AutoEqParser.parse(text)
                         viewModel.setEqualizer(true, result.preampDb, result.gainsDb)
                     },
                     onApplyLiveprogText = { text ->
                         val parsed = com.lastwave.app.data.dsp.LiveprogScriptEngine.parse(text)
+                        viewModel.setLiveprogGainDb(0f)
                         viewModel.showToast("Loaded DSP Script: ${parsed.title}")
                     },
                 )
@@ -3208,6 +3211,10 @@ private fun SilenceTrimmingCard(
 private fun AudiophileDspLabCard(
     currentRoutingMode: BitPerfectRoutingMode,
     onSelectRoutingMode: (BitPerfectRoutingMode) -> Unit,
+    onSelectMbcPreset: (Int) -> Unit,
+    onChangeBalance: (Float) -> Unit,
+    onToggleMono: (Boolean) -> Unit,
+    onChangeHearingGuard: (Float) -> Unit,
     onApplyAutoEqText: (String) -> Unit,
     onApplyLiveprogText: (String) -> Unit,
 ) {
@@ -3257,7 +3264,10 @@ private fun AudiophileDspLabCard(
                     mbcPresets.forEachIndexed { idx, name ->
                         FilterChip(
                             selected = selectedMbcPreset == idx,
-                            onClick = { selectedMbcPreset = idx },
+                            onClick = {
+                                selectedMbcPreset = idx
+                                onSelectMbcPreset(idx)
+                            },
                             label = { Text(name, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) },
                         )
                     }
@@ -3270,12 +3280,21 @@ private fun AudiophileDspLabCard(
                     Text("L/R Stereo Balance (${"%.2f".format(balance)})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Mono", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(end = 4.dp))
-                        Switch(checked = monoEnabled, onCheckedChange = { monoEnabled = it })
+                        Switch(
+                            checked = monoEnabled,
+                            onCheckedChange = {
+                                monoEnabled = it
+                                onToggleMono(it)
+                            },
+                        )
                     }
                 }
                 Slider(
                     value = balance,
-                    onValueChange = { balance = it },
+                    onValueChange = {
+                        balance = it
+                        onChangeBalance(it)
+                    },
                     valueRange = -1f..1f,
                 )
             }
@@ -3285,7 +3304,10 @@ private fun AudiophileDspLabCard(
                 Text("Hearing Guard Output Ceiling (${if (hearingGuardLimitDb == 0f) "Off" else "${"%.1f".format(hearingGuardLimitDb)} dBFS"})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Slider(
                     value = hearingGuardLimitDb,
-                    onValueChange = { hearingGuardLimitDb = it },
+                    onValueChange = {
+                        hearingGuardLimitDb = it
+                        onChangeHearingGuard(it)
+                    },
                     valueRange = -24f..0f,
                 )
             }
@@ -4201,113 +4223,7 @@ private fun AutoEqCard(
 
 
 
-@Composable
-private fun AccentPresetGrid(
-    currentMode: AccentMode,
-    selectedHex: String?,
-    onPickDynamic: () -> Unit,
-    onPickPreset: (String) -> Unit,
-    onPickMono: () -> Unit,
-    onPickCustom: () -> Unit,
-) {
-    fun isPresetSelected(hex: String) =
-        currentMode == AccentMode.MANUAL && selectedHex?.equals(hex, ignoreCase = true) == true
-    val customSelected = currentMode == AccentMode.MANUAL &&
-        selectedHex != null &&
-        ACCENT_PRESETS.none { it.hex.equals(selectedHex, ignoreCase = true) }
-    val monoSelected = currentMode == AccentMode.MONOCHROME
-    val dynamicSelected = currentMode == AccentMode.DYNAMIC
 
-    // 2 rows of 4 columns
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-        ColorTile(
-            label = "Monet",
-            selected = dynamicSelected,
-            modifier = Modifier.weight(1f),
-            onClick = onPickDynamic,
-        ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.linearGradient(
-                            listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary),
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-            }
-        }
-        ACCENT_PRESETS.take(3).forEach { preset ->
-            ColorTile(
-                label = preset.name,
-                selected = isPresetSelected(preset.hex),
-                modifier = Modifier.weight(1f),
-                onClick = { onPickPreset(preset.hex) },
-            ) {
-                PaletteTilePreview(preset.hex)
-            }
-        }
-    }
-    Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-        ACCENT_PRESETS.drop(3).take(2).forEach { preset ->
-            ColorTile(
-                label = preset.name,
-                selected = isPresetSelected(preset.hex),
-                modifier = Modifier.weight(1f),
-                onClick = { onPickPreset(preset.hex) },
-            ) {
-                PaletteTilePreview(preset.hex)
-            }
-        }
-        ColorTile(
-            label = "Mono",
-            selected = monoSelected,
-            modifier = Modifier.weight(1f),
-            onClick = onPickMono,
-        ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Filled.Contrast,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
-        ColorTile(
-            label = "Custom",
-            selected = customSelected,
-            modifier = Modifier.weight(1f),
-            onClick = onPickCustom,
-        ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        androidx.compose.ui.graphics.Brush.sweepGradient(
-                            listOf(Color(0xFF00E5FF), Color(0xFF9D4EDD), Color(0xFFFFB703), Color(0xFF06D6A0), Color(0xFFFF007F), Color(0xFF00E5FF)),
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Filled.Palette,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
-    }
-}
 
 /**
  * Four coordinated shades derived from one preset hex via HSV — Dark,

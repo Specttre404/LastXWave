@@ -231,7 +231,7 @@ private fun HealthRow(label: String, value: String) {
         )
         Text(
             value,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
             fontWeight = FontWeight.SemiBold,
         )
     }

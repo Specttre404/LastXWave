@@ -200,9 +200,11 @@ class MusicPlayer @Inject constructor(
     private val autoHardwareAudioTuner: com.lastwave.app.audio.AutoHardwareAudioTuner,
     private val bluetoothCodecMonitor: com.lastwave.app.audio.BluetoothCodecMonitor,
     private val trackAudioPresetDao: com.lastwave.app.data.local.db.TrackAudioPresetDao,
+    private val smartAutomixEngine: com.lastwave.app.playback.automix.SmartAutomixEngine,
 ) {
     val deviceTelemetry: StateFlow<AudioDeviceTelemetry> = audioDeviceManager.telemetry
     val bluetoothTelemetry: StateFlow<com.lastwave.app.audio.BluetoothCodecTelemetry> = bluetoothCodecMonitor.telemetry
+    val automixProgress: StateFlow<Float?> = smartAutomixEngine.automixProgress
 
     private val _keyLockEnabled = MutableStateFlow(false)
     val keyLockEnabled: StateFlow<Boolean> = _keyLockEnabled.asStateFlow()
@@ -2146,6 +2148,34 @@ class MusicPlayer @Inject constructor(
 
     fun setVocalRemover(enabled: Boolean, strength: Float = 0.85f) {
         runCatching { nativeAudioEngine.get().setVocalRemover(enabled, strength) }
+    }
+
+    fun getAudioMeters(outputMeters: FloatArray = FloatArray(4)): FloatArray {
+        return runCatching { nativeAudioEngine.get().getAudioMeters(outputMeters) }.getOrDefault(outputMeters)
+    }
+
+    fun setMbcPreset(presetId: Int) {
+        runCatching { nativeAudioEngine.get().setMbcPreset(presetId) }
+    }
+
+    fun setStereoBalance(balance: Float) {
+        runCatching { nativeAudioEngine.get().setStereoBalance(balance) }
+    }
+
+    fun setMonoDownmix(enabled: Boolean) {
+        runCatching { nativeAudioEngine.get().setMonoDownmix(enabled) }
+    }
+
+    fun setHearingGuardLimitDb(limitDb: Float) {
+        runCatching { nativeAudioEngine.get().setHearingGuardLimitDb(limitDb) }
+    }
+
+    fun setCorrectionEqBands(gainsDb: FloatArray) {
+        runCatching { nativeAudioEngine.get().setCorrectionEqBands(gainsDb) }
+    }
+
+    fun setLiveprogGainDb(gainDb: Float) {
+        runCatching { nativeAudioEngine.get().setLiveprogGainDb(gainDb) }
     }
 
     fun setCrossfeedPreset(presetId: Int) {

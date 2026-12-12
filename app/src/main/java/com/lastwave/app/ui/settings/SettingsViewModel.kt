@@ -555,6 +555,26 @@ class SettingsViewModel @Inject constructor(
         )
     }
 
+    fun setMbcPreset(presetId: Int) = launchSettingsAction("update MBC preset") {
+        musicPlayer.setMbcPreset(presetId)
+    }
+
+    fun setStereoBalance(balance: Float) = launchSettingsAction("update stereo balance") {
+        musicPlayer.setStereoBalance(balance)
+    }
+
+    fun setMonoDownmix(enabled: Boolean) = launchSettingsAction("update mono downmix") {
+        musicPlayer.setMonoDownmix(enabled)
+    }
+
+    fun setHearingGuardLimitDb(limitDb: Float) = launchSettingsAction("update hearing guard") {
+        musicPlayer.setHearingGuardLimitDb(limitDb)
+    }
+
+    fun setLiveprogGainDb(gainDb: Float) = launchSettingsAction("update Liveprog gain") {
+        musicPlayer.setLiveprogGainDb(gainDb)
+    }
+
     fun setAudioOffloadEnabled(enabled: Boolean) = launchSettingsAction("update audio offload") {
         settingsPreferences.setAudioOffloadEnabled(enabled)
     }

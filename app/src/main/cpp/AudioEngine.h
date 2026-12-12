@@ -68,6 +68,33 @@ public:
     void setSpatialAudio(bool enabled, float roomSize, float damping, float haasDelayMs, float widthRatio) noexcept;
     void setBitcrusher(bool enabled, int bits, int downsampleFactor) noexcept;
     void setVocalRemover(bool enabled, float strength = 0.85f) noexcept;
+    void getAudioMeters(float& peakL, float& peakR, float& lufs, float& correlation) const noexcept {
+        mediaDsp_.getAudioMeters(peakL, peakR, lufs, correlation);
+    }
+    void setMbcPreset(int presetId) noexcept {
+        mediaDsp_.setMbcPreset(presetId);
+        oboeDsp_.setMbcPreset(presetId);
+    }
+    void setStereoBalance(float balance) noexcept {
+        mediaDsp_.setStereoBalance(balance);
+        oboeDsp_.setStereoBalance(balance);
+    }
+    void setMonoDownmix(bool enabled) noexcept {
+        mediaDsp_.setMonoDownmix(enabled);
+        oboeDsp_.setMonoDownmix(enabled);
+    }
+    void setHearingGuardLimitDb(float limitDb) noexcept {
+        mediaDsp_.setHearingGuardLimitDb(limitDb);
+        oboeDsp_.setHearingGuardLimitDb(limitDb);
+    }
+    void setCorrectionEqBands(const float* gainsDb, std::size_t count) noexcept {
+        mediaDsp_.setCorrectionEqBands(gainsDb, count);
+        oboeDsp_.setCorrectionEqBands(gainsDb, count);
+    }
+    void setLiveprogGainDb(float gainDb) noexcept {
+        mediaDsp_.setLiveprogGainDb(gainDb);
+        oboeDsp_.setLiveprogGainDb(gainDb);
+    }
 
     [[nodiscard]] bool configureMediaProcessor(
         std::int32_t inputSampleRate,

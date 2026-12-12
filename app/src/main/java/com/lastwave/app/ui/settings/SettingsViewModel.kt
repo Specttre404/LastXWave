@@ -603,10 +603,12 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setAudiophilePalette(paletteName: String) = launchSettingsAction("update palette") {
-        val accent = com.lastwave.app.ui.theme.AppAccent.ALL_ACCENTS.firstOrNull {
-            it.name.contains(paletteName, ignoreCase = true)
-        } ?: com.lastwave.app.ui.theme.AppAccent.LiquidGlass
-        setManualAccent(accent.primary)
+        val color = if (paletteName.contains("expressive", ignoreCase = true)) {
+            androidx.compose.ui.graphics.Color(0xFF7F52FF)
+        } else {
+            androidx.compose.ui.graphics.Color(0xFF00E5FF)
+        }
+        setManualAccent(color)
     }
 
     fun restoreFromWebDav(serverUrl: String, user: String, pass: String, secretKey: String) = launchSettingsAction("WebDAV restore") {

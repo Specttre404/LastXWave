@@ -625,6 +625,7 @@ fun SearchScreen(
 private fun SongRecognizerDialog(
     onDismiss: () -> Unit,
 ) {
+    androidx.activity.compose.BackHandler(onBack = onDismiss)
     val infiniteTransition = rememberInfiniteTransition(label = "micPulse")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 1f,

@@ -7,6 +7,7 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -64,6 +65,7 @@ class AudioRecognitionManager @Inject constructor(
             audioRecord.startRecording()
             try {
                 while (System.currentTimeMillis() - startTime < RECORD_DURATION_MS) {
+                    ensureActive()
                     val read = audioRecord.read(buffer, 0, buffer.size)
                     if (read > 0) {
                         pcmData.write(buffer, 0, read)

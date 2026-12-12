@@ -97,6 +97,10 @@ android {
         versionName = "1.7.0-HDR"
         resourceConfigurations += listOf("en")
 
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
+
         val secretMask = listOf(0x5A, 0x3F, 0x7E, 0x1B, 0x92, 0x4C, 0xA1, 0x6D)
         fun obfuscateSecret(plainText: String): String {
             if (plainText.isEmpty()) return "new byte[] {}"
@@ -289,7 +293,7 @@ dependencies {
 
     // Native in-app audio playback, background service, system media
     // controls, Bluetooth/headset controls and a MediaController-backed UI.
-    val media3Version = "1.12.0-alpha01"
+    val media3Version = "1.12.0-beta01"
     implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
     // Segmented provider-module path: DASH chunk source + CDM decryption.
     implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
@@ -298,7 +302,7 @@ dependencies {
     implementation("androidx.media:media:1.8.0")
 
     // Provider-module QuickJS runtime (pinned to the cached 1.0.12 line).
-    implementation("io.github.dokar3:quickjs-kt-android:1.0.15")
+    implementation("io.github.dokar3:quickjs-kt-android:1.0.18")
 
     // GPLv3 Media3-matched FFmpeg software decoder (distribution must comply).
     // The renderer factory prefers FFmpeg for every codec it supports so all
@@ -321,13 +325,13 @@ dependencies {
     // current release is built with a newer Kotlin metadata version than the
     // app. Runtime-only keeps the app compiler on its existing Kotlin line.
     runtimeOnly(libs.innertubex)
-    runtimeOnly("io.ktor:ktor-client-cio:3.6.0")
+    runtimeOnly("io.ktor:ktor-client-cio:3.6.1")
 
     // Unit Testing dependencies
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.google.truth:truth:1.4.5")
-    testImplementation("org.robolectric:robolectric:4.17")
-    testImplementation("io.mockk:mockk:1.14.11")
+    testImplementation("org.robolectric:robolectric:4.18")
+    testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 }
 

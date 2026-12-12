@@ -1,8 +1,11 @@
 package com.lastwave.app.data.lyrics
 
+import com.lastwave.app.data.local.LyricsSourceMode
+import com.lastwave.app.data.local.SettingsPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -78,6 +81,7 @@ class LyricsRepository @Inject constructor(
     private val syncLrcProvider: SyncLrcLyricsProvider,
     private val musixmatchScraper: dagger.Lazy<MusixmatchScraper>,
     private val downloadedTrackDao: dagger.Lazy<com.lastwave.app.data.local.db.DownloadedTrackDao>,
+    private val settingsPreferences: SettingsPreferences,
 ) {
     private val cache = ConcurrentHashMap<String, LyricsResult>()
 
@@ -296,146 +300,162 @@ class LyricsRepository @Inject constructor(
         }
         localLyrics?.let { return@withContext it }
 
-        // Fall back to LRCLIB line-by-line sync.
-        val lrclibRecord = try {
-            lrclibApi.fetchLyrics(title, artist, album, durationSeconds)
-        } catch (cancellation: kotlinx.coroutines.CancellationException) {
-            throw cancellation
-        } catch (e: Exception) {
-            null
-        }
+        val miscSettings = runCatching { settingsPreferences.settings.first() }.getOrNull()
+        val sourceMode = miscSettings?.lyricsSourceMode ?: LyricsSourceMode.AUTO_FALLBACK
+        val lrcRedAllowed = miscSettings?.lrcRedEnabled ?: true
+        val syncLrcAllowed = miscSettings?.syncLrcEnabled ?: true
 
-        if (lrclibRecord != null) {
-            if (lrclibRecord.instrumental == true) {
-                val result = LyricsResult.Success(
-                    lines = emptyList(),
-                    isSynced = false,
-                    isWordSynced = false,
-                    plainLyrics = null,
-                    isInstrumental = true,
-                    source = "LRCLIB (Instrumental)",
-                )
-                cache[cacheKey] = result
-                return@withContext result
+        val queryLrclib = sourceMode == LyricsSourceMode.AUTO_FALLBACK || sourceMode == LyricsSourceMode.LRCLIB_ONLY
+        val queryLrcRed = lrcRedAllowed && (sourceMode == LyricsSourceMode.AUTO_FALLBACK || sourceMode == LyricsSourceMode.LRC_RED_ONLY)
+        val querySyncLrc = syncLrcAllowed && (sourceMode == LyricsSourceMode.AUTO_FALLBACK || sourceMode == LyricsSourceMode.SYNC_LRC_ONLY)
+
+        var lrclibRecord: LrclibRecord? = null
+        if (queryLrclib) {
+            // Fall back to LRCLIB line-by-line sync.
+            lrclibRecord = try {
+                lrclibApi.fetchLyrics(title, artist, album, durationSeconds)
+            } catch (cancellation: kotlinx.coroutines.CancellationException) {
+                throw cancellation
+            } catch (e: Exception) {
+                null
             }
 
-            val synced = lrclibRecord.syncedLyrics
-            if (!synced.isNullOrBlank()) {
-                val lines = parseLrc(synced)
-                if (lines.isNotEmpty()) {
+            if (lrclibRecord != null) {
+                if (lrclibRecord.instrumental == true) {
                     val result = LyricsResult.Success(
-                        lines = lines,
-                        isSynced = true,
+                        lines = emptyList(),
+                        isSynced = false,
                         isWordSynced = false,
-                        plainLyrics = lrclibRecord.plainLyrics,
-                        isInstrumental = false,
-                        source = "LRCLIB (Line-Sync)",
+                        plainLyrics = null,
+                        isInstrumental = true,
+                        source = "LRCLIB (Instrumental)",
                     )
                     cache[cacheKey] = result
                     return@withContext result
                 }
+
+                val synced = lrclibRecord.syncedLyrics
+                if (!synced.isNullOrBlank()) {
+                    val lines = parseLrc(synced)
+                    if (lines.isNotEmpty()) {
+                        val result = LyricsResult.Success(
+                            lines = lines,
+                            isSynced = true,
+                            isWordSynced = false,
+                            plainLyrics = lrclibRecord.plainLyrics,
+                            isInstrumental = false,
+                            source = "LRCLIB (Line-Sync)",
+                        )
+                        cache[cacheKey] = result
+                        return@withContext result
+                    }
+                }
             }
         }
 
-        // 3. FALLBACK: Query LRC.red if LRCLIB failed or returned no synced lyrics
-        val lrcRedData = runCatching {
-            lrcRedProvider.getLyrics(title, artist, album, durationSeconds).getOrNull()
-        }.getOrNull()
+        // 3. FALLBACK: Query LRC.red if allowed and LRCLIB failed or returned no synced lyrics
+        if (queryLrcRed) {
+            val lrcRedData = runCatching {
+                lrcRedProvider.getLyrics(title, artist, album, durationSeconds).getOrNull()
+            }.getOrNull()
 
-        if (lrcRedData != null) {
-            if (lrcRedData.isInstrumental) {
-                val result = LyricsResult.Success(
-                    lines = emptyList(),
-                    isSynced = false,
-                    isWordSynced = false,
-                    plainLyrics = null,
-                    isInstrumental = true,
-                    source = "LRC.red (Instrumental)",
-                )
-                cache[cacheKey] = result
-                return@withContext result
-            }
-
-            val synced = lrcRedData.syncedLyrics
-            if (!synced.isNullOrBlank()) {
-                val lines = parseLrc(synced)
-                if (lines.isNotEmpty()) {
+            if (lrcRedData != null) {
+                if (lrcRedData.isInstrumental) {
                     val result = LyricsResult.Success(
-                        lines = lines,
-                        isSynced = true,
+                        lines = emptyList(),
+                        isSynced = false,
                         isWordSynced = false,
-                        plainLyrics = lrcRedData.plainLyrics,
-                        isInstrumental = false,
-                        source = "LRC.red (Line-Sync)",
+                        plainLyrics = null,
+                        isInstrumental = true,
+                        source = "LRC.red (Instrumental)",
                     )
                     cache[cacheKey] = result
                     return@withContext result
                 }
-            }
 
-            val plain = lrcRedData.plainLyrics
-            if (!plain.isNullOrBlank()) {
-                val result = LyricsResult.Success(
-                    lines = emptyList(),
-                    isSynced = false,
-                    isWordSynced = false,
-                    plainLyrics = plain.trim(),
-                    isInstrumental = false,
-                    source = "LRC.red (Plain)",
-                )
-                cache[cacheKey] = result
-                return@withContext result
+                val synced = lrcRedData.syncedLyrics
+                if (!synced.isNullOrBlank()) {
+                    val lines = parseLrc(synced)
+                    if (lines.isNotEmpty()) {
+                        val result = LyricsResult.Success(
+                            lines = lines,
+                            isSynced = true,
+                            isWordSynced = false,
+                            plainLyrics = lrcRedData.plainLyrics,
+                            isInstrumental = false,
+                            source = "LRC.red (Line-Sync)",
+                        )
+                        cache[cacheKey] = result
+                        return@withContext result
+                    }
+                }
+
+                val plain = lrcRedData.plainLyrics
+                if (!plain.isNullOrBlank()) {
+                    val result = LyricsResult.Success(
+                        lines = emptyList(),
+                        isSynced = false,
+                        isWordSynced = false,
+                        plainLyrics = plain.trim(),
+                        isInstrumental = false,
+                        source = "LRC.red (Plain)",
+                    )
+                    cache[cacheKey] = result
+                    return@withContext result
+                }
             }
         }
 
         // 4. TERTIARY FALLBACK: Query SyncLRC (synclrc.dev)
-        val syncLrcData = runCatching {
-            syncLrcProvider.getLyrics(title, artist, album, durationSeconds).getOrNull()
-        }.getOrNull()
+        if (querySyncLrc) {
+            val syncLrcData = runCatching {
+                syncLrcProvider.getLyrics(title, artist, album, durationSeconds).getOrNull()
+            }.getOrNull()
 
-        if (syncLrcData != null) {
-            if (syncLrcData.isInstrumental) {
-                val result = LyricsResult.Success(
-                    lines = emptyList(),
-                    isSynced = false,
-                    isWordSynced = false,
-                    plainLyrics = null,
-                    isInstrumental = true,
-                    source = "SyncLRC (Instrumental)",
-                )
-                cache[cacheKey] = result
-                return@withContext result
-            }
-
-            val synced = syncLrcData.syncedLyrics
-            if (!synced.isNullOrBlank()) {
-                val lines = parseLrc(synced)
-                if (lines.isNotEmpty()) {
+            if (syncLrcData != null) {
+                if (syncLrcData.isInstrumental) {
                     val result = LyricsResult.Success(
-                        lines = lines,
-                        isSynced = true,
+                        lines = emptyList(),
+                        isSynced = false,
                         isWordSynced = false,
-                        plainLyrics = syncLrcData.plainLyrics,
-                        isInstrumental = false,
-                        source = "SyncLRC (Line-Sync)",
+                        plainLyrics = null,
+                        isInstrumental = true,
+                        source = "SyncLRC (Instrumental)",
                     )
                     cache[cacheKey] = result
                     return@withContext result
                 }
-            }
 
-            val plain = syncLrcData.plainLyrics
-            if (!plain.isNullOrBlank()) {
-                val result = LyricsResult.Success(
-                    lines = emptyList(),
-                    isSynced = false,
-                    isWordSynced = false,
-                    plainLyrics = plain.trim(),
-                    isInstrumental = false,
-                    source = "SyncLRC (Plain)",
-                )
-                cache[cacheKey] = result
-                return@withContext result
+                val synced = syncLrcData.syncedLyrics
+                if (!synced.isNullOrBlank()) {
+                    val lines = parseLrc(synced)
+                    if (lines.isNotEmpty()) {
+                        val result = LyricsResult.Success(
+                            lines = lines,
+                            isSynced = true,
+                            isWordSynced = false,
+                            plainLyrics = syncLrcData.plainLyrics,
+                            isInstrumental = false,
+                            source = "SyncLRC (Line-Sync)",
+                        )
+                        cache[cacheKey] = result
+                        return@withContext result
+                    }
+                }
+
+                val plain = syncLrcData.plainLyrics
+                if (!plain.isNullOrBlank()) {
+                    val result = LyricsResult.Success(
+                        lines = emptyList(),
+                        isSynced = false,
+                        isWordSynced = false,
+                        plainLyrics = plain.trim(),
+                        isInstrumental = false,
+                        source = "SyncLRC (Plain)",
+                    )
+                    cache[cacheKey] = result
+                    return@withContext result
+                }
             }
         }
 

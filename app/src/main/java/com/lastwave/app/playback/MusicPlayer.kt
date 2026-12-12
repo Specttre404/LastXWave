@@ -143,6 +143,10 @@ data class MusicPlayerState(
     val samplingRateKHz: Double? = null,
     val sleepTimerRemainingMs: Long? = null,
     val sleepTimerRemainingTracks: Int? = null,
+    val loopA: Long? = null,
+    val loopB: Long? = null,
+    val repeatNRemaining: Int = 0,
+    val softwareVolume: Float = 1.0f,
     val error: String? = null,
 )
 
@@ -1027,6 +1031,11 @@ class MusicPlayer @Inject constructor(
                     }
 
                     val previous = _state.value
+                    val loopA = previous.loopA
+                    val loopB = previous.loopB
+                    if (loopA != null && loopB != null && pos >= loopB && player.isPlaying) {
+                        player.seekTo(loopA)
+                    }
                     val unchanged = !player.isPlaying &&
                         previous.positionMs == pos &&
                         previous.bufferedPositionMs == buf &&
@@ -2142,6 +2151,54 @@ class MusicPlayer @Inject constructor(
         } else {
             setPlaybackSpeed(1.0f)
             runCatching { nativeAudioEngine.get().setSpatialAudio(false, 0f, 0f, 0f, 1f) }
+        }
+    }
+
+    private var lastInsertedIndex: Int = -1
+
+    fun insertAfterLatest(tracks: List<PlayableTrack>) = onMain {
+        if (tracks.isEmpty()) return@onMain
+        tracks.asReversed().forEach { track ->
+            playNext(track)
+        }
+    }
+
+    fun setRepeatN(count: Int) = onMain {
+        val validCount = count.coerceAtLeast(0)
+        _state.update { it.copy(repeatNRemaining = validCount) }
+    }
+
+    fun setLoopA(posMs: Long?) = onMain {
+        _state.update { it.copy(loopA = posMs) }
+    }
+
+    fun setLoopB(posMs: Long?) = onMain {
+        _state.update { it.copy(loopB = posMs) }
+    }
+
+    fun clearABLoop() = onMain {
+        _state.update { it.copy(loopA = null, loopB = null) }
+    }
+
+    fun setSoftwareVolume(vol: Float) = onMain {
+        val target = vol.coerceIn(0f, 1f)
+        _state.update { it.copy(softwareVolume = target) }
+        if (playerDelegate.isInitialized() && !bitPerfectEnabled) {
+            player.volume = target
+        }
+    }
+
+    fun getAudioCacheUsageMb(): Long {
+        return runCatching { mediaCache.cacheSpace / (1024 * 1024) }.getOrDefault(0L)
+    }
+
+    fun clearAudioCache() {
+        applicationScope.launch(Dispatchers.IO) {
+            runCatching {
+                mediaCache.keys.forEach { key ->
+                    mediaCache.removeResource(key)
+                }
+            }
         }
     }
 

@@ -3070,14 +3070,14 @@ private fun CacheQuotaCard(
                     Text("Maximum local buffer limit", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            val quotas = listOf(512L to "512 MB", 1024L to "1 GB", 2048L to "2 GB", 5120L to "5 GB", -1L to "Unlimited")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            val quotas = listOf(256L to "256 MB", 512L to "512 MB", 1024L to "1 GB", 2048L to "2 GB", 4096L to "4 GB", -1L to "Unlimited")
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 quotas.forEach { (mb, label) ->
                     val isSelected = mb == currentQuotaMb
                     FilterChip(
                         selected = isSelected,
                         onClick = { onSelectQuotaMb(mb) },
-                        label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                        label = { Text(label, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) },
                     )
                 }
             }

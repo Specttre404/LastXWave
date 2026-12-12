@@ -537,6 +537,7 @@ fun PlayerHost(
     hasBottomNavigation: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    val context = LocalContext.current
     val state by viewModel.chromeState.collectAsStateWithLifecycle()
     var expanded by rememberSaveable { mutableStateOf(false) }
     var currentTab by rememberSaveable { mutableStateOf(FullPlayerTab.NOW_PLAYING) }
@@ -549,6 +550,15 @@ fun PlayerHost(
     }
     val trackKey = state.current?.let { it.videoId ?: "${it.artist}|${it.title}" }
     LaunchedEffect(trackKey) {
+        val url = state.current?.artworkUrl
+        if (!url.isNullOrBlank()) {
+            val imageLoader = coil.Coil.imageLoader(context)
+            val request = coil.request.ImageRequest.Builder(context)
+                .data(url)
+                .crossfade(true)
+                .build()
+            imageLoader.enqueue(request)
+        }
         if (trackKey != null) {
             expanded = true
         } else {

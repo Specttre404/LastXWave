@@ -4,6 +4,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -12,10 +13,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -25,9 +22,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lastwave.app.ui.visualizer.VisualizerStateHolder
 
 object ExpressiveMotionTokens {
-    // ViVi Music's bouncy spring physics for interactive surfaces
+    // Bouncy spring physics for interactive surfaces
     val BouncySpring = spring<Float>(
         dampingRatio = 0.68f,
         stiffness = 380f,
@@ -38,7 +37,7 @@ object ExpressiveMotionTokens {
     )
 }
 
-/** Shared, restrained Material 3 Expressive motion language for the app. */
+/** Shared Material 3 Expressive motion language for the app. */
 object ExpressiveMotion {
     const val Quick = 160
     const val Standard = 300
@@ -46,21 +45,20 @@ object ExpressiveMotion {
 
     // Spatial springs: overshoot and bounce for layout and scale transitions
     fun <T> spatialFast() = spring<T>(
-        dampingRatio = 0.5f, // high bounce
+        dampingRatio = 0.5f,
         stiffness = Spring.StiffnessMediumLow,
     )
 
     fun <T> spatialDefault() = spring<T>(
-        dampingRatio = 0.65f, // moderate bounce
+        dampingRatio = 0.65f,
         stiffness = Spring.StiffnessLow,
     )
 
     fun <T> spatialSlow() = spring<T>(
-        dampingRatio = 0.7f, // gentle bounce
+        dampingRatio = 0.7f,
         stiffness = Spring.StiffnessVeryLow,
     )
 
-    // Legacy alias
     fun <T> spatialSpring() = spatialDefault<T>()
 
     // Effects springs: no overshoot (for alpha, color)
@@ -79,7 +77,6 @@ object ExpressiveMotion {
         stiffness = Spring.StiffnessVeryLow,
     )
 
-    // Legacy alias
     fun <T> smoothSpring() = effectsDefault<T>()
 
     fun forwardEnter(): EnterTransition =
@@ -100,6 +97,14 @@ object ExpressiveMotion {
         fadeOut(effectsFast()) +
             slideOutHorizontally(spatialDefault()) { it / 12 } +
             scaleOut(effectsDefault(), targetScale = 0.985f)
+}
+
+/**
+ * Returns whether screen is on (for pausing heavy UI visualizer animations when off).
+ */
+@Composable
+fun rememberIsScreenOn(): Boolean {
+    return VisualizerStateHolder.isScreenOn.collectAsStateWithLifecycle().value
 }
 
 /**

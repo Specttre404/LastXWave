@@ -10,14 +10,22 @@
     @kotlinx.serialization.SerialName <fields>;
 }
 -keep @kotlinx.serialization.Serializable class * { *; }
--keep class com.lastwave.app.data.** { *; }
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
 
-# 3. AndroidX Media3 / ExoPlayer
--keep class androidx.media3.** { *; }
+# 3. AndroidX Media3 / ExoPlayer Services & Renderers
+-keep class androidx.media3.exoplayer.MediaLibraryService { *; }
+-keep class androidx.media3.session.MediaSessionService { *; }
+-keep class androidx.media3.session.MediaSession { *; }
+-keep class androidx.media3.exoplayer.audio.AudioSink { *; }
+-keep class androidx.media3.exoplayer.audio.DefaultAudioSink { *; }
 -dontwarn androidx.media3.**
 
-# 4. Coil & Image Loading
--keep class coil.** { *; }
+# 4. Coil Image Loader
+-keep class coil.ImageLoader { *; }
+-keep class coil.request.ImageRequest { *; }
+-dontwarn coil.**
 
 # 5. OkHttp / Retrofit / Room / Hilt / NewPipe / InnerTubeX
 -dontwarn okhttp3.**
@@ -27,7 +35,8 @@
 -dontwarn org.openjsse.**
 
 -keep @androidx.room.Entity class * { *; }
--keep @androidx.room.Dao class *
+-keep @androidx.room.Dao interface * { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
 
 -keep class dagger.hilt.internal.aggregatedroot.codegen.** { *; }
 -keep class hilt_aggregated_deps.** { *; }

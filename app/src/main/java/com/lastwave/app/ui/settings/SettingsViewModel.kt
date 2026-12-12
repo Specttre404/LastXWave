@@ -579,6 +579,29 @@ class SettingsViewModel @Inject constructor(
         musicPlayer.setLiveprogGainDb(gainDb)
     }
 
+    fun exportPlaylistsToM3u8(): String {
+        val playlists = allPlaylists.value
+        val allTracks = playlists.flatMap { it.tracks }.map {
+            com.lastwave.app.playback.PlayableTrack(title = it.name, artist = it.artist, album = it.album)
+        }
+        return com.lastwave.app.data.playlist.PlaylistM3uCsvCodec.exportToM3u8("LastWave Export", allTracks)
+    }
+
+    fun exportPlaylistsToCsv(): String {
+        val playlists = allPlaylists.value
+        val allTracks = playlists.flatMap { it.tracks }.map {
+            com.lastwave.app.playback.PlayableTrack(title = it.name, artist = it.artist, album = it.album)
+        }
+        return com.lastwave.app.data.playlist.PlaylistM3uCsvCodec.exportToCsv(allTracks)
+    }
+
+    fun importCsvPlaylist(title: String, csvContent: String) {
+        val importedTracks = com.lastwave.app.data.playlist.PlaylistM3uCsvCodec.importFromCsv(csvContent)
+        if (importedTracks.isNotEmpty()) {
+            showToast("Parsed ${importedTracks.size} tracks from CSV")
+        }
+    }
+
     fun setAudioOffloadEnabled(enabled: Boolean) = launchSettingsAction("update audio offload") {
         settingsPreferences.setAudioOffloadEnabled(enabled)
     }

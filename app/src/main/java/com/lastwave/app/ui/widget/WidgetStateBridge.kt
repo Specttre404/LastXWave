@@ -2,6 +2,7 @@ package com.lastwave.app.ui.widget
 
 import android.content.Context
 import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -17,7 +18,7 @@ object WidgetStateBridge {
         queueNext: String? = null,
     ) {
         scope.launch(Dispatchers.IO) {
-            runCatching {
+            try {
                 context.getSharedPreferences("lastwave_widget_state", Context.MODE_PRIVATE)
                     .edit()
                     .putString("title", title ?: "LastXWave Player")
@@ -27,6 +28,9 @@ object WidgetStateBridge {
                     .apply()
 
                 CompactPlayerGlanceWidget().updateAll(context)
+            } catch (c: CancellationException) {
+                throw c
+            } catch (_: Exception) {
             }
         }
     }

@@ -59,6 +59,7 @@ fun PlayerBackgroundBackdrop(
     backgroundStyle: PlayerBackgroundStyle,
     track: PlayableTrack? = null,
     isPlaying: Boolean = false,
+    canvasUrl: String? = null,
     dominantColor: Color = MaterialTheme.colorScheme.primary,
     accentColor: Color = MaterialTheme.colorScheme.tertiary,
     modifier: Modifier = Modifier,
@@ -84,6 +85,14 @@ fun PlayerBackgroundBackdrop(
     )
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        if (!canvasUrl.isNullOrBlank()) {
+            AnimatedCanvasBackdrop(
+                canvasUrl = canvasUrl,
+                isPlaying = isPlaying,
+                isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn(),
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
         val maxDim = maxOf(w, h, 1f)

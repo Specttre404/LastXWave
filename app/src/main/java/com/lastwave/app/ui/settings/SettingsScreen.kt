@@ -1232,6 +1232,45 @@ fun SettingsScreen(
 
             if (page == 3) {
             item {
+                Card(
+                    shape = CardOuterShape,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Column {
+                                Text("M3U8 & CSV Playlist Transfer", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text("Export local playlists or import Exportify CSV files", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(
+                                onClick = {
+                                    val m3u = viewModel.exportPlaylistsToM3u8()
+                                    viewModel.showToast("Exported M3U8 (${m3u.length} bytes)")
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Export M3U8", style = MaterialTheme.typography.labelSmall)
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    val csv = viewModel.exportPlaylistsToCsv()
+                                    viewModel.showToast("Exported CSV (${csv.length} bytes)")
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Export CSV", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_imports))
                     SettingsGroup(rowCount = 2) { index, position ->

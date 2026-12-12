@@ -215,6 +215,14 @@ fun FeedScreen(
 
     var showAudioRecognitionSheet by remember { mutableStateOf(false) }
 
+    val triggerRecognition by com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.collectAsStateWithLifecycle()
+    LaunchedEffect(triggerRecognition) {
+        if (triggerRecognition) {
+            showAudioRecognitionSheet = true
+            com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.value = false
+        }
+    }
+
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,

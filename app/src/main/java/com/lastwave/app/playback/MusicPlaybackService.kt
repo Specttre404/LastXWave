@@ -296,6 +296,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                     requestArtwork(state.current)
                     publishSystemState(state)
                     publishNotification(state)
+                    com.lastwave.app.ui.widget.WidgetStateBridge.updateState(this@MusicPlaybackService, scope, state.current?.title, state.current?.artist, state.isPlaying)
                     detectTransition(state)
                 }
         }

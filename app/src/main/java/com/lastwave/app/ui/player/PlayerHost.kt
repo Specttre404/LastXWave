@@ -2725,8 +2725,11 @@ private fun PlayerUtilityControls(
                     tint = if (isTranslucent) Color.White.copy(alpha = 0.92f) else MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(17.dp),
                 )
+                val aiCheck = remember(state.current?.videoId, state.current?.title) {
+                    com.lastwave.app.data.integrity.AiMusicDetector.evaluate(state.current)
+                }
                 Text(
-                    qualityLabel(state) + if (signalPath.bitPerfect) " • " + stringResource(com.lastwave.app.R.string.signal_bit_perfect) else "",
+                    (if (aiCheck.isAiGenerated) "AI AUDIO • " else "") + qualityLabel(state) + if (signalPath.bitPerfect) " • " + stringResource(com.lastwave.app.R.string.signal_bit_perfect) else "",
                     style = if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp) else MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = if (isTranslucent) Color.White.copy(alpha = 0.90f) else Color.Unspecified,
                     maxLines = 1,

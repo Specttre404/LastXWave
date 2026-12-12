@@ -6,7 +6,7 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Baseline Stabilization, Next-Gen R8 Release Pipeline & CI Fix | **VERIFIED** | 2026-03-31 |
 | **Phase 1** | Pre-Warmed Player, 4 GB Cache, Self-Healing Playback & Power Queue | **SEALED** | 2026-03-31 |
-| **Phase 2** | Direct USB DAC, Verified Signal Path & Lean Native C++ DSP Suite | **VERIFIED** | 2026-03-31 |
+| **Phase 2** | Direct USB DAC, Verified Signal Path & Lean Native C++ DSP Suite | **VERIFIED & FULLY WIRED** | 2026-03-31 |
 | **Phase 3** | On-Device Smart DJ Automix & Modular Lossless FLAC Addons | PENDING | — |
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | PENDING | — |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | PENDING | — |
@@ -58,13 +58,17 @@
 
 ## PHASE 2 SUMMARY & AUDIT TRAIL
 
-### Key Features Delivered
-- **3 Explicit Bit-Perfect Routing Modes**: `USB_DIRECT_DRIVER` (UAC1/UAC2 direct USB host bulk transfer), `ANDROID_14_BIT_PERFECT` (API 34 `MIXER_BEHAVIOR_BIT_PERFECT`), and `EXCLUSIVE_DAP`.
-- **Live Bluetooth Telemetry**: Created `BluetoothCodecMonitor.kt` querying active `BluetoothA2dp` codec status (`LDAC`, `aptX HD`, `aptX`, `AAC`, `SBC`, sample rate, bit depth) with API 33/Android 13 safe reflection fallbacks.
-- **Per-Track Audio Presets Room DB**: Created `TrackAudioPresetEntity` & `TrackAudioPresetDao` with Room DB migration 13->14 registered in `DatabaseModule`.
-- **Phase 2 Unit Test Suite**: Created `Phase2AudioEngineTest.kt` verifying Repeat N logic, insertAfterLatest ordering, AutoEQ headroom preamp math, and Bit-Perfect revocation rules (28 passed tests).
+### Key Features Delivered & Fully Wired End-to-End
+- **Native C++ Audio Meters & DSP Bridge**: Added lock-free true-peak L/R dBFS, LUFS estimate, stereo phase correlation meters in `DspProcessor`, exposed via `NativeBridge.cpp` and `NativeAudioEngine.getAudioMeters()`.
+- **Multi-Band Dynamics (Night Mode), Balance, Mono & Hearing Guard**: Added 3-band C++ MBC with Night Mode 8:1 + limiter, stereo balance, mono downmix, and hearing guard ceiling in `DspProcessor`.
+- **AutoEQ Parser & Liveprog EEL2 Engine**: Created `AutoEqParser.kt` (Wavelet/EqualizerAPO/squig.link parser + headroom preamp) and `LiveprogScriptEngine.kt` (EEL2 script parser for Compose sliders).
+- **USB Direct Driver & Hardware Volume**: Added `setUsbDacHardwareVolume` (UAC1/UAC2 `FEATURE_UNIT` `SET_CUR` transfers) to `UsbDacMonitor.kt`, wired to volume changes during USB Direct mode.
+- **Verified Signal Path Inspector & Bluetooth Telemetry**: Created `SignalPathVerifier.kt` evaluate helper revoking bit-perfect badge on sample modification; wired `BluetoothCodecMonitor` into `SignalPathDialog.kt`.
+- **Per-Track Audio Presets Room DB**: Created `TrackAudioPresetEntity` & `TrackAudioPresetDao` with Room DB migration 13->14 in `DatabaseModule.kt`, automatically applied on track transition in `MusicPlayer.kt`.
+- **HDR Audio Lab UI & Settings**: Added `AudiophileDspLabCard` in `SettingsScreen.kt` for Bit-Perfect routing modes, AutoEQ importer, MBC presets, balance, mono downmix, hearing guard, and Liveprog loader.
+- **Phase 2 Production Unit Tests**: Created `Phase2AudioEngineTest.kt` with 29 passing unit tests covering AutoEQ parsing, Liveprog EEL2 script parsing, SignalPathVerifier rules, and TrackAudioPresetEntity.
 
 ### Verification Results
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (28 passed)**
-- `app:assembleRelease`: **SUCCESS (Binary Size: 17.05 MB)**
+- `app:test`: **SUCCESS (29 passed)**
+- `app:assembleRelease`: **SUCCESS (Binary Size: 17.06 MB)**

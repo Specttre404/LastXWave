@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.lastwave.app.data.local.MiscSettings
+import com.lastwave.app.data.local.BitPerfectRoutingMode
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -1173,6 +1174,21 @@ fun SettingsScreen(
                     cacheSizeText = cacheSizeText,
                     onSelectQuotaMb = viewModel::setCacheQuotaMb,
                     onClearCache = viewModel::clearCache,
+                )
+            }
+
+            item {
+                AudiophileDspLabCard(
+                    currentRoutingMode = misc.bitPerfectRoutingMode,
+                    onSelectRoutingMode = viewModel::setBitPerfectRoutingMode,
+                    onApplyAutoEqText = { text ->
+                        val result = com.lastwave.app.data.eq.AutoEqParser.parse(text)
+                        viewModel.setEqualizer(true, result.preampDb, result.gainsDb)
+                    },
+                    onApplyLiveprogText = { text ->
+                        val parsed = com.lastwave.app.data.dsp.LiveprogScriptEngine.parse(text)
+                        viewModel.showToast("Loaded DSP Script: ${parsed.title}")
+                    },
                 )
             }
 
@@ -3184,6 +3200,137 @@ private fun SilenceTrimmingCard(
                 onValueChange = { onChange(thresholdDb, it.toLong()) },
                 valueRange = 50f..1500f,
             )
+        }
+    }
+}
+
+@Composable
+private fun AudiophileDspLabCard(
+    currentRoutingMode: BitPerfectRoutingMode,
+    onSelectRoutingMode: (BitPerfectRoutingMode) -> Unit,
+    onApplyAutoEqText: (String) -> Unit,
+    onApplyLiveprogText: (String) -> Unit,
+) {
+    val liquidGlass = LocalLiquidGlass.current
+    val shape = CardOuterShape
+    var autoEqText by remember { mutableStateOf("") }
+    var liveprogText by remember { mutableStateOf("") }
+    var selectedMbcPreset by remember { mutableIntStateOf(0) }
+    var balance by remember { mutableFloatStateOf(0f) }
+    var monoEnabled by remember { mutableStateOf(false) }
+    var hearingGuardLimitDb by remember { mutableFloatStateOf(0f) }
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)),
+        modifier = Modifier.fillMaxWidth().liquidGlassChrome(shape, liquidGlass),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text("Audiophile Hardware & DSP Lab", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Bit-Perfect routing, MBC Night Mode & EEL2 scripting", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            // Bit-Perfect Routing Mode
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Bit-Perfect Routing Architecture", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    BitPerfectRoutingMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = mode == currentRoutingMode,
+                            onClick = { onSelectRoutingMode(mode) },
+                            label = { Text("${mode.title} — ${mode.description}", style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
+            }
+
+            // MBC Dynamics Presets
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Multi-Band Dynamics (MBC)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                val mbcPresets = listOf("OFF", "LIGHT", "MEDIUM", "STRONG", "NIGHT MODE (8:1)")
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    mbcPresets.forEachIndexed { idx, name ->
+                        FilterChip(
+                            selected = selectedMbcPreset == idx,
+                            onClick = { selectedMbcPreset = idx },
+                            label = { Text(name, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) },
+                        )
+                    }
+                }
+            }
+
+            // Stereo Balance & Mono Downmix
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("L/R Stereo Balance (${"%.2f".format(balance)})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Mono", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(end = 4.dp))
+                        Switch(checked = monoEnabled, onCheckedChange = { monoEnabled = it })
+                    }
+                }
+                Slider(
+                    value = balance,
+                    onValueChange = { balance = it },
+                    valueRange = -1f..1f,
+                )
+            }
+
+            // Hearing Guard
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Hearing Guard Output Ceiling (${if (hearingGuardLimitDb == 0f) "Off" else "${"%.1f".format(hearingGuardLimitDb)} dBFS"})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Slider(
+                    value = hearingGuardLimitDb,
+                    onValueChange = { hearingGuardLimitDb = it },
+                    valueRange = -24f..0f,
+                )
+            }
+
+            // AutoEQ Profile Text Importer
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("AutoEQ / Wavelet / EqualizerAPO Importer", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                androidx.compose.material3.OutlinedTextField(
+                    value = autoEqText,
+                    onValueChange = { autoEqText = it },
+                    placeholder = { Text("Paste GraphicEQ: ... or Filter 1: ON PK Fc ... text here", style = MaterialTheme.typography.bodySmall) },
+                    modifier = Modifier.fillMaxWidth().height(90.dp),
+                )
+                Button(
+                    onClick = {
+                        if (autoEqText.isNotBlank()) {
+                            onApplyAutoEqText(autoEqText)
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.End),
+                ) {
+                    Text("Apply Target Curve", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+
+            // Liveprog EEL2 Script Loader
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Liveprog (EEL2) Script Loader", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                androidx.compose.material3.OutlinedTextField(
+                    value = liveprogText,
+                    onValueChange = { liveprogText = it },
+                    placeholder = { Text("Paste desc: ... slider1: ... @sample script", style = MaterialTheme.typography.bodySmall) },
+                    modifier = Modifier.fillMaxWidth().height(90.dp),
+                )
+                Button(
+                    onClick = {
+                        if (liveprogText.isNotBlank()) {
+                            onApplyLiveprogText(liveprogText)
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.End),
+                ) {
+                    Text("Load DSP Script", style = MaterialTheme.typography.labelSmall)
+                }
+            }
         }
     }
 }

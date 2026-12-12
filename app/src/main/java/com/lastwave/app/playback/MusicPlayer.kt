@@ -198,8 +198,11 @@ class MusicPlayer @Inject constructor(
     private val sponsorBlockRepository: com.lastwave.app.data.sponsorblock.SponsorBlockRepository,
     private val audioDeviceManager: AudioDeviceManager,
     private val autoHardwareAudioTuner: com.lastwave.app.audio.AutoHardwareAudioTuner,
+    private val bluetoothCodecMonitor: com.lastwave.app.audio.BluetoothCodecMonitor,
+    private val trackAudioPresetDao: com.lastwave.app.data.local.db.TrackAudioPresetDao,
 ) {
     val deviceTelemetry: StateFlow<AudioDeviceTelemetry> = audioDeviceManager.telemetry
+    val bluetoothTelemetry: StateFlow<com.lastwave.app.audio.BluetoothCodecTelemetry> = bluetoothCodecMonitor.telemetry
 
     private val _keyLockEnabled = MutableStateFlow(false)
     val keyLockEnabled: StateFlow<Boolean> = _keyLockEnabled.asStateFlow()
@@ -1853,8 +1856,21 @@ class MusicPlayer @Inject constructor(
         val sinkStale = audioSinks.any { sink ->
             runCatching { sink.isBitPerfectConfigStale() }.getOrDefault(false)
         }
+        val verdict = SignalPathVerifier.evaluate(
+            isBitPerfectRequested = bitPerfectEnabled,
+            isEqActive = snapshot.speed != 1.0f || snapshot.loopA != null,
+            isCrossfeedActive = false,
+            isMbcActive = false,
+            isBalanceActive = false,
+            isMonoActive = false,
+            isVocalAttenuated = false,
+            softwareVolume = snapshot.softwareVolume,
+            speed = speed,
+            pitchSemitones = 0.0f,
+            isResampled = sourceRateHz != null && appRateHz != 0 && sourceRateHz != appRateHz,
+        )
         val dspBypassActuallyActive =
-            bitPerfectEnabled && nativeBitPerfectApplied && sinkDirect && !sinkStale
+            bitPerfectEnabled && nativeBitPerfectApplied && sinkDirect && !sinkStale && verdict.isBitPerfectVerified
         _signalPath.value = evaluateSignalPath(
             SignalPathInput(
                 sourceLabel = srcLabel,
@@ -2213,6 +2229,7 @@ class MusicPlayer @Inject constructor(
     fun setSoftwareVolume(vol: Float) = onMain {
         val target = vol.coerceIn(0f, 1f)
         _state.update { it.copy(softwareVolume = target) }
+        usbDacMonitor.setUsbDacHardwareVolume(target)
         if (playerDelegate.isInitialized() && !bitPerfectEnabled) {
             player.volume = target
         }

@@ -99,6 +99,44 @@ class UsbDacMonitor @Inject constructor(
         _state.update { if (it.routeRequested == requested) it else it.copy(routeRequested = requested) }
     }
 
+    /**
+     * Sends UAC1/UAC2 FEATURE_UNIT SET_CUR volume control transfer directly to the
+     * attached USB DAC hardware, keeping digital PCM streams at 1.0f unity gain.
+     */
+    fun setUsbDacHardwareVolume(volumeFraction: Float): Boolean {
+        val manager = usbManager ?: return false
+        val device = runCatching {
+            manager.deviceList.values.firstOrNull { it.isAudioPeripheral() }
+        }.getOrNull() ?: return false
+        if (!runCatching { manager.hasPermission(device) }.getOrDefault(false)) return false
+
+        return runCatching {
+            val connection = manager.openDevice(device) ?: return false
+            try {
+                var featureUnitId = -1
+                for (i in 0 until device.interfaceCount) {
+                    val iface = device.getInterface(i)
+                    if (iface.interfaceClass == UsbConstants.USB_CLASS_AUDIO) {
+                        featureUnitId = iface.id
+                        break
+                    }
+                }
+                if (featureUnitId == -1) featureUnitId = 2
+                val vol = (volumeFraction.coerceIn(0f, 1f) * 255).toInt()
+                val requestType = 0x21
+                val setCur = 0x01
+                val value = (0x02 shl 8) or 0x01
+                val result = connection.controlTransfer(
+                    requestType, setCur, value, (featureUnitId shl 8),
+                    byteArrayOf(vol.toByte(), 0), 2, 1000
+                )
+                result >= 0
+            } finally {
+                connection.close()
+            }
+        }.getOrDefault(false)
+    }
+
     /** Re-reads mixer devices + USB bus; safe to call from anywhere. */
     fun refresh() {
         val mixer = runCatching {

@@ -44,6 +44,7 @@ fun SignalPathDialog(
     needsUsbPermission: Boolean,
     onRequestUsbAccess: () -> Unit,
     onDismiss: () -> Unit,
+    bluetoothInfo: String? = null,
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -150,6 +151,9 @@ fun SignalPathDialog(
                     },
                 )
                 HealthRow(stringResource(R.string.signal_glitches), report.glitchCount.toString())
+                if (!bluetoothInfo.isNullOrBlank()) {
+                    HealthRow("Bluetooth Codec", bluetoothInfo)
+                }
 
                 if (needsUsbPermission) {
                     Spacer(Modifier.height(12.dp))

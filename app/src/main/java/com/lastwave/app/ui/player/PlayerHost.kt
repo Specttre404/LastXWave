@@ -294,9 +294,30 @@ class PlayerViewModel @Inject constructor(
     private val ytMusicLibraryManager: com.lastwave.app.data.ytmusic.YtMusicLibraryManager,
     private val likedSongsManager: com.lastwave.app.data.playlist.LikedSongsManager,
     private val scrobbleRepository: com.lastwave.app.data.repository.ScrobbleRepository,
+    private val trackAudioPresetDao: com.lastwave.app.data.local.db.TrackAudioPresetDao,
 ) : ViewModel() {
     val navEvents = navigator.events
     val state = player.state
+
+    fun saveTrackAudioPreset(trackKey: String, speed: Float, pitchSemitones: Float, volumeTrim: Float) {
+        viewModelScope.launch(Dispatchers.IO) {
+            trackAudioPresetDao.insertOrUpdate(
+                com.lastwave.app.data.local.db.TrackAudioPresetEntity(
+                    trackKey = trackKey,
+                    speed = speed,
+                    pitchSemitones = pitchSemitones,
+                    volumeTrim = volumeTrim,
+                    updatedAtMillis = System.currentTimeMillis(),
+                )
+            )
+        }
+    }
+
+    fun resetTrackAudioPreset(trackKey: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            trackAudioPresetDao.deleteByTrackKey(trackKey)
+        }
+    }
     val chromeState = player.chromeState
     val progressState = player.progressState
     val fullPlayerState = player.state
@@ -674,6 +695,7 @@ private fun ExpandedPlayer(
     val isLiked = currentTrack != null &&
         "${currentTrack.title}|${currentTrack.artist}".lowercase() in likedTrackKeys
     FullPlayer(
+        viewModel = viewModel,
         state = state,
         progressState = viewModel.progressState,
         player = viewModel.player,
@@ -1257,6 +1279,7 @@ private enum class SeekDirection { REWIND, FORWARD }
 
 @Composable
 private fun FullPlayer(
+    viewModel: PlayerViewModel,
     state: MusicPlayerState,
     progressState: StateFlow<PlaybackProgressState>,
     player: MusicPlayer,
@@ -1609,7 +1632,12 @@ private fun FullPlayer(
                                 loopB = state.loopB,
                             )
                             MainControls(state = state, player = player, ambientPrimary = ambientColor)
-                            PlayerUtilityControls(state = state, player = player)
+                            PlayerUtilityControls(
+                                state = state,
+                                player = player,
+                                onSavePreset = viewModel::saveTrackAudioPreset,
+                                onResetPreset = viewModel::resetTrackAudioPreset,
+                            )
                         }
                         Column(
                             modifier = Modifier.weight(0.55f).fillMaxHeight(),
@@ -2112,7 +2140,13 @@ private fun FullPlayer(
 
                                     // 5. Secondary Satellite Actions Dock
                                     if (playerStyle != com.lastwave.app.data.local.PlayerStyle.MINIMALIST) {
-                                        PlayerUtilityControls(state, player, isTranslucent = false)
+                                        PlayerUtilityControls(
+                                            state = state,
+                                            player = player,
+                                            isTranslucent = false,
+                                            onSavePreset = viewModel::saveTrackAudioPreset,
+                                            onResetPreset = viewModel::resetTrackAudioPreset,
+                                        )
                                     }
                                 }
                         }
@@ -2443,6 +2477,8 @@ private fun PlayerAudioControlsSheet(
     state: MusicPlayerState,
     player: MusicPlayer,
     onDismiss: () -> Unit,
+    onSavePreset: (key: String, speed: Float, pitch: Float, vol: Float) -> Unit,
+    onResetPreset: (key: String) -> Unit,
 ) {
     var speed by remember(state.speed) { mutableFloatStateOf(state.speed) }
     var softwareVol by remember(state.softwareVolume) { mutableFloatStateOf(state.softwareVolume) }
@@ -2561,13 +2597,69 @@ private fun PlayerAudioControlsSheet(
                     FilterChip(selected = false, onClick = { speed = 0.85f; pitchSemitones = 0f; player.setSlowedReverb(true) }, label = { Text("Slowed + Reverb") })
                 }
             }
+
+            // 5. Sing / Vocal Attenuation Slider
+            var vocalStrength by remember { mutableFloatStateOf(0.85f) }
+            var vocalEnabled by remember { mutableStateOf(false) }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Sing / Vocal Attenuation", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = vocalEnabled,
+                        onCheckedChange = {
+                            vocalEnabled = it
+                            player.setVocalRemover(vocalEnabled, vocalStrength)
+                        },
+                    )
+                }
+                if (vocalEnabled) {
+                    Slider(
+                        value = vocalStrength,
+                        onValueChange = {
+                            vocalStrength = it
+                            player.setVocalRemover(true, it)
+                        },
+                        valueRange = 0f..1f,
+                    )
+                }
+            }
+
+            // 6. Track Audio Presets
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = {
+                        val track = state.current ?: return@OutlinedButton
+                        val key = track.videoId ?: "${track.artist}|${track.title}"
+                        onSavePreset(key, speed, pitchSemitones, softwareVol)
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Save Track Preset", style = MaterialTheme.typography.labelSmall)
+                }
+                Button(
+                    onClick = {
+                        val track = state.current ?: return@Button
+                        val key = track.videoId ?: "${track.artist}|${track.title}"
+                        onResetPreset(key)
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Reset Preset", style = MaterialTheme.typography.labelSmall)
+                }
+            }
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlayerUtilityControls(state: MusicPlayerState, player: MusicPlayer, isTranslucent: Boolean = false) {
+private fun PlayerUtilityControls(
+    state: MusicPlayerState,
+    player: MusicPlayer,
+    isTranslucent: Boolean = false,
+    onSavePreset: (key: String, speed: Float, pitch: Float, vol: Float) -> Unit = { _, _, _, _ -> },
+    onResetPreset: (key: String) -> Unit = {},
+) {
     var showSignalPath by remember { mutableStateOf(false) }
     var showAudioControlsSheet by remember { mutableStateOf(false) }
     val signalPath by player.signalPath.collectAsStateWithLifecycle()
@@ -2685,6 +2777,8 @@ private fun PlayerUtilityControls(state: MusicPlayerState, player: MusicPlayer, 
                 state = state,
                 player = player,
                 onDismiss = { showAudioControlsSheet = false },
+                onSavePreset = onSavePreset,
+                onResetPreset = onResetPreset,
             )
         }
 
@@ -2997,11 +3091,13 @@ private fun PlayerUtilityControls(state: MusicPlayerState, player: MusicPlayer, 
     }
     if (showSignalPath) {
         val dac = usbDac.dac
+        val btTelemetry by player.bluetoothTelemetry.collectAsStateWithLifecycle()
         SignalPathDialog(
             report = signalPath,
             needsUsbPermission = dac != null && dac.hasUsbPeripheral && !dac.usbPermissionGranted,
             onRequestUsbAccess = player::requestUsbPermission,
             onDismiss = { showSignalPath = false },
+            bluetoothInfo = btTelemetry.formattedInfo,
         )
     }
 }

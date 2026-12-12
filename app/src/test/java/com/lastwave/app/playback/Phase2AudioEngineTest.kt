@@ -1,80 +1,120 @@
 package com.lastwave.app.playback
 
 import com.google.common.truth.Truth.assertThat
+import com.lastwave.app.data.dsp.LiveprogScriptEngine
+import com.lastwave.app.data.eq.AutoEqParser
+import com.lastwave.app.data.local.db.TrackAudioPresetEntity
 import org.junit.Test
 
 class Phase2AudioEngineTest {
 
     @Test
-    fun testRepeatNDecrementLogic() {
-        var repeatNCount = 3
-        var replayedTimes = 0
+    fun testAutoEqParserWaveletFormat() {
+        val waveletInput = "GraphicEQ: 20 2.5; 100 4.0; 1000 -1.5; 10000 3.0"
+        val parsed = AutoEqParser.parse(waveletInput, "Sennheiser HD 600")
 
-        while (repeatNCount > 0) {
-            repeatNCount--
-            replayedTimes++
-        }
-
-        assertThat(replayedTimes).isEqualTo(3)
-        assertThat(repeatNCount).isEqualTo(0)
+        assertThat(parsed.targetName).isEqualTo("Sennheiser HD 600")
+        assertThat(parsed.preampDb).isEqualTo(-4.0f) // Combined headroom preamp -4dB for max boost 4dB
+        assertThat(parsed.gainsDb.size).isEqualTo(31)
     }
 
     @Test
-    fun testInsertAfterLatestOrdering() {
-        val initialQueue = listOf("Song A", "Song B", "Song C")
-        val currentIndex = 0 // Currently playing Song A
-        var lastInsertedIndex = -1
+    fun testAutoEqParserEqualizerApoFormat() {
+        val apoInput = """
+            Preamp: -3.5 dB
+            Filter 1: ON PK Fc 100 Hz Gain 3.5 dB Q 1.41
+            Filter 2: ON PK Fc 1000 Hz Gain -2.0 dB Q 1.0
+        """.trimIndent()
 
-        val newTracks = listOf("Inserted 1", "Inserted 2")
-        val insertPos = if (lastInsertedIndex in 0..initialQueue.size) {
-            (lastInsertedIndex + 1).coerceAtMost(initialQueue.size)
-        } else {
-            (currentIndex + 1).coerceIn(0, initialQueue.size)
-        }
+        val parsed = AutoEqParser.parse(apoInput, "Beyerdynamic DT 770")
 
-        val updatedQueue = initialQueue.toMutableList()
-        updatedQueue.addAll(insertPos, newTracks)
-        lastInsertedIndex = insertPos + newTracks.size - 1
-
-        assertThat(updatedQueue).containsExactly("Song A", "Inserted 1", "Inserted 2", "Song B", "Song C").inOrder()
-        assertThat(lastInsertedIndex).isEqualTo(2)
+        assertThat(parsed.targetName).isEqualTo("Beyerdynamic DT 770")
+        assertThat(parsed.preampDb).isEqualTo(-3.5f)
+        assertThat(parsed.gainsDb[7]).isEqualTo(3.5f) // 100 Hz band
     }
 
     @Test
-    fun testCombinedHeadroomPreampMath() {
-        val eqBoostsGainDb = listOf(3.5f, 6.0f, 2.0f, -1.5f, 4.2f)
-        val maxBoostDb = eqBoostsGainDb.maxOrNull()?.coerceAtLeast(0f) ?: 0f
-        val calculatedPreampDb = -maxBoostDb
+    fun testLiveprogEel2ScriptEngine() {
+        val eelScript = """
+            desc: Vinyl Saturation & Warmth
+            slider1:0<-12,12,0.1>Preamp Gain (dB)
+            slider2:50<0,100,1>Warmth Drive (%)
+            @init
+            @sample
+            spl0 = spl0 * 1.0;
+        """.trimIndent()
 
-        assertThat(maxBoostDb).isEqualTo(6.0f)
-        assertThat(calculatedPreampDb).isEqualTo(-6.0f)
+        val parsed = LiveprogScriptEngine.parse(eelScript)
+
+        assertThat(parsed.title).isEqualTo("Vinyl Saturation & Warmth")
+        assertThat(parsed.sliders.size).isEqualTo(2)
+        assertThat(parsed.sliders[0].name).isEqualTo("Preamp Gain (dB)")
+        assertThat(parsed.sliders[1].name).isEqualTo("Warmth Drive (%)")
     }
 
     @Test
-    fun testBitPerfectRevocationRules() {
-        fun isBitPerfectVerified(
-            isEqActive: Boolean,
-            isCrossfeedActive: Boolean,
-            softwareVolume: Float,
-            speed: Float,
-        ): Pair<Boolean, String?> {
-            if (isEqActive) return false to "Bypassed: 2-Layer EQ active"
-            if (isCrossfeedActive) return false to "Bypassed: Crossfeed active"
-            if (softwareVolume < 1.0f) return false to "Bypassed: Software volume ${(softwareVolume * 100).toInt()}%"
-            if (speed != 1.0f) return false to "Bypassed: Playback speed ${speed}x"
-            return true to null
-        }
+    fun testSignalPathVerifierRules() {
+        val verdict1 = SignalPathVerifier.evaluate(
+            isBitPerfectRequested = true,
+            isEqActive = true,
+            isCrossfeedActive = false,
+            isMbcActive = false,
+            isBalanceActive = false,
+            isMonoActive = false,
+            isVocalAttenuated = false,
+            softwareVolume = 1.0f,
+            speed = 1.0f,
+            pitchSemitones = 0.0f,
+            isResampled = false,
+        )
+        assertThat(verdict1.isBitPerfectVerified).isFalse()
+        assertThat(verdict1.revocationReason).contains("Equalizer")
 
-        val (verified1, reason1) = isBitPerfectVerified(isEqActive = true, isCrossfeedActive = false, softwareVolume = 1.0f, speed = 1.0f)
-        assertThat(verified1).isFalse()
-        assertThat(reason1).isEqualTo("Bypassed: 2-Layer EQ active")
+        val verdict2 = SignalPathVerifier.evaluate(
+            isBitPerfectRequested = true,
+            isEqActive = false,
+            isCrossfeedActive = false,
+            isMbcActive = false,
+            isBalanceActive = false,
+            isMonoActive = false,
+            isVocalAttenuated = false,
+            softwareVolume = 0.85f,
+            speed = 1.0f,
+            pitchSemitones = 0.0f,
+            isResampled = false,
+        )
+        assertThat(verdict2.isBitPerfectVerified).isFalse()
+        assertThat(verdict2.revocationReason).contains("Software volume at 85%")
 
-        val (verified2, reason2) = isBitPerfectVerified(isEqActive = false, isCrossfeedActive = false, softwareVolume = 0.8f, speed = 1.0f)
-        assertThat(verified2).isFalse()
-        assertThat(reason2).isEqualTo("Bypassed: Software volume 80%")
+        val verdict3 = SignalPathVerifier.evaluate(
+            isBitPerfectRequested = true,
+            isEqActive = false,
+            isCrossfeedActive = false,
+            isMbcActive = false,
+            isBalanceActive = false,
+            isMonoActive = false,
+            isVocalAttenuated = false,
+            softwareVolume = 1.0f,
+            speed = 1.0f,
+            pitchSemitones = 0.0f,
+            isResampled = false,
+        )
+        assertThat(verdict3.isBitPerfectVerified).isTrue()
+        assertThat(verdict3.revocationReason).isNull()
+    }
 
-        val (verified3, reason3) = isBitPerfectVerified(isEqActive = false, isCrossfeedActive = false, softwareVolume = 1.0f, speed = 1.0f)
-        assertThat(verified3).isTrue()
-        assertThat(reason3).isNull()
+    @Test
+    fun testTrackAudioPresetEntity() {
+        val preset = TrackAudioPresetEntity(
+            trackKey = "artist_song",
+            speed = 1.15f,
+            pitchSemitones = -1.5f,
+            volumeTrim = 0.9f,
+        )
+
+        assertThat(preset.trackKey).isEqualTo("artist_song")
+        assertThat(preset.speed).isEqualTo(1.15f)
+        assertThat(preset.pitchSemitones).isEqualTo(-1.5f)
+        assertThat(preset.volumeTrim).isEqualTo(0.9f)
     }
 }

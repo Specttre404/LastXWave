@@ -541,6 +541,20 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setCacheQuotaMb(quotaMb)
     }
 
+    fun setBitPerfectRoutingMode(mode: com.lastwave.app.data.local.BitPerfectRoutingMode) = launchSettingsAction("update bit-perfect routing mode") {
+        settingsPreferences.setBitPerfectRoutingMode(mode)
+    }
+
+    fun setEqualizer(enabled: Boolean, preampDb: Float, gainsDb: FloatArray) = launchSettingsAction("update equalizer") {
+        equalizerPreferences.applyCustomSettings(
+            com.lastwave.app.data.local.EqualizerSettings(
+                enabled = enabled,
+                preampDb = preampDb,
+                gainsDb = gainsDb.toList(),
+            )
+        )
+    }
+
     fun setAudioOffloadEnabled(enabled: Boolean) = launchSettingsAction("update audio offload") {
         settingsPreferences.setAudioOffloadEnabled(enabled)
     }

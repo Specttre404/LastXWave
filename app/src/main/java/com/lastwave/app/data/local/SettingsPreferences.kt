@@ -396,6 +396,8 @@ class SettingsPreferences @Inject constructor(
         val DOWNLOAD_QUALITY = intPreferencesKey("lw_download_quality")
         val MUSIC_ENHANCER = booleanPreferencesKey("lw_music_enhancer")
         val BIT_PERFECT_ENABLED = booleanPreferencesKey("lw_bit_perfect_enabled")
+        val BIT_PERFECT_ROUTING_MODE = stringPreferencesKey("lw_bit_perfect_routing_mode")
+        val OFFLOAD_FAILED_FINGERPRINTS = stringSetPreferencesKey("lw_offload_failed_fingerprints")
         val LYRICS_UI_VERSION = stringPreferencesKey("lw_lyrics_ui_version")
         val WORD_BY_WORD_LYRICS = booleanPreferencesKey("lw_word_by_word_lyrics")
         val SHOW_LYRICS_TRANSLATION = booleanPreferencesKey("lw_show_lyrics_translation")
@@ -484,6 +486,8 @@ class SettingsPreferences @Inject constructor(
                 downloadQuality = p.readSafely(Keys.DOWNLOAD_QUALITY)?.takeIf { it in DOWNLOAD_QUALITIES } ?: 27,
                 isStudioMasterClarityEnabled = p.readSafely(Keys.MUSIC_ENHANCER) ?: true,
                 isBitPerfectEnabled = p.readSafely(Keys.BIT_PERFECT_ENABLED) ?: false,
+                bitPerfectRoutingMode = BitPerfectRoutingMode.fromId(p.readSafely(Keys.BIT_PERFECT_ROUTING_MODE)),
+                offloadFailedFingerprints = p.readSafely(Keys.OFFLOAD_FAILED_FINGERPRINTS) ?: emptySet(),
                 lyricsUiVersion = LyricsUiVersion.fromId(p.readSafely(Keys.LYRICS_UI_VERSION)),
                 wordByWordLyrics = p.readSafely(Keys.WORD_BY_WORD_LYRICS) ?: true,
                 showLyricsTranslation = p.readSafely(Keys.SHOW_LYRICS_TRANSLATION) ?: true,
@@ -862,6 +866,17 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun showAllHomeSections() {
         dataStore.edit { it.remove(Keys.HIDDEN_HOME_SECTIONS) }
+    }
+
+    suspend fun setBitPerfectRoutingMode(mode: BitPerfectRoutingMode) {
+        dataStore.edit { it[Keys.BIT_PERFECT_ROUTING_MODE] = mode.id }
+    }
+
+    suspend fun recordOffloadFailure(fingerprint: String) {
+        dataStore.edit { prefs ->
+            val current = prefs.readSafely(Keys.OFFLOAD_FAILED_FINGERPRINTS) ?: emptySet()
+            prefs[Keys.OFFLOAD_FAILED_FINGERPRINTS] = current + fingerprint
+        }
     }
 
     /**

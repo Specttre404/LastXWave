@@ -201,10 +201,16 @@ class MusicPlayer @Inject constructor(
     private val bluetoothCodecMonitor: com.lastwave.app.audio.BluetoothCodecMonitor,
     private val trackAudioPresetDao: com.lastwave.app.data.local.db.TrackAudioPresetDao,
     private val smartAutomixEngine: com.lastwave.app.playback.automix.SmartAutomixEngine,
+    private val statusBarLyricsBridge: com.lastwave.app.playback.lyrics.StatusBarLyricsBridge,
 ) {
     val deviceTelemetry: StateFlow<AudioDeviceTelemetry> = audioDeviceManager.telemetry
     val bluetoothTelemetry: StateFlow<com.lastwave.app.audio.BluetoothCodecTelemetry> = bluetoothCodecMonitor.telemetry
     val automixProgress: StateFlow<Float?> = smartAutomixEngine.automixProgress
+
+    fun broadcastLyricLine(lineText: String) {
+        val track = _state.value.current
+        statusBarLyricsBridge.broadcastLyricLine(track, lineText, enabled = true)
+    }
 
     private val _keyLockEnabled = MutableStateFlow(false)
     val keyLockEnabled: StateFlow<Boolean> = _keyLockEnabled.asStateFlow()

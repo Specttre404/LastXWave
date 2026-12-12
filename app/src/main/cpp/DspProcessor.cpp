@@ -206,6 +206,28 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
     const bool protectionRequired = peakProtectionEnabled_.load(std::memory_order_acquire);
     const int mbcPreset = mbcPreset_.load(std::memory_order_acquire);
 
+    const std::uint32_t targetRevision = targetEqualizerRevision_.load(std::memory_order_acquire);
+    if (targetRevision != appliedEqualizerRevision_) {
+        appliedEqualizerRevision_ = targetRevision;
+        const bool equalizerEnabled = targetEqualizerEnabled_.load(std::memory_order_acquire);
+        activeEqualizerBands_ = 0;
+        for (std::size_t band = 0; band < kEqualizerBandCount; ++band) {
+            const bool bandFitsOutputRate = kEqFrequenciesHz[band] < sampleRate_ * 0.45;
+            currentEqGainsDb_[band] = equalizerEnabled && bandFitsOutputRate
+                ? targetEqGainsDb_[band].load(std::memory_order_acquire)
+                : 0.0F;
+            if (std::abs(currentEqGainsDb_[band]) >= 0.0005F) {
+                equalizerBands_[band] = Biquad::peaking(
+                    sampleRate_, kEqFrequenciesHz[band], kEqQ, currentEqGainsDb_[band]);
+                activeEqualizerBands_ |= static_cast<std::uint32_t>(1U << band);
+            } else {
+                equalizerBands_[band] = Biquad{};
+            }
+        }
+        float preampDb = targetPreampDb_.load(std::memory_order_acquire);
+        currentPreampGain_ = std::pow(10.0f, preampDb / 20.0f);
+    }
+
     for (std::int32_t frame = 0; frame < frameCount; ++frame) {
         if (currentWet_ != target) {
             currentWet_ += currentWet_ < target ? rampPerFrame_ : -rampPerFrame_;

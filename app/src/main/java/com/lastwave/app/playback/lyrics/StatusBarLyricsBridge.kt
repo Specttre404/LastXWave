@@ -3,12 +3,13 @@ package com.lastwave.app.playback.lyrics
 import android.content.Context
 import android.content.Intent
 import com.lastwave.app.playback.PlayableTrack
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
 class StatusBarLyricsBridge @Inject constructor(
-    private val context: Context,
+    @ApplicationContext private val context: Context,
 ) {
     fun broadcastLyricLine(track: PlayableTrack?, lineText: String, enabled: Boolean) {
         if (!enabled || track == null || lineText.isBlank()) return

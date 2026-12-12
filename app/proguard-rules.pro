@@ -69,3 +69,8 @@
     public static int d(...);
     public static int i(...);
 }
+
+# 6. Glance AppWidgets & Quick Settings TileService
+-keep class com.lastwave.app.ui.widget.** { *; }
+-keep class com.lastwave.app.service.SongRecognitionTileService { *; }
+-keep class androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }

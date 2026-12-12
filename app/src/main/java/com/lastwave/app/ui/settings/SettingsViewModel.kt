@@ -545,6 +545,10 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setBitPerfectRoutingMode(mode)
     }
 
+    fun setStatusBarLyricsEnabled(enabled: Boolean) = launchSettingsAction("update status bar lyrics") {
+        settingsPreferences.setStatusBarLyricsEnabled(enabled)
+    }
+
     fun setEqualizer(enabled: Boolean, preampDb: Float, gainsDb: FloatArray) = launchSettingsAction("update equalizer") {
         equalizerPreferences.applyCustomSettings(
             com.lastwave.app.data.local.EqualizerSettings(

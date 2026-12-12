@@ -196,6 +196,7 @@ data class MiscSettings(
     val wordByWordLyrics: Boolean = true,
     val showLyricsTranslation: Boolean = true,
     val showLyricsPhonetic: Boolean = true,
+    val statusBarLyricsEnabled: Boolean = false,
     /** Experimental lyrics animation style (Settings -> Experimental -> Lyrics Animation). */
     val lyricsAnimation: LyricsAnimation = LyricsAnimation.APPLE_FLUID,
     /** Blend the end of one queued track into the beginning of the next. */
@@ -426,6 +427,7 @@ class SettingsPreferences @Inject constructor(
         val WAVY_SEEKBAR_ENABLED = booleanPreferencesKey("lw_wavy_seekbar_enabled")
         val SEEKBAR_STYLE = stringPreferencesKey("lw_seekbar_style")
         val DOWNLOAD_LYRICS = booleanPreferencesKey("lw_download_lyrics")
+        val STATUS_BAR_LYRICS_ENABLED = booleanPreferencesKey("lw_status_bar_lyrics_enabled")
         val APP_LANGUAGE = stringPreferencesKey("lw_app_language")
         val DOWNLOAD_FOLDER = stringPreferencesKey("lw_download_folder")
         val DOWNLOAD_STRUCTURE = stringPreferencesKey("lw_download_structure")
@@ -492,6 +494,7 @@ class SettingsPreferences @Inject constructor(
                 wordByWordLyrics = p.readSafely(Keys.WORD_BY_WORD_LYRICS) ?: true,
                 showLyricsTranslation = p.readSafely(Keys.SHOW_LYRICS_TRANSLATION) ?: true,
                 showLyricsPhonetic = p.readSafely(Keys.SHOW_LYRICS_PHONETIC) ?: true,
+                statusBarLyricsEnabled = p.readSafely(Keys.STATUS_BAR_LYRICS_ENABLED) ?: false,
                 lyricsAnimation = LyricsAnimation.fromId(p.readSafely(Keys.LYRICS_ANIMATION)),
                 crossfadeEnabled = p.readSafely(Keys.CROSSFADE_ENABLED) ?: false,
                 crossfadeSeconds = (p.readSafely(Keys.CROSSFADE_SECONDS) ?: 4).coerceIn(1, 12),
@@ -870,6 +873,10 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setBitPerfectRoutingMode(mode: BitPerfectRoutingMode) {
         dataStore.edit { it[Keys.BIT_PERFECT_ROUTING_MODE] = mode.id }
+    }
+
+    suspend fun setStatusBarLyricsEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.STATUS_BAR_LYRICS_ENABLED] = enabled }
     }
 
     suspend fun recordOffloadFailure(fingerprint: String) {

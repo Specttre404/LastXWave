@@ -281,6 +281,18 @@ class LyricsRepository @Inject constructor(
                                     )
                                     return@coroutineScope mxResult
                                 }
+                                if (mxText.contains("<tt")) {
+                                    val ttmlParsed = TtmlLyricsParser.parse(mxText)
+                                    if (ttmlParsed.lines.isNotEmpty()) {
+                                        return@coroutineScope LyricsResult.Success(
+                                            lines = ttmlParsed.lines,
+                                            isSynced = true,
+                                            isWordSynced = false,
+                                            plainLyrics = ttmlParsed.lines.joinToString("\n") { it.text },
+                                            source = "TTML Duet Lyrics",
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

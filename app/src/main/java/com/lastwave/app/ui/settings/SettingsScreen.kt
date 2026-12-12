@@ -1206,6 +1206,28 @@ fun SettingsScreen(
                 )
             }
 
+            item {
+                Card(
+                    shape = CardOuterShape,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(20.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Status Bar Synced Lyrics", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text("Broadcast active lyric line to Lyric Getter & Super Lyric APIs", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(
+                            checked = misc.statusBarLyricsEnabled,
+                            onCheckedChange = viewModel::setStatusBarLyricsEnabled,
+                        )
+                    }
+                }
+            }
+
             }
 
             if (page == 3) {

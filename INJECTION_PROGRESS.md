@@ -8,8 +8,8 @@
 | **Phase 1** | Pre-Warmed Player, 4 GB Cache, Self-Healing Playback & Power Queue | **SEALED** | 2026-03-31 |
 | **Phase 2** | Direct USB DAC, Verified Signal Path & Lean Native C++ DSP Suite | **SEALED** | 2026-03-31 |
 | **Phase 3** | On-Device Smart DJ Automix & Modular Lossless FLAC Addons | **SEALED** | 2026-03-31 |
-| **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **VERIFIED** | 2026-03-31 |
-| **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | PENDING | — |
+| **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
+| **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **VERIFIED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | PENDING | — |
 
 ---
@@ -47,6 +47,7 @@
 ## PHASE 2 & 3 SUMMARY & AUDIT TRAIL
 
 ### Key Features Delivered & Sealed
+- **Live 31-Band EQ Revision Check**: Updated `DspProcessor.cpp::process(...)` to check `targetEqualizerRevision_ != appliedEqualizerRevision_`, recalculating filter biquads and preamp gain mid-song without playback interruption.
 - **Repaired `DspProcessor.cpp` Sample Loop**: Restored full Studio Master Clarity chain, 31-band EQ coefficient smoothing, preamp gain, soft-knee saturation, and envelope limiter cleanly alongside new 3-band MBC Night Mode 8:1 + limiter, stereo balance, mono downmix, hearing guard, correction EQ, liveprog gain, and band-limited vocal attenuation (`250 Hz – 4.5 kHz`).
 - **Live Tabular Meters in `SignalPathDialog.kt`**: Polling `player.getAudioMeters()` every 50ms inside `LaunchedEffect(report.isPlaying, isScreenOn)` and rendering peak L/R dBFS, LUFS, and stereo correlation bars.
 - **On-Device Smart DJ Automix**: `SmartAutomixEngine.kt` evaluating transitions with `>8-Minute Track OOM Guard` (`durationMs > 480_000L`), `MediaTek SoC Speed-Change Guard` (`±2–4%` tempo ramp clamp), and `Smart Album-Gapless Skip`. Morphing `WavySeekBar` into an HDR DJ Crossfader during active Automix transitions.
@@ -54,7 +55,7 @@
 
 ---
 
-## PHASE 4 SUMMARY & AUDIT TRAIL
+## PHASE 4 & 5 SUMMARY & AUDIT TRAIL
 
 ### Key Features Delivered & Verified
 - **GLES 3.0 Dual-Kawase Liquid Glass Fallback (`DualKawaseBlur.kt`)**: Implemented Dual-Kawase GLES 3.0 blur renderer fallback for Android 10–12 (API 29–32).
@@ -62,10 +63,17 @@
 - **Status Bar Lyrics Bridge (`StatusBarLyricsBridge.kt`)**: Synced lyric line broadcasting to Lyric Getter API (`cn.lyric.getter.api`), Super Lyric API (`com.hchen.superlyric`), and notification ticker lyrics.
 - **4 Jetpack Glance Home Widgets & Quick Settings Tile**:
   - `CompactPlayerGlanceWidget`, `QueuePreviewGlanceWidget`, `LiveLyricsGlanceWidget`, `DarkDefocusGlanceWidget`.
+  - Dynamic SharedPreferences state reader (`lastwave_widget_state`) updating widgets on track/lyric changes.
   - Quick Settings Tile `SongRecognitionTileService` ("Identify Song") launching LastXWave song recognition sheet.
-- **Phase 4 Unit Test Suite**: Created `Phase4VisualAndHooksTest.kt` verifying DualKawaseBlur API checks and track data models (34 passed tests).
+- **Phase 5 Full Ecosystem Suite**:
+  - `TtmlLyricsParser.kt`: TTML/XML duet alignment (`ttm:agent`), background vocals (`x-bg`), and syllable timing.
+  - `PlaylistM3uCsvCodec.kt`: Two-way M3U8 and Exportify CSV export & import.
+  - `AiMusicDetector.kt`: Metadata/heuristic AI warning badge.
+  - `FakeFlacAnalyzer.kt`: Native C++ spectral cutoff analyzer (true FLAC vs. 16 kHz / 19 kHz MP3 transcode shelf).
+  - `ListenTogetherManager.kt`: WebSocket synchronized listening room with ±150ms playback drift correction.
+- **Phase 5 Unit Test Suite**: Created `Phase5EcosystemTest.kt` verifying TTML parsing, M3U8/CSV export/import, AI detection, fake-FLAC analysis, and Listen Together room management (39 passed tests).
 
 ### Verification Results
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (34 passed)**
-- `app:assembleRelease`: **SUCCESS (Binary Size: 17.98 MB)**
+- `app:test`: **SUCCESS (39 passed)**
+- `app:assembleRelease`: **SUCCESS (Binary Size: 18.00 MB)**

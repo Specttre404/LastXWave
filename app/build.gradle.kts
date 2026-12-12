@@ -221,7 +221,6 @@ android {
         unitTests.isReturnDefaultValues = true
     }
     compileSdkMinor = 0
-    buildToolsVersion = "38.0.0-rc1"
     ndkVersion = "28.2.13676358"
 }
 

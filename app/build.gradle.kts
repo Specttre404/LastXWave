@@ -221,7 +221,7 @@ android {
         unitTests.isReturnDefaultValues = true
     }
     compileSdkMinor = 0
-    buildToolsVersion = "36.0.0"
+    buildToolsVersion = "38.0.0-rc1"
     ndkVersion = "28.2.13676358"
 }
 
@@ -243,6 +243,8 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.browser)
+    implementation("androidx.glance:glance-appwidget:1.1.0")
+    implementation("androidx.glance:glance-material3:1.1.0")
     implementation(libs.androidx.palette)
 
     // Required even in a Compose-only app: Theme.Material3.DayNight.NoActionBar
@@ -297,6 +299,7 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
     // Segmented provider-module path: DASH chunk source + CDM decryption.
     implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
+    implementation("androidx.media3:media3-ui:$media3Version")
     // MediaBrowserServiceCompat/MediaSessionCompat bridge used by Android
     // Auto to browse the LastWave library and control the same player.
     implementation("androidx.media:media:1.8.0")

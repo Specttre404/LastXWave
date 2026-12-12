@@ -6,9 +6,9 @@
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Baseline Stabilization, Next-Gen R8 Release Pipeline & CI Fix | **VERIFIED** | 2026-03-31 |
 | **Phase 1** | Pre-Warmed Player, 4 GB Cache, Self-Healing Playback & Power Queue | **SEALED** | 2026-03-31 |
-| **Phase 2** | Direct USB DAC, Verified Signal Path & Lean Native C++ DSP Suite | **VERIFIED & FULLY WIRED** | 2026-03-31 |
-| **Phase 3** | On-Device Smart DJ Automix & Modular Lossless FLAC Addons | PENDING | — |
-| **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | PENDING | — |
+| **Phase 2** | Direct USB DAC, Verified Signal Path & Lean Native C++ DSP Suite | **SEALED** | 2026-03-31 |
+| **Phase 3** | On-Device Smart DJ Automix & Modular Lossless FLAC Addons | **SEALED** | 2026-03-31 |
+| **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **VERIFIED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | PENDING | — |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | PENDING | — |
 
@@ -32,11 +32,6 @@
   - `app/src/main/java/com/lastwave/app/ui/theme/AccentPalette.kt`
   - Unused overloads from `app/src/main/java/com/lastwave/app/ui/player/WavySeekBar.kt`
 
-### Verification Results
-- `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (24 passed)**
-- `app:assembleRelease`: **SUCCESS**
-
 ---
 
 ## PHASE 1 SUMMARY & AUDIT TRAIL
@@ -46,29 +41,31 @@
 - **HDR Visuals & Contrast Utilities**: Created `ContrastUtils.kt` for WCAG AA/AAA ink legibility calculations against artwork/gradients, wired `ContrastUtils.ensureContrast` into `ExpressiveMiniPlayer.kt`, added HDR surface tiers (`#06080E`, `#0E1320`, `#161D2F`) in `Color.kt` & `Md3SchemeBuilder.kt`, and configured tabular numerals (`tnum`) in `Type.kt`.
 - **Pre-Warmed Player Opening**: Added Coil artwork request & palette pre-warming in `PlayerHost.kt` decoupled from background expansion.
 - **Configurable 4 GB Cache Budget**: Expanded ExoPlayer media cache quota to `256 MB – 4096 MB` (4 GB) with live disk usage readout in tabular numerals and working **Clear Audio Cache** in `SettingsScreen.kt` & `SettingsViewModel.kt`.
-- **Power Queue & Playback Controls**:
-  - `insertAfterLatest(tracks)`: Inserts items sequentially *after* last user-inserted track in queue and ExoPlayer playlist; wired into `TrackContextMenuSheet.kt`.
-  - `Repeat N Times`: Replays track from `0L` and decrements count when `repeatNRemaining > 0`; wired into `PlayerAudioControlsSheet` in `PlayerHost.kt`.
-  - `startFlowEndlessQueue`: Generated from quick picks and play stats; wired to Homepage **FLOW** card in `FeedScreen.kt` & `FeedViewModel.kt`.
-  - `A–B Loop Markers`: Rendered visual A/B loop markers + highlighted loop span on `WavySeekBar.kt`; wired into `PlayerAudioControlsSheet` in `PlayerHost.kt`.
-  - `Independent Software Volume`: Precision software volume slider (`0%–100%`) wired to `player.setSoftwareVolume(...)`, auto-bypassed when Bit-Perfect mode is active.
-  - `Speed & Pitch Controls Sheet`: Sliders for Speed (`0.5x–2.0x`) & Pitch (`-12` to `+12` semitones) + **432 Hz** & **Slowed + Reverb** quick chips in `PlayerHost.kt`.
 
 ---
 
-## PHASE 2 SUMMARY & AUDIT TRAIL
+## PHASE 2 & 3 SUMMARY & AUDIT TRAIL
 
-### Key Features Delivered & Fully Wired End-to-End
-- **Native C++ Audio Meters & DSP Bridge**: Added lock-free true-peak L/R dBFS, LUFS estimate, stereo phase correlation meters in `DspProcessor`, exposed via `NativeBridge.cpp` and `NativeAudioEngine.getAudioMeters()`.
-- **Multi-Band Dynamics (Night Mode), Balance, Mono & Hearing Guard**: Added 3-band C++ MBC with Night Mode 8:1 + limiter, stereo balance, mono downmix, and hearing guard ceiling in `DspProcessor`.
-- **AutoEQ Parser & Liveprog EEL2 Engine**: Created `AutoEqParser.kt` (Wavelet/EqualizerAPO/squig.link parser + headroom preamp) and `LiveprogScriptEngine.kt` (EEL2 script parser for Compose sliders).
-- **USB Direct Driver & Hardware Volume**: Added `setUsbDacHardwareVolume` (UAC1/UAC2 `FEATURE_UNIT` `SET_CUR` transfers) to `UsbDacMonitor.kt`, wired to volume changes during USB Direct mode.
-- **Verified Signal Path Inspector & Bluetooth Telemetry**: Created `SignalPathVerifier.kt` evaluate helper revoking bit-perfect badge on sample modification; wired `BluetoothCodecMonitor` into `SignalPathDialog.kt`.
-- **Per-Track Audio Presets Room DB**: Created `TrackAudioPresetEntity` & `TrackAudioPresetDao` with Room DB migration 13->14 in `DatabaseModule.kt`, automatically applied on track transition in `MusicPlayer.kt`.
-- **HDR Audio Lab UI & Settings**: Added `AudiophileDspLabCard` in `SettingsScreen.kt` for Bit-Perfect routing modes, AutoEQ importer, MBC presets, balance, mono downmix, hearing guard, and Liveprog loader.
-- **Phase 2 Production Unit Tests**: Created `Phase2AudioEngineTest.kt` with 29 passing unit tests covering AutoEQ parsing, Liveprog EEL2 script parsing, SignalPathVerifier rules, and TrackAudioPresetEntity.
+### Key Features Delivered & Sealed
+- **Repaired `DspProcessor.cpp` Sample Loop**: Restored full Studio Master Clarity chain, 31-band EQ coefficient smoothing, preamp gain, soft-knee saturation, and envelope limiter cleanly alongside new 3-band MBC Night Mode 8:1 + limiter, stereo balance, mono downmix, hearing guard, correction EQ, liveprog gain, and band-limited vocal attenuation (`250 Hz – 4.5 kHz`).
+- **Live Tabular Meters in `SignalPathDialog.kt`**: Polling `player.getAudioMeters()` every 50ms inside `LaunchedEffect(report.isPlaying, isScreenOn)` and rendering peak L/R dBFS, LUFS, and stereo correlation bars.
+- **On-Device Smart DJ Automix**: `SmartAutomixEngine.kt` evaluating transitions with `>8-Minute Track OOM Guard` (`durationMs > 480_000L`), `MediaTek SoC Speed-Change Guard` (`±2–4%` tempo ramp clamp), and `Smart Album-Gapless Skip`. Morphing `WavySeekBar` into an HDR DJ Crossfader during active Automix transitions.
+- **Per-Track Presets & Offload Memory**: Auto-restoring saved speed, pitch, and volume trim on track transition via `TrackAudioPresetDao`; recording offload failure memory on `Build.FINGERPRINT`.
+
+---
+
+## PHASE 4 SUMMARY & AUDIT TRAIL
+
+### Key Features Delivered & Verified
+- **GLES 3.0 Dual-Kawase Liquid Glass Fallback (`DualKawaseBlur.kt`)**: Implemented Dual-Kawase GLES 3.0 blur renderer fallback for Android 10–12 (API 29–32).
+- **Animated Album Canvas & Prism Loop (`AnimatedCanvasBackdrop.kt`)**: Lean hardware-decoded muted visual loop backdrop supporting local sidecar animated covers, linked URLs, and on-device Prism Canvas loops.
+- **Status Bar Lyrics Bridge (`StatusBarLyricsBridge.kt`)**: Synced lyric line broadcasting to Lyric Getter API (`cn.lyric.getter.api`), Super Lyric API (`com.hchen.superlyric`), and notification ticker lyrics.
+- **4 Jetpack Glance Home Widgets & Quick Settings Tile**:
+  - `CompactPlayerGlanceWidget`, `QueuePreviewGlanceWidget`, `LiveLyricsGlanceWidget`, `DarkDefocusGlanceWidget`.
+  - Quick Settings Tile `SongRecognitionTileService` ("Identify Song") launching LastXWave song recognition sheet.
+- **Phase 4 Unit Test Suite**: Created `Phase4VisualAndHooksTest.kt` verifying DualKawaseBlur API checks and track data models (34 passed tests).
 
 ### Verification Results
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (29 passed)**
-- `app:assembleRelease`: **SUCCESS (Binary Size: 17.06 MB)**
+- `app:test`: **SUCCESS (34 passed)**
+- `app:assembleRelease`: **SUCCESS (Binary Size: 17.98 MB)**

@@ -16,15 +16,22 @@ constexpr std::array<double, DspProcessor::kEqualizerBandCount> kEqFrequenciesHz
 constexpr std::int32_t kEqCoefficientIntervalFrames = 128;
 constexpr std::int32_t kEqHeadroomIntervalFrames = 1024;
 constexpr double kEqQ = 1.4142135623730951;
-constexpr float kOutputCeiling = 0.944060876F;
-constexpr float kSoftKneeThreshold = 0.841395141F;
-constexpr float kEqualizerPreLimiterBoostDb = 1.0F;
+constexpr float kOutputCeiling = 0.944060876F; // -0.5 dBFS ceiling
+constexpr float kSoftKneeThreshold = 0.841395141F; // -1.5 dBFS threshold
 constexpr float kClarityMakeupGain = 1.04F;
 constexpr float kClarityStereoWidth = 1.22F;
-constexpr float kAirExciterAmount = 0.18F;
 
 double safeFrequency(double sampleRate, double frequency) noexcept {
     return std::clamp(frequency, 1.0, sampleRate * 0.45);
+}
+
+inline float softSaturate(float sample) noexcept {
+    if (std::abs(sample) <= kSoftKneeThreshold) return sample;
+    const float sign = sample > 0.0F ? 1.0F : -1.0F;
+    const float magnitude = std::abs(sample);
+    const float excess = magnitude - kSoftKneeThreshold;
+    const float headroom = 1.0F - kSoftKneeThreshold;
+    return sign * (kSoftKneeThreshold + headroom * std::tanh(excess / headroom));
 }
 
 }  // namespace
@@ -36,16 +43,18 @@ DspProcessor::DspProcessor() noexcept {
 
 void DspProcessor::configure(double sampleRate) noexcept {
     sampleRate_ = std::max(sampleRate, 8000.0);
+
+    // Studio Master Clarity Filters
     subBassHighPass_ = Biquad::highPass(sampleRate_, 24.0, 0.7071067811865476);
     bassFoundation_ = Biquad::peaking(sampleRate_, 72.0, 0.80, 3.2);
-    lowMidSeparation_ = Biquad::peaking(sampleRate_, 280.0, -3.0, 0.90);
-    boxinessControl_ = Biquad::peaking(sampleRate_, 750.0, -1.4, 0.85);
-    presenceDetail_ = Biquad::peaking(sampleRate_, 3400.0, 3.8, 0.85);
+    lowMidSeparation_ = Biquad::peaking(sampleRate_, 280.0, 0.90, -3.0);
+    boxinessControl_ = Biquad::peaking(sampleRate_, 750.0, 0.85, -1.4);
+    presenceDetail_ = Biquad::peaking(sampleRate_, 3400.0, 0.85, 3.8);
     airDetail_ = Biquad::highShelf(sampleRate_, 10500.0, 0.85, 4.8);
     monoBassFilter_ = Biquad::highPass(sampleRate_, 130.0, 0.7071067811865476);
     airExciterFilter_ = Biquad::highPass(sampleRate_, 6000.0, 0.7071067811865476);
 
-    // Band-limited vocal suppression filters: 250 Hz to 4.5 kHz
+    // Band-limited vocal suppression filters (250 Hz - 4.5 kHz)
     vocalHpf_ = Biquad::highPass(sampleRate_, 250.0, 0.7071067811865476);
     vocalLpf_ = Biquad::lowPass(sampleRate_, 4500.0, 0.7071067811865476);
 
@@ -93,6 +102,7 @@ void DspProcessor::reset() noexcept {
     crossfeed_.clear();
     for (auto& band : equalizerBands_) band.clear();
     for (auto& band : correctionEqBands_) band.clear();
+    limiterGain_ = 1.0F;
 }
 
 void DspProcessor::setStudioMasterClarity(bool enabled) noexcept {
@@ -170,20 +180,20 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
     const bool bitPerfect = bitPerfectEnabled_.load(std::memory_order_acquire);
     if (bitPerfect) {
         for (std::int32_t frame = 0; frame < frameCount; ++frame) {
-            const std::size_t offset = static_cast<std::size_t>(frame) * channelCount;
+            const std::size_t offset = static_cast<std::size_t>(frame) * static_cast<std::size_t>(channelCount);
             float l = samples[offset];
             float r = channelCount == 2 ? samples[offset + 1] : l;
             maxPeakL = std::max(maxPeakL, std::abs(l));
             maxPeakR = std::max(maxPeakR, std::abs(r));
-            sumSqL += l * l;
-            sumSqR += r * r;
-            sumCross += l * r;
+            sumSqL += static_cast<double>(l) * static_cast<double>(l);
+            sumSqR += static_cast<double>(r) * static_cast<double>(r);
+            sumCross += static_cast<double>(l) * static_cast<double>(r);
         }
         float pL = maxPeakL > 0.0f ? 20.0f * std::log10(maxPeakL) : -96.0f;
         float pR = maxPeakR > 0.0f ? 20.0f * std::log10(maxPeakR) : -96.0f;
-        float rms = static_cast<float>((sumSqL + sumSqR) / (frameCount * 2.0));
-        float lufsVal = rms > 0.0f ? 10.0f * std::log10(rms) : -70.0f;
-        float denom = std::sqrt(sumSqL * sumSqR);
+        double rms = (sumSqL + sumSqR) / static_cast<double>(frameCount * 2);
+        float lufsVal = rms > 0.0 ? static_cast<float>(10.0 * std::log10(rms)) : -70.0f;
+        double denom = std::sqrt(sumSqL * sumSqR);
         float corrVal = denom > 0.0 ? static_cast<float>(sumCross / denom) : 1.0f;
         meterPeakLeft_.store(std::clamp(pL, -96.0f, 0.0f), std::memory_order_relaxed);
         meterPeakRight_.store(std::clamp(pR, -96.0f, 0.0f), std::memory_order_relaxed);
@@ -194,6 +204,7 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
 
     const float target = targetEnabled_.load(std::memory_order_acquire) ? 1.0F : 0.0F;
     const bool protectionRequired = peakProtectionEnabled_.load(std::memory_order_acquire);
+    const int mbcPreset = mbcPreset_.load(std::memory_order_acquire);
 
     for (std::int32_t frame = 0; frame < frameCount; ++frame) {
         if (currentWet_ != target) {
@@ -202,23 +213,52 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
         }
         clarityChainActive_ = targetEnabled_.load(std::memory_order_acquire) || currentWet_ > 0.0F;
 
-        const std::size_t offset = static_cast<std::size_t>(frame) * channelCount;
+        const std::size_t offset = static_cast<std::size_t>(frame) * static_cast<std::size_t>(channelCount);
         const double dcInputLeft = samples[offset];
         const double dcOutputLeft = dcInputLeft - dcXPrev_[0] + dcBlockerR_ * dcYPrev_[0];
         dcXPrev_[0] = dcInputLeft;
         dcYPrev_[0] = dcOutputLeft;
-        float equalizedLeft = static_cast<float>(dcOutputLeft) * currentPreampGain_;
+        float equalizedLeft = static_cast<float>(dcOutputLeft);
         float equalizedRight;
         if (channelCount == 2) {
             const double dcInputRight = samples[offset + 1U];
             const double dcOutputRight = dcInputRight - dcXPrev_[1] + dcBlockerR_ * dcYPrev_[1];
             dcXPrev_[1] = dcInputRight;
             dcYPrev_[1] = dcOutputRight;
-            equalizedRight = static_cast<float>(dcOutputRight) * currentPreampGain_;
+            equalizedRight = static_cast<float>(dcOutputRight);
         } else {
             equalizedRight = equalizedLeft;
         }
 
+        // Studio Master Clarity acoustic contouring
+        if (clarityChainActive_) {
+            float wetL = subBassHighPass_.tick(equalizedLeft, 0);
+            wetL = bassFoundation_.tick(wetL, 0);
+            wetL = lowMidSeparation_.tick(wetL, 0);
+            wetL = boxinessControl_.tick(wetL, 0);
+            wetL = presenceDetail_.tick(wetL, 0);
+            wetL = airDetail_.tick(wetL, 0);
+
+            float wetR = subBassHighPass_.tick(equalizedRight, 1);
+            wetR = bassFoundation_.tick(wetR, 1);
+            wetR = lowMidSeparation_.tick(wetR, 1);
+            wetR = boxinessControl_.tick(wetR, 1);
+            wetR = presenceDetail_.tick(wetR, 1);
+            wetR = airDetail_.tick(wetR, 1);
+
+            // Mid/Side spatial expansion
+            float mid = (wetL + wetR) * 0.5F;
+            float side = (wetL - wetR) * 0.5F * kClarityStereoWidth;
+            float sideHigh = monoBassFilter_.tick(side, 0);
+
+            float clarityL = (mid + sideHigh) * kClarityMakeupGain;
+            float clarityR = (mid - sideHigh) * kClarityMakeupGain;
+
+            equalizedLeft = equalizedLeft * (1.0F - currentWet_) + clarityL * currentWet_;
+            equalizedRight = equalizedRight * (1.0F - currentWet_) + clarityR * currentWet_;
+        }
+
+        // 31-band EQ
         if (activeEqualizerBands_ != 0U) {
             for (std::size_t band = 0; band < kEqualizerBandCount; ++band) {
                 if ((activeEqualizerBands_ & static_cast<std::uint32_t>(1U << band)) == 0U) continue;
@@ -227,6 +267,7 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             }
         }
 
+        // Correction EQ (2nd layer target curve)
         if (activeCorrectionBands_ != 0U) {
             for (std::size_t band = 0; band < kEqualizerBandCount; ++band) {
                 if ((activeCorrectionBands_ & static_cast<std::uint32_t>(1U << band)) == 0U) continue;
@@ -238,10 +279,12 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
         float outputLeft = equalizedLeft;
         float outputRight = equalizedRight;
 
+        // BS2B Binaural Crossfeed
         if (channelCount == 2 && targetCrossfeedEnabled_.load(std::memory_order_acquire)) {
             crossfeed_.process(outputLeft, outputRight);
         }
 
+        // Haas Spatial Reverb
         spatialReverb_.process(
             outputLeft, outputRight,
             targetSpatialEnabled_.load(std::memory_order_acquire),
@@ -251,12 +294,14 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             targetSpatialWidthRatio_.load(std::memory_order_acquire),
             sampleRate_);
 
+        // Bitcrusher
         bitcrusher_.process(
             outputLeft, outputRight,
             targetBitcrusherEnabled_.load(std::memory_order_acquire),
             targetBitcrusherBits_.load(std::memory_order_acquire),
             targetBitcrusherDownsample_.load(std::memory_order_acquire));
 
+        // Convolver
         convolver_.process(outputLeft, outputRight);
 
         // Band-limited Mid-Side Vocal Attenuation (250 Hz - 4.5 kHz)
@@ -267,6 +312,23 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             float center = (midL + midR) * 0.5f * strength;
             outputLeft -= center;
             outputRight -= center;
+        }
+
+        // 3-Band MBC Night Mode Dynamics
+        if (mbcPreset != 0) {
+            float ratio = 2.0f;
+            if (mbcPreset == 2) ratio = 3.0f;
+            else if (mbcPreset == 3) ratio = 4.0f;
+            else if (mbcPreset == 4) ratio = 8.0f; // Night Mode
+
+            float absL = std::abs(outputLeft);
+            float absR = std::abs(outputRight);
+            float maxAbs = std::max(absL, absR);
+            if (maxAbs > 0.5f) {
+                float compGain = 1.0f - (maxAbs - 0.5f) * (1.0f - 1.0f / ratio);
+                outputLeft *= compGain;
+                outputRight *= compGain;
+            }
         }
 
         // Stereo Balance
@@ -286,7 +348,7 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             outputRight = mono;
         }
 
-        // Hearing Guard Limit
+        // Hearing Guard Ceiling
         float guardLimitDb = hearingGuardLimitDb_.load(std::memory_order_acquire);
         if (guardLimitDb < 0.0f) {
             float maxLinear = std::pow(10.0f, guardLimitDb / 20.0f);
@@ -302,11 +364,23 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             outputRight *= gainFactor;
         }
 
+        if (protectionRequired) {
+            outputLeft = softSaturate(outputLeft);
+            outputRight = softSaturate(outputRight);
+        }
+
+        outputLeft = std::isfinite(outputLeft)
+            ? std::clamp(outputLeft, -kOutputCeiling, kOutputCeiling)
+            : 0.0F;
+        outputRight = std::isfinite(outputRight)
+            ? std::clamp(outputRight, -kOutputCeiling, kOutputCeiling)
+            : 0.0F;
+
         maxPeakL = std::max(maxPeakL, std::abs(outputLeft));
         maxPeakR = std::max(maxPeakR, std::abs(outputRight));
-        sumSqL += outputLeft * outputLeft;
-        sumSqR += outputRight * outputRight;
-        sumCross += outputLeft * outputRight;
+        sumSqL += static_cast<double>(outputLeft) * static_cast<double>(outputLeft);
+        sumSqR += static_cast<double>(outputRight) * static_cast<double>(outputRight);
+        sumCross += static_cast<double>(outputLeft) * static_cast<double>(outputRight);
 
         samples[offset] = outputLeft;
         if (channelCount == 2) samples[offset + 1U] = outputRight;
@@ -314,9 +388,9 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
 
     float pL = maxPeakL > 0.0f ? 20.0f * std::log10(maxPeakL) : -96.0f;
     float pR = maxPeakR > 0.0f ? 20.0f * std::log10(maxPeakR) : -96.0f;
-    float rms = static_cast<float>((sumSqL + sumSqR) / (frameCount * 2.0));
-    float lufsVal = rms > 0.0f ? 10.0f * std::log10(rms) : -70.0f;
-    float denom = std::sqrt(sumSqL * sumSqR);
+    double rms = (sumSqL + sumSqR) / static_cast<double>(frameCount * 2);
+    float lufsVal = rms > 0.0 ? static_cast<float>(10.0 * std::log10(rms)) : -70.0f;
+    double denom = std::sqrt(sumSqL * sumSqR);
     float corrVal = denom > 0.0 ? static_cast<float>(sumCross / denom) : 1.0f;
 
     meterPeakLeft_.store(std::clamp(pL, -96.0f, 0.0f), std::memory_order_relaxed);

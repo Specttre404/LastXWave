@@ -298,7 +298,6 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
     // Segmented provider-module path: DASH chunk source + CDM decryption.
     implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
-    implementation("androidx.media3:media3-ui:$media3Version")
     // MediaBrowserServiceCompat/MediaSessionCompat bridge used by Android
     // Auto to browse the LastWave library and control the same player.
     implementation("androidx.media:media:1.8.0")

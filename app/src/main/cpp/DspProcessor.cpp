@@ -240,14 +240,14 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
         const double dcOutputLeft = dcInputLeft - dcXPrev_[0] + dcBlockerR_ * dcYPrev_[0];
         dcXPrev_[0] = dcInputLeft;
         dcYPrev_[0] = dcOutputLeft;
-        float equalizedLeft = static_cast<float>(dcOutputLeft);
+        float equalizedLeft = static_cast<float>(dcOutputLeft) * currentPreampGain_;
         float equalizedRight;
         if (channelCount == 2) {
             const double dcInputRight = samples[offset + 1U];
             const double dcOutputRight = dcInputRight - dcXPrev_[1] + dcBlockerR_ * dcYPrev_[1];
             dcXPrev_[1] = dcInputRight;
             dcYPrev_[1] = dcOutputRight;
-            equalizedRight = static_cast<float>(dcOutputRight);
+            equalizedRight = static_cast<float>(dcOutputRight) * currentPreampGain_;
         } else {
             equalizedRight = equalizedLeft;
         }

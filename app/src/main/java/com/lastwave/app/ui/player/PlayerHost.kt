@@ -3102,6 +3102,7 @@ private fun PlayerUtilityControls(
             onRequestUsbAccess = player::requestUsbPermission,
             onDismiss = { showSignalPath = false },
             bluetoothInfo = btTelemetry.formattedInfo,
+            getAudioMeters = player::getAudioMeters,
         )
     }
 }

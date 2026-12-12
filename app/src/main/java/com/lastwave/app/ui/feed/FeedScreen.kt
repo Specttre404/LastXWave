@@ -861,6 +861,7 @@ private fun InfiniteRadioHero(
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                            HdrQualityPill("FLOW")
                         }
                     }
                 }

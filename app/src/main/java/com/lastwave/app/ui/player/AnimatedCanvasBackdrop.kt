@@ -1,6 +1,7 @@
 package com.lastwave.app.ui.player
 
 import android.net.Uri
+import android.view.TextureView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -13,7 +14,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.PlayerView
 
 @Composable
 fun AnimatedCanvasBackdrop(
@@ -51,9 +51,8 @@ fun AnimatedCanvasBackdrop(
     Box(modifier = modifier) {
         AndroidView(
             factory = { ctx ->
-                PlayerView(ctx).apply {
-                    useController = false
-                    player = exoPlayer
+                TextureView(ctx).apply {
+                    exoPlayer.setVideoTextureView(this)
                 }
             },
             modifier = Modifier.fillMaxSize(),

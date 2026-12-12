@@ -22,6 +22,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +52,17 @@ fun SignalPathDialog(
     onRequestUsbAccess: () -> Unit,
     onDismiss: () -> Unit,
     bluetoothInfo: String? = null,
+    getAudioMeters: () -> FloatArray = { floatArrayOf(-96f, -96f, -70f, 1f) },
 ) {
+    val isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn()
+    var meters by remember { mutableStateOf(floatArrayOf(-96f, -96f, -70f, 1f)) }
+    LaunchedEffect(report.isPlaying, isScreenOn) {
+        if (!report.isPlaying || !isScreenOn) return@LaunchedEffect
+        while (isActive) {
+            meters = getAudioMeters()
+            delay(60L)
+        }
+    }
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -151,6 +168,9 @@ fun SignalPathDialog(
                     },
                 )
                 HealthRow(stringResource(R.string.signal_glitches), report.glitchCount.toString())
+                HealthRow("Peak L / R dBFS", "${"%.1f".format(meters[0])} / ${"%.1f".format(meters[1])} dBFS")
+                HealthRow("Short-Term LUFS", "${"%.1f".format(meters[2])} LUFS")
+                HealthRow("Stereo Correlation", "${"%.2f".format(meters[3])}")
                 if (!bluetoothInfo.isNullOrBlank()) {
                     HealthRow("Bluetooth Codec", bluetoothInfo)
                 }

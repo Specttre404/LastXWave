@@ -63,7 +63,9 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             .onFailure { android.util.Log.e(STARTUP_TAG, "Splash compatibility layer unavailable", it) }
             .getOrNull()
         super.onCreate(savedInstanceState)
-        val launchRecognitionOnStart = intent?.getBooleanExtra("EXTRA_LAUNCH_RECOGNITION", false) == true
+        if (intent?.getBooleanExtra("EXTRA_LAUNCH_RECOGNITION", false) == true) {
+            com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.value = true
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // Adopt choices made via system Settings -> App languages so the
             // in-app picker shows the truth. The framework recreates us itself.
@@ -225,6 +227,9 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (intent.getBooleanExtra("EXTRA_LAUNCH_RECOGNITION", false)) {
+            com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.value = true
+        }
         runCatching { lastFmAuthCallback.capture(intent) }
         handlePlaybackIntent(intent)
         handleNavigationIntent(intent)

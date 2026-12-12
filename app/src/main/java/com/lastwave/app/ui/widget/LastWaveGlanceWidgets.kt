@@ -27,8 +27,6 @@ private fun getWidgetState(context: Context): Map<String, String> {
     return mapOf(
         "title" to (prefs.getString("title", "LastXWave Player") ?: "LastXWave Player"),
         "artist" to (prefs.getString("artist", "Hi-Res Lossless Audio") ?: "Hi-Res Lossless Audio"),
-        "queueNext" to (prefs.getString("queueNext", "Queue is empty") ?: "Queue is empty"),
-        "activeLyric" to (prefs.getString("activeLyric", "Synced Lyric Line") ?: "Synced Lyric Line"),
     )
 }
 
@@ -59,96 +57,6 @@ class CompactPlayerGlanceWidget : GlanceAppWidget() {
     }
 }
 
-class QueuePreviewGlanceWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val state = getWidgetState(context)
-        provideContent {
-            GlanceTheme {
-                Column(
-                    modifier = GlanceModifier
-                        .fillMaxSize()
-                        .background(ColorProvider(Color(0xFF0E1320)))
-                        .padding(16.dp),
-                ) {
-                    Text(
-                        "Up Next Queue",
-                        style = TextStyle(color = ColorProvider(Color.White), fontWeight = FontWeight.Bold, fontSize = 16.sp),
-                    )
-                    Spacer(GlanceModifier.height(6.dp))
-                    Text(
-                        state["queueNext"] ?: "",
-                        style = TextStyle(color = ColorProvider(Color(0xFF7F52FF)), fontSize = 13.sp),
-                    )
-                }
-            }
-        }
-    }
-}
-
-class LiveLyricsGlanceWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val state = getWidgetState(context)
-        provideContent {
-            GlanceTheme {
-                Column(
-                    modifier = GlanceModifier
-                        .fillMaxSize()
-                        .background(ColorProvider(Color(0xFF0E1320)))
-                        .padding(16.dp),
-                ) {
-                    Text(
-                        state["title"] ?: "Synced Lyrics",
-                        style = TextStyle(color = ColorProvider(Color.White), fontWeight = FontWeight.Bold, fontSize = 14.sp),
-                    )
-                    Spacer(GlanceModifier.height(6.dp))
-                    Text(
-                        state["activeLyric"] ?: "",
-                        style = TextStyle(color = ColorProvider(Color(0xFF00E5FF)), fontSize = 13.sp),
-                    )
-                }
-            }
-        }
-    }
-}
-
-class DarkDefocusGlanceWidget : GlanceAppWidget() {
-    override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val state = getWidgetState(context)
-        provideContent {
-            GlanceTheme {
-                Column(
-                    modifier = GlanceModifier
-                        .fillMaxSize()
-                        .background(ColorProvider(Color(0xFF06080E)))
-                        .padding(16.dp),
-                ) {
-                    Text(
-                        state["title"] ?: "Dark Defocus",
-                        style = TextStyle(color = ColorProvider(Color.White), fontWeight = FontWeight.Bold, fontSize = 16.sp),
-                    )
-                    Spacer(GlanceModifier.height(4.dp))
-                    Text(
-                        state["artist"] ?: "",
-                        style = TextStyle(color = ColorProvider(Color(0xFF8E99B0)), fontSize = 12.sp),
-                    )
-                }
-            }
-        }
-    }
-}
-
 class CompactPlayerWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = CompactPlayerGlanceWidget()
-}
-
-class QueuePreviewWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = QueuePreviewGlanceWidget()
-}
-
-class LiveLyricsWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = LiveLyricsGlanceWidget()
-}
-
-class DarkDefocusWidgetReceiver : GlanceAppWidgetReceiver() {
-    override val glanceAppWidget: GlanceAppWidget = DarkDefocusGlanceWidget()
 }

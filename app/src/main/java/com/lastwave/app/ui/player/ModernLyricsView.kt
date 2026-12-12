@@ -236,6 +236,18 @@ fun ModernLyricsPanel(
         )
     }
 
+    if (lyricsState is LyricsUiState.Success) {
+        val lines = lyricsState.lines
+        val activeIndex = remember(lines, smoothedPositionMs) {
+            lines.indexOfLast { it.timeMs <= smoothedPositionMs }
+        }
+        LaunchedEffect(activeIndex) {
+            if (activeIndex in lines.indices) {
+                player.broadcastLyricLine(lines[activeIndex].text)
+            }
+        }
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         AnimatedContent(
             targetState = lyricsState,

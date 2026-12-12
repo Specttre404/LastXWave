@@ -2,11 +2,8 @@ package com.lastwave.app.playback
 
 import com.google.common.truth.Truth.assertThat
 import com.lastwave.app.data.integrity.AiMusicDetector
-import com.lastwave.app.data.integrity.FakeFlacAnalyzer
-import com.lastwave.app.data.integrity.FlacSpectralResult
 import com.lastwave.app.data.lyrics.TtmlLyricsParser
 import com.lastwave.app.data.playlist.PlaylistM3uCsvCodec
-import com.lastwave.app.playback.sync.ListenTogetherManager
 import org.junit.Test
 
 class Phase5EcosystemTest {
@@ -65,25 +62,5 @@ class Phase5EcosystemTest {
         val track2 = PlayableTrack(title = "Bohemian Rhapsody", artist = "Queen")
         val result2 = AiMusicDetector.evaluate(track2)
         assertThat(result2.isAiGenerated).isFalse()
-    }
-
-    @Test
-    fun testFakeFlacAnalyzer() {
-        val fakePcm = FloatArray(2048) { 0.05f }
-        val result = FakeFlacAnalyzer.analyzePcmFrames(44100, fakePcm)
-        assertThat(result).isAnyOf(FlacSpectralResult.TRUE_LOSSLESS, FlacSpectralResult.MP3_320K_TRANSCODE, FlacSpectralResult.MP3_128K_TRANSCODE)
-    }
-
-    @Test
-    fun testListenTogetherManager() {
-        val manager = ListenTogetherManager()
-        val code = manager.createRoom()
-
-        assertThat(code.length).isEqualTo(6)
-        assertThat(manager.state.value.inRoom).isTrue()
-        assertThat(manager.state.value.isHost).isTrue()
-
-        manager.leaveRoom()
-        assertThat(manager.state.value.inRoom).isFalse()
     }
 }

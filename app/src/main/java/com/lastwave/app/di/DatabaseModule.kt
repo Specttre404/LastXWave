@@ -260,13 +260,28 @@ object DatabaseModule {
         }
     }
 
+    private val migration13To14 = object : Migration(13, 14) {
+        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
+            database.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS `track_audio_presets` (
+                    `trackKey` TEXT NOT NULL PRIMARY KEY,
+                    `speed` REAL NOT NULL DEFAULT 1.0,
+                    `pitchSemitones` REAL NOT NULL DEFAULT 0.0,
+                    `volumeTrim` REAL NOT NULL DEFAULT 1.0,
+                    `eqPresetId` TEXT,
+                    `mbcPresetId` TEXT,
+                    `updatedAtMillis` INTEGER NOT NULL DEFAULT 0
+                )
+                """.trimIndent(),
+            )
+        }
+    }
+
     @Provides
     @Singleton
     fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "lastwave.db")
-            // PlaylistRepository mirrors playlists to public JSON before
-            // future schema changes can rebuild Room, then restores that
-            // mirror if the database opens empty. Artwork is cache.
             .fallbackToDestructiveMigration(dropAllTables = true)
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .addMigrations(
@@ -279,6 +294,7 @@ object DatabaseModule {
                 migration10To11,
                 migration11To12,
                 migration12To13,
+                migration13To14,
             )
             .build()
 
@@ -304,5 +320,10 @@ object DatabaseModule {
     @Singleton
     fun provideSongPlayStatsDao(database: AppDatabase): com.lastwave.app.data.local.db.SongPlayStatsDao =
         database.songPlayStatsDao()
+
+    @Provides
+    @Singleton
+    fun provideTrackAudioPresetDao(database: AppDatabase): com.lastwave.app.data.local.db.TrackAudioPresetDao =
+        database.trackAudioPresetDao()
 }
 

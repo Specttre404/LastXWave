@@ -559,9 +559,7 @@ fun PlayerHost(
                 .build()
             imageLoader.enqueue(request)
         }
-        if (trackKey != null) {
-            expanded = true
-        } else {
+        if (trackKey == null) {
             expanded = false
             currentTab = FullPlayerTab.NOW_PLAYING
         }
@@ -2544,10 +2542,23 @@ private fun PlayerAudioControlsSheet(
                     },
                     valueRange = 0.5f..2.0f,
                 )
+                Text(
+                    text = if (pitchSemitones == 0f) "Pitch Tuning (0 st)" else "Pitch Tuning (${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)} st)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Slider(
+                    value = pitchSemitones,
+                    onValueChange = {
+                        pitchSemitones = it
+                        player.setDecoupledSpeedAndPitch(speed, it)
+                    },
+                    valueRange = -12f..12f,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = speed == 1.0f, onClick = { speed = 1.0f; player.setPlaybackSpeed(1.0f) }, label = { Text("1.0x Normal") })
-                    FilterChip(selected = false, onClick = { pitchSemitones = -0.3176f; player.setPlaybackPitch(-0.3176f) }, label = { Text("432 Hz Preset") })
-                    FilterChip(selected = false, onClick = { speed = 0.85f; player.setSlowedReverb(true) }, label = { Text("Slowed + Reverb") })
+                    FilterChip(selected = speed == 1.0f && pitchSemitones == 0f, onClick = { speed = 1.0f; pitchSemitones = 0f; player.setDecoupledSpeedAndPitch(1.0f, 0f) }, label = { Text("Normal (1x, 0st)") })
+                    FilterChip(selected = pitchSemitones == -0.3176f, onClick = { pitchSemitones = -0.3176f; player.setPlaybackPitch(-0.3176f) }, label = { Text("432 Hz Preset") })
+                    FilterChip(selected = false, onClick = { speed = 0.85f; pitchSemitones = 0f; player.setSlowedReverb(true) }, label = { Text("Slowed + Reverb") })
                 }
             }
         }

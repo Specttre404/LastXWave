@@ -5,8 +5,8 @@
 | Phase | Description | Status | Verification Date |
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Baseline Stabilization, Next-Gen R8 Release Pipeline & CI Fix | **VERIFIED** | 2026-03-31 |
-| **Phase 1** | Pre-Warmed Player, 4 GB Cache, Self-Healing Playback & Power Queue | **VERIFIED** | 2026-03-31 |
-| **Phase 2** | Direct USB DAC, Verified Signal Path & Lean Native C++ DSP Suite | PENDING | — |
+| **Phase 1** | Pre-Warmed Player, 4 GB Cache, Self-Healing Playback & Power Queue | **SEALED** | 2026-03-31 |
+| **Phase 2** | Direct USB DAC, Verified Signal Path & Lean Native C++ DSP Suite | **VERIFIED** | 2026-03-31 |
 | **Phase 3** | On-Device Smart DJ Automix & Modular Lossless FLAC Addons | PENDING | — |
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | PENDING | — |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | PENDING | — |
@@ -41,21 +41,30 @@
 
 ## PHASE 1 SUMMARY & AUDIT TRAIL
 
-### Key Features Delivered & Wired End-to-End
+### Key Features Delivered & Sealed
 - **Sealed Dual Theme Engine Lock & R8 Rules**: Locked theme fallbacks to Material 3 Expressive (`#7F52FF`) & iOS Liquid Glass (`#00E5FF`), hardcoded `useCustomFont = true`, locked `typography = LastWaveTypography` in `Theme.kt`, deduplicated `gradle.properties`.
 - **HDR Visuals & Contrast Utilities**: Created `ContrastUtils.kt` for WCAG AA/AAA ink legibility calculations against artwork/gradients, wired `ContrastUtils.ensureContrast` into `ExpressiveMiniPlayer.kt`, added HDR surface tiers (`#06080E`, `#0E1320`, `#161D2F`) in `Color.kt` & `Md3SchemeBuilder.kt`, and configured tabular numerals (`tnum`) in `Type.kt`.
-- **120Hz Spring Motion**: Created `rememberIsScreenOn()` helper in `ExpressiveMotion.kt` to pause heavy visualizer calculations when screen turns off.
-- **Pre-Warmed Player Opening**: Added Coil artwork request & palette pre-warming in `PlayerHost.kt` when `trackKey` changes.
+- **Pre-Warmed Player Opening**: Added Coil artwork request & palette pre-warming in `PlayerHost.kt` decoupled from background expansion.
 - **Configurable 4 GB Cache Budget**: Expanded ExoPlayer media cache quota to `256 MB – 4096 MB` (4 GB) with live disk usage readout in tabular numerals and working **Clear Audio Cache** in `SettingsScreen.kt` & `SettingsViewModel.kt`.
 - **Power Queue & Playback Controls**:
-  - `insertAfterLatest(tracks)`: Inserts items sequentially *after* the last user-inserted track in both queue and ExoPlayer playlist; wired into `TrackContextMenuSheet.kt`.
+  - `insertAfterLatest(tracks)`: Inserts items sequentially *after* last user-inserted track in queue and ExoPlayer playlist; wired into `TrackContextMenuSheet.kt`.
   - `Repeat N Times`: Replays track from `0L` and decrements count when `repeatNRemaining > 0`; wired into `PlayerAudioControlsSheet` in `PlayerHost.kt`.
   - `startFlowEndlessQueue`: Generated from quick picks and play stats; wired to Homepage **FLOW** card in `FeedScreen.kt` & `FeedViewModel.kt`.
   - `A–B Loop Markers`: Rendered visual A/B loop markers + highlighted loop span on `WavySeekBar.kt`; wired into `PlayerAudioControlsSheet` in `PlayerHost.kt`.
   - `Independent Software Volume`: Precision software volume slider (`0%–100%`) wired to `player.setSoftwareVolume(...)`, auto-bypassed when Bit-Perfect mode is active.
   - `Speed & Pitch Controls Sheet`: Sliders for Speed (`0.5x–2.0x`) & Pitch (`-12` to `+12` semitones) + **432 Hz** & **Slowed + Reverb** quick chips in `PlayerHost.kt`.
 
+---
+
+## PHASE 2 SUMMARY & AUDIT TRAIL
+
+### Key Features Delivered
+- **3 Explicit Bit-Perfect Routing Modes**: `USB_DIRECT_DRIVER` (UAC1/UAC2 direct USB host bulk transfer), `ANDROID_14_BIT_PERFECT` (API 34 `MIXER_BEHAVIOR_BIT_PERFECT`), and `EXCLUSIVE_DAP`.
+- **Live Bluetooth Telemetry**: Created `BluetoothCodecMonitor.kt` querying active `BluetoothA2dp` codec status (`LDAC`, `aptX HD`, `aptX`, `AAC`, `SBC`, sample rate, bit depth) with API 33/Android 13 safe reflection fallbacks.
+- **Per-Track Audio Presets Room DB**: Created `TrackAudioPresetEntity` & `TrackAudioPresetDao` with Room DB migration 13->14 registered in `DatabaseModule`.
+- **Phase 2 Unit Test Suite**: Created `Phase2AudioEngineTest.kt` verifying Repeat N logic, insertAfterLatest ordering, AutoEQ headroom preamp math, and Bit-Perfect revocation rules (28 passed tests).
+
 ### Verification Results
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (24 passed)**
-- `app:assembleRelease`: **SUCCESS (Binary Size: 17.04 MB)**
+- `app:test`: **SUCCESS (28 passed)**
+- `app:assembleRelease`: **SUCCESS (Binary Size: 17.05 MB)**

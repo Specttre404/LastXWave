@@ -667,6 +667,7 @@ fun TrackContextMenuSheet(
                         }
                     }
                     add { pos -> MenuActionRow(Icons.Filled.QueuePlayNext, "Play next", position = pos) { musicPlayer.playNext(playable); onDismiss() } }
+                    add { pos -> MenuActionRow(Icons.Filled.QueuePlayNext, "Insert after latest", position = pos) { musicPlayer.insertAfterLatest(listOf(playable)); onDismiss() } }
                     add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.QueueMusic, "Add to queue", position = pos) { musicPlayer.addToQueue(playable); onDismiss() } }
 
                     add { pos -> MenuActionRow(Icons.Filled.Language, "Open in Last.fm", position = pos) { openUrl(context, buildLastFmUrl(target)); onDismiss() } }

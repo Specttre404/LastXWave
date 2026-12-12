@@ -60,6 +60,17 @@ enum class PreferredAudioCodec(val id: String, val label: String) {
     }
 }
 
+enum class BitPerfectRoutingMode(val id: String, val title: String, val description: String) {
+    USB_DIRECT_DRIVER("usb_direct", "Direct USB UAC1/UAC2 Driver", "Direct USB Host bulk transfer bypassing Android AudioFlinger."),
+    ANDROID_14_BIT_PERFECT("android_14_bp", "Android 14+ Bit-Perfect", "Uses API 34 MIXER_BEHAVIOR_BIT_PERFECT output."),
+    EXCLUSIVE_DAP("exclusive_dap", "Exclusive DAP Direct", "Direct hardware path for audiophile digital audio players.");
+
+    companion object {
+        fun fromId(id: String?): BitPerfectRoutingMode =
+            entries.firstOrNull { it.id == id } ?: USB_DIRECT_DRIVER
+    }
+}
+
 enum class MiniPlayerSwipeStyle(val id: String, val title: String) {
     SKIP_TRACKS("skip_tracks", "Swipe Left/Right to Skip Tracks"),
     OPEN_QUEUE("open_queue", "Swipe Up to Open Queue"),
@@ -267,6 +278,8 @@ data class MiscSettings(
     val syncLrcEnabled: Boolean = true,
     val lyricsSourceMode: LyricsSourceMode = LyricsSourceMode.AUTO_FALLBACK,
     /** Convolution IR wet level (0.0f to 1.0f). */
+    val bitPerfectRoutingMode: BitPerfectRoutingMode = BitPerfectRoutingMode.USB_DIRECT_DRIVER,
+    val offloadFailedFingerprints: Set<String> = emptySet(),
     val convolutionWetLevel: Float = 0.35f,
     /** InnerTube spoofing client name. */
     val innerTubeClientName: String = "ANDROID_VR",

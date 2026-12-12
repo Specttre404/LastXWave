@@ -506,6 +506,16 @@ class MusicPlayer @Inject constructor(
             startTransitionWatchdog()
             recordLocalListenSignal(reason)
             if (mediaItem != null) {
+                val currentRepeatN = _state.value.repeatNRemaining
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && currentRepeatN > 0) {
+                    val nextRepeatN = currentRepeatN - 1
+                    _state.update { it.copy(repeatNRemaining = nextRepeatN) }
+                    onMain {
+                        player.seekTo(player.previousMediaItemIndex.coerceAtLeast(0), 0L)
+                        player.play()
+                    }
+                    return
+                }
                 val currentTracks = sleepTimerRemainingTracks
                 if (currentTracks != null) {
                     val nextTracks = currentTracks - 1
@@ -1225,6 +1235,7 @@ class MusicPlayer @Inject constructor(
         preloadJob?.cancel()
         onMain {
             if (generation != playRequestGeneration.get()) return@onMain
+            lastInsertedIndex = -1
             ensureForegroundService()
             cancelCrossfade()
             losslessBypassMediaIds.clear()
@@ -2158,9 +2169,21 @@ class MusicPlayer @Inject constructor(
 
     fun insertAfterLatest(tracks: List<PlayableTrack>) = onMain {
         if (tracks.isEmpty()) return@onMain
-        tracks.asReversed().forEach { track ->
-            playNext(track)
+        val currentQueue = _state.value.queue
+        val insertPos = if (lastInsertedIndex in 0..currentQueue.size) {
+            (lastInsertedIndex + 1).coerceAtMost(currentQueue.size)
+        } else {
+            (player.currentMediaItemIndex + 1).coerceIn(0, currentQueue.size)
         }
+        val mediaItems = tracks.map { it.toMediaItem() }
+        if (playerDelegate.isInitialized()) {
+            player.addMediaItems(insertPos, mediaItems)
+        }
+        val mutableQueue = currentQueue.toMutableList()
+        mutableQueue.addAll(insertPos, tracks)
+        lastInsertedIndex = insertPos + tracks.size - 1
+        _state.update { it.copy(queue = mutableQueue) }
+        persistPlaybackSession()
     }
 
     fun startFlowEndlessQueue(tracks: List<PlayableTrack>, fallback: List<PlayableTrack> = emptyList()) = onMain {

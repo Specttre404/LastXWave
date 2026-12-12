@@ -1607,6 +1607,8 @@ private fun FullPlayer(
                                 wavyEnabled = wavySeekbarEnabled,
                                 seekbarStyle = seekbarStyle,
                                 onSeek = player::seekTo,
+                                loopA = state.loopA,
+                                loopB = state.loopB,
                             )
                             MainControls(state = state, player = player, ambientPrimary = ambientColor)
                             PlayerUtilityControls(state = state, player = player)
@@ -2094,6 +2096,8 @@ private fun FullPlayer(
                                         seekbarStyle = seekbarStyle,
                                         onSeek = player::seekTo,
                                         isTranslucent = false,
+                                        loopA = state.loopA,
+                                        loopB = state.loopB,
                                     )
 
                                     Spacer(Modifier.height(12.dp))
@@ -2251,6 +2255,8 @@ private fun SeekBar(
     seekbarStyle: com.lastwave.app.data.local.SeekbarStyle = com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID,
     onSeek: (Long) -> Unit,
     isTranslucent: Boolean = false,
+    loopA: Long? = null,
+    loopB: Long? = null,
 ) {
     val progress by progressState.collectAsStateWithLifecycle()
 
@@ -2269,6 +2275,8 @@ private fun SeekBar(
         trackKey = trackKey,
         seekbarStyle = effectiveStyle,
         ambientColor = MaterialTheme.colorScheme.primary,
+        loopA = loopA,
+        loopB = loopB,
     )
 }
 
@@ -2433,8 +2441,124 @@ private fun PlayerModeButton(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun PlayerAudioControlsSheet(
+    state: MusicPlayerState,
+    player: MusicPlayer,
+    onDismiss: () -> Unit,
+) {
+    var speed by remember(state.speed) { mutableFloatStateOf(state.speed) }
+    var softwareVol by remember(state.softwareVolume) { mutableFloatStateOf(state.softwareVolume) }
+    var pitchSemitones by remember { mutableFloatStateOf(0f) }
+    val signalPath by player.signalPath.collectAsStateWithLifecycle()
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            Text("Player Audio & Speed Controls", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+            // 1. A-B Loop Controls
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("A–B Loop Markers", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = { player.setLoopA(state.positionMs) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        val aText = state.loopA?.let { "A: %d:%02d".format(it / 60000, (it / 1000) % 60) } ?: "Set A"
+                        Text(aText, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
+                    }
+                    OutlinedButton(
+                        onClick = { player.setLoopB(state.positionMs) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        val bText = state.loopB?.let { "B: %d:%02d".format(it / 60000, (it / 1000) % 60) } ?: "Set B"
+                        Text(bText, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
+                    }
+                    Button(
+                        onClick = { player.clearABLoop() },
+                        enabled = state.loopA != null || state.loopB != null,
+                    ) {
+                        Text("Clear", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+
+            // 2. Repeat N Times
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Repeat N Times", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    if (state.repeatNRemaining > 0) {
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                            Text("x${state.repeatNRemaining}", modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf(0 to "Off", 2 to "2x", 3 to "3x", 5 to "5x", 10 to "10x").forEach { (count, label) ->
+                        FilterChip(
+                            selected = state.repeatNRemaining == count,
+                            onClick = { player.setRepeatN(count) },
+                            label = { Text(label, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) },
+                        )
+                    }
+                }
+            }
+
+            // 3. Software Volume Slider
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("In-App Software Volume", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    if (signalPath.bitPerfect) {
+                        Text("Bypassed (Bit-Perfect)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    } else {
+                        Text("${(softwareVol * 100).toInt()}%", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"))
+                    }
+                }
+                Slider(
+                    value = softwareVol,
+                    onValueChange = {
+                        softwareVol = it
+                        player.setSoftwareVolume(it)
+                    },
+                    enabled = !signalPath.bitPerfect,
+                    valueRange = 0f..1f,
+                )
+            }
+
+            // 4. Playback Speed & Pitch Sliders + Presets
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Playback Speed (${"%.2f".format(speed)}x)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Slider(
+                    value = speed,
+                    onValueChange = {
+                        speed = it
+                        player.setPlaybackSpeed(it)
+                    },
+                    valueRange = 0.5f..2.0f,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = speed == 1.0f, onClick = { speed = 1.0f; player.setPlaybackSpeed(1.0f) }, label = { Text("1.0x Normal") })
+                    FilterChip(selected = false, onClick = { pitchSemitones = -0.3176f; player.setPlaybackPitch(-0.3176f) }, label = { Text("432 Hz Preset") })
+                    FilterChip(selected = false, onClick = { speed = 0.85f; player.setSlowedReverb(true) }, label = { Text("Slowed + Reverb") })
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 private fun PlayerUtilityControls(state: MusicPlayerState, player: MusicPlayer, isTranslucent: Boolean = false) {
     var showSignalPath by remember { mutableStateOf(false) }
+    var showAudioControlsSheet by remember { mutableStateOf(false) }
     val signalPath by player.signalPath.collectAsStateWithLifecycle()
     val usbDac by player.usbDacState.collectAsStateWithLifecycle()
     val edgeButtonBackground = if (isTranslucent) {
@@ -2536,6 +2660,22 @@ private fun PlayerUtilityControls(state: MusicPlayerState, player: MusicPlayer, 
             borderColor = Color(0xFF26304A),
             selectedBorderColor = Color(0xFF00F0FF),
         )
+
+        FilterChip(
+            selected = showAudioControlsSheet,
+            onClick = { showAudioControlsSheet = true },
+            colors = chipColors,
+            border = chipBorder,
+            label = { Text("Audio & Speed", style = MaterialTheme.typography.labelSmall) },
+        )
+
+        if (showAudioControlsSheet) {
+            PlayerAudioControlsSheet(
+                state = state,
+                player = player,
+                onDismiss = { showAudioControlsSheet = false },
+            )
+        }
 
         val context = LocalContext.current
         var bassHapticsEnabled by remember { mutableStateOf(false) }

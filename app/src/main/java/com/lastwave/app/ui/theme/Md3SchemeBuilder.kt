@@ -113,18 +113,17 @@ object Md3SchemeBuilder {
         val cP = if (monochrome) 0 else CHROMA_PRIMARY
         val cS = if (monochrome) 0 else CHROMA_SECONDARY
         val cT = if (monochrome) 0 else CHROMA_TERTIARY
-        val cN = if (monochrome) 0 else CHROMA_NEUTRAL
         val cNV = if (monochrome) 0 else CHROMA_NEUTRAL_VARIANT
-
-        val bgL = if (amoled) 0 else 6
-        val sc1L = if (amoled) 4 else 11
         val sc2L = if (amoled) 8 else 16
-        val sc3L = if (amoled) 12 else 20
 
-        val backgroundCol = if (amoled) Color.Black else hsl(neutralHue, cN, bgL)
-        val surfaceCol = if (amoled) Color.Black else hsl(neutralHue, cN, bgL)
-        val surfaceLowCol = if (amoled) Color.Black else hsl(neutralHue, cN, bgL)
-        val surfaceLowestCol = if (amoled) Color.Black else hsl(neutralHue, cN, (bgL - 2).coerceAtLeast(0))
+        val backgroundCol = if (amoled) Color.Black else HdrCanvas
+        val surfaceCol = if (amoled) Color.Black else HdrCanvas
+        val surfaceLowCol = if (amoled) Color.Black else HdrCanvas
+        val surfaceLowestCol = if (amoled) Color.Black else Color.Black
+
+        val surfaceContainerCol = if (amoled) Color(0xFF0C0E14) else HdrPanelElevated
+        val surfaceContainerHighCol = if (amoled) Color(0xFF121622) else HdrCardInteractive
+        val surfaceContainerHighestCol = if (amoled) Color(0xFF1A2234) else Color(0xFF1E283E)
 
         val scheme = darkColorScheme(
             primary = hsl(primaryHue, cP, 82),
@@ -151,16 +150,16 @@ object Md3SchemeBuilder {
             onBackground = hsl(neutralHue, cNV, 90),
             surface = surfaceCol,
             onSurface = hsl(neutralHue, cNV, 90),
-            surfaceContainer = hsl(neutralHue, cN, sc1L),
-            surfaceContainerHigh = hsl(neutralHue, cN, sc2L),
-            surfaceContainerHighest = hsl(neutralHue, cN, sc3L),
+            surfaceContainer = surfaceContainerCol,
+            surfaceContainerHigh = surfaceContainerHighCol,
+            surfaceContainerHighest = surfaceContainerHighestCol,
             surfaceContainerLow = surfaceLowCol,
             surfaceContainerLowest = surfaceLowestCol,
             surfaceVariant = hsl(neutralHue, cNV, sc2L + 4),
             onSurfaceVariant = hsl(neutralHue, cNV, 80),
 
             outline = hsl(neutralHue, cNV, 60),
-            outlineVariant = hsl(neutralHue, cNV, 28),
+            outlineVariant = HdrSurfaceRim,
 
             inverseSurface = hsl(neutralHue, cNV, 90),
             inverseOnSurface = hsl(neutralHue, cNV, 20),

@@ -405,7 +405,7 @@ fun FeedScreen(
                             }
                             InfiniteRadioHero(
                                 quickPicks = state.feedData.quickPicks,
-                                onPlay = viewModel::playInfiniteRadio,
+                                onPlay = viewModel::startFlowRadio,
                             )
                         }
                     }

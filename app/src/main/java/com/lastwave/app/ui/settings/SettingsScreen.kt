@@ -1168,6 +1168,15 @@ fun SettingsScreen(
             }
 
             item {
+                CacheQuotaCard(
+                    currentQuotaMb = misc.cacheQuotaMb,
+                    cacheSizeText = cacheSizeText,
+                    onSelectQuotaMb = viewModel::setCacheQuotaMb,
+                    onClearCache = viewModel::clearCache,
+                )
+            }
+
+            item {
                 SystemIntegrationLockscreenCard(
                     expressiveNotificationEnabled = misc.expressiveNotificationEnabled,
                     screenOffBatterySaver = misc.screenOffBatterySaver,
@@ -3052,7 +3061,9 @@ private fun StreamCodecCard(
 @Composable
 private fun CacheQuotaCard(
     currentQuotaMb: Long,
+    cacheSizeText: String,
     onSelectQuotaMb: (Long) -> Unit,
+    onClearCache: () -> Unit,
 ) {
     val liquidGlass = LocalLiquidGlass.current
     val shape = CardOuterShape
@@ -3065,9 +3076,12 @@ private fun CacheQuotaCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text("Disk Cache Quota", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Maximum local buffer limit", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Used: $cacheSizeText", style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                }
+                OutlinedButton(onClick = onClearCache) {
+                    Text("Clear Cache", style = MaterialTheme.typography.labelSmall)
                 }
             }
             val quotas = listOf(256L to "256 MB", 512L to "512 MB", 1024L to "1 GB", 2048L to "2 GB", 4096L to "4 GB", -1L to "Unlimited")

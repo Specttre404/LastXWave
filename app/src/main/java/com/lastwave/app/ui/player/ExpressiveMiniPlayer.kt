@@ -58,7 +58,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -92,10 +91,12 @@ fun ExpressiveMiniPlayer(
     val scope = rememberCoroutineScope()
     val isDark = isSystemInDarkTheme()
 
-    // Dynamic HDR Accent Palette & Luminance Detection
+    // Dynamic HDR Accent Palette & WCAG Ink Contrast Detection
     val accentTone = MaterialTheme.colorScheme.primary
-    val isAccentLight = accentTone.luminance() > 0.5f
-    val onAccentColor = if (isAccentLight) Color(0xFF0B0F1A) else Color.White
+    val onAccentColor = com.lastwave.app.ui.theme.ContrastUtils.ensureContrast(
+        com.lastwave.app.ui.theme.ContrastUtils.legibleTextColor(accentTone),
+        accentTone,
+    )
 
     // Gesture Drag Physics
     var offsetX by remember { mutableFloatStateOf(0f) }

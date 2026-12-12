@@ -103,6 +103,7 @@ class SettingsViewModel @Inject constructor(
     val playlistImportManager: com.lastwave.app.data.playlist.PlaylistImportManager,
     val innerTube: com.lastwave.app.data.music.InnerTubeMusicApi,
     val appUpdateManager: com.lastwave.app.data.update.AppUpdateManager,
+    val musicPlayer: com.lastwave.app.playback.MusicPlayer,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
@@ -254,7 +255,7 @@ class SettingsViewModel @Inject constructor(
 
     fun calculateCacheSize() {
         viewModelScope.launch(Dispatchers.IO) {
-            var totalBytes = 0L
+            var totalBytes = musicPlayer.getAudioCacheUsageMb() * 1024 * 1024
             runCatching {
                 context.cacheDir?.walkTopDown()?.forEach { file ->
                     if (file.isFile && !file.absolutePath.contains("download", ignoreCase = true)) {
@@ -270,6 +271,7 @@ class SettingsViewModel @Inject constructor(
 
     fun clearCache() {
         viewModelScope.launch(Dispatchers.IO) {
+            musicPlayer.clearAudioCache()
             runCatching {
                 context.cacheDir?.listFiles()?.forEach { file: java.io.File ->
                     if (file.isDirectory && !file.name.contains("download", ignoreCase = true)) {

@@ -231,8 +231,9 @@ class ThemeRepository @Inject constructor(
                 }
             }
             else -> {
-                val dark = Md3SchemeBuilder.buildDarkScheme(prefs.accentColor, isAmoled, isGlass)
-                val light = Md3SchemeBuilder.buildLightScheme(prefs.accentColor, isGlass)
+                val seed = if (isGlass) "#00E5FF" else "#7F52FF"
+                val dark = Md3SchemeBuilder.buildDarkScheme(seed, isAmoled, isGlass)
+                val light = Md3SchemeBuilder.buildLightScheme(seed, isGlass)
                 dark to light
             }
         }
@@ -243,21 +244,21 @@ class ThemeRepository @Inject constructor(
             colorScheme = darkScheme,
             amoled = isAmoled,
             mode = prefs.accentMode,
-            accentColorHex = prefs.accentColor,
-            useCustomFont = misc.useCustomFont,
+            accentColorHex = if (isGlass) "#00E5FF" else "#7F52FF",
+            useCustomFont = true,
             liquidGlass = isGlass,
         )
     }.stateIn(
         applicationScope,
         SharingStarted.Eagerly,
         ThemeUiState(
-            darkColorScheme = Md3SchemeBuilder.buildDarkScheme("#E03030", false),
-            lightColorScheme = Md3SchemeBuilder.buildLightScheme("#E03030", false),
+            darkColorScheme = Md3SchemeBuilder.buildDarkScheme("#7F52FF", false),
+            lightColorScheme = Md3SchemeBuilder.buildLightScheme("#7F52FF", false),
             themeMode = ThemeMode.SYSTEM,
-            colorScheme = Md3SchemeBuilder.buildDarkScheme("#E03030", false),
+            colorScheme = Md3SchemeBuilder.buildDarkScheme("#7F52FF", false),
             amoled = false,
             mode = AccentMode.MANUAL,
-            accentColorHex = "#E03030",
+            accentColorHex = "#7F52FF",
             useCustomFont = true,
             liquidGlass = false,
         ),

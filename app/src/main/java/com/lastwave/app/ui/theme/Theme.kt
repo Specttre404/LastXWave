@@ -50,7 +50,7 @@ fun LastWaveTheme(
 
     MaterialTheme(
         colorScheme = activeColorScheme,
-        typography = if (themeState.useCustomFont) LastWaveTypography else SystemTypography,
+        typography = LastWaveTypography,
         shapes = LastWaveShapes,
     ) {
         Surface(

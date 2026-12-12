@@ -2163,6 +2163,13 @@ class MusicPlayer @Inject constructor(
         }
     }
 
+    fun startFlowEndlessQueue(tracks: List<PlayableTrack>, fallback: List<PlayableTrack> = emptyList()) = onMain {
+        val list = if (tracks.isNotEmpty()) tracks else fallback
+        if (list.isNotEmpty()) {
+            playQueueInternal(list, startIndex = 0, endlessDiscover = true, sourceLabel = "FLOW Endless Radio")
+        }
+    }
+
     fun setRepeatN(count: Int) = onMain {
         val validCount = count.coerceAtLeast(0)
         _state.update { it.copy(repeatNRemaining = validCount) }

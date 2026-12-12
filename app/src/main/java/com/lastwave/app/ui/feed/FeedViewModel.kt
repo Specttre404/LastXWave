@@ -256,6 +256,23 @@ class FeedViewModel @Inject constructor(
         }
     }
 
+    fun startFlowRadio() {
+        if (_uiState.value.launchingRadio != null) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(launchingRadio = "FLOW Endless Radio") }
+            try {
+                val feed = _uiState.value.feedData
+                val tracks = feed.quickPicks.map { PlayableTrack(videoId = it.videoId, title = it.title, artist = it.artist, album = it.album, artworkUrl = it.artworkUrl) }
+                    .distinctBy { it.videoId ?: "${it.artist}|${it.title}" }
+                if (tracks.isNotEmpty()) {
+                    musicPlayer.startFlowEndlessQueue(tracks)
+                }
+            } finally {
+                _uiState.update { it.copy(launchingRadio = null) }
+            }
+        }
+    }
+
     fun playPlaylistSummary(summary: YouTubePlaylistSummary) {
         viewModelScope.launch {
             val result = runCatching { innerTube.fetchPlaylist(summary.id, maxTracks = 100) }

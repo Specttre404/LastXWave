@@ -63,6 +63,8 @@ fun WavySeekBar(
     seekbarStyle: SeekbarStyle = SeekbarStyle.WAVY_FLUID,
     ambientColor: Color? = null,
     liquidGlass: Boolean = false,
+    loopA: Long? = null,
+    loopB: Long? = null,
 ) {
     val interactionSource = remember(trackKey) { MutableInteractionSource() }
     val dragging by interactionSource.collectIsDraggedAsState()
@@ -119,6 +121,29 @@ fun WavySeekBar(
                     val height = size.height
                     val centerY = height / 2f
                     val thumbX = (shownFraction * width).coerceIn(0f, width)
+
+                    if (boundedDurationMs > 0L) {
+                        loopA?.let { aMs ->
+                            val aX = (aMs.toFloat() / boundedDurationMs * width).coerceIn(0f, width)
+                            drawLine(
+                                color = Color(0xFF00E5FF),
+                                start = Offset(aX, centerY - 14.dp.toPx()),
+                                end = Offset(aX, centerY + 14.dp.toPx()),
+                                strokeWidth = 2.5.dp.toPx(),
+                                cap = StrokeCap.Round,
+                            )
+                        }
+                        loopB?.let { bMs ->
+                            val bX = (bMs.toFloat() / boundedDurationMs * width).coerceIn(0f, width)
+                            drawLine(
+                                color = Color(0xFFFF2E93),
+                                start = Offset(bX, centerY - 14.dp.toPx()),
+                                end = Offset(bX, centerY + 14.dp.toPx()),
+                                strokeWidth = 2.5.dp.toPx(),
+                                cap = StrokeCap.Round,
+                            )
+                        }
+                    }
 
                     when (seekbarStyle) {
                         SeekbarStyle.WAVY_FLUID -> {

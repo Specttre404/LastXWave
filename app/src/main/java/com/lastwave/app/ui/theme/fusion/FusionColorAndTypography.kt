@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.lastwave.app.ui.theme.LocalIsDarkTheme
 
 object FusionPalette {
     val HdrCanvasDark = Color(0xFF05070D)
@@ -30,7 +31,20 @@ object FusionPalette {
     val ExpressiveViolet = Color(0xFF7F52FF)
     val LiquidCyan = Color(0xFF00E5FF)
     val ExpressiveMagenta = Color(0xFFFF2E93)
+
+    val SuccessDark = Color(0xFF34D399)
+    val SuccessLight = Color(0xFF059669)
+    val WarningDark = Color(0xFFFBBF24)
+    val WarningLight = Color(0xFFD97706)
+    val ErrorDark = Color(0xFFF87171)
+    val ErrorLight = Color(0xFFDC2626)
+    val InfoDark = Color(0xFF38BDF8)
+    val InfoLight = Color(0xFF0284C7)
 }
+
+@Composable
+fun semanticColor(dark: Color, light: Color): Color =
+    if (LocalIsDarkTheme.current) dark else light
 
 @Composable
 fun FusionIconBadge(

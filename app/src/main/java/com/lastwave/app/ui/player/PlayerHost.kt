@@ -2060,63 +2060,13 @@ private fun FullPlayer(
 
                                     Spacer(Modifier.height(8.dp))
 
-                                    // 2. Track Information & Actions Row (No Card)
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = track.title,
-                                                style = MaterialTheme.typography.headlineSmall,
-                                                color = Color.White,
-                                                fontWeight = FontWeight.Bold,
-                                                maxLines = 1,
-                                                modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE)
-                                            )
-                                            Spacer(Modifier.height(4.dp))
-                                            Text(
-                                                text = track.artist,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = Color(0xFFCBD5E1),
-                                                maxLines = 1
-                                            )
-                                            val qualityBadgeText = remember(track.videoId, track.playbackMimeType, track.playbackUrl) {
-                                                val isLocalTrack = track.videoId == null || track.playbackUrl?.startsWith("content:") == true || track.playbackUrl?.startsWith("file:") == true
-                                                val isFlac = track.playbackMimeType?.contains("flac", ignoreCase = true) == true || track.playbackUrl?.endsWith(".flac", ignoreCase = true) == true
-                                                if (isLocalTrack || isFlac) {
-                                                    "LOSSLESS • HIGH FIDELITY"
-                                                } else if (track.playbackMimeType?.contains("opus", ignoreCase = true) == true || track.playbackMimeType?.contains("webm", ignoreCase = true) == true) {
-                                                    "OPUS • 160 KBPS"
-                                                } else {
-                                                    "AAC • 256 KBPS"
-                                                }
-                                            }
-                                            Spacer(Modifier.height(4.dp))
-                                            Surface(
-                                                shape = CircleShape,
-                                                color = Color(0xFF00F0FF).copy(alpha = 0.20f),
-                                                border = BorderStroke(1.dp, Color(0xFF00F0FF).copy(alpha = 0.45f)),
-                                            ) {
-                                                Text(
-                                                    text = qualityBadgeText,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = Color(0xFF00F0FF),
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                                )
-                                            }
-                                        }
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            IconButton(onClick = onToggleLiked) {
-                                                Icon(if (isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = "Favorite", tint = if (isLiked) Color(0xFFFF2E93) else Color.White.copy(alpha = 0.85f))
-                                            }
-                                            IconButton(onClick = { onTabChange(FullPlayerTab.LYRICS) }) {
-                                                Icon(Icons.Filled.FormatQuote, contentDescription = "Lyrics", tint = Color.White.copy(alpha = 0.85f))
-                                            }
-                                        }
-                                    }
+                                    // 2. Track Information & Actions Row
+                                    PlayerTrackMetadataRow(
+                                        track = track,
+                                        isLiked = isLiked,
+                                        onToggleLike = onToggleLiked,
+                                        onOpenArtist = onOpenArtist,
+                                    )
 
                                     Spacer(Modifier.height(12.dp))
 
@@ -2136,13 +2086,17 @@ private fun FullPlayer(
 
                                     Spacer(Modifier.height(12.dp))
 
-                                    // 4. Primary Transport Controls
-                                    Box(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        MainControls(state, player, isTranslucent = false, ambientPrimary = ambientColor)
-                                    }
+                                    // 4. Expressive Transport Deck
+                                    ExpressiveTransportDeck(
+                                        isPlaying = state.isPlaying,
+                                        isShuffle = state.shuffleEnabled,
+                                        repeatMode = state.repeatMode,
+                                        onPlayPause = player::togglePlayPause,
+                                        onPrevious = player::previous,
+                                        onNext = player::next,
+                                        onToggleShuffle = player::toggleShuffle,
+                                        onCycleRepeat = player::cycleRepeatMode,
+                                    )
 
                                     Spacer(Modifier.height(16.dp))
 

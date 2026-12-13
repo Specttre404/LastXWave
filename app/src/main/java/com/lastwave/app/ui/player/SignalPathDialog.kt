@@ -63,7 +63,7 @@ fun SignalPathDialog(
         }
     }
     Dialog(onDismissRequest = onDismiss) {
-        com.lastwave.app.ui.theme.fusion.FusionGlassCard(
+        com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
             shape = RoundedCornerShape(26.dp),
         ) {
             Column(
@@ -205,16 +205,16 @@ private fun verdictText(report: SignalPathReport): String {
 
 @Composable
 private fun VerdictPill(bitPerfect: Boolean) {
-    val bg = if (bitPerfect) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHighest
-    }
-    val fg = if (bitPerfect) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val successColor = com.lastwave.app.ui.theme.fusion.semanticColor(
+        com.lastwave.app.ui.theme.fusion.FusionPalette.SuccessDark,
+        com.lastwave.app.ui.theme.fusion.FusionPalette.SuccessLight,
+    )
+    val infoColor = com.lastwave.app.ui.theme.fusion.semanticColor(
+        com.lastwave.app.ui.theme.fusion.FusionPalette.InfoDark,
+        com.lastwave.app.ui.theme.fusion.FusionPalette.InfoLight,
+    )
+    val bg = if (bitPerfect) successColor.copy(alpha = 0.22f) else infoColor.copy(alpha = 0.18f)
+    val fg = if (bitPerfect) successColor else infoColor
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))

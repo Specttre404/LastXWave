@@ -215,6 +215,9 @@ class MusicPlayer @Inject constructor(
     private val _keyLockEnabled = MutableStateFlow(false)
     val keyLockEnabled: StateFlow<Boolean> = _keyLockEnabled.asStateFlow()
 
+    private val _resolvedStreamTelemetry = MutableStateFlow(ResolvedStreamTelemetry())
+    val resolvedStreamTelemetry: StateFlow<ResolvedStreamTelemetry> = _resolvedStreamTelemetry.asStateFlow()
+
     private val hotCues = androidx.compose.runtime.mutableStateMapOf<Int, Long>()
     val activeHotCues: Map<Int, Long> get() = hotCues
 
@@ -1879,6 +1882,16 @@ class MusicPlayer @Inject constructor(
         )
         val dspBypassActuallyActive =
             bitPerfectEnabled && nativeBitPerfectApplied && sinkDirect && !sinkStale && verdict.isBitPerfectVerified
+        val telemetry = HiResStreamPolicy.classifyStream(
+            mimeType = snapshot.current?.playbackMimeType,
+            codec = snapshot.audioCodec,
+            sampleRateHz = sourceRateHz ?: 44100,
+            bitDepth = snapshot.bitDepth ?: 16,
+            bitrateKbps = snapshot.bitrateKbps ?: 256,
+            sourceName = srcLabel,
+        )
+        _resolvedStreamTelemetry.value = telemetry
+
         _signalPath.value = evaluateSignalPath(
             SignalPathInput(
                 sourceLabel = srcLabel,

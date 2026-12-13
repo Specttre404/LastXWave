@@ -11,17 +11,20 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Flagship UI** | Expressive Liquid Glass (Floating Dock, GPU Overdraw & Motion Fixes) | **POLISHED & SEALED** | 2026-03-31 |
+| **Flagship UI** | Hi-Res FLAC Telemetry, Redesigned Full Player & Restructured Glass IA | **LIVE & SEALED** | 2026-03-31 |
 
 ---
 
-## EXPRESSIVE GLASS FINAL POLISH LEDGER
+## HI-RES FLAC STREAMING & REDESIGNED FULL PLAYER LEDGER
 
-| Component / File | Fix Details |
+| Component / File | Implementation Detail |
 | :--- | :--- |
-| **`LiquidGlassEngine.kt`** | Fixed GPU overdraw by branching early inside `liquidGlassSurface` when `reduceTransparency == true` to skip `canvasLiquidGlassChrome` backdrop calls. |
-| **`MainShell.kt` / Dock** | Re-introduced edge-to-edge Floating Liquid Glass Pill Bottom Dock (`RoundedCornerShape(32.dp)` capsule with floating margins above navigation bars). |
-| **`ExpressiveMotionAndShapes.kt`** | Added `LocalReducedMotion` guards to `rememberExpressiveMorphShape` and `ExpressiveConnectedButtonGroup` (bypassing spring overshoot via `snap()`). |
+| **`HiResAudioTelemetry.kt`** | Network-aware quality tier selection (`HI_RES_192`, `HI_RES_96`, `LOSSLESS_CD`, `HIGH_BITRATE`, `STANDARD`) & honest stream classification. |
+| **`ModulePlaybackResolver.kt`** | Measured resolution latency & exposed `providerHealth` flow (`HEALTHY`, `DEGRADED`, `FALLBACK`). |
+| **`PlayerRedesignComponents.kt`** | Created `PlayerEditorialTopBar`, `PlayerTrackMetadataRow`, `ExpressiveTransportDeck`, and `PlayerFloatingActionCapsule`. |
+| **`PlayerHost.kt`** | Wired redesigned Full Player components and `resolvedStreamTelemetry`. |
+| **`FusionColorAndTypography.kt`** | Added Light/Dark semantic tokens (`Success`, `Warning`, `Error`, `Info`) & `semanticColor`. |
+| **`SignalPathDialog.kt`** | Switched outer container to `ExpressiveTonalCard` with semantic verdict colors. |
 
 ---
 

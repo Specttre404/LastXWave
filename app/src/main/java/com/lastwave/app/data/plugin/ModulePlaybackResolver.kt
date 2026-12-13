@@ -19,12 +19,20 @@ import javax.inject.Singleton
  * proceeds. Concurrent identical player resolves are already deduplicated
  * upstream by the player's resolution cache.
  */
+import android.os.SystemClock
+import com.lastwave.app.playback.LosslessProviderHealth
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
 @Singleton
 class ModulePlaybackResolver @Inject constructor(
     private val manager: ModuleManager,
     private val runner: ModuleRunner,
     private val sourceCache: PlaybackSourceCache,
 ) {
+    private val _providerHealth = MutableStateFlow<List<LosslessProviderHealth>>(emptyList())
+    val providerHealth: StateFlow<List<LosslessProviderHealth>> = _providerHealth.asStateFlow()
     companion object {
         private const val TAG = "ModulePlaybackResolver"
     }
@@ -45,17 +53,27 @@ class ModulePlaybackResolver @Inject constructor(
             val quality = moduleQuality(repoQuality)
             val handles = runCatching { manager.enabledHandles() }.getOrDefault(emptyList())
             Log.d(TAG, "resolve: title='$title', artist='$artist', quality=$quality, handles=${handles.map { it.id }}")
+            val healthList = mutableListOf<LosslessProviderHealth>()
             for (handle in handles) {
+                val startTime = SystemClock.elapsedRealtime()
                 try {
                     val descriptor = resolveVia(handle, title, artist, quality)
+                    val latency = SystemClock.elapsedRealtime() - startTime
                     if (descriptor != null) {
+                        healthList.add(LosslessProviderHealth(handle.id, "HEALTHY", latency, "Resolved ${descriptor.stream.codec}"))
+                        _providerHealth.value = healthList
                         Log.d(TAG, "resolve: success via ${handle.id}, quality=${descriptor.stream.quality}, codec=${descriptor.stream.codec}")
                         return@withContext descriptor
+                    } else {
+                        healthList.add(LosslessProviderHealth(handle.id, "FALLBACK", latency, "No match"))
                     }
                 } catch (e: Throwable) {
+                    val latency = SystemClock.elapsedRealtime() - startTime
+                    healthList.add(LosslessProviderHealth(handle.id, "DEGRADED", latency, e.message ?: "Error"))
                     Log.e(TAG, "resolve error via ${handle.id}: ${e.message}", e)
                 }
             }
+            _providerHealth.value = healthList
             null
         }
 

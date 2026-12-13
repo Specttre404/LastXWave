@@ -19,8 +19,8 @@
 
 | Component / Task | Verification Details |
 | :--- | :--- |
-| **Repo URL Cleanup** | Replaced all legacy `AnantaDhvani` repo references in `README.md`, `SECURITY.md`, and `DISCLAIMER.md` with `Specttre404/LastXWave`. Verified 0 `AnantaDhvani` occurrences remain. |
-| **Git Remote Audit** | Confirmed `origin` URL is `https://github.com/Specttre404/LastXWave.git` (both fetch and push). Branch `main` is 26 commits ahead of `origin/main`. |
+| **Repo URL Cleanup** | Replaced all legacy `AnantaDhvani` repo references in `README.md`, `SECURITY.md`, `DISCLAIMER.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `docs/index.html`, and `website/index.html` with `Specttre404/LastXWave`. Verified 0 `AnantaDhvani` occurrences remain. |
+| **Git Remote Audit** | Confirmed `origin` URL is `https://github.com/Specttre404/LastXWave.git` (both fetch and push). Branch `main` is 27 commits ahead of `origin/main`. |
 | **Settings Verification** | Confirmed `SettingsScreen.kt` has `rowCount = 2` in `Player & Lyrics Visuals` (index 0 = Lyrics Animation, index 1 = Wavy Seekbar) with zero duplicate EQ/Clarity rows. |
 
 ---

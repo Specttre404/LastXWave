@@ -129,6 +129,12 @@ fun LiquidGlassOpticsCard(
                     .padding(12.dp),
                 contentAlignment = Alignment.Center,
             ) {
+                val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+                val previewTextColor = when {
+                    reduceTransparency -> MaterialTheme.colorScheme.onSurface
+                    isDark || sliderClarity < 0.35f -> Color.White
+                    else -> Color(0xFF0F172A)
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(0.85f)
@@ -143,7 +149,7 @@ fun LiquidGlassOpticsCard(
                             fontWeight = FontWeight.Bold,
                             fontFeatureSettings = "tnum",
                         ),
-                        color = Color.White,
+                        color = previewTextColor,
                     )
                 }
             }

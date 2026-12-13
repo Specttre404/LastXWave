@@ -43,9 +43,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,7 +60,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.lastwave.app.ui.common.ExpressiveMotion
@@ -80,8 +87,11 @@ import javax.inject.Inject
 @HiltViewModel
 class MainShellViewModel @Inject constructor(
     val appUpdateManager: com.lastwave.app.data.update.AppUpdateManager,
+    private val settingsPreferences: com.lastwave.app.data.local.SettingsPreferences,
 ) : ViewModel() {
     val updateInfo = appUpdateManager.updateInfo
+    val misc: StateFlow<com.lastwave.app.data.local.MiscSettings> = settingsPreferences.settings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.lastwave.app.data.local.MiscSettings())
 
     fun dismissUpdate(version: String) {
         appUpdateManager.dismissUpdate(version)
@@ -96,7 +106,7 @@ private enum class MainTab(val labelRes: Int) {
     FEED(com.lastwave.app.R.string.nav_feed),
     DISCOVER(com.lastwave.app.R.string.nav_discover),
     PLAYLISTS(com.lastwave.app.R.string.nav_playlists),
-    DOWNLOADS(com.lastwave.app.R.string.settings_downloads_title),
+    DOWNLOADS(com.lastwave.app.R.string.nav_downloads),
 }
 
 /** Shared with any screen hosted inside [MainShell] so their scrolling
@@ -130,10 +140,29 @@ fun MainShell(
     onOpenFullPlayer: () -> Unit = com.lastwave.app.ui.player.LocalExpandPlayer.current,
     mainShellViewModel: MainShellViewModel = hiltViewModel(),
 ) {
-    val tabs = MainTab.entries
+    val misc by mainShellViewModel.misc.collectAsStateWithLifecycle()
+    val tabs = remember(misc.showDownloadsNavTab) {
+        if (misc.showDownloadsNavTab) MainTab.entries
+        else listOf(MainTab.FEED, MainTab.DISCOVER, MainTab.PLAYLISTS)
+    }
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
     val navigationBackdrop = if (isLiquidGlassBackdropSupported()) rememberLayerBackdrop() else null
+
+    LaunchedEffect(tabs.size) {
+        if (pagerState.currentPage >= tabs.size) {
+            pagerState.scrollToPage(0)
+        }
+    }
+
+    var appliedStartPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(misc.startPage, tabs.size) {
+        if (!appliedStartPage) {
+            val targetIndex = misc.startPage.tabIndex.coerceIn(0, tabs.lastIndex)
+            pagerState.scrollToPage(targetIndex)
+            appliedStartPage = true
+        }
+    }
 
     val musicPlayer = LocalMusicPlayer.current
     val chromeState by musicPlayer.chromeState.collectAsStateWithLifecycle()
@@ -205,6 +234,7 @@ fun MainShell(
             tabs = tabs,
             selectedIndex = pagerState.currentPage,
             isPlaying = chromeState.isPlaying,
+            hideLabels = misc.hideNavLabels,
             onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
@@ -217,10 +247,12 @@ private fun FloatingNavBar(
     tabs: List<MainTab>,
     selectedIndex: Int,
     isPlaying: Boolean,
+    hideLabels: Boolean = false,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dockShape = RoundedCornerShape(32.dp)
+    val dockHeight = if (hideLabels) 52.dp else 60.dp
 
     Box(
         modifier = modifier
@@ -234,7 +266,7 @@ private fun FloatingNavBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
+                .height(dockHeight)
                 .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
@@ -246,6 +278,7 @@ private fun FloatingNavBar(
                     icon = tab.icon(),
                     selected = selectedIndex == index,
                     isPlaying = selectedIndex == index && isPlaying,
+                    hideLabels = hideLabels,
                     onClick = onClick,
                 )
             }
@@ -259,10 +292,12 @@ private fun FloatingNavItem(
     icon: ImageVector,
     selected: Boolean,
     isPlaying: Boolean,
+    hideLabels: Boolean = false,
     onClick: () -> Unit,
 ) {
     val liquidGlass = LocalLiquidGlass.current
     val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val itemShape = com.lastwave.app.ui.theme.fusion.rememberExpressiveMorphShape(selected)
     val backgroundColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(
             alpha = if (isDark) 0.90f else 0.95f,
@@ -311,7 +346,7 @@ private fun FloatingNavItem(
     } else {
         Surface(
             onClick = onClick,
-            shape = PillShape,
+            shape = itemShape,
             color = backgroundColor,
             modifier = Modifier
                 .height(48.dp)
@@ -321,7 +356,7 @@ private fun FloatingNavItem(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .padding(horizontal = if (selected) 18.dp else 12.dp)
+                    .padding(horizontal = if (selected && !hideLabels) 18.dp else 12.dp)
                     .height(48.dp),
             ) {
                 Icon(
@@ -331,7 +366,7 @@ private fun FloatingNavItem(
                     modifier = Modifier.size(22.dp),
                 )
                 AnimatedVisibility(
-                    visible = selected,
+                    visible = selected && !hideLabels,
                     enter = fadeIn(animationSpec = navSpring()) + expandHorizontally(
                         animationSpec = navSpring(),
                         expandFrom = Alignment.Start,

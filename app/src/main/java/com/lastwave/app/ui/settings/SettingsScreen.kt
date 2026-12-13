@@ -425,31 +425,12 @@ fun SettingsScreen(
         val pagerState = rememberPagerState(pageCount = { categoryTitles.size })
         val scope = rememberCoroutineScope()
 
-        PrimaryScrollableTabRow(
-            selectedTabIndex = pagerState.currentPage,
-            edgePadding = 16.dp,
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.primary,
-            divider = {},
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        ) {
-            categoryTitles.forEachIndexed { index, title ->
-                val selected = pagerState.currentPage == index
-                Tab(
-                    selected = selected,
-                    onClick = {
-                        scope.launch { pagerState.animateScrollToPage(index) }
-                    },
-                    text = {
-                        Text(
-                            title,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                        )
-                    },
-                )
-            }
-        }
+        SettingsSegmentedTabBar(
+            tabs = categoryTitles,
+            selectedIndex = pagerState.currentPage,
+            onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+        )
 
         HorizontalPager(
             state = pagerState,
@@ -1350,6 +1331,25 @@ fun SettingsScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+
+            item {
+                com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Permanent Repeat Across Restarts", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text("Restore selected Repeat mode (Off/All/One) after cold startup", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(
+                            checked = misc.rememberRepeatMode,
+                            onCheckedChange = viewModel::setRememberRepeatMode,
+                        )
                     }
                 }
             }

@@ -90,6 +90,8 @@ class MainShellViewModel @Inject constructor(
     private val settingsPreferences: com.lastwave.app.data.local.SettingsPreferences,
 ) : ViewModel() {
     val updateInfo = appUpdateManager.updateInfo
+    val loadedMisc: StateFlow<com.lastwave.app.data.local.MiscSettings?> = settingsPreferences.settings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val misc: StateFlow<com.lastwave.app.data.local.MiscSettings> = settingsPreferences.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.lastwave.app.data.local.MiscSettings())
 
@@ -140,7 +142,8 @@ fun MainShell(
     onOpenFullPlayer: () -> Unit = com.lastwave.app.ui.player.LocalExpandPlayer.current,
     mainShellViewModel: MainShellViewModel = hiltViewModel(),
 ) {
-    val misc by mainShellViewModel.misc.collectAsStateWithLifecycle()
+    val loadedMisc by mainShellViewModel.loadedMisc.collectAsStateWithLifecycle()
+    val misc = loadedMisc ?: com.lastwave.app.data.local.MiscSettings()
     val tabs = remember(misc.showDownloadsNavTab) {
         if (misc.showDownloadsNavTab) MainTab.entries
         else listOf(MainTab.FEED, MainTab.DISCOVER, MainTab.PLAYLISTS)
@@ -156,9 +159,10 @@ fun MainShell(
     }
 
     var appliedStartPage by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(misc.startPage, tabs.size) {
+    LaunchedEffect(loadedMisc, tabs.size) {
+        val persisted = loadedMisc ?: return@LaunchedEffect
         if (!appliedStartPage) {
-            val targetIndex = misc.startPage.tabIndex.coerceIn(0, tabs.lastIndex)
+            val targetIndex = persisted.startPage.tabIndex.coerceIn(0, tabs.lastIndex)
             pagerState.scrollToPage(targetIndex)
             appliedStartPage = true
         }

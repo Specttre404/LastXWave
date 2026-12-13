@@ -71,6 +71,20 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         if (intent?.getBooleanExtra("EXTRA_LAUNCH_RECOGNITION", false) == true) {
             com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.value = true
         }
+        lifecycleScope.launch {
+            runCatching {
+                settingsPreferences.settings
+                    .map { it.forcePortraitOrientation }
+                    .distinctUntilChanged()
+                    .collect { forcePortrait ->
+                        requestedOrientation = if (forcePortrait) {
+                            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                        } else {
+                            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                        }
+                    }
+            }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // Adopt choices made via system Settings -> App languages so the
             // in-app picker shows the truth. The framework recreates us itself.

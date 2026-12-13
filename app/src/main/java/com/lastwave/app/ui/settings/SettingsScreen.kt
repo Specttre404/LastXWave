@@ -945,20 +945,10 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel(stringResource(R.string.settings_section_experimental))
-                    SettingsGroup(rowCount = 5) { index, position ->
+                    SectionLabel("Player & Lyrics Visuals")
+                    SettingsGroup(rowCount = 4) { index, position ->
                         when (index) {
-                            0 -> SettingsToggleCard(
-                                icon = Icons.Filled.BubbleChart,
-                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = stringResource(R.string.settings_liquid_glass),
-                                subtitle = stringResource(R.string.settings_liquid_glass_sub),
-                                checked = theme.liquidGlass,
-                                onCheckedChange = viewModel::setLiquidGlass,
-                                position = position,
-                            )
-                            1 -> SettingsActionCard(
+                            0 -> SettingsActionCard(
                                 icon = Icons.Filled.Lyrics,
                                 iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -1050,6 +1040,45 @@ fun SettingsScreen(
             }
 
             if (page == 1) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SectionLabel("Sound Engine & Equalizer")
+                    SettingsGroup(rowCount = 2) { index, position ->
+                        when (index) {
+                            0 -> SettingsActionCard(
+                                icon = Icons.Filled.GraphicEq,
+                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                title = stringResource(R.string.settings_equalizer),
+                                subtitle = if (misc.isBitPerfectEnabled && eq.enabled) {
+                                    "On \u2022 ${eq.presetName} (Bypassed by Bit-Perfect Mode)"
+                                } else if (eq.enabled) {
+                                    "On \u2022 ${eq.presetName} \u2022 31-band"
+                                } else {
+                                    "Shape your sound across 31 frequencies"
+                                },
+                                onClick = { showEqSheet = true },
+                                position = position,
+                            )
+                            else -> SettingsToggleCard(
+                                icon = Icons.Filled.AutoAwesome,
+                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                title = stringResource(R.string.settings_studio_clarity),
+                                subtitle = if (misc.isStudioMasterClarityEnabled) {
+                                    "Restores high-frequency detail and enhances audio spatial clarity"
+                                } else {
+                                    "Original unshaped output"
+                                },
+                                checked = misc.isStudioMasterClarityEnabled,
+                                onCheckedChange = viewModel::setStudioMasterClarity,
+                                position = position,
+                            )
+                        }
+                    }
+                }
+            }
+
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_audio))
@@ -1395,13 +1424,9 @@ fun SettingsScreen(
             }
 
             item {
-                Card(
-                    shape = CardOuterShape,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
+                com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Row(
-                        modifier = Modifier.padding(20.dp),
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -1420,12 +1445,8 @@ fun SettingsScreen(
 
             if (page == 3) {
             item {
-                Card(
-                    shape = CardOuterShape,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                             Spacer(Modifier.width(10.dp))

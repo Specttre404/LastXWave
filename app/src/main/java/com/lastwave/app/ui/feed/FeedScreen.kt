@@ -453,6 +453,7 @@ fun FeedScreen(
                                 tracks = state.feedData.quickPicks,
                                 currentPlayingVideoId = playbackState.current?.videoId,
                                 isPlaying = playbackState.isPlaying,
+                                coverSizeDp = misc.listCoverSize.dpSize,
                                 onTrackClick = { index -> viewModel.playTracksQueue(state.feedData.quickPicks, index, "Quick Picks") },
                                 onMenuClick = { menuTrack = it },
                             )
@@ -1125,6 +1126,7 @@ private fun QuickPicksRows(
     tracks: List<YouTubeMusicTrack>,
     currentPlayingVideoId: String?,
     isPlaying: Boolean,
+    coverSizeDp: Int = 56,
     onTrackClick: (Int) -> Unit,
     onMenuClick: (YouTubeMusicTrack) -> Unit,
 ) {
@@ -1166,7 +1168,8 @@ private fun QuickPicksRows(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
-                            Box(modifier = Modifier.size(56.dp)) {
+                            val coverDp = coverSizeDp.dp
+                            Box(modifier = Modifier.size(coverDp)) {
                                 ArtworkImage(
                                     name = track.title,
                                     artist = ArtistHelper.primaryArtist(track.artist),

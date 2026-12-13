@@ -218,6 +218,9 @@ class MusicPlayer @Inject constructor(
     private val _resolvedStreamTelemetry = MutableStateFlow(ResolvedStreamTelemetry())
     val resolvedStreamTelemetry: StateFlow<ResolvedStreamTelemetry> = _resolvedStreamTelemetry.asStateFlow()
 
+    private var rememberRepeatMode: Boolean = true
+    private var restoredPermanentRepeat: Boolean = false
+
     private val hotCues = androidx.compose.runtime.mutableStateMapOf<Int, Long>()
     val activeHotCues: Map<Int, Long> get() = hotCues
 
@@ -1100,6 +1103,14 @@ class MusicPlayer @Inject constructor(
 
         applicationScope.launch {
             settingsPreferences.settings.collect { settings ->
+                rememberRepeatMode = settings.rememberRepeatMode
+                if (!restoredPermanentRepeat) {
+                    restoredPermanentRepeat = true
+                    if (settings.rememberRepeatMode) {
+                        val permMode = settings.permanentRepeatMode.coerceIn(0, 2)
+                        onMain { setRepeatMode(permMode) }
+                    }
+                }
                 crossfadeEnabled = settings.crossfadeEnabled
                 crossfadeDurationMs = settings.crossfadeSeconds.coerceIn(1, 12) * 1000L
                 skipSilenceEnabled = settings.skipSilenceEnabled
@@ -2135,6 +2146,9 @@ class MusicPlayer @Inject constructor(
         val supportedMode = when (mode) {
             Player.REPEAT_MODE_ONE, Player.REPEAT_MODE_ALL -> mode
             else -> Player.REPEAT_MODE_OFF
+        }
+        if (rememberRepeatMode) {
+            applicationScope.launch { settingsPreferences.setPermanentRepeatMode(supportedMode) }
         }
         if (isCasting) {
             _state.update { it.copy(repeatMode = supportedMode) }

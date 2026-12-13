@@ -1644,6 +1644,7 @@ private fun FullPlayer(
                             PlayerUtilityControls(
                                 state = state,
                                 player = player,
+                                iconOnly = settings.iconOnlyPlayerActions,
                                 onSavePreset = viewModel::saveTrackAudioPreset,
                                 onResetPreset = viewModel::resetTrackAudioPreset,
                             )
@@ -1870,9 +1871,11 @@ private fun FullPlayer(
 
                                                             if (!change.pressed) {
                                                                 if (isDrag) {
-                                                                    when {
-                                                                        artworkDragX < -swipeThreshold -> player.next()
-                                                                        artworkDragX > swipeThreshold -> player.previous()
+                                                                    if (!settings.disableSwipeToChangeTrack) {
+                                                                        when {
+                                                                            artworkDragX < -swipeThreshold -> player.next()
+                                                                            artworkDragX > swipeThreshold -> player.previous()
+                                                                        }
                                                                     }
                                                                     artworkDragX = 0f
                                                                 } else {
@@ -2108,6 +2111,7 @@ private fun FullPlayer(
                                             state = state,
                                             player = player,
                                             isTranslucent = false,
+                                            iconOnly = settings.iconOnlyPlayerActions,
                                             onSavePreset = viewModel::saveTrackAudioPreset,
                                             onResetPreset = viewModel::resetTrackAudioPreset,
                                         )
@@ -2619,6 +2623,7 @@ private fun PlayerUtilityControls(
     state: MusicPlayerState,
     player: MusicPlayer,
     isTranslucent: Boolean = false,
+    iconOnly: Boolean = false,
     onSavePreset: (key: String, speed: Float, pitch: Float, vol: Float) -> Unit = { _, _, _, _ -> },
     onResetPreset: (key: String) -> Unit = {},
 ) {
@@ -2734,7 +2739,13 @@ private fun PlayerUtilityControls(
             onClick = { showAudioControlsSheet = true },
             colors = chipColors,
             border = chipBorder,
-            label = { Text("Audio & Speed", style = MaterialTheme.typography.labelSmall) },
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.GraphicEq, contentDescription = "Audio & Speed", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Audio & Speed", style = MaterialTheme.typography.labelSmall)
+                }
+            },
         )
 
         if (showAudioControlsSheet) {

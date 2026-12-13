@@ -42,7 +42,7 @@
       .bar4 { animation: eqScale 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.5s; transform-origin: bottom; }
       .bar5 { animation: eqScale 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.3s; transform-origin: bottom; }
       .glint { animation: glassGlint 7s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-      .active-dot { animation: pulseDot 2.8s ease-in-out infinite; transform-origin: 160px 168px; }
+      .active-dot { animation: pulseDot 2.8s ease-in-out infinite; transform-origin: 16px 16px; }
 
       @media (prefers-reduced-motion: reduce) {
         * { animation: none !important; }

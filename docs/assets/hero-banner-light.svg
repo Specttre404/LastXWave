@@ -29,7 +29,7 @@
       }
       @keyframes pulseDot {
         0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.4f; transform: scale(0.85); }
+        50% { opacity: 0.4; transform: scale(0.85); }
       }
       .bar1 { animation: eqScale 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.1s; transform-origin: bottom; }
       .bar2 { animation: eqScale 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.4s; transform-origin: bottom; }
@@ -37,7 +37,7 @@
       .bar4 { animation: eqScale 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.5s; transform-origin: bottom; }
       .bar5 { animation: eqScale 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.3s; transform-origin: bottom; }
       .glint { animation: glassGlint 7s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-      .active-dot { animation: pulseDot 2.8s ease-in-out infinite; transform-origin: 160px 168px; }
+      .active-dot { animation: pulseDot 2.8s ease-in-out infinite; transform-origin: 16px 16px; }
 
       @media (prefers-reduced-motion: reduce) {
         * { animation: none !important; }

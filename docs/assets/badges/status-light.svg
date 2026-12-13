@@ -28,7 +28,7 @@
   <rect x="66" y="0" width="10" height="32" fill="#E8EEF7" />
 
   <g clip-path="url(#badge-clip)">
-    <rect class="glint" x="0" y="0" width="42" height="32" fill="url(#sheen)" pointer-events="none" />
+    <rect class="glint" x="0" y="0" width="42" height="32" fill="url(#glint)" pointer-events="none" />
   </g>
 
   <circle class="active-dot" cx="16" cy="16" r="4.5" fill="#10B981" />

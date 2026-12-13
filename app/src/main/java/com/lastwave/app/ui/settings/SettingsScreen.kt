@@ -946,7 +946,7 @@ fun SettingsScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel("Player & Lyrics Visuals")
-                    SettingsGroup(rowCount = 4) { index, position ->
+                    SettingsGroup(rowCount = 2) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(
                                 icon = Icons.Filled.Lyrics,
@@ -957,36 +957,7 @@ fun SettingsScreen(
                                 onClick = { showLyricsAnimationSheet = true },
                                 position = position,
                             )
-                            2 -> SettingsActionCard(
-                                icon = Icons.Filled.GraphicEq,
-                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                title = stringResource(R.string.settings_equalizer),
-                                subtitle = if (misc.isBitPerfectEnabled && eq.enabled) {
-                                    "On \u2022 ${eq.presetName} (Bypassed by Bit-Perfect Mode)"
-                                } else if (eq.enabled) {
-                                    "On \u2022 ${eq.presetName} \u2022 31-band"
-                                } else {
-                                    "Shape your sound across 31 frequencies"
-                                },
-                                onClick = { showEqSheet = true },
-                                position = position,
-                            )
-                            3 -> SettingsToggleCard(
-                                icon = Icons.Filled.AutoAwesome,
-                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = stringResource(R.string.settings_studio_clarity),
-                                subtitle = if (misc.isStudioMasterClarityEnabled) {
-                                    "Restores high-frequency detail and enhances audio spatial clarity"
-                                } else {
-                                    "Original unshaped output"
-                                },
-                                checked = misc.isStudioMasterClarityEnabled,
-                                onCheckedChange = viewModel::setStudioMasterClarity,
-                                position = position,
-                            )
-                            4 -> SettingsToggleCard(
+                            else -> SettingsToggleCard(
                                 icon = Icons.Filled.Waves,
                                 iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,

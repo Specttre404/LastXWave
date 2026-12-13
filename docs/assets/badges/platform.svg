@@ -1,7 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="290" height="30" viewBox="0 0 290 30">
+  <defs>
+    <clipPath id="pill-clip">
+      <rect width="290" height="30" rx="15" />
+    </clipPath>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <style>
+      @keyframes glassSweep {
+        0% { transform: translateX(-140%); }
+        45%, 100% { transform: translateX(260%); }
+      }
+      .sweep { animation: glassSweep 4.2s ease-in-out infinite 0.8s; }
+    </style>
+  </defs>
+
   <rect width="290" height="30" rx="15" fill="#0D121F" stroke="#7F52FF" stroke-width="1.2" />
   <rect x="0" y="0" width="90" height="30" rx="15" fill="#151D30" />
   <rect x="80" y="0" width="10" height="30" fill="#151D30" />
+
+  <g clip-path="url(#pill-clip)">
+    <rect class="sweep" x="0" y="0" width="290" height="30" fill="url(#sheen)" pointer-events="none" />
+  </g>
+
   <text x="14" y="19" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#94A3B8" letter-spacing="1">PLATFORM</text>
   <text x="100" y="19" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#A78BFA">Android 10–18 (arm64 / armeabi)</text>
 </svg>

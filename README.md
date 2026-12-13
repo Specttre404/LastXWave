@@ -24,8 +24,8 @@
 
   [**Vision**](#-vision--philosophy) &nbsp;•&nbsp;
   [**Features**](#-flagship-features) &nbsp;•&nbsp;
-  [**Expressive Glass**](#-expressive-glass-design-engine) &nbsp;•&nbsp;
-  [**Audio Architecture**](#-native-c20-dsp--audio-engine) &nbsp;•&nbsp;
+  [**Expressive Glass**](#-2-expressive-glass-design-engine) &nbsp;•&nbsp;
+  [**Audio Architecture**](#-1-hi-res-audio--native-c20-dsp-suite) &nbsp;•&nbsp;
   [**Changelog**](CHANGELOG.md) &nbsp;•&nbsp;
   [**Roadmap**](ROADMAP.md) &nbsp;•&nbsp;
   [**Security**](SECURITY.md) &nbsp;•&nbsp;

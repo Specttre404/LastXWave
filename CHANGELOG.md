@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v2026.12] - 2026-03-31
+## [v2026.12] - 2026-12-13
 
 ### Added
 - **Native Power Tweaks Pack (Morphe 9.50.51, southstar21 & PatchLab inspired):**
@@ -43,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v2026.11] - 2026-03-30
+## [v2026.11] - 2026-11-30
 
 ### Added
 - Native C++20 DSP Suite with 31-band Equalizer, Studio Master Clarity, 3-band Multiband Compressor (MBC), Crossfeed, Stereo Balance, Mono Downmix, Hearing Guard, AutoEQ parser, and Liveprog script engine.
@@ -55,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [v2026.10] - 2026-03-25
+## [v2026.10] - 2026-10-31
 
 ### Added
 - Initial Release of LastXWave fork with pre-warmed ExoPlayer media engine, 4 GB configurable media cache budget, and basic M3 theme styling.

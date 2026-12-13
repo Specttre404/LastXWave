@@ -2545,15 +2545,11 @@ private fun PlayerAudioControlsSheet(
                         }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    listOf(0 to "Off", 2 to "2x", 3 to "3x", 5 to "5x", 10 to "10x").forEach { (count, label) ->
-                        FilterChip(
-                            selected = state.repeatNRemaining == count,
-                            onClick = { player.setRepeatN(count) },
-                            label = { Text(label, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) },
-                        )
-                    }
-                }
+                val repeatCounts = listOf(0 to "Off", 2 to "2x", 3 to "3x", 5 to "5x", 10 to "10x")
+                com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                    items = repeatCounts.map { (cnt, lbl) -> lbl to (state.repeatNRemaining == cnt) },
+                    onSelect = { idx -> player.setRepeatN(repeatCounts[idx].first) },
+                )
             }
 
             // 3. Software Volume Slider

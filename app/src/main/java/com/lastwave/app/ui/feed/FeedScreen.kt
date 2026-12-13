@@ -318,20 +318,10 @@ fun FeedScreen(
             ) {
                 items(FeedCategoryFilter.entries) { filter ->
                     val selected = filter == activeFilter
-                    val interaction = remember { MutableInteractionSource() }
-                    FilterChip(
-                        selected = selected,
+                    HdrCategoryFilterPill(
+                        label = filter.label,
+                        isSelected = selected,
                         onClick = { activeFilter = filter },
-                        interactionSource = interaction,
-                        label = {
-                            Text(
-                                filter.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            )
-                        },
-                        shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier.expressivePressScale(interaction),
                     )
                 }
             }
@@ -799,14 +789,15 @@ private fun InfiniteRadioHero(
     val haptics = LocalHapticFeedback.current
     val heroArt = quickPicks.firstOrNull { !it.artworkUrl.isNullOrBlank() }?.artworkUrl
     val heroShape = RoundedCornerShape(28.dp)
-    Surface(
+    com.lastwave.app.ui.theme.fusion.FusionGlassCard(
         shape = heroShape,
-        color = liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainer),
-        tonalElevation = 2.dp,
+        onClick = {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            onPlay()
+        },
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .liquidGlassChrome(heroShape, liquidGlass),
+            .padding(horizontal = 16.dp),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             if (!heroArt.isNullOrBlank()) {

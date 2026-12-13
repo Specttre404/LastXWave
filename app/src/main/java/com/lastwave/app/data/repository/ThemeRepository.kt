@@ -254,15 +254,16 @@ class ThemeRepository @Inject constructor(
         applicationScope,
         SharingStarted.Eagerly,
         ThemeUiState(
-            darkColorScheme = Md3SchemeBuilder.buildDarkScheme("#7F52FF", false),
-            lightColorScheme = Md3SchemeBuilder.buildLightScheme("#7F52FF", false),
+            darkColorScheme = Md3SchemeBuilder.buildDarkScheme("#00E5FF", false, true),
+            lightColorScheme = Md3SchemeBuilder.buildLightScheme("#00E5FF", true),
             themeMode = ThemeMode.SYSTEM,
-            colorScheme = Md3SchemeBuilder.buildDarkScheme("#7F52FF", false),
+            colorScheme = Md3SchemeBuilder.buildDarkScheme("#00E5FF", false, true),
             amoled = false,
             mode = AccentMode.MANUAL,
-            accentColorHex = "#7F52FF",
+            accentColorHex = "#00E5FF",
             useCustomFont = true,
-            liquidGlass = false,
+            liquidGlass = true,
+            glassClarity = 0.45f,
         ),
     )
 

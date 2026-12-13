@@ -258,9 +258,20 @@ fun WavySeekBar(
                                     cap = StrokeCap.Round,
                                 )
                             }
+                            if (dragging) {
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(Color(0xFF00E5FF).copy(alpha = 0.45f), Color.Transparent),
+                                        center = Offset(thumbX, centerY),
+                                        radius = 24.dp.toPx(),
+                                    ),
+                                    radius = 24.dp.toPx(),
+                                    center = Offset(thumbX, centerY),
+                                )
+                            }
                             drawCircle(
                                 color = primaryColor,
-                                radius = if (dragging) 9.dp.toPx() else 5.dp.toPx(),
+                                radius = if (dragging) 10.dp.toPx() else 5.dp.toPx(),
                                 center = Offset(thumbX, centerY),
                             )
                         }

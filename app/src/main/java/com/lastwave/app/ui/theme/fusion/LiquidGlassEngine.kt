@@ -1,6 +1,6 @@
 package com.lastwave.app.ui.theme.fusion
 
-import android.os.Build
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -12,19 +12,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.lastwave.app.ui.theme.canvasLiquidGlassChrome
 
 val LocalGlassClarity = compositionLocalOf { 0.45f }
 
 object LiquidGlassEngine {
+
+    fun computeGlassBodyAlpha(clarity: Float): Float =
+        (0.20f + clarity.coerceIn(0f, 1f) * 0.62f).coerceIn(0.18f, 0.85f)
 
     fun Modifier.liquidGlassSurface(
         shape: Shape = RoundedCornerShape(20.dp),
@@ -33,9 +37,8 @@ object LiquidGlassEngine {
         tint: Color = Color(0xFF0D121F),
         isDark: Boolean = true,
     ): Modifier {
-        val clampedClarity = clarity.coerceIn(0.0f, 1.0f)
-        val alpha = (0.22f + (1.0f - clampedClarity) * 0.56f).coerceIn(0.18f, 0.85f)
-        val bodyColor = tint.copy(alpha = alpha)
+        val bodyAlpha = computeGlassBodyAlpha(clarity)
+        val bodyColor = tint.copy(alpha = bodyAlpha)
 
         val rimColors = if (isDark) {
             listOf(
@@ -51,10 +54,8 @@ object LiquidGlassEngine {
             )
         }
 
-        val blurRadius = (16.dp * clampedClarity).coerceAtLeast(1.dp)
-
         return this
-            .blur(blurRadius)
+            .canvasLiquidGlassChrome(shape = shape, isDark = isDark)
             .clip(shape)
             .background(bodyColor)
             .border(
@@ -73,8 +74,17 @@ object LiquidGlassEngine {
         onTap: (() -> Unit)? = null,
     ): Modifier {
         var isPressed by remember { mutableStateOf(false) }
+        val scale by animateFloatAsState(
+            targetValue = if (isPressed) 1.035f else 1.0f,
+            animationSpec = FusionSprings.SpatialFast,
+            label = "lensScale",
+        )
 
         return this
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {

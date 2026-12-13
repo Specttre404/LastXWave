@@ -791,15 +791,14 @@ fun SettingsScreen(
             }
 
             item {
-                Card(
-                    shape = CardOuterShape,
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                com.lastwave.app.ui.theme.fusion.FusionGlassCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(10.dp))
+                            com.lastwave.app.ui.theme.fusion.FusionIconBadge(
+                                icon = Icons.Filled.AutoAwesome,
+                                isGlass = true,
+                            )
+                            Spacer(Modifier.width(12.dp))
                             Column {
                                 Text("Liquid Glass Optics & Refraction", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                 Text("Adjust continuous glass clarity & frosted refraction opacity", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

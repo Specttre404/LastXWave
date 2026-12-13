@@ -14,6 +14,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lastwave.app.ui.theme.fusion.FusionFilterPill
+import com.lastwave.app.ui.theme.fusion.FusionGlassCard
+import com.lastwave.app.ui.theme.fusion.FusionIconBadge
+import com.lastwave.app.ui.theme.fusion.FusionSectionHeader
 
 @Composable
 fun HdrQualityPill(
@@ -60,4 +64,23 @@ fun Modifier.hdrArtworkRim(isGlass: Boolean = false): Modifier {
         brush = Brush.linearGradient(borderColors),
         shape = RoundedCornerShape(12.dp),
     )
+}
+
+@Composable
+fun HdrSectionHeader(
+    title: String,
+    subtitle: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    FusionSectionHeader(title = title, subtitle = subtitle, modifier = modifier)
+}
+
+@Composable
+fun HdrCategoryFilterPill(
+    label: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FusionFilterPill(label = label, isSelected = isSelected, onClick = onClick, modifier = modifier)
 }

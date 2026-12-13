@@ -178,6 +178,8 @@ fun ExpressiveMiniPlayer(
             )
         }
 
+        val playPauseShape = com.lastwave.app.ui.theme.fusion.rememberExpressiveMorphShape(playbackState.isPlaying)
+
         // Frosted Specular Liquid Glass Surface
         Surface(
             shape = MiniPlayerPillShape,
@@ -186,16 +188,6 @@ fun ExpressiveMiniPlayer(
             ),
             tonalElevation = 6.dp,
             shadowElevation = 8.dp,
-            border = BorderStroke(
-                width = 1.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        accentTone.copy(alpha = 0.65f),
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-                        Color.Transparent,
-                    ),
-                ),
-            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(68.dp)
@@ -286,7 +278,7 @@ fun ExpressiveMiniPlayer(
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onPlayPause()
                             },
-                            shape = CircleShape,
+                            shape = playPauseShape,
                             color = accentTone,
                             shadowElevation = 4.dp,
                             modifier = Modifier.size(42.dp),

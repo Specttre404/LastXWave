@@ -257,11 +257,12 @@ class EqualizerMenuViewModel @Inject constructor(
  *  Falls back to the YouTube Music website when the app isn't installed. */
 private fun openUrl(context: Context, url: String) {
     if (url.isBlank()) return
+    val sanitized = com.lastwave.app.util.PowerTweaksHelper.sanitizeShareUrl(url)
     try {
-        val targetUri = if (url.startsWith("http://") || url.startsWith("https://")) {
-            android.net.Uri.parse(url)
+        val targetUri = if (sanitized.startsWith("http://") || sanitized.startsWith("https://")) {
+            android.net.Uri.parse(sanitized)
         } else {
-            android.net.Uri.parse("https://$url")
+            android.net.Uri.parse("https://$sanitized")
         }
         context.startActivity(Intent(Intent.ACTION_VIEW, targetUri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: Exception) {

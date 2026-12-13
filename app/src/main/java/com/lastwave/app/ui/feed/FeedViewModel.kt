@@ -62,6 +62,12 @@ class FeedViewModel @Inject constructor(
         .map { it.hiddenHomeSections }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+    val misc: StateFlow<com.lastwave.app.data.local.MiscSettings> = settingsPreferences.settings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.lastwave.app.data.local.MiscSettings())
+
+    fun setLastFeedFilter(filter: String) {
+        viewModelScope.launch { settingsPreferences.setLastFeedFilter(filter) }
+    }
     private var feedJob: Job? = null
     private var lastLoadedMillis: Long = 0L
 

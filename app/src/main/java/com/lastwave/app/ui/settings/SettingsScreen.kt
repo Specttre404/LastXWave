@@ -477,6 +477,86 @@ fun SettingsScreen(
 
             if (page == 0) {
             item {
+                com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        CleanSectionHeader(title = "Navigation & Privacy Tweaks", subtitle = "Inspired by Morphe 9.50.51, southstar21 & PatchLab")
+
+                        Text("Start Page", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        val startPages = listOf(
+                            com.lastwave.app.util.StartPageOption.FEED,
+                            com.lastwave.app.util.StartPageOption.DISCOVER,
+                            com.lastwave.app.util.StartPageOption.PLAYLISTS,
+                            com.lastwave.app.util.StartPageOption.DOWNLOADS,
+                        )
+                        com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                            items = startPages.map { it.label to (misc.startPage == it) },
+                            onSelect = { idx -> viewModel.setStartPage(startPages[idx]) },
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Show Downloads Tab in Dock", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Add a 4th Downloads tab to the floating glass dock", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.showDownloadsNavTab,
+                                onCheckedChange = viewModel::setShowDownloadsNavTab,
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Remember Last Feed Filter", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Restore selected Feed category filter on launch", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.rememberLastFeedFilter,
+                                onCheckedChange = viewModel::setRememberLastFeedFilter,
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Sanitize Shared Links", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Strip tracking query parameters (?si=) when sharing", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.sanitizeSharedLinks,
+                                onCheckedChange = viewModel::setSanitizeSharedLinks,
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Force Portrait Orientation", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Lock app window in portrait orientation", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.forcePortraitOrientation,
+                                onCheckedChange = viewModel::setForcePortraitOrientation,
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel("Integrations / Scrobbling")
                     // Last.fm is optional here — never a gate. Connected:
@@ -799,6 +879,85 @@ fun SettingsScreen(
                     onToggleReduceTransparency = viewModel::setReduceTransparency,
                     onToggleHighContrast = viewModel::setHighContrastEnabled,
                 )
+            }
+
+            item {
+                com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        CleanSectionHeader(title = "Player & Interface Tweaks", subtitle = "Southstar21 & Morphe appearance options")
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Icon-Only Floating Dock", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Hide tab text labels for ultra-sleek dock pill", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.hideNavLabels,
+                                onCheckedChange = viewModel::setHideNavLabels,
+                            )
+                        }
+
+                        Text("Track List Cover Size", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        val coverSizes = listOf(
+                            com.lastwave.app.util.ListCoverSize.COMPACT,
+                            com.lastwave.app.util.ListCoverSize.STANDARD,
+                            com.lastwave.app.util.ListCoverSize.LARGE,
+                        )
+                        com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                            items = coverSizes.map { it.label to (misc.listCoverSize == it) },
+                            onSelect = { idx -> viewModel.setListCoverSize(coverSizes[idx]) },
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Disable Dynamic Player Color", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Use neutral dark backdrop instead of artwork color", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.disableDynamicPlayerColor,
+                                onCheckedChange = viewModel::setDisableDynamicPlayerColor,
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Icon-Only Player Buttons", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Collapse utility labels into compact icon pills", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.iconOnlyPlayerActions,
+                                onCheckedChange = viewModel::setIconOnlyPlayerActions,
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Disable Artwork Swipe-to-Skip", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Prevent accidental track skips when touching cover", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.disableSwipeToChangeTrack,
+                                onCheckedChange = viewModel::setDisableSwipeToChangeTrack,
+                            )
+                        }
+                    }
+                }
             }
 
 

@@ -561,6 +561,54 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setHighContrastEnabled(enabled)
     }
 
+    fun setStartPage(option: com.lastwave.app.util.StartPageOption) = launchSettingsAction("update start page") {
+        settingsPreferences.setStartPage(option)
+    }
+
+    fun setShowDownloadsNavTab(enabled: Boolean) = launchSettingsAction("update downloads nav tab") {
+        settingsPreferences.setShowDownloadsNavTab(enabled)
+    }
+
+    fun setHideNavLabels(enabled: Boolean) = launchSettingsAction("update hide nav labels") {
+        settingsPreferences.setHideNavLabels(enabled)
+    }
+
+    fun setListCoverSize(size: com.lastwave.app.util.ListCoverSize) = launchSettingsAction("update list cover size") {
+        settingsPreferences.setListCoverSize(size)
+    }
+
+    fun setRememberLastFeedFilter(enabled: Boolean) = launchSettingsAction("update remember feed filter") {
+        settingsPreferences.setRememberLastFeedFilter(enabled)
+    }
+
+    fun setLastFeedFilter(filter: String) = launchSettingsAction("update last feed filter") {
+        settingsPreferences.setLastFeedFilter(filter)
+    }
+
+    fun setDisableDynamicPlayerColor(disabled: Boolean) = launchSettingsAction("update dynamic player color") {
+        settingsPreferences.setDisableDynamicPlayerColor(disabled)
+    }
+
+    fun setIconOnlyPlayerActions(iconOnly: Boolean) = launchSettingsAction("update icon only player actions") {
+        settingsPreferences.setIconOnlyPlayerActions(iconOnly)
+    }
+
+    fun setDisableSwipeToChangeTrack(disabled: Boolean) = launchSettingsAction("update disable swipe to change track") {
+        settingsPreferences.setDisableSwipeToChangeTrack(disabled)
+    }
+
+    fun setRememberRepeatMode(enabled: Boolean) = launchSettingsAction("update remember repeat mode") {
+        settingsPreferences.setRememberRepeatMode(enabled)
+    }
+
+    fun setSanitizeSharedLinks(enabled: Boolean) = launchSettingsAction("update sanitize shared links") {
+        settingsPreferences.setSanitizeSharedLinks(enabled)
+    }
+
+    fun setForcePortraitOrientation(enabled: Boolean) = launchSettingsAction("update force portrait orientation") {
+        settingsPreferences.setForcePortraitOrientation(enabled)
+    }
+
     fun setEqualizer(enabled: Boolean, preampDb: Float, gainsDb: FloatArray) = launchSettingsAction("update equalizer") {
         equalizerPreferences.applyCustomSettings(
             com.lastwave.app.data.local.EqualizerSettings(

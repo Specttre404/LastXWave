@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.GraphicEq
@@ -95,6 +96,7 @@ private enum class MainTab(val labelRes: Int) {
     FEED(com.lastwave.app.R.string.nav_feed),
     DISCOVER(com.lastwave.app.R.string.nav_discover),
     PLAYLISTS(com.lastwave.app.R.string.nav_playlists),
+    DOWNLOADS(com.lastwave.app.R.string.settings_downloads_title),
 }
 
 /** Shared with any screen hosted inside [MainShell] so their scrolling
@@ -166,6 +168,9 @@ fun MainShell(
                     )
                     MainTab.PLAYLISTS -> PlaylistScreen(
                         onOpenPlaylist = onOpenPlaylist,
+                    )
+                    MainTab.DOWNLOADS -> com.lastwave.app.ui.settings.DownloadsScreen(
+                        onBack = { scope.launch { pagerState.animateScrollToPage(feedIndex) } },
                     )
                 }
             }
@@ -359,4 +364,5 @@ private fun MainTab.icon(): ImageVector = when (this) {
     MainTab.FEED -> Icons.Filled.Home
     MainTab.DISCOVER -> Icons.Rounded.Explore
     MainTab.PLAYLISTS -> Icons.AutoMirrored.Filled.QueueMusic
+    MainTab.DOWNLOADS -> Icons.Filled.FileDownload
 }

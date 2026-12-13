@@ -1419,6 +1419,7 @@ private fun FullPlayer(
         }
     }
 
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val playerBackdrop = if (isLiquidGlassBackdropSupported()) rememberLayerBackdrop() else null
     var activeCanvasUrl by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(track.videoId) {
@@ -1470,9 +1471,10 @@ private fun FullPlayer(
                 resolveLocalCanvasUrl(track)
             }
         }
+        val effectiveAmbientColor = if (settings.disableDynamicPlayerColor) Color(0xFF07090F) else ambientColor
         LastWaveXPlayerRoot(
             backgroundStyle = playerBackgroundStyle,
-            dominantColor = ambientColor,
+            dominantColor = effectiveAmbientColor,
             accentColor = ambientCompanion,
             track = track,
             isPlaying = state.isPlaying,

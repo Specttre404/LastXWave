@@ -199,6 +199,7 @@ fun FeedScreen(
             else -> "Good night"
         }
     }
+    val misc by viewModel.misc.collectAsStateWithLifecycle()
     val formattedDate = remember {
         try {
             java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d"))
@@ -307,7 +308,14 @@ fun FeedScreen(
                 },
             )
 
-            var activeFilter by remember { mutableStateOf(FeedCategoryFilter.ALL) }
+            val initialFilter = remember(misc.rememberLastFeedFilter, misc.lastFeedFilter) {
+                if (misc.rememberLastFeedFilter) {
+                    FeedCategoryFilter.entries.firstOrNull { it.name == misc.lastFeedFilter } ?: FeedCategoryFilter.ALL
+                } else {
+                    FeedCategoryFilter.ALL
+                }
+            }
+            var activeFilter by remember(initialFilter) { mutableStateOf(initialFilter) }
 
             LazyRow(
                 modifier = Modifier
@@ -321,7 +329,10 @@ fun FeedScreen(
                     HdrCategoryFilterPill(
                         label = filter.label,
                         isSelected = selected,
-                        onClick = { activeFilter = filter },
+                        onClick = {
+                            activeFilter = filter
+                            if (misc.rememberLastFeedFilter) viewModel.setLastFeedFilter(filter.name)
+                        },
                     )
                 }
             }

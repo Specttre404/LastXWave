@@ -200,6 +200,19 @@ data class MiscSettings(
     val glassClarity: Float = 0.45f,
     val reduceTransparency: Boolean = false,
     val highContrastEnabled: Boolean = false,
+    val startPage: com.lastwave.app.util.StartPageOption = com.lastwave.app.util.StartPageOption.FEED,
+    val showDownloadsNavTab: Boolean = false,
+    val hideNavLabels: Boolean = false,
+    val listCoverSize: com.lastwave.app.util.ListCoverSize = com.lastwave.app.util.ListCoverSize.STANDARD,
+    val rememberLastFeedFilter: Boolean = true,
+    val lastFeedFilter: String = "ALL",
+    val disableDynamicPlayerColor: Boolean = false,
+    val iconOnlyPlayerActions: Boolean = false,
+    val disableSwipeToChangeTrack: Boolean = false,
+    val permanentRepeatMode: Int = 0,
+    val rememberRepeatMode: Boolean = true,
+    val sanitizeSharedLinks: Boolean = true,
+    val forcePortraitOrientation: Boolean = false,
     /** Experimental lyrics animation style (Settings -> Experimental -> Lyrics Animation). */
     val lyricsAnimation: LyricsAnimation = LyricsAnimation.APPLE_FLUID,
     /** Blend the end of one queued track into the beginning of the next. */
@@ -434,6 +447,19 @@ class SettingsPreferences @Inject constructor(
         val GLASS_CLARITY = floatPreferencesKey("lw_glass_clarity")
         val REDUCE_TRANSPARENCY = booleanPreferencesKey("lw_reduce_transparency")
         val HIGH_CONTRAST_ENABLED = booleanPreferencesKey("lw_high_contrast_enabled")
+        val START_PAGE = stringPreferencesKey("lw_start_page")
+        val SHOW_DOWNLOADS_NAV_TAB = booleanPreferencesKey("lw_show_downloads_nav_tab")
+        val HIDE_NAV_LABELS = booleanPreferencesKey("lw_hide_nav_labels")
+        val LIST_COVER_SIZE = stringPreferencesKey("lw_list_cover_size")
+        val REMEMBER_LAST_FEED_FILTER = booleanPreferencesKey("lw_remember_last_feed_filter")
+        val LAST_FEED_FILTER = stringPreferencesKey("lw_last_feed_filter")
+        val DISABLE_DYNAMIC_PLAYER_COLOR = booleanPreferencesKey("lw_disable_dynamic_player_color")
+        val ICON_ONLY_PLAYER_ACTIONS = booleanPreferencesKey("lw_icon_only_player_actions")
+        val DISABLE_SWIPE_TO_CHANGE_TRACK = booleanPreferencesKey("lw_disable_swipe_to_change_track")
+        val PERMANENT_REPEAT_MODE = intPreferencesKey("lw_permanent_repeat_mode")
+        val REMEMBER_REPEAT_MODE = booleanPreferencesKey("lw_remember_repeat_mode")
+        val SANITIZE_SHARED_LINKS = booleanPreferencesKey("lw_sanitize_shared_links")
+        val FORCE_PORTRAIT_ORIENTATION = booleanPreferencesKey("lw_force_portrait_orientation")
         val APP_LANGUAGE = stringPreferencesKey("lw_app_language")
         val DOWNLOAD_FOLDER = stringPreferencesKey("lw_download_folder")
         val DOWNLOAD_STRUCTURE = stringPreferencesKey("lw_download_structure")
@@ -504,6 +530,19 @@ class SettingsPreferences @Inject constructor(
                 glassClarity = p.readSafely(Keys.GLASS_CLARITY) ?: 0.45f,
                 reduceTransparency = p.readSafely(Keys.REDUCE_TRANSPARENCY) ?: false,
                 highContrastEnabled = p.readSafely(Keys.HIGH_CONTRAST_ENABLED) ?: false,
+                startPage = com.lastwave.app.util.StartPageOption.fromId(p.readSafely(Keys.START_PAGE)),
+                showDownloadsNavTab = p.readSafely(Keys.SHOW_DOWNLOADS_NAV_TAB) ?: false,
+                hideNavLabels = p.readSafely(Keys.HIDE_NAV_LABELS) ?: false,
+                listCoverSize = com.lastwave.app.util.ListCoverSize.fromId(p.readSafely(Keys.LIST_COVER_SIZE)),
+                rememberLastFeedFilter = p.readSafely(Keys.REMEMBER_LAST_FEED_FILTER) ?: true,
+                lastFeedFilter = p.readSafely(Keys.LAST_FEED_FILTER) ?: "ALL",
+                disableDynamicPlayerColor = p.readSafely(Keys.DISABLE_DYNAMIC_PLAYER_COLOR) ?: false,
+                iconOnlyPlayerActions = p.readSafely(Keys.ICON_ONLY_PLAYER_ACTIONS) ?: false,
+                disableSwipeToChangeTrack = p.readSafely(Keys.DISABLE_SWIPE_TO_CHANGE_TRACK) ?: false,
+                permanentRepeatMode = p.readSafely(Keys.PERMANENT_REPEAT_MODE) ?: 0,
+                rememberRepeatMode = p.readSafely(Keys.REMEMBER_REPEAT_MODE) ?: true,
+                sanitizeSharedLinks = p.readSafely(Keys.SANITIZE_SHARED_LINKS) ?: true,
+                forcePortraitOrientation = p.readSafely(Keys.FORCE_PORTRAIT_ORIENTATION) ?: false,
                 lyricsAnimation = LyricsAnimation.fromId(p.readSafely(Keys.LYRICS_ANIMATION)),
                 crossfadeEnabled = p.readSafely(Keys.CROSSFADE_ENABLED) ?: false,
                 crossfadeSeconds = (p.readSafely(Keys.CROSSFADE_SECONDS) ?: 4).coerceIn(1, 12),
@@ -866,6 +905,58 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setPrimaryArtistOnly(enabled: Boolean) {
         dataStore.edit { it[Keys.PRIMARY_ARTIST_ONLY] = enabled }
+    }
+
+    suspend fun setStartPage(option: com.lastwave.app.util.StartPageOption) {
+        dataStore.edit { it[Keys.START_PAGE] = option.id }
+    }
+
+    suspend fun setShowDownloadsNavTab(enabled: Boolean) {
+        dataStore.edit { it[Keys.SHOW_DOWNLOADS_NAV_TAB] = enabled }
+    }
+
+    suspend fun setHideNavLabels(enabled: Boolean) {
+        dataStore.edit { it[Keys.HIDE_NAV_LABELS] = enabled }
+    }
+
+    suspend fun setListCoverSize(size: com.lastwave.app.util.ListCoverSize) {
+        dataStore.edit { it[Keys.LIST_COVER_SIZE] = size.id }
+    }
+
+    suspend fun setRememberLastFeedFilter(enabled: Boolean) {
+        dataStore.edit { it[Keys.REMEMBER_LAST_FEED_FILTER] = enabled }
+    }
+
+    suspend fun setLastFeedFilter(filter: String) {
+        dataStore.edit { it[Keys.LAST_FEED_FILTER] = filter }
+    }
+
+    suspend fun setDisableDynamicPlayerColor(disabled: Boolean) {
+        dataStore.edit { it[Keys.DISABLE_DYNAMIC_PLAYER_COLOR] = disabled }
+    }
+
+    suspend fun setIconOnlyPlayerActions(iconOnly: Boolean) {
+        dataStore.edit { it[Keys.ICON_ONLY_PLAYER_ACTIONS] = iconOnly }
+    }
+
+    suspend fun setDisableSwipeToChangeTrack(disabled: Boolean) {
+        dataStore.edit { it[Keys.DISABLE_SWIPE_TO_CHANGE_TRACK] = disabled }
+    }
+
+    suspend fun setPermanentRepeatMode(mode: Int) {
+        dataStore.edit { it[Keys.PERMANENT_REPEAT_MODE] = mode }
+    }
+
+    suspend fun setRememberRepeatMode(enabled: Boolean) {
+        dataStore.edit { it[Keys.REMEMBER_REPEAT_MODE] = enabled }
+    }
+
+    suspend fun setSanitizeSharedLinks(enabled: Boolean) {
+        dataStore.edit { it[Keys.SANITIZE_SHARED_LINKS] = enabled }
+    }
+
+    suspend fun setForcePortraitOrientation(enabled: Boolean) {
+        dataStore.edit { it[Keys.FORCE_PORTRAIT_ORIENTATION] = enabled }
     }
 
     suspend fun setHomeSectionVisible(id: String, visible: Boolean) {

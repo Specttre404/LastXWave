@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="260" height="32" viewBox="0 0 260 32">
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="32" viewBox="0 0 250 32">
   <defs>
     <clipPath id="badge-clip">
-      <rect width="260" height="32" rx="11" />
+      <rect width="250" height="32" rx="11" />
     </clipPath>
     <linearGradient id="glint" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
@@ -18,14 +18,14 @@
     </style>
   </defs>
 
-  <rect width="260" height="32" rx="11" fill="#111827" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.2" />
-  <rect x="0" y="0" width="80" height="32" rx="11" fill="#1B2436" />
-  <rect x="70" y="0" width="10" height="32" fill="#1B2436" />
+  <rect width="250" height="32" rx="11" fill="#111827" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.2" />
+  <rect x="0" y="0" width="74" height="32" rx="11" fill="#1B2436" />
+  <rect x="64" y="0" width="10" height="32" fill="#1B2436" />
 
   <g clip-path="url(#badge-clip)">
     <rect class="glint" x="0" y="0" width="42" height="32" fill="url(#glint)" pointer-events="none" />
   </g>
 
   <text x="14" y="20" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#94A3B8" letter-spacing="0.8">DESIGN</text>
-  <text x="92" y="20" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#34D399" style="font-variant-numeric: tabular-nums;">Local-First · 0 Trackers</text>
+  <text x="86" y="20" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#34D399" style="font-variant-numeric: tabular-nums;">Local-First · 0 Trackers</text>
 </svg>

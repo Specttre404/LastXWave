@@ -13,31 +13,27 @@
       <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.45" />
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
     </linearGradient>
-    <linearGradient id="bar-grad" x1="0%" y1="100%" x2="0%" y2="0%">
-      <stop offset="0%" stop-color="#7F52FF" />
-      <stop offset="50%" stop-color="#00E5FF" />
-      <stop offset="100%" stop-color="#FF2E93" />
+    <linearGradient id="wave-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="50%" stop-color="#9D4EDD" />
+      <stop offset="100%" stop-color="#FF007F" />
     </linearGradient>
     <style>
-      @keyframes eqScale {
-        0%, 100% { transform: scaleY(0.35); }
-        50% { transform: scaleY(1.0); }
-      }
       @keyframes glassGlint {
         0% { transform: translateX(-140%) skewX(-22deg); }
         35%, 100% { transform: translateX(240%) skewX(-22deg); }
       }
       @keyframes pulseDot {
         0%, 100% { opacity: 1; transform: scale(1); }
-        50% { opacity: 0.4; transform: scale(0.85); }
+        50% { opacity: 0.35; transform: scale(0.85); }
       }
-      .bar1 { animation: eqScale 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.1s; transform-origin: bottom; }
-      .bar2 { animation: eqScale 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.4s; transform-origin: bottom; }
-      .bar3 { animation: eqScale 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.2s; transform-origin: bottom; }
-      .bar4 { animation: eqScale 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.5s; transform-origin: bottom; }
-      .bar5 { animation: eqScale 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.3s; transform-origin: bottom; }
+      @keyframes waveFloat {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-2px); }
+      }
       .glint { animation: glassGlint 7s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-      .active-dot { animation: pulseDot 2.8s ease-in-out infinite; transform-origin: 16px 16px; }
+      .active-dot { animation: pulseDot 2.8s ease-in-out infinite; transform-origin: 160px 168px; }
+      .icon-wave { animation: waveFloat 3.2s ease-in-out infinite; transform-origin: center; }
 
       @media (prefers-reduced-motion: reduce) {
         * { animation: none !important; }
@@ -46,22 +42,20 @@
   </defs>
 
   <!-- Outer Surface -->
-  <rect x="2" y="2" width="1196" height="276" rx="28" fill="url(#bg-light)" stroke="#D8E1F0" stroke-width="2" />
+  <rect x="2" y="2" width="1196" height="276" rx="28" fill="url(#bg-light)" stroke="#CBD8EE" stroke-width="2" />
 
   <!-- Animated Glint -->
   <g clip-path="url(#hero-clip)">
     <rect class="glint" x="0" y="0" width="140" height="280" fill="url(#glint-light)" pointer-events="none" />
   </g>
 
-  <!-- Left Column: Icon Tile -->
+  <!-- Left Column: Official LastXWave App Launcher Icon -->
   <g transform="translate(56, 44)">
-    <rect width="68" height="68" rx="20" fill="#0F172A" />
-    <g transform="translate(18, 18)" opacity="0.95">
-      <rect class="bar1" x="0" y="0" width="4" height="32" rx="2" fill="url(#bar-grad)" />
-      <rect class="bar2" x="7" y="0" width="4" height="32" rx="2" fill="url(#bar-grad)" />
-      <rect class="bar3" x="14" y="0" width="4" height="32" rx="2" fill="url(#bar-grad)" />
-      <rect class="bar4" x="21" y="0" width="4" height="32" rx="2" fill="url(#bar-grad)" />
-      <rect class="bar5" x="28" y="0" width="4" height="32" rx="2" fill="url(#bar-grad)" />
+    <rect width="68" height="68" rx="20" fill="#0F172A" stroke="#CBD8EE" stroke-width="1.2" />
+    <circle cx="34" cy="34" r="22" fill="none" stroke="#FFFFFF" stroke-opacity="0.20" stroke-width="1.8" />
+    <g class="icon-wave">
+      <path d="M 15,34 C 19,34 22,22 27,22 C 32,22 34,46 39,46 C 44,46 46,26 51,26 C 53,26 55,34 57,34" fill="none" stroke="url(#wave-grad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="39" cy="46" r="2.8" fill="#FFFFFF" />
     </g>
   </g>
 

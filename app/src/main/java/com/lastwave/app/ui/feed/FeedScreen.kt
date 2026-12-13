@@ -791,6 +791,7 @@ private fun InfiniteRadioHero(
     val heroShape = RoundedCornerShape(28.dp)
     com.lastwave.app.ui.theme.fusion.FusionGlassCard(
         shape = heroShape,
+        contentPadding = PaddingValues(0.dp),
         onClick = {
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             onPlay()

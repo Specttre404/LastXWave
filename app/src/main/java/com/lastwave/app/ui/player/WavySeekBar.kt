@@ -258,20 +258,9 @@ fun WavySeekBar(
                                     cap = StrokeCap.Round,
                                 )
                             }
-                            if (dragging) {
-                                drawCircle(
-                                    brush = Brush.radialGradient(
-                                        colors = listOf(Color(0xFF00E5FF).copy(alpha = 0.45f), Color.Transparent),
-                                        center = Offset(thumbX, centerY),
-                                        radius = 24.dp.toPx(),
-                                    ),
-                                    radius = 24.dp.toPx(),
-                                    center = Offset(thumbX, centerY),
-                                )
-                            }
                             drawCircle(
                                 color = primaryColor,
-                                radius = if (dragging) 10.dp.toPx() else 5.dp.toPx(),
+                                radius = if (dragging) 9.dp.toPx() else 5.dp.toPx(),
                                 center = Offset(thumbX, centerY),
                             )
                         }
@@ -403,6 +392,29 @@ fun WavySeekBar(
                                 center = Offset(thumbX, centerY),
                             )
                         }
+                    }
+
+                    if (dragging && automixProgress == null) {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(Color(0xFF00E5FF).copy(alpha = 0.50f), Color.Transparent),
+                                center = Offset(thumbX, centerY),
+                                radius = 24.dp.toPx(),
+                            ),
+                            radius = 24.dp.toPx(),
+                            center = Offset(thumbX, centerY),
+                        )
+                        drawCircle(
+                            color = Color.White,
+                            radius = 12.dp.toPx(),
+                            center = Offset(thumbX, centerY),
+                        )
+                        drawCircle(
+                            color = Color(0xFF00E5FF),
+                            radius = 12.dp.toPx(),
+                            center = Offset(thumbX, centerY),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
+                        )
                     }
                 }
 

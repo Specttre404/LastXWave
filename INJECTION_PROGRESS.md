@@ -11,22 +11,18 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Flagship UI** | Unified Fusion Design Engine (iOS 27.3 RC x Android 18 M3 Expressive) | **LIVE & SEALED** | 2026-03-31 |
+| **Flagship UI** | Unified Fusion Design Engine (iOS 27.3 RC x Android 18 M3 Expressive) | **POLISHED & SEALED** | 2026-03-31 |
 
 ---
 
-## UNIFIED FUSION DESIGN ENGINE & LIVE SCREEN WIRING LEDGER
+## 4-FILE SURGICAL POLISH PASS LEDGER
 
-| Component / Screen | Live Implementation Detail |
+| Component / File | Fix Details |
 | :--- | :--- |
-| **`LiquidGlassEngine.kt`** | Backdrop-only optical refraction (`canvasLiquidGlassChrome`), zero container text blur, darkened readability rim, specular bezel, animated `liquidTouchLens`, and `computeGlassBodyAlpha(clarity)`. |
-| **`ThemeRepository.kt`** | Defaulted `liquidGlass = true` in `ThemeUiState` for out-of-the-box Liquid Expressive blend. |
-| **`SettingsScreen.kt`** | Upgraded Appearance & Refraction section using `FusionGlassCard`, `FusionIconBadge`, and `ExpressiveConnectedButtonGroup`. |
-| **`ExpressiveMiniPlayer.kt`** | Upgraded with `liquidGlassChrome`, `liquidTouchLens`, shape-morphing Play/Pause FAB (`rememberExpressiveMorphShape`), and `ContrastUtils.ensureContrast`. |
-| **`WavySeekBar.kt`** | Rendered animated Liquid Glass Touch Lens (translucent specular halo) around `thumbX` on drag with `FusionSprings.SpatialFast`. |
-| **`SignalPathDialog.kt`** | Wrapped dialog panel in `FusionGlassCard(shape = RoundedCornerShape(26.dp))`. |
-| **`PlayerHost.kt`** | Upgraded Play/Pause with `rememberExpressiveMorphShape` + `liquidTouchLens` and Repeat N Times with `ExpressiveConnectedButtonGroup`. |
-| **`HdrFeedComponents.kt` & `FeedScreen.kt`** | Re-exported `HdrCategoryFilterPill` and `FusionGlassCard` in `FeedScreen.kt` on filters, `InfiniteRadioHero`, and artwork cards. |
+| **`FusionComponents.kt`** | Fixed touch/slider contention by attaching `Modifier.liquidTouchLens` only when `onClick != null`. Added `contentPadding: PaddingValues = PaddingValues(18.dp)` parameter. |
+| **`FeedScreen.kt`** | Passed `contentPadding = PaddingValues(0.dp)` to `FusionGlassCard` in `InfiniteRadioHero` for edge-to-edge full-bleed hero artwork & gradient scrim. |
+| **`ThemeRepository.kt`** | Locked `isGlass = true` in `ThemeUiState` combine block so the unified Liquid Glass engine stays active unconditionally on existing installs. |
+| **`WavySeekBar.kt`** | Rendered iOS 27.3 Liquid Glass Touch Lens drag halo consistently across seekbar styles whenever `dragging && automixProgress == null`. |
 
 ---
 

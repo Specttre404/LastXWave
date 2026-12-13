@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,18 +32,21 @@ fun FusionGlassCard(
     shape: Shape = RoundedCornerShape(20.dp),
     clarity: Float = LocalGlassClarity.current,
     elevation: Dp = 8.dp,
+    contentPadding: PaddingValues = PaddingValues(18.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val touchModifier = if (onClick != null) Modifier.liquidTouchLens(onTap = onClick) else Modifier
+
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         modifier = modifier
             .fillMaxWidth()
             .liquidGlassSurface(shape = shape, clarity = clarity, elevation = elevation)
-            .liquidTouchLens(onTap = onClick),
+            .then(touchModifier),
     ) {
-        Box(modifier = Modifier.padding(18.dp)) {
+        Box(modifier = Modifier.padding(contentPadding)) {
             content()
         }
     }

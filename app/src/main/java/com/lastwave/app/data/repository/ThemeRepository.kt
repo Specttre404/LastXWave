@@ -49,6 +49,7 @@ data class ThemeUiState(
      *  true, container roles in [colorScheme] are semi-translucent and the
      *  chrome surfaces get specular glass dressing. */
     val liquidGlass: Boolean = false,
+    val glassClarity: Float = 0.45f,
 )
 
 @Singleton
@@ -247,6 +248,7 @@ class ThemeRepository @Inject constructor(
             accentColorHex = if (isGlass) "#00E5FF" else "#7F52FF",
             useCustomFont = true,
             liquidGlass = isGlass,
+            glassClarity = misc.glassClarity,
         )
     }.stateIn(
         applicationScope,

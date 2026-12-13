@@ -790,6 +790,34 @@ fun SettingsScreen(
                 }
             }
 
+            item {
+                Card(
+                    shape = CardOuterShape,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Column {
+                                Text("Liquid Glass Optics & Refraction", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text("Adjust continuous glass clarity & frosted refraction opacity", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        Text(
+                            "Clarity: ${(misc.glassClarity * 100).toInt()}% (${if (misc.glassClarity < 0.35f) "Refractive Lens" else "Frosted Glass"})",
+                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        )
+                        Slider(
+                            value = misc.glassClarity,
+                            onValueChange = viewModel::setGlassClarity,
+                            valueRange = 0.0f..1.0f,
+                        )
+                    }
+                }
+            }
+
 
 
             item {

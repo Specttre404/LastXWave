@@ -60,6 +60,7 @@ fun LastWaveTheme(
             CompositionLocalProvider(
                 LocalLiquidGlass provides themeState.liquidGlass,
                 LocalIsDarkTheme provides isDark,
+                com.lastwave.app.ui.theme.fusion.LocalGlassClarity provides themeState.glassClarity,
             ) {
                 if (isLiquidGlassBackdropSupported()) {
                     val backgroundColor = MaterialTheme.colorScheme.background

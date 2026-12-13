@@ -1,0 +1,115 @@
+package com.lastwave.app.ui.theme.fusion
+
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+object FusionSprings {
+    val SpatialFast = spring<Float>(dampingRatio = 0.62f, stiffness = 900f)
+    val SpatialFastDp = spring<Dp>(dampingRatio = 0.62f, stiffness = 900f)
+    val SpatialDefault = spring<Float>(dampingRatio = 0.72f, stiffness = 420f)
+    val SpatialSlow = spring<Float>(dampingRatio = 0.78f, stiffness = 210f)
+
+    val EffectsFast = spring<Float>(dampingRatio = 1.0f, stiffness = 1400f)
+    val EffectsDefault = spring<Float>(dampingRatio = 1.0f, stiffness = 600f)
+    val EffectsSlow = spring<Float>(dampingRatio = 1.0f, stiffness = 260f)
+}
+
+object FusionShapes {
+    val Capsule = RoundedCornerShape(28.dp)
+    val Squircle = RoundedCornerShape(18.dp)
+    val SoftSquare = RoundedCornerShape(12.dp)
+}
+
+@Composable
+fun rememberExpressiveMorphShape(isPressedOrSelected: Boolean): Shape {
+    val cornerRadius: Dp by animateDpAsState(
+        targetValue = if (isPressedOrSelected) 12.dp else 24.dp,
+        animationSpec = FusionSprings.SpatialFastDp,
+        label = "cornerMorph",
+    )
+    return RoundedCornerShape(cornerRadius)
+}
+
+@Composable
+fun ExpressiveConnectedButtonGroup(
+    items: List<Pair<String, Boolean>>,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f))
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        items.forEachIndexed { index, pair ->
+            val label = pair.first
+            val isSelected = pair.second
+            val weight by animateFloatAsState(
+                targetValue = if (isSelected) 1.25f else 1.0f,
+                animationSpec = FusionSprings.SpatialFast,
+                label = "buttonWeight",
+            )
+            val cornerRadius by animateDpAsState(
+                targetValue = if (isSelected) 18.dp else 12.dp,
+                animationSpec = FusionSprings.SpatialFastDp,
+                label = "buttonCorner",
+            )
+
+            Box(
+                modifier = Modifier
+                    .weight(weight)
+                    .height(38.dp)
+                    .clip(RoundedCornerShape(cornerRadius))
+                    .background(
+                        if (isSelected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            Color.Transparent
+                        },
+                    )
+                    .clickable { onSelect(index) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 12.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+            }
+        }
+    }
+}

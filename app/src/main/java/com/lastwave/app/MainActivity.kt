@@ -63,6 +63,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             .onFailure { android.util.Log.e(STARTUP_TAG, "Splash compatibility layer unavailable", it) }
             .getOrNull()
         super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            window.colorMode = android.content.pm.ActivityInfo.COLOR_MODE_HDR
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            window.colorMode = android.content.pm.ActivityInfo.COLOR_MODE_WIDE_COLOR_GAMUT
+        }
         if (intent?.getBooleanExtra("EXTRA_LAUNCH_RECOGNITION", false) == true) {
             com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.value = true
         }

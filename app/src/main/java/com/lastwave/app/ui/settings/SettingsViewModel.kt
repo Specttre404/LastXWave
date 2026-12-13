@@ -549,6 +549,10 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setStatusBarLyricsEnabled(enabled)
     }
 
+    fun setGlassClarity(clarity: Float) = launchSettingsAction("update glass clarity") {
+        settingsPreferences.setGlassClarity(clarity)
+    }
+
     fun setEqualizer(enabled: Boolean, preampDb: Float, gainsDb: FloatArray) = launchSettingsAction("update equalizer") {
         equalizerPreferences.applyCustomSettings(
             com.lastwave.app.data.local.EqualizerSettings(

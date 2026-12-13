@@ -197,6 +197,7 @@ data class MiscSettings(
     val showLyricsTranslation: Boolean = true,
     val showLyricsPhonetic: Boolean = true,
     val statusBarLyricsEnabled: Boolean = false,
+    val glassClarity: Float = 0.45f,
     /** Experimental lyrics animation style (Settings -> Experimental -> Lyrics Animation). */
     val lyricsAnimation: LyricsAnimation = LyricsAnimation.APPLE_FLUID,
     /** Blend the end of one queued track into the beginning of the next. */
@@ -428,6 +429,7 @@ class SettingsPreferences @Inject constructor(
         val SEEKBAR_STYLE = stringPreferencesKey("lw_seekbar_style")
         val DOWNLOAD_LYRICS = booleanPreferencesKey("lw_download_lyrics")
         val STATUS_BAR_LYRICS_ENABLED = booleanPreferencesKey("lw_status_bar_lyrics_enabled")
+        val GLASS_CLARITY = floatPreferencesKey("lw_glass_clarity")
         val APP_LANGUAGE = stringPreferencesKey("lw_app_language")
         val DOWNLOAD_FOLDER = stringPreferencesKey("lw_download_folder")
         val DOWNLOAD_STRUCTURE = stringPreferencesKey("lw_download_structure")
@@ -495,6 +497,7 @@ class SettingsPreferences @Inject constructor(
                 showLyricsTranslation = p.readSafely(Keys.SHOW_LYRICS_TRANSLATION) ?: true,
                 showLyricsPhonetic = p.readSafely(Keys.SHOW_LYRICS_PHONETIC) ?: true,
                 statusBarLyricsEnabled = p.readSafely(Keys.STATUS_BAR_LYRICS_ENABLED) ?: false,
+                glassClarity = p.readSafely(Keys.GLASS_CLARITY) ?: 0.45f,
                 lyricsAnimation = LyricsAnimation.fromId(p.readSafely(Keys.LYRICS_ANIMATION)),
                 crossfadeEnabled = p.readSafely(Keys.CROSSFADE_ENABLED) ?: false,
                 crossfadeSeconds = (p.readSafely(Keys.CROSSFADE_SECONDS) ?: 4).coerceIn(1, 12),
@@ -877,6 +880,10 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setStatusBarLyricsEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.STATUS_BAR_LYRICS_ENABLED] = enabled }
+    }
+
+    suspend fun setGlassClarity(clarity: Float) {
+        dataStore.edit { it[Keys.GLASS_CLARITY] = clarity.coerceIn(0.0f, 1.0f) }
     }
 
     suspend fun recordOffloadFailure(fingerprint: String) {

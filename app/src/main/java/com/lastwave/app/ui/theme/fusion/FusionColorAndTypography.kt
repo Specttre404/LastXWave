@@ -1,0 +1,72 @@
+package com.lastwave.app.ui.theme.fusion
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+object FusionPalette {
+    val HdrCanvasDark = Color(0xFF05070D)
+    val HdrGlassElevatedDark = Color(0xFF0D121F)
+    val HdrCardInteractiveDark = Color(0xFF151D30)
+    val AmoledBlack = Color(0xFF000000)
+
+    val FrostedCanvasLight = Color(0xFFF5F7FB)
+    val FrostedGlassLight = Color(0xFFFFFFFF)
+
+    val ExpressiveViolet = Color(0xFF7F52FF)
+    val LiquidCyan = Color(0xFF00E5FF)
+    val ExpressiveMagenta = Color(0xFFFF2E93)
+}
+
+@Composable
+fun FusionIconBadge(
+    icon: ImageVector,
+    contentDescription: String? = null,
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+    iconSize: Dp = 20.dp,
+    isGlass: Boolean = false,
+) {
+    val bgColors = if (isGlass) {
+        listOf(FusionPalette.LiquidCyan.copy(alpha = 0.20f), FusionPalette.ExpressiveViolet.copy(alpha = 0.15f))
+    } else {
+        listOf(FusionPalette.ExpressiveViolet.copy(alpha = 0.25f), FusionPalette.ExpressiveMagenta.copy(alpha = 0.20f))
+    }
+
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(Brush.linearGradient(bgColors))
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    listOf(Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.05f)),
+                ),
+                shape = CircleShape,
+            )
+            .padding(4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = if (isGlass) FusionPalette.LiquidCyan else MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(iconSize),
+        )
+    }
+}

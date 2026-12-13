@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.liquidGlassSurface
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -214,25 +215,22 @@ private fun FloatingNavBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val liquidGlass = LocalLiquidGlass.current
+    val dockShape = RoundedCornerShape(32.dp)
 
-    Surface(
-        shape = androidx.compose.ui.graphics.RectangleShape,
-        color = if (liquidGlass) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
-                else MaterialTheme.colorScheme.surfaceContainerHighest,
-        tonalElevation = 8.dp,
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .liquidGlassChrome(androidx.compose.ui.graphics.RectangleShape, liquidGlass, LiquidGlassPreset.BottomNavigation, backdrop),
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+            )
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .liquidGlassSurface(shape = dockShape),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
-                )
-                .height(64.dp)
-                .padding(horizontal = 16.dp),
+                .height(60.dp)
+                .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {

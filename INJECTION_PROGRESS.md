@@ -11,19 +11,17 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Flagship UI** | M3 Expressive Foundation x Selective Liquid Glass (iOS 27.3 RC + M3) | **POLISHED & SEALED** | 2026-03-31 |
+| **Flagship UI** | Expressive Liquid Glass (Floating Dock, GPU Overdraw & Motion Fixes) | **POLISHED & SEALED** | 2026-03-31 |
 
 ---
 
-## M3 EXPRESSIVE FOUNDATION x SELECTIVE LIQUID GLASS LEDGER
+## EXPRESSIVE GLASS FINAL POLISH LEDGER
 
-| Component / File | Upgrades & Accessibility Details |
+| Component / File | Fix Details |
 | :--- | :--- |
-| **`LiquidGlassEngine.kt`** | Added Light Mode frosted white substrate (`#FFFFFF`), Dark Mode obsidian substrate (`#0D121F`), `reduceTransparency` fallback to opaque M3 container, `highContrastEnabled` thick WCAG AAA borders, `LocalReducedMotion` scale guard, and `computeGlassBodyAlpha`. |
-| **`SettingsPreferences.kt` & `SettingsScreen.kt`** | Added `reduceTransparency` and `highContrastEnabled` DataStore preferences, ViewModels, and toggles in Settings. Added `ExpressiveTonalCard` for solid M3 settings containers. |
-| **`Theme.kt` & `ThemeRepository.kt`** | Provided `LocalReduceTransparency`, `LocalHighContrast`, and `LocalReducedMotion` (reading system animator duration scale safely) via `CompositionLocalProvider`. |
-| **`FusionComponents.kt`** | Added `ExpressiveTonalCard` (solid M3 `surfaceContainerHigh` container with optional high-contrast border) for dense content, settings, and lists. |
-| **`ExpressiveMotionAndShapes.kt`** | Updated `ExpressiveConnectedButtonGroup` with `heightIn(min = 40.dp)` and padding for non-clipping Android 18 Beta 1 large font scaling. |
+| **`LiquidGlassEngine.kt`** | Fixed GPU overdraw by branching early inside `liquidGlassSurface` when `reduceTransparency == true` to skip `canvasLiquidGlassChrome` backdrop calls. |
+| **`MainShell.kt` / Dock** | Re-introduced edge-to-edge Floating Liquid Glass Pill Bottom Dock (`RoundedCornerShape(32.dp)` capsule with floating margins above navigation bars). |
+| **`ExpressiveMotionAndShapes.kt`** | Added `LocalReducedMotion` guards to `rememberExpressiveMorphShape` and `ExpressiveConnectedButtonGroup` (bypassing spring overshoot via `snap()`). |
 
 ---
 

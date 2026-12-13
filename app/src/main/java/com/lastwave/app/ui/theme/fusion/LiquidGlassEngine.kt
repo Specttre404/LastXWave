@@ -52,16 +52,24 @@ object LiquidGlassEngine {
     ): Modifier {
         val reduceTransparency = LocalReduceTransparency.current
         val highContrast = LocalHighContrast.current
+        val borderWidth = if (highContrast) 1.5.dp else 1.dp
+
+        if (reduceTransparency) {
+            val opaqueBorderColor = if (highContrast) {
+                MaterialTheme.colorScheme.outline
+            } else {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+            }
+            return this
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .border(width = borderWidth, color = opaqueBorderColor, shape = shape)
+        }
 
         val bodyAlpha = computeGlassBodyAlpha(clarity, reduceTransparency, highContrast)
         val defaultTint = if (isDark) Color(0xFF0D121F) else Color(0xFFFFFFFF)
-        val bodyColor = if (reduceTransparency) {
-            MaterialTheme.colorScheme.surfaceContainerHigh
-        } else {
-            (tint ?: defaultTint).copy(alpha = bodyAlpha)
-        }
+        val bodyColor = (tint ?: defaultTint).copy(alpha = bodyAlpha)
 
-        val borderWidth = if (highContrast) 1.5.dp else 1.dp
         val rimColors = if (isDark) {
             listOf(
                 Color.White.copy(alpha = if (highContrast) 0.60f else 0.36f),

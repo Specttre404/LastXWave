@@ -2,6 +2,7 @@ package com.lastwave.app.ui.theme.fusion
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lastwave.app.ui.theme.LocalReducedMotion
 
 object FusionSprings {
     val SpatialFast = spring<Float>(dampingRatio = 0.62f, stiffness = 900f)
@@ -46,9 +47,10 @@ object FusionShapes {
 
 @Composable
 fun rememberExpressiveMorphShape(isPressedOrSelected: Boolean): Shape {
+    val isReducedMotion = LocalReducedMotion.current
     val cornerRadius: Dp by animateDpAsState(
         targetValue = if (isPressedOrSelected) 12.dp else 24.dp,
-        animationSpec = FusionSprings.SpatialFastDp,
+        animationSpec = if (isReducedMotion) snap() else FusionSprings.SpatialFastDp,
         label = "cornerMorph",
     )
     return RoundedCornerShape(cornerRadius)
@@ -60,6 +62,7 @@ fun ExpressiveConnectedButtonGroup(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isReducedMotion = LocalReducedMotion.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -73,12 +76,12 @@ fun ExpressiveConnectedButtonGroup(
             val isSelected = pair.second
             val weight by animateFloatAsState(
                 targetValue = if (isSelected) 1.25f else 1.0f,
-                animationSpec = FusionSprings.SpatialFast,
+                animationSpec = if (isReducedMotion) snap() else FusionSprings.SpatialFast,
                 label = "buttonWeight",
             )
             val cornerRadius by animateDpAsState(
                 targetValue = if (isSelected) 18.dp else 12.dp,
-                animationSpec = FusionSprings.SpatialFastDp,
+                animationSpec = if (isReducedMotion) snap() else FusionSprings.SpatialFastDp,
                 label = "buttonCorner",
             )
 

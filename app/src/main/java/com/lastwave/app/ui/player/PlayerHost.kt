@@ -1465,12 +1465,18 @@ private fun FullPlayer(
             }
             .playerVerticalSwipe(enabled = currentTab == FullPlayerTab.NOW_PLAYING),
     ) {
+        val localCanvasUrl by androidx.compose.runtime.produceState<String?>(initialValue = null, track?.videoId, track?.album, track?.playbackUrl) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                resolveLocalCanvasUrl(track)
+            }
+        }
         LastWaveXPlayerRoot(
             backgroundStyle = playerBackgroundStyle,
             dominantColor = ambientColor,
             accentColor = ambientCompanion,
             track = track,
             isPlaying = state.isPlaying,
+            canvasUrl = localCanvasUrl,
             modifier = Modifier.fillMaxSize(),
         ) {
             Box(

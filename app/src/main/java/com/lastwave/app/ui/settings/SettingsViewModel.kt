@@ -595,10 +595,82 @@ class SettingsViewModel @Inject constructor(
         return com.lastwave.app.data.playlist.PlaylistM3uCsvCodec.exportToCsv(allTracks)
     }
 
+    fun writeTextToUri(uri: android.net.Uri, content: String, label: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val success = runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { stream ->
+                    stream.write(content.toByteArray(Charsets.UTF_8))
+                }
+                true
+            }.getOrDefault(false)
+            withContext(Dispatchers.Main) {
+                if (success) {
+                    showToast("Exported $label successfully")
+                } else {
+                    showToast("Failed to export $label")
+                }
+            }
+        }
+    }
+
+    fun importCsvFromUri(uri: android.net.Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val content: String? = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    stream.bufferedReader(Charsets.UTF_8).readText()
+                }
+            }.getOrNull()
+
+            if (content.isNullOrBlank()) {
+                withContext(Dispatchers.Main) { showToast("Failed to read CSV file") }
+                return@launch
+            }
+
+            var title = "Imported CSV Playlist"
+            runCatching {
+                context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        val nameIdx = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                        if (nameIdx >= 0) {
+                            val name = cursor.getString(nameIdx)
+                            if (!name.isNullOrBlank()) {
+                                title = name.removeSuffix(".csv").removeSuffix(".CSV")
+                            }
+                        }
+                    }
+                }
+            }
+
+            importCsvPlaylist(title, content)
+        }
+    }
+
     fun importCsvPlaylist(title: String, csvContent: String) {
-        val importedTracks = com.lastwave.app.data.playlist.PlaylistM3uCsvCodec.importFromCsv(csvContent)
-        if (importedTracks.isNotEmpty()) {
-            showToast("Parsed ${importedTracks.size} tracks from CSV")
+        viewModelScope.launch(Dispatchers.IO) {
+            val importedTracks = com.lastwave.app.data.playlist.PlaylistM3uCsvCodec.importFromCsv(csvContent)
+            if (importedTracks.isEmpty()) {
+                withContext(Dispatchers.Main) { showToast("No valid tracks found in CSV") }
+                return@launch
+            }
+
+            val generated = importedTracks.map {
+                com.lastwave.app.data.generate.GeneratedTrack(
+                    name = it.title,
+                    artist = it.artist,
+                    album = it.album,
+                    artworkUrl = it.artworkUrl,
+                )
+            }
+
+            val displayTitle = title.ifBlank { "Imported CSV Playlist" }
+            playlistRepository.save(
+                title = displayTitle,
+                subtitle = "Imported from CSV • ${generated.size} tracks",
+                mode = "custom",
+                tracks = generated,
+            )
+
+            withContext(Dispatchers.Main) { showToast("Imported '$displayTitle' (${generated.size} tracks)") }
         }
     }
 

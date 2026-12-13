@@ -39,6 +39,7 @@ fun LastWaveXPlayerRoot(
     accentColor: Color = MaterialTheme.colorScheme.tertiary,
     track: PlayableTrack? = null,
     isPlaying: Boolean = false,
+    canvasUrl: String? = null,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -47,6 +48,7 @@ fun LastWaveXPlayerRoot(
             backgroundStyle = backgroundStyle,
             track = track,
             isPlaying = isPlaying,
+            canvasUrl = canvasUrl,
             dominantColor = dominantColor,
             accentColor = accentColor,
         )
@@ -312,4 +314,32 @@ fun PlayerBackgroundBackdrop(
 
         content()
     }
+}
+
+fun resolveLocalCanvasUrl(track: PlayableTrack?): String? {
+    if (track == null) return null
+
+    val path = track.playbackUrl ?: return null
+    val cleanAlbum = track.album?.trim()?.replace(Regex("""[^\w\s-]"""), "").orEmpty()
+
+    val candidates = mutableListOf<java.io.File>()
+    if (path.startsWith("file://") || path.startsWith("/")) {
+        val file = if (path.startsWith("file://")) java.io.File(java.net.URI.create(path)) else java.io.File(path)
+        val dir = file.parentFile
+        if (dir != null && cleanAlbum.isNotBlank()) {
+            candidates.add(java.io.File(dir, "anim/$cleanAlbum.tall.mp4"))
+            candidates.add(java.io.File(dir, "anim/$cleanAlbum.mp4"))
+            candidates.add(java.io.File(dir, "$cleanAlbum.mp4"))
+        }
+    }
+
+    if (cleanAlbum.isNotBlank()) {
+        runCatching {
+            val musicDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_MUSIC)
+            candidates.add(java.io.File(musicDir, "LastWave/anim/$cleanAlbum.tall.mp4"))
+            candidates.add(java.io.File(musicDir, "LastWave/anim/$cleanAlbum.mp4"))
+        }
+    }
+
+    return candidates.firstOrNull { it.exists() && it.length() > 0L }?.toURI()?.toString()
 }

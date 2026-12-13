@@ -338,6 +338,24 @@ fun SettingsScreen(
     var showYtLibraryVisibilitySheet by remember { mutableStateOf(false) }
     var showYtDisconnectConfirm by remember { mutableStateOf(false) }
 
+    val exportM3u8Launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("audio/x-mpegurl"),
+    ) { uri ->
+        uri?.let { viewModel.writeTextToUri(it, viewModel.exportPlaylistsToM3u8(), "M3U8") }
+    }
+
+    val exportCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        uri?.let { viewModel.writeTextToUri(it, viewModel.exportPlaylistsToCsv(), "CSV") }
+    }
+
+    val importCsvLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent(),
+    ) { uri ->
+        uri?.let { viewModel.importCsvFromUri(it) }
+    }
+
     // Sends the user to Android's own Notification Listener access screen
     // — the one permission this feature needs that the app can never grant
     // itself, only deep-link to. There's no reliable "is it already
@@ -1248,22 +1266,22 @@ fun SettingsScreen(
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             OutlinedButton(
-                                onClick = {
-                                    val m3u = viewModel.exportPlaylistsToM3u8()
-                                    viewModel.showToast("Exported M3U8 (${m3u.length} bytes)")
-                                },
+                                onClick = { exportM3u8Launcher.launch("LastXWave-Playlists.m3u8") },
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Text("Export M3U8", style = MaterialTheme.typography.labelSmall)
                             }
                             OutlinedButton(
-                                onClick = {
-                                    val csv = viewModel.exportPlaylistsToCsv()
-                                    viewModel.showToast("Exported CSV (${csv.length} bytes)")
-                                },
+                                onClick = { exportCsvLauncher.launch("LastXWave-Playlists.csv") },
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Text("Export CSV", style = MaterialTheme.typography.labelSmall)
+                            }
+                            Button(
+                                onClick = { importCsvLauncher.launch("*/*") },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Import CSV", style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }

@@ -23,11 +23,12 @@
 | **`ExpressiveMiniPlayer.kt`** | Applied Light/Dark adaptive container styling (`#0E1424` Dark / `#FFFFFF` Light), high-contrast title/artist/control tints, and gated bloom pulse on `isPlaying && isScreenOn && !LocalReducedMotion`. |
 | **`SettingsPreferences.kt` & `WavySeekBar.kt`** | Renamed `WAVY_FLUID` display string to `"Android 18 Wavy Fluid"`. Handled all 7 seekbar styles cleanly, with `NUVIA_WAVEFORM` real-time acoustic spectrum bars, `PRISM_SPECTRUM` 3-color gradient, and `LocalReducedMotion` wave freeze. |
 | **`SettingsScreen.kt`** | Simplified top tab labels to `"General"`, `"Audio"`, `"Appearance"`, `"System"` for zero text clipping across device widths. |
+| **`HiResAudioTelemetryTest.kt`** | Added unit tests covering `SeekbarStyle.fromId(...)` round-trip and `HiResStreamPolicy` quality tier selection & classification (42 passed tests). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (39 passed)**
+- `app:test`: **SUCCESS (42 passed)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
 - **Single Release APK Size**: **17.97 MB** (`app/build/outputs/apk/release/app-release.apk`)

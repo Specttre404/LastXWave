@@ -1,5 +1,6 @@
 package com.lastwave.app.ui.theme.fusion
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lastwave.app.ui.theme.LocalHighContrast
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.liquidGlassSurface
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.liquidTouchLens
 
@@ -44,6 +46,37 @@ fun FusionGlassCard(
         modifier = modifier
             .fillMaxWidth()
             .liquidGlassSurface(shape = shape, clarity = clarity, elevation = elevation)
+            .then(touchModifier),
+    ) {
+        Box(modifier = Modifier.padding(contentPadding)) {
+            content()
+        }
+    }
+}
+
+@Composable
+fun ExpressiveTonalCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(22.dp),
+    contentPadding: PaddingValues = PaddingValues(18.dp),
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val highContrast = LocalHighContrast.current
+    val touchModifier = if (onClick != null) Modifier.liquidTouchLens(onTap = onClick) else Modifier
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val borderModifier = if (highContrast) {
+        Modifier.border(1.5.dp, MaterialTheme.colorScheme.outline, shape)
+    } else {
+        Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.40f), shape)
+    }
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(borderModifier)
             .then(touchModifier),
     ) {
         Box(modifier = Modifier.padding(contentPadding)) {

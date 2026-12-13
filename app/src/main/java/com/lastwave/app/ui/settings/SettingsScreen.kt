@@ -805,14 +805,43 @@ fun SettingsScreen(
                             }
                         }
                         Text(
-                            "Clarity: ${(misc.glassClarity * 100).toInt()}% (${if (misc.glassClarity < 0.35f) "Refractive Lens" else "Frosted Glass"})",
+                            if (misc.reduceTransparency) "Clarity: Disabled (Reduce Transparency Active)" else "Clarity: ${(misc.glassClarity * 100).toInt()}% (${if (misc.glassClarity < 0.35f) "Refractive Lens" else "Frosted Glass"})",
                             style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                         )
                         Slider(
                             value = misc.glassClarity,
                             onValueChange = viewModel::setGlassClarity,
+                            enabled = !misc.reduceTransparency,
                             valueRange = 0.0f..1.0f,
                         )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Reduce Transparency", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Bypass glass refraction for opaque M3 surfaces", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.reduceTransparency,
+                                onCheckedChange = viewModel::setReduceTransparency,
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Increase Contrast", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("High-contrast borders & outline tones (WCAG AAA)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.highContrastEnabled,
+                                onCheckedChange = viewModel::setHighContrastEnabled,
+                            )
+                        }
                     }
                 }
             }

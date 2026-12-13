@@ -198,6 +198,8 @@ data class MiscSettings(
     val showLyricsPhonetic: Boolean = true,
     val statusBarLyricsEnabled: Boolean = false,
     val glassClarity: Float = 0.45f,
+    val reduceTransparency: Boolean = false,
+    val highContrastEnabled: Boolean = false,
     /** Experimental lyrics animation style (Settings -> Experimental -> Lyrics Animation). */
     val lyricsAnimation: LyricsAnimation = LyricsAnimation.APPLE_FLUID,
     /** Blend the end of one queued track into the beginning of the next. */
@@ -430,6 +432,8 @@ class SettingsPreferences @Inject constructor(
         val DOWNLOAD_LYRICS = booleanPreferencesKey("lw_download_lyrics")
         val STATUS_BAR_LYRICS_ENABLED = booleanPreferencesKey("lw_status_bar_lyrics_enabled")
         val GLASS_CLARITY = floatPreferencesKey("lw_glass_clarity")
+        val REDUCE_TRANSPARENCY = booleanPreferencesKey("lw_reduce_transparency")
+        val HIGH_CONTRAST_ENABLED = booleanPreferencesKey("lw_high_contrast_enabled")
         val APP_LANGUAGE = stringPreferencesKey("lw_app_language")
         val DOWNLOAD_FOLDER = stringPreferencesKey("lw_download_folder")
         val DOWNLOAD_STRUCTURE = stringPreferencesKey("lw_download_structure")
@@ -498,6 +502,8 @@ class SettingsPreferences @Inject constructor(
                 showLyricsPhonetic = p.readSafely(Keys.SHOW_LYRICS_PHONETIC) ?: true,
                 statusBarLyricsEnabled = p.readSafely(Keys.STATUS_BAR_LYRICS_ENABLED) ?: false,
                 glassClarity = p.readSafely(Keys.GLASS_CLARITY) ?: 0.45f,
+                reduceTransparency = p.readSafely(Keys.REDUCE_TRANSPARENCY) ?: false,
+                highContrastEnabled = p.readSafely(Keys.HIGH_CONTRAST_ENABLED) ?: false,
                 lyricsAnimation = LyricsAnimation.fromId(p.readSafely(Keys.LYRICS_ANIMATION)),
                 crossfadeEnabled = p.readSafely(Keys.CROSSFADE_ENABLED) ?: false,
                 crossfadeSeconds = (p.readSafely(Keys.CROSSFADE_SECONDS) ?: 4).coerceIn(1, 12),
@@ -884,6 +890,14 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setGlassClarity(clarity: Float) {
         dataStore.edit { it[Keys.GLASS_CLARITY] = clarity.coerceIn(0.0f, 1.0f) }
+    }
+
+    suspend fun setReduceTransparency(enabled: Boolean) {
+        dataStore.edit { it[Keys.REDUCE_TRANSPARENCY] = enabled }
+    }
+
+    suspend fun setHighContrastEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.HIGH_CONTRAST_ENABLED] = enabled }
     }
 
     suspend fun recordOffloadFailure(fingerprint: String) {

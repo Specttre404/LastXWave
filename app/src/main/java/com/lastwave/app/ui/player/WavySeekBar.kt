@@ -413,7 +413,7 @@ fun WavySeekBar(
                             color = Color(0xFF00E5FF),
                             radius = 12.dp.toPx(),
                             center = Offset(thumbX, centerY),
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5.dp.toPx()),
+                            style = Stroke(width = 1.5.dp.toPx()),
                         )
                     }
                 }

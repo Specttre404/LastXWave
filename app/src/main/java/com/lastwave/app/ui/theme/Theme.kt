@@ -14,11 +14,15 @@ import com.lastwave.app.data.repository.ThemeUiState
 import com.kyant.backdrop.backdrops.rememberCanvasBackdrop
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.lastwave.app.data.local.ThemeMode
 
 /** Shared composition local indicating whether the active theme is dark mode. */
 val LocalIsDarkTheme = staticCompositionLocalOf { true }
+val LocalReduceTransparency = staticCompositionLocalOf { false }
+val LocalHighContrast = staticCompositionLocalOf { false }
+val LocalReducedMotion = staticCompositionLocalOf { false }
 
 /**
  * Wraps the whole app. Supports System Default, Light, and Dark modes.
@@ -36,6 +40,17 @@ fun LastWaveTheme(
         ThemeMode.LIGHT -> false
     }
     val activeColorScheme = if (isDark) themeState.darkColorScheme else themeState.lightColorScheme
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val isReducedMotion = remember(context) {
+        runCatching {
+            android.provider.Settings.Global.getFloat(
+                context.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1.0f,
+            ) == 0.0f
+        }.getOrDefault(false)
+    }
 
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -60,6 +75,9 @@ fun LastWaveTheme(
             CompositionLocalProvider(
                 LocalLiquidGlass provides themeState.liquidGlass,
                 LocalIsDarkTheme provides isDark,
+                LocalReduceTransparency provides themeState.reduceTransparency,
+                LocalHighContrast provides themeState.highContrastEnabled,
+                LocalReducedMotion provides isReducedMotion,
                 com.lastwave.app.ui.theme.fusion.LocalGlassClarity provides themeState.glassClarity,
             ) {
                 if (isLiquidGlassBackdropSupported()) {

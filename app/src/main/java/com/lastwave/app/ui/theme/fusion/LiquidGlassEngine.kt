@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -21,36 +22,57 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.lastwave.app.ui.theme.LocalHighContrast
+import com.lastwave.app.ui.theme.LocalIsDarkTheme
+import com.lastwave.app.ui.theme.LocalReduceTransparency
+import com.lastwave.app.ui.theme.LocalReducedMotion
 import com.lastwave.app.ui.theme.canvasLiquidGlassChrome
 
 val LocalGlassClarity = compositionLocalOf { 0.45f }
 
 object LiquidGlassEngine {
 
-    fun computeGlassBodyAlpha(clarity: Float): Float =
-        (0.20f + clarity.coerceIn(0f, 1f) * 0.62f).coerceIn(0.18f, 0.85f)
+    fun computeGlassBodyAlpha(
+        clarity: Float,
+        reduceTransparency: Boolean = false,
+        highContrast: Boolean = false,
+    ): Float = when {
+        reduceTransparency -> 1.0f
+        highContrast -> (0.86f + clarity.coerceIn(0f, 1f) * 0.14f).coerceAtLeast(0.86f)
+        else -> (0.20f + clarity.coerceIn(0f, 1f) * 0.62f).coerceIn(0.18f, 0.85f)
+    }
 
+    @Composable
     fun Modifier.liquidGlassSurface(
         shape: Shape = RoundedCornerShape(20.dp),
-        clarity: Float = 0.45f,
+        clarity: Float = LocalGlassClarity.current,
         elevation: Dp = 8.dp,
-        tint: Color = Color(0xFF0D121F),
-        isDark: Boolean = true,
+        tint: Color? = null,
+        isDark: Boolean = LocalIsDarkTheme.current,
     ): Modifier {
-        val bodyAlpha = computeGlassBodyAlpha(clarity)
-        val bodyColor = tint.copy(alpha = bodyAlpha)
+        val reduceTransparency = LocalReduceTransparency.current
+        val highContrast = LocalHighContrast.current
 
+        val bodyAlpha = computeGlassBodyAlpha(clarity, reduceTransparency, highContrast)
+        val defaultTint = if (isDark) Color(0xFF0D121F) else Color(0xFFFFFFFF)
+        val bodyColor = if (reduceTransparency) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            (tint ?: defaultTint).copy(alpha = bodyAlpha)
+        }
+
+        val borderWidth = if (highContrast) 1.5.dp else 1.dp
         val rimColors = if (isDark) {
             listOf(
-                Color.White.copy(alpha = 0.36f),
-                Color(0xFF7F52FF).copy(alpha = 0.42f),
+                Color.White.copy(alpha = if (highContrast) 0.60f else 0.36f),
+                Color(0xFF7F52FF).copy(alpha = if (highContrast) 0.65f else 0.42f),
                 Color.White.copy(alpha = 0.08f),
             )
         } else {
             listOf(
-                Color.White.copy(alpha = 0.85f),
-                Color(0xFF00E5FF).copy(alpha = 0.50f),
-                Color.Black.copy(alpha = 0.12f),
+                Color.White.copy(alpha = 0.92f),
+                Color(0xFF00E5FF).copy(alpha = if (highContrast) 0.70f else 0.45f),
+                Color(0xFF0F172A).copy(alpha = if (highContrast) 0.35f else 0.16f),
             )
         }
 
@@ -59,7 +81,7 @@ object LiquidGlassEngine {
             .clip(shape)
             .background(bodyColor)
             .border(
-                width = 1.dp,
+                width = borderWidth,
                 brush = Brush.linearGradient(
                     colors = rimColors,
                     start = Offset(0f, 0f),
@@ -74,8 +96,9 @@ object LiquidGlassEngine {
         onTap: (() -> Unit)? = null,
     ): Modifier {
         var isPressed by remember { mutableStateOf(false) }
+        val isReducedMotion = LocalReducedMotion.current
         val scale by animateFloatAsState(
-            targetValue = if (isPressed) 1.035f else 1.0f,
+            targetValue = if (isPressed && !isReducedMotion) 1.035f else 1.0f,
             animationSpec = FusionSprings.SpatialFast,
             label = "lensScale",
         )

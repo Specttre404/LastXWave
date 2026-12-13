@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -84,7 +85,8 @@ fun ExpressiveConnectedButtonGroup(
             Box(
                 modifier = Modifier
                     .weight(weight)
-                    .height(38.dp)
+                    .heightIn(min = 40.dp)
+                    .padding(vertical = 4.dp, horizontal = 6.dp)
                     .clip(RoundedCornerShape(cornerRadius))
                     .background(
                         if (isSelected) {

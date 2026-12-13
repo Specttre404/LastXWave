@@ -11,18 +11,19 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Flagship UI** | Unified Fusion Design Engine (iOS 27.3 RC x Android 18 M3 Expressive) | **POLISHED & SEALED** | 2026-03-31 |
+| **Flagship UI** | M3 Expressive Foundation x Selective Liquid Glass (iOS 27.3 RC + M3) | **POLISHED & SEALED** | 2026-03-31 |
 
 ---
 
-## 4-FILE SURGICAL POLISH PASS LEDGER
+## M3 EXPRESSIVE FOUNDATION x SELECTIVE LIQUID GLASS LEDGER
 
-| Component / File | Fix Details |
+| Component / File | Upgrades & Accessibility Details |
 | :--- | :--- |
-| **`FusionComponents.kt`** | Fixed touch/slider contention by attaching `Modifier.liquidTouchLens` only when `onClick != null`. Added `contentPadding: PaddingValues = PaddingValues(18.dp)` parameter. |
-| **`FeedScreen.kt`** | Passed `contentPadding = PaddingValues(0.dp)` to `FusionGlassCard` in `InfiniteRadioHero` for edge-to-edge full-bleed hero artwork & gradient scrim. |
-| **`ThemeRepository.kt`** | Locked `isGlass = true` in `ThemeUiState` combine block so the unified Liquid Glass engine stays active unconditionally on existing installs. |
-| **`WavySeekBar.kt`** | Rendered iOS 27.3 Liquid Glass Touch Lens drag halo consistently across seekbar styles whenever `dragging && automixProgress == null`. |
+| **`LiquidGlassEngine.kt`** | Added Light Mode frosted white substrate (`#FFFFFF`), Dark Mode obsidian substrate (`#0D121F`), `reduceTransparency` fallback to opaque M3 container, `highContrastEnabled` thick WCAG AAA borders, `LocalReducedMotion` scale guard, and `computeGlassBodyAlpha`. |
+| **`SettingsPreferences.kt` & `SettingsScreen.kt`** | Added `reduceTransparency` and `highContrastEnabled` DataStore preferences, ViewModels, and toggles in Settings. Added `ExpressiveTonalCard` for solid M3 settings containers. |
+| **`Theme.kt` & `ThemeRepository.kt`** | Provided `LocalReduceTransparency`, `LocalHighContrast`, and `LocalReducedMotion` (reading system animator duration scale safely) via `CompositionLocalProvider`. |
+| **`FusionComponents.kt`** | Added `ExpressiveTonalCard` (solid M3 `surfaceContainerHigh` container with optional high-contrast border) for dense content, settings, and lists. |
+| **`ExpressiveMotionAndShapes.kt`** | Updated `ExpressiveConnectedButtonGroup` with `heightIn(min = 40.dp)` and padding for non-clipping Android 18 Beta 1 large font scaling. |
 
 ---
 
@@ -30,4 +31,4 @@
 - `app:compileReleaseKotlin`: **SUCCESS**
 - `app:test`: **SUCCESS (39 passed)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
-- **Single Release APK Size**: **17.99 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **18.00 MB** (`app/build/outputs/apk/release/app-release.apk`)

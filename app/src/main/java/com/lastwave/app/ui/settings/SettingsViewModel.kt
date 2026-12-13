@@ -553,6 +553,14 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setGlassClarity(clarity)
     }
 
+    fun setReduceTransparency(enabled: Boolean) = launchSettingsAction("update reduce transparency") {
+        settingsPreferences.setReduceTransparency(enabled)
+    }
+
+    fun setHighContrastEnabled(enabled: Boolean) = launchSettingsAction("update high contrast") {
+        settingsPreferences.setHighContrastEnabled(enabled)
+    }
+
     fun setEqualizer(enabled: Boolean, preampDb: Float, gainsDb: FloatArray) = launchSettingsAction("update equalizer") {
         equalizerPreferences.applyCustomSettings(
             com.lastwave.app.data.local.EqualizerSettings(

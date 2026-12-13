@@ -50,6 +50,8 @@ data class ThemeUiState(
      *  chrome surfaces get specular glass dressing. */
     val liquidGlass: Boolean = false,
     val glassClarity: Float = 0.45f,
+    val reduceTransparency: Boolean = false,
+    val highContrastEnabled: Boolean = false,
 )
 
 @Singleton
@@ -249,6 +251,8 @@ class ThemeRepository @Inject constructor(
             useCustomFont = true,
             liquidGlass = isGlass,
             glassClarity = misc.glassClarity,
+            reduceTransparency = misc.reduceTransparency,
+            highContrastEnabled = misc.highContrastEnabled,
         )
     }.stateIn(
         applicationScope,
@@ -264,6 +268,8 @@ class ThemeRepository @Inject constructor(
             useCustomFont = true,
             liquidGlass = true,
             glassClarity = 0.45f,
+            reduceTransparency = false,
+            highContrastEnabled = false,
         ),
     )
 

@@ -40,7 +40,7 @@
 
 ## 🎵 About LastXWave
 
-**LastXWave** (`Specttre404/AnantaDhvani`, maintained by [`@Ishan____404`](https://github.com/Specttre404)) is an independent, open-source, local-first Android audiophile music player built natively with **Jetpack Compose**, **AndroidX Media3 / ExoPlayer**, and a custom **Native C++20 JNI Audio Engine** (`libsoxr` resampling, 31-band EQ, Studio Master Clarity, Direct USB DAC routing).
+**LastXWave** (`Specttre404/LastXWave`, maintained by [`@Ishan____404`](https://github.com/Specttre404)) is an independent, open-source, local-first Android audiophile music player built natively with **Jetpack Compose**, **AndroidX Media3 / ExoPlayer**, and a custom **Native C++20 JNI Audio Engine** (`libsoxr` resampling, 31-band EQ, Studio Master Clarity, Direct USB DAC routing).
 
 Distributed directly as a **single ultra-lightweight ~18 MB Release APK** (`:app`), LastXWave delivers high-fidelity audio playback, full offline media management, rich synced TTML/LRC lyrics, and an expressive visual interface—with **zero cloud accounts, zero telemetry, zero analytics, zero ads, and zero paywalls**.
 

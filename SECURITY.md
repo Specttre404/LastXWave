@@ -27,7 +27,7 @@ LastXWave is engineered with a **Strict Local-First Privacy Architecture**:
 If you discover a security vulnerability or potential privacy issue in LastXWave, please report it responsibly:
 
 1. **Do NOT open a public GitHub issue** for undisclosed security vulnerabilities.
-2. Submit a private report via **GitHub Private Vulnerability Reporting** on the repository page: [`Specttre404/AnantaDhvani/security/advisories`](https://github.com/Specttre404/AnantaDhvani/security/advisories).
+2. Submit a private report via **GitHub Private Vulnerability Reporting** on the repository page: [`Specttre404/LastXWave/security/advisories`](https://github.com/Specttre404/LastXWave/security/advisories).
 3. Include detailed steps to reproduce the issue, along with relevant environment details (Android version, device model).
 
 We will acknowledge receipt of your report within 48 hours and work on a fix promptly.

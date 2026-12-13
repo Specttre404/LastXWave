@@ -2,7 +2,7 @@
 
 ## ⚠️ Open-Source Fork & Independence Disclaimer
 
-**LastXWave** (`Specttre404/AnantaDhvani`) is an independent, open-source audiophile music player software fork created and maintained by Ishan ([`@Ishan____404`](https://github.com/Specttre404)).
+**LastXWave** (`Specttre404/LastXWave`) is an independent, open-source audiophile music player software fork created and maintained by Ishan ([`@Ishan____404`](https://github.com/Specttre404)).
 
 1. **Non-Affiliation:** LastXWave is **NOT** affiliated with, endorsed by, sponsored by, or associated with Google LLC, YouTube, YouTube Music, Apple Inc., Spotify AB, Last.fm, or any of their respective subsidiaries or affiliates.
 2. **Trademarks:** All product names, trademarks, registered trademarks, service marks, and brand names referenced in this repository are the property of their respective owners. Their mention in this project is strictly for descriptive, identification, and interoperability purposes.

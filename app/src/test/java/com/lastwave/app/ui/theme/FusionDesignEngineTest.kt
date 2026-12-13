@@ -14,11 +14,11 @@ class FusionDesignEngineTest {
         val alphaClampedUnder = LiquidGlassEngine.computeGlassBodyAlpha(-0.5f)
         val alphaClampedOver = LiquidGlassEngine.computeGlassBodyAlpha(2.0f)
 
-        assert(alphaMin in 0.18f..0.22f)
+        assert(alphaMin in 0.12f..0.16f)
         assert(alphaMid in 0.40f..0.55f)
-        assert(alphaMax in 0.80f..0.86f)
-        assert(alphaClampedUnder in 0.18f..0.22f)
-        assert(alphaClampedOver in 0.80f..0.86f)
+        assert(alphaMax in 0.84f..0.88f)
+        assert(alphaClampedUnder in 0.12f..0.16f)
+        assert(alphaClampedOver in 0.84f..0.88f)
 
         val reduceTransparencyAlpha = LiquidGlassEngine.computeGlassBodyAlpha(0.45f, reduceTransparency = true)
         assert(reduceTransparencyAlpha == 1.0f)

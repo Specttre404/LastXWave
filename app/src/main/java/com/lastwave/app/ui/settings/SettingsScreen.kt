@@ -791,59 +791,14 @@ fun SettingsScreen(
             }
 
             item {
-                com.lastwave.app.ui.theme.fusion.FusionGlassCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            com.lastwave.app.ui.theme.fusion.FusionIconBadge(
-                                icon = Icons.Filled.AutoAwesome,
-                                isGlass = true,
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Column {
-                                Text("Liquid Glass Optics & Refraction", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                Text("Adjust continuous glass clarity & frosted refraction opacity", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                        Text(
-                            if (misc.reduceTransparency) "Clarity: Disabled (Reduce Transparency Active)" else "Clarity: ${(misc.glassClarity * 100).toInt()}% (${if (misc.glassClarity < 0.35f) "Refractive Lens" else "Frosted Glass"})",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                        )
-                        Slider(
-                            value = misc.glassClarity,
-                            onValueChange = viewModel::setGlassClarity,
-                            enabled = !misc.reduceTransparency,
-                            valueRange = 0.0f..1.0f,
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Reduce Transparency", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                Text("Bypass glass refraction for opaque M3 surfaces", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Switch(
-                                checked = misc.reduceTransparency,
-                                onCheckedChange = viewModel::setReduceTransparency,
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Increase Contrast", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                Text("High-contrast borders & outline tones (WCAG AAA)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Switch(
-                                checked = misc.highContrastEnabled,
-                                onCheckedChange = viewModel::setHighContrastEnabled,
-                            )
-                        }
-                    }
-                }
+                LiquidGlassOpticsCard(
+                    persistedClarity = misc.glassClarity,
+                    reduceTransparency = misc.reduceTransparency,
+                    highContrast = misc.highContrastEnabled,
+                    onCommitClarity = viewModel::setGlassClarity,
+                    onToggleReduceTransparency = viewModel::setReduceTransparency,
+                    onToggleHighContrast = viewModel::setHighContrastEnabled,
+                )
             }
 
 
@@ -2483,41 +2438,7 @@ private fun rememberPressScale(interactionSource: MutableInteractionSource): Flo
 
 @Composable
 private fun SectionLabel(text: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(start = 6.dp, bottom = 6.dp, top = 10.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(width = 5.dp, height = 18.dp)
-                .clip(RoundedCornerShape(50))
-                .background(
-                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFF00F0FF),
-                            Color(0xFFFF2E93),
-                            Color(0xFFFFC700),
-                        ),
-                    ),
-                ),
-        )
-        Spacer(Modifier.width(10.dp))
-        Text(
-            text = text.uppercase(),
-            style = MaterialTheme.typography.labelLarge.copy(
-                fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                fontWeight = FontWeight.ExtraBold,
-                letterSpacing = androidx.compose.ui.unit.TextUnit(1.4f, androidx.compose.ui.unit.TextUnitType.Sp),
-                brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFF00F0FF),
-                        Color(0xFFFF2E93),
-                        Color(0xFFFFC700),
-                    ),
-                ),
-            ),
-        )
-    }
+    CleanSectionHeader(title = text)
 }
 
 

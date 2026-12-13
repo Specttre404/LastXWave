@@ -14,10 +14,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
@@ -26,7 +29,6 @@ import com.lastwave.app.ui.theme.LocalHighContrast
 import com.lastwave.app.ui.theme.LocalIsDarkTheme
 import com.lastwave.app.ui.theme.LocalReduceTransparency
 import com.lastwave.app.ui.theme.LocalReducedMotion
-import com.lastwave.app.ui.theme.canvasLiquidGlassChrome
 
 val LocalGlassClarity = compositionLocalOf { 0.45f }
 
@@ -38,8 +40,8 @@ object LiquidGlassEngine {
         highContrast: Boolean = false,
     ): Float = when {
         reduceTransparency -> 1.0f
-        highContrast -> (0.86f + clarity.coerceIn(0f, 1f) * 0.14f).coerceAtLeast(0.86f)
-        else -> (0.20f + clarity.coerceIn(0f, 1f) * 0.62f).coerceIn(0.18f, 0.85f)
+        highContrast -> (0.86f + clarity.coerceIn(0f, 1f) * 0.12f).coerceAtLeast(0.86f)
+        else -> (0.14f + clarity.coerceIn(0f, 1f) * 0.72f).coerceIn(0.14f, 0.86f)
     }
 
     @Composable
@@ -67,14 +69,14 @@ object LiquidGlassEngine {
         }
 
         val bodyAlpha = computeGlassBodyAlpha(clarity, reduceTransparency, highContrast)
-        val defaultTint = if (isDark) Color(0xFF0D121F) else Color(0xFFFFFFFF)
+        val defaultTint = if (isDark) Color(0xFF0C1220) else Color(0xFFFFFFFF)
         val bodyColor = (tint ?: defaultTint).copy(alpha = bodyAlpha)
 
         val rimColors = if (isDark) {
             listOf(
-                Color.White.copy(alpha = if (highContrast) 0.60f else 0.36f),
-                Color(0xFF7F52FF).copy(alpha = if (highContrast) 0.65f else 0.42f),
-                Color.White.copy(alpha = 0.08f),
+                Color.White.copy(alpha = if (highContrast) 0.60f else 0.42f),
+                Color(0xFF7F52FF).copy(alpha = if (highContrast) 0.65f else 0.38f),
+                Color.Black.copy(alpha = 0.18f),
             )
         } else {
             listOf(
@@ -85,18 +87,29 @@ object LiquidGlassEngine {
         }
 
         return this
-            .canvasLiquidGlassChrome(shape = shape, isDark = isDark)
             .clip(shape)
-            .background(bodyColor)
-            .border(
-                width = borderWidth,
-                brush = Brush.linearGradient(
+            .drawWithCache {
+                val outline = shape.createOutline(size, layoutDirection, this)
+                val topSheen = Brush.verticalGradient(
+                    0f to Color.White.copy(alpha = if (isDark) 0.14f * (1f - clarity * 0.5f) else 0.55f),
+                    0.42f to Color.Transparent,
+                    startY = 0f,
+                    endY = size.height * 0.42f,
+                )
+                val bezelBrush = Brush.linearGradient(
                     colors = rimColors,
                     start = Offset(0f, 0f),
-                    end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
-                ),
-                shape = shape,
-            )
+                    end = Offset(size.width, size.height),
+                )
+                val strokeWidthPx = borderWidth.toPx()
+
+                onDrawWithContent {
+                    drawOutline(outline, bodyColor)
+                    drawOutline(outline, topSheen)
+                    drawContent()
+                    drawOutline(outline, bezelBrush, style = Stroke(width = strokeWidthPx))
+                }
+            }
     }
 
     @Composable

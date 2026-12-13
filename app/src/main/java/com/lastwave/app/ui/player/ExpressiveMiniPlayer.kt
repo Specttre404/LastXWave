@@ -225,6 +225,10 @@ fun ExpressiveMiniPlayer(
                     Spacer(Modifier.width(12.dp))
 
                     // Title & Artist
+                    val titleColor = if (isDark) Color.White else Color(0xFF0F172A)
+                    val artistColor = if (isDark) Color.White.copy(alpha = 0.76f) else Color(0xFF475569)
+                    val iconTint = if (isDark) Color.White.copy(alpha = 0.85f) else Color(0xFF334155)
+
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.Center,
@@ -235,7 +239,7 @@ fun ExpressiveMiniPlayer(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = (-0.3).sp,
                             ),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color = titleColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -245,7 +249,7 @@ fun ExpressiveMiniPlayer(
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontWeight = FontWeight.Medium,
                             ),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = artistColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -266,7 +270,7 @@ fun ExpressiveMiniPlayer(
                             Icon(
                                 imageVector = Icons.Rounded.SkipPrevious,
                                 contentDescription = "Previous",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = iconTint,
                                 modifier = Modifier.size(22.dp),
                             )
                         }

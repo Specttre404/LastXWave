@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.lastwave.app.playback.PlayableTrack
 import com.lastwave.app.playback.ResolvedStreamTelemetry
 import com.lastwave.app.ui.feed.HdrQualityPill
-import com.lastwave.app.ui.theme.fusion.FusionSprings
+import androidx.compose.material3.TextButton
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.liquidGlassSurface
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.liquidTouchLens
 import com.lastwave.app.ui.theme.fusion.rememberExpressiveMorphShape
@@ -263,17 +263,17 @@ fun PlayerFloatingActionCapsule(
     ) {
         Row(
             modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onOpenLyrics) {
+            TextButton(onClick = onOpenLyrics) {
                 Text("LYRICS", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
             }
-            IconButton(onClick = onOpenQueue) {
+            TextButton(onClick = onOpenQueue) {
                 Text("QUEUE", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
             }
-            IconButton(onClick = onOpenAudioControls) {
+            TextButton(onClick = onOpenAudioControls) {
                 Text("AUDIO LAB", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color(0xFF00E5FF))
             }
         }

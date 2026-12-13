@@ -100,7 +100,7 @@ private enum class MainTab(val labelRes: Int) {
 /** Shared with any screen hosted inside [MainShell] so their scrolling
  *  lists know how much bottom content padding to reserve. */
 object FloatingNavDefaults {
-    val ContentBottomPadding = 112.dp
+    val ContentBottomPadding = 128.dp
 
     @Composable
     fun contentBottomPadding(): Dp =
@@ -257,15 +257,16 @@ private fun FloatingNavItem(
     onClick: () -> Unit,
 ) {
     val liquidGlass = LocalLiquidGlass.current
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
     val backgroundColor by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(
-            alpha = if (liquidGlass) 0.28f else 1f,
+            alpha = if (isDark) 0.90f else 0.95f,
         ) else Color.Transparent,
         animationSpec = navSpring(),
         label = "navItemBackground",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.76f),
         animationSpec = navSpring(),
         label = "navItemContent",
     )

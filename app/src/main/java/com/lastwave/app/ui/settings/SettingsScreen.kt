@@ -421,7 +421,7 @@ fun SettingsScreen(
         ) {
         ExpressiveHeader(title = stringResource(R.string.settings), onBack = onBack)
 
-        val categoryTitles = remember { listOf("Everyday", "Audio & Engine", "Personalization", "Diagnostics") }
+        val categoryTitles = remember { listOf("General", "Audio", "Appearance", "System") }
         val pagerState = rememberPagerState(pageCount = { categoryTitles.size })
         val scope = rememberCoroutineScope()
 

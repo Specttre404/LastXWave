@@ -102,7 +102,8 @@ fun WavySeekBar(
     )
 
     val density = LocalDensity.current
-    val activeWaveAmpPx = if (isPlaying && !dragging) with(density) { 7.dp.toPx() } else 0f
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    val activeWaveAmpPx = if (isPlaying && !dragging && !isReducedMotion) with(density) { 7.dp.toPx() } else 0f
     val waveAmpPx by animateFloatAsState(
         targetValue = activeWaveAmpPx,
         animationSpec = spring(stiffness = 300f, dampingRatio = 0.7f),
@@ -342,9 +343,9 @@ fun WavySeekBar(
                             if (thumbX > 0f) {
                                 val prismBrush = Brush.horizontalGradient(
                                     colors = listOf(
-                                        primaryColor,
-                                        secondaryColor,
-                                        primaryColor.copy(alpha = 0.8f),
+                                        Color(0xFF7F52FF),
+                                        Color(0xFF00E5FF),
+                                        Color(0xFFFF2E93),
                                     ),
                                     startX = 0f,
                                     endX = thumbX,

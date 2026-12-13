@@ -11,20 +11,18 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Flagship UI** | Hi-Res FLAC Telemetry, Redesigned Full Player & Restructured Glass IA | **LIVE & SEALED** | 2026-03-31 |
+| **Flagship UI** | M3 Expressive Foundation x Selective Liquid Glass (On-Device Polish) | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## HI-RES FLAC STREAMING & REDESIGNED FULL PLAYER LEDGER
+## ON-DEVICE VIDEO BUGFIX PASS LEDGER
 
-| Component / File | Implementation Detail |
+| Component / Screen | Fix & Polish Details |
 | :--- | :--- |
-| **`HiResAudioTelemetry.kt`** | Network-aware quality tier selection (`HI_RES_192`, `HI_RES_96`, `LOSSLESS_CD`, `HIGH_BITRATE`, `STANDARD`) & honest stream classification. |
-| **`ModulePlaybackResolver.kt`** | Measured resolution latency & exposed `providerHealth` flow (`HEALTHY`, `DEGRADED`, `FALLBACK`). |
-| **`PlayerRedesignComponents.kt`** | Created `PlayerEditorialTopBar`, `PlayerTrackMetadataRow`, `ExpressiveTransportDeck`, and `PlayerFloatingActionCapsule`. |
-| **`PlayerHost.kt`** | Wired redesigned Full Player components and `resolvedStreamTelemetry`. |
-| **`FusionColorAndTypography.kt`** | Added Light/Dark semantic tokens (`Success`, `Warning`, `Error`, `Info`) & `semanticColor`. |
-| **`SignalPathDialog.kt`** | Switched outer container to `ExpressiveTonalCard` with semantic verdict colors. |
+| **`MainShell.kt` / Dock** | Increased `ContentBottomPadding` to `128.dp` so footers never get sandwiched. Added `CompositionLocalProvider(LocalContentColor)` and adaptive high-contrast tab icon/label colors. |
+| **`ExpressiveMiniPlayer.kt`** | Applied Light/Dark adaptive container styling (`#0E1424` Dark / `#FFFFFF` Light), high-contrast title/artist/control tints, and gated bloom pulse on `isPlaying && isScreenOn && !LocalReducedMotion`. |
+| **`SettingsPreferences.kt` & `WavySeekBar.kt`** | Renamed `WAVY_FLUID` display string to `"Android 18 Wavy Fluid"`. Handled all 7 seekbar styles cleanly, with `NUVIA_WAVEFORM` real-time acoustic spectrum bars, `PRISM_SPECTRUM` 3-color gradient, and `LocalReducedMotion` wave freeze. |
+| **`SettingsScreen.kt`** | Simplified top tab labels to `"General"`, `"Audio"`, `"Appearance"`, `"System"` for zero text clipping across device widths. |
 
 ---
 
@@ -32,4 +30,4 @@
 - `app:compileReleaseKotlin`: **SUCCESS**
 - `app:test`: **SUCCESS (39 passed)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
-- **Single Release APK Size**: **18.00 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **17.97 MB** (`app/build/outputs/apk/release/app-release.apk`)

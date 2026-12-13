@@ -83,7 +83,7 @@ enum class MiniPlayerSwipeStyle(val id: String, val title: String) {
 }
 
 enum class SeekbarStyle(val id: String, val title: String, val description: String) {
-    WAVY_FLUID("wavy_fluid", "Android 17 Wavy Fluid", "Live sine-wave harmonic oscillation flattening to a straight needle on pause."),
+    WAVY_FLUID("wavy_fluid", "Android 18 Wavy Fluid", "Live sine-wave harmonic oscillation flattening to a straight needle on pause."),
     CAPSULE_PILL("capsule_pill", "ViVi Capsule Stadium", "Material 3 Expressive stadium capsule track with smooth progress fill."),
     STUDIO_CONSOLE("studio_console", "Analog Mixing Console", "Real-time hardware console fader with discrete channel telemetry."),
     SEGMENTED_DASH("segmented_dash", "Metro Segmented Dash", "Discrete time blocks with micro-gap precision tracking."),

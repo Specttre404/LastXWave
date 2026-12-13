@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="100%" height="auto">
+  <defs>
+    <clipPath id="hero-clip">
+      <rect x="2" y="2" width="1196" height="276" rx="28" />
+    </clipPath>
+    <linearGradient id="bg-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F4F7FC" />
+      <stop offset="60%" stop-color="#EDF2FA" />
+      <stop offset="100%" stop-color="#E2E8F4" />
+    </linearGradient>
+    <linearGradient id="glint-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="bar-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#7F52FF" />
+      <stop offset="50%" stop-color="#00E5FF" />
+      <stop offset="100%" stop-color="#FF2E93" />
+    </linearGradient>
+    <style>
+      @keyframes eqScale {
+        0%, 100% { transform: scaleY(0.35); }
+        50% { transform: scaleY(1.0); }
+      }
+      @keyframes glassGlint {
+        0% { transform: translateX(-140%) skewX(-22deg); }
+        35%, 100% { transform: translateX(240%) skewX(-22deg); }
+      }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4f; transform: scale(0.85); }
+      }
+      .bar1 { animation: eqScale 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.1s; transform-origin: bottom; }
+      .bar2 { animation: eqScale 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.4s; transform-origin: bottom; }
+      .bar3 { animation: eqScale 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.2s; transform-origin: bottom; }
+      .bar4 { animation: eqScale 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.5s; transform-origin: bottom; }
+      .bar5 { animation: eqScale 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.3s; transform-origin: bottom; }
+      .glint { animation: glassGlint 7s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+      .active-dot { animation: pulseDot 2.8s ease-in-out infinite; transform-origin: 160px 168px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; }
+      }
+    </style>
+  </defs>
+
+  <!-- Outer Surface -->
+  <rect x="2" y="2" width="1196" height="276" rx="28" fill="url(#bg-light)" stroke="#D8E1F0" stroke-width="2" />
+
+  <!-- Animated Glint -->
+  <g clip-path="url(#hero-clip)">
+    <rect class="glint" x="0" y="0" width="140" height="280" fill="url(#glint-light)" pointer-events="none" />
+  </g>
+
+  <!-- Left Column: Icon Tile -->
+  <g transform="translate(56, 44)">
+    <rect width="68" height="68" rx="20" fill="#0F172A" />
+    <g transform="translate(18, 18)" opacity="0.95">
+      <rect class="bar1" x="0" y="0" width="4" height="32" rx="2" fill="url(#bar-grad)" />
+      <rect class="bar2" x="7" y="0" width="4" height="32" rx="2" fill="url(#bar-grad)" />
+      <rect class="bar3" x="14" y="0" width="4" height="32" rx="2" fill="url(#bar-grad)" />
+      <rect class="bar4" x="21" y="0" width="4" height="32" rx="2" fill="url(#bar-grad)" />
+      <rect class="bar5" x="28" y="0" width="4" height="32" rx="2" fill="url(#bar-grad)" />
+    </g>
+  </g>
+
+  <!-- Left Column: Title & Subtitle -->
+  <text x="142" y="92" font-family="-apple-system, BlinkMacSystemFont, 'Google Sans Flex', 'Segoe UI', Roboto, sans-serif" font-weight="800" font-size="60" fill="#0F172A" letter-spacing="-1.2">LastXWave</text>
+
+  <text x="144" y="126" font-family="-apple-system, BlinkMacSystemFont, 'Google Sans Flex', 'Segoe UI', Roboto, sans-serif" font-weight="600" font-size="19" fill="#475569" letter-spacing="0.2">Hi-Res FLAC · Native C++20 DSP · Expressive Glass</text>
+
+  <!-- Status Pill -->
+  <g transform="translate(144, 152)">
+    <rect width="320" height="32" rx="16" fill="#10B981" fill-opacity="0.12" stroke="#10B981" stroke-opacity="0.4" stroke-width="1.2" />
+    <circle class="active-dot" cx="16" cy="16" r="4.5" fill="#10B981" />
+    <text x="30" y="21" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="800" font-size="11.5" fill="#047857" letter-spacing="1">ACTIVE RELEASE · ANDROID · v2026.12</text>
+  </g>
+
+  <!-- Right Column: Layered Floating Liquid Glass Spec Panel -->
+  <g transform="translate(735, 44)">
+    <rect width="409" height="192" rx="22" fill="#FFFFFF" fill-opacity="0.82" stroke="#FFFFFF" stroke-width="1.5" filter="drop-shadow(0px 8px 16px rgba(15,23,42,0.06))" />
+
+    <!-- Spec Row 1 -->
+    <text x="24" y="38" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#64748B" letter-spacing="1.2">AUDIO PIPELINE</text>
+    <text x="24" y="62" font-family="-apple-system, BlinkMacSystemFont, 'Google Sans Flex', 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="700" fill="#0F172A" font-size-adjust="none" style="font-variant-numeric: tabular-nums;">24-bit / 192 kHz FLAC <tspan font-size="13" font-weight="600" fill="#2563EB">(Direct USB DAC)</tspan></text>
+    <line x1="24" y1="76" x2="385" y2="76" stroke="#E2E8F0" stroke-width="1" />
+
+    <!-- Spec Row 2 -->
+    <text x="24" y="102" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#64748B" letter-spacing="1.2">DESIGN SYSTEM</text>
+    <text x="24" y="126" font-family="-apple-system, BlinkMacSystemFont, 'Google Sans Flex', 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="700" fill="#0F172A" style="font-variant-numeric: tabular-nums;">70% M3 Expressive · 30% Glass <tspan font-size="13" font-weight="600" fill="#7C3AED">(120Hz Springs)</tspan></text>
+    <line x1="24" y1="140" x2="385" y2="140" stroke="#E2E8F0" stroke-width="1" />
+
+    <!-- Spec Row 3 -->
+    <text x="24" y="166" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#64748B" letter-spacing="1.2">FOOTPRINT</text>
+    <text x="24" y="186" font-family="-apple-system, BlinkMacSystemFont, 'Google Sans Flex', 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="700" fill="#0F172A" style="font-variant-numeric: tabular-nums;">~18.0 MB Single APK <tspan font-size="12.5" font-weight="600" fill="#059669">(Local-First · 0 Trackers)</tspan></text>
+  </g>
+</svg>

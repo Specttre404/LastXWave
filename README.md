@@ -1,23 +1,61 @@
 <div align="center">
 
-  <img src="docs/assets/hero-banner.svg" alt="LastXWave Hero Banner" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg">
+    <img src="docs/assets/hero-banner-light.svg" alt="LastXWave Hero Banner" width="100%">
+  </picture>
 
   <br /><br />
 
   <p align="center">
-    <img src="docs/assets/badges/status.svg" alt="Status" />
-    <img src="docs/assets/badges/version.svg" alt="Version" />
-    <img src="docs/assets/badges/platform.svg" alt="Platform" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/status-dark.svg">
+      <img src="docs/assets/badges/status-light.svg" alt="Status">
+    </picture>
+    &nbsp;
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/version-dark.svg">
+      <img src="docs/assets/badges/version-light.svg" alt="Version">
+    </picture>
+    &nbsp;
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/platform-dark.svg">
+      <img src="docs/assets/badges/platform-light.svg" alt="Platform">
+    </picture>
   </p>
+
   <p align="center">
-    <img src="docs/assets/badges/ui.svg" alt="UI System" />
-    <img src="docs/assets/badges/visual.svg" alt="Visuals" />
-    <img src="docs/assets/badges/audio.svg" alt="Audio Engine" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/ui-dark.svg">
+      <img src="docs/assets/badges/ui-light.svg" alt="UI System">
+    </picture>
+    &nbsp;
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/visual-dark.svg">
+      <img src="docs/assets/badges/visual-light.svg" alt="Visuals">
+    </picture>
+    &nbsp;
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/audio-dark.svg">
+      <img src="docs/assets/badges/audio-light.svg" alt="Audio Engine">
+    </picture>
   </p>
+
   <p align="center">
-    <img src="docs/assets/badges/framework.svg" alt="Framework" />
-    <img src="docs/assets/badges/language.svg" alt="Language" />
-    <img src="docs/assets/badges/architecture.svg" alt="Architecture" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/framework-dark.svg">
+      <img src="docs/assets/badges/framework-light.svg" alt="Framework">
+    </picture>
+    &nbsp;
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/language-dark.svg">
+      <img src="docs/assets/badges/language-light.svg" alt="Language">
+    </picture>
+    &nbsp;
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/architecture-dark.svg">
+      <img src="docs/assets/badges/architecture-light.svg" alt="Architecture">
+    </picture>
   </p>
 
   <br />

@@ -1,29 +1,33 @@
 ---
-name: Bug report
-about: Create a report to help us improve Ananta Dhvani
+name: Bug Report
+about: Create a report to help us fix a bug in LastXWave
 title: '[BUG] '
 labels: 'bug'
 assignees: ''
 ---
 
-**Device Information:**
-- Device Manufacturer & Model:
-- Android Version (e.g., Android 14, 15, 16):
-- Ananta Dhvani Version: v1.6.4-HDR
+**Describe the Bug**
+A clear and concise description of what the bug is.
 
-**Describe the Bug:**
-A clear and concise description of what the issue is.
-
-**Audio Endpoint Used:**
-- [ ] Internal Phone Speakers
-- [ ] Wired 3.5mm Headset
-- [ ] USB-C External DAC Dongle
-- [ ] Bluetooth Earbuds / Headphones
-
-**Steps to Reproduce:**
+**To Reproduce**
+Steps to reproduce the behavior:
 1. Go to '...'
-2. Tap on '....'
-3. Observe error '....'
+2. Tap on '...'
+3. Scroll down to '...'
+4. See error
 
-**Expected Behavior:**
+**Expected Behavior**
 A clear description of what you expected to happen.
+
+**Screenshots / Screen Recordings**
+If applicable, attach screenshots or a screen recording to help explain your problem.
+
+**Environment & Device Info:**
+ - Device Model: [e.g. Pixel 8 Pro, Samsung Galaxy S24, Redmi Note 13]
+ - Android Version: [e.g. Android 14 (API 34), Android 15 (API 35)]
+ - LastXWave Version: [e.g. v2026.12]
+ - Audio Route: [e.g. Internal Speaker, Bluetooth Headphones, Direct USB DAC]
+ - Theme / Accessibility Mode: [e.g. Dark Mode, Light Mode, Reduce Transparency ON, High Contrast ON]
+
+**Additional Context**
+Add any other context about the problem here (e.g. logcat snippets if available).

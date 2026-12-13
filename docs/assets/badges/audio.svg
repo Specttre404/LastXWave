@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="30" viewBox="0 0 300 30">
+  <rect width="300" height="30" rx="15" fill="#0D121F" stroke="#00E5FF" stroke-width="1.2" />
+  <rect x="0" y="0" width="105" height="30" rx="15" fill="#151D30" />
+  <rect x="95" y="0" width="10" height="30" fill="#151D30" />
+  <text x="14" y="19" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#94A3B8" letter-spacing="1">AUDIO ENGINE</text>
+  <text x="116" y="19" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="700" fill="#00E5FF">24-bit/192kHz FLAC · USB DAC</text>
+</svg>

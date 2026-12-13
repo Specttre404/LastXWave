@@ -1,43 +1,61 @@
 # Changelog
 
-All notable changes to Ananta Dhvani (अनन्त-ध्वनि / অনন্ত ধ্বনি) are documented here.
+All notable changes to the **LastXWave** project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
-## [1.6.0-HDR] - 2026-10-24
-
-### Finalized Production Release — Pure High-Performance Audiophile Workstation
-
-This release finalizes the Ananta Dhvani architecture with native C++20 signal processing, iOS Liquid Glass surfaces, Material 3 Expressive motion physics, and clean Light/Dark mode contrast.
-
-#### Added & Upgraded
-- **iOS Liquid Glass Engine (Lelonio/Square):** Dual-layer vertical background gradients, hardware `RenderEffect.createBlurEffect`, and specular reflection borders on mini-player, bottom sheets, and cards.
-- **Material 3 Expressive Motion Tokens (vivi-music):** Bouncy spring physics (`dampingRatio = 0.68f`, `stiffness = 380f`) and tactile press-scale modifiers on all interactive buttons.
-- **HRTF 3D Spatial Radar Puck:** Interactive 2D soundstage touch puck with live azimuth orientation, room volume, and elevation dragging.
-- **Real-Time Stereo Vectorscope & Oscilloscope:** Live 2D Lissajous XY phase scope and time-domain acoustic waveform display.
-- **Yuma Japanese Furigana Engine:** CJK Hiragana Ruby readings rendered above Kanji in synchronized lyrics.
-- **Calibrated Headphone Catalog:** Pre-indexed Harman target curves for 25 major headphone lines including boAt, OnePlus, Sony, Sennheiser, Audio-Technica, Moondrop, Apple, Samsung, JBL, KZ, 7Hz, Beyerdynamic, and Bose.
-- **Pure Monochrome 1-Bit E-Ink Mode:** Zero-blur daylight paper mode for high-contrast sunlight readability.
-
-#### Fixed & Refined
-- **Equalizer Quick Presets Sync:** Tapping `Flat`, `Bass Boost`, `Vocal Enhancer`, `Rock`, `Pop`, or `Electronic` automatically enables EQ, updates active preset highlighting in neon cyan (`#00F0FF`), and syncs the bass boost slider.
-- **Live ID3 Tag Metadata Update:** Saving edited tags in `TagEditorSheet` immediately updates the live Now Playing screen, notification shade, and chrome state.
-- **Phrase Looper Cooldown:** Added a $600\text{ ms}$ seek cooldown and $3500\text{ ms}$ minimum bar duration to eliminate ExoPlayer buffering micro-loops.
-- **Light Mode Directory Contrast:** Updated directory codec badges to `MaterialTheme.colorScheme.primary` for deep cobalt readability in Light Mode.
-- **Splash Screen Transition:** Mapped `splash_background` to void dark (`#020408`) with centered `@drawable/ic_launcher_logo` to eliminate trapped background boxes.
-
-#### Scrapped & Pruned
-- Permanently removed DJ Studio workstation, hot cue pads (`C1–C4`), and phrase loopers.
-- Permanently removed AI recommendation generators, AI playlist auto-mixers, and MusicBrainz Auto-Tagger.
-- Permanently removed Chromecast menu options and Block Artist / Mute Track rows.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [1.6.0] - 2026-10-11
+## [v2026.12] - 2026-03-31
 
-### Pure Audiophile Edition — Complete Architectural Overhaul
+### Added
+- **Native Power Tweaks Pack (Morphe 9.50.51, southstar21 & PatchLab inspired):**
+  - **Start Page Selector:** Custom initial tab (`Feed`, `Discover`, `Playlists`, `Downloads`).
+  - **Floating Dock Customization:** Optional 4th `Downloads` nav tab, `Icon-Only Dock` mode (`54.dp` compact capsule), and gliding glass tab morphs.
+  - **Privacy Link Sanitizer:** Automatic query parameter stripping (`?si=`, `utm_*`, `fbclid=`, `igshid=`) on Share actions.
+  - **Permanent Repeat Mode:** Option to persist Repeat Off / All / One setting across cold app restarts.
+  - **List Cover Sizing:** Customizable track row thumbnail size (`Compact 48dp`, `Standard 56dp`, `Large 68dp`).
+  - **Player & Interface Tweaks:** Disable Dynamic Player Color (force obsidian `#07090F` / AMOLED `#000000`), Icon-Only Player Buttons, Disable Artwork Swipe-to-Skip, and Force Portrait orientation lock.
+- **Hi-Res FLAC Streaming Telemetry & Provider Diagnostics:**
+  - `StreamAudioTier` model (`HI_RES_192`, `HI_RES_96`, `LOSSLESS_CD`, `HIGH_BITRATE`, `STANDARD`).
+  - Measured resolution latency and exposed `providerHealth` flow (`HEALTHY`, `DEGRADED`, `FALLBACK`).
+- **Redesigned Full Player Layout:**
+  - `PlayerEditorialTopBar`, `PlayerTrackMetadataRow`, `ExpressiveTransportDeck`, and single-row `PlayerFloatingActionCapsule`.
+- **Accessibility Systems:**
+  - `LocalReduceTransparency` (bypasses glass refraction for opaque M3 containers), `LocalHighContrast` (WCAG AAA borders), and `LocalReducedMotion` (bypasses spring bounce & freezes wave oscillation).
+- **Unit Test Suite:**
+  - 45 passed unit tests covering `HiResAudioTelemetryTest`, `PowerTweaksHelperTest`, `FusionDesignEngineTest`, `Phase2AudioEngineTest`, and `Phase5EcosystemTest`.
 
-- **C++20 Oboe / AAudio Native DSP Engine:** Low-latency floating-point audio processing pipeline operating in direct hardware output mode.
-- **31-Band Parametric Equalizer:** Individual biquad IIR filters with adjustable Q-factors ($0.10\text{--}10.00$) and $\pm 12\text{ dB}$ gain per band.
-- **Bauer BS2B Crossfeed Processor:** Implemented Bauer Default, Chu Moy, Jan Meier, and Custom presets.
-- **Sub-Bass Resonant Haptics:** Audio-reactive linear resonant motor transducer excitation ($20\text{--}80\text{ Hz}$).
+### Changed
+- **Unified Fusion Design Engine (iOS 27.3 RC × Android 18 M3 Expressive):**
+  - Single-pass AGSL optical glass refraction in `LiquidGlassEngine.kt` with continuous `0.14f..0.86f` Clarity slider and live 120Hz preview stage.
+  - Replaced rigid height constraints with `heightIn` for Android 18 Beta 1 non-clipping text containers.
+- **Settings UX/UI Redesign:**
+  - Cleaned all section headers to solid M3 Expressive typography (**ZERO gradient text**).
+  - Redesigned 4 tabs (`General`, `Audio`, `Appearance`, `System`) using `ExpressiveTonalCard` containers.
+  - Relocated Equalizer and Studio Master Clarity into `Audio`.
+
+### Fixed
+- **Dark Mode Mini-Player & Dock Contrast:** Fixed dark text rendering on dark glass by wrapping dock content in `CompositionLocalProvider(LocalContentColor)` and assigning explicit `#0E1424` / `#FFFFFF` adaptive backgrounds to `ExpressiveMiniPlayer`.
+- **Liquid Glass Double-Fill Bug:** Removed double-stacked `.canvasLiquidGlassChrome(...)` call on container fills, restoring crystal-clear optical glass transparency.
+- **Seekbar Style Rendering:** Fixed `SeekbarStyle.fromId(...)` mapping for all 7 styles, renaming `WAVY_FLUID` display string to `"Android 18 Wavy Fluid"`, and fixing `NUVIA_WAVEFORM` acoustic bars and `PRISM_SPECTRUM` 3-color gradient.
+
+---
+
+## [v2026.11] - 2026-03-30
+
+### Added
+- Native C++20 DSP Suite with 31-band Equalizer, Studio Master Clarity, 3-band Multiband Compressor (MBC), Crossfeed, Stereo Balance, Mono Downmix, Hearing Guard, AutoEQ parser, and Liveprog script engine.
+- Direct USB DAC bit-perfect routing with live 60ms Peak L/R dBFS, Short-Term LUFS, and Stereo Correlation meters in `SignalPathDialog`.
+- On-Device Smart DJ Automix with duration OOM guards, MediaTek SoC tempo clamps, and gapless crossfading.
+- SAF M3U8 & Exportify CSV playlist export and Room DB import.
+- Local `.mp4` animated canvas backdrop resolver.
+- Jetpack Glance Home Widget & Quick Settings "Identify Song" Tile Service.
+
+---
+
+## [v2026.10] - 2026-03-25
+
+### Added
+- Initial Release of LastXWave fork with pre-warmed ExoPlayer media engine, 4 GB configurable media cache budget, and basic M3 theme styling.

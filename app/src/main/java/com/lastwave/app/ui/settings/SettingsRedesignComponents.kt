@@ -1,6 +1,13 @@
 package com.lastwave.app.ui.settings
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -139,14 +146,23 @@ fun LiquidGlassOpticsCard(
     onCommitClarity: (Float) -> Unit,
     onToggleReduceTransparency: (Boolean) -> Unit,
     onToggleHighContrast: (Boolean) -> Unit,
+    persistedAccentIntensity: Float = 1.0f,
+    onCommitAccentIntensity: (Float) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var isDragging by remember { mutableStateOf(false) }
     var sliderClarity by remember(persistedClarity) { mutableFloatStateOf(persistedClarity) }
+    var isIntensityDragging by remember { mutableStateOf(false) }
+    var sliderIntensity by remember(persistedAccentIntensity) { mutableFloatStateOf(persistedAccentIntensity) }
 
     LaunchedEffect(persistedClarity) {
         if (!isDragging) {
             sliderClarity = persistedClarity
+        }
+    }
+    LaunchedEffect(persistedAccentIntensity) {
+        if (!isIntensityDragging) {
+            sliderIntensity = persistedAccentIntensity
         }
     }
 
@@ -179,6 +195,30 @@ fun LiquidGlassOpticsCard(
                 contentAlignment = Alignment.Center,
             ) {
                 val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+                val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+                val orbTransition = rememberInfiniteTransition(label = "ambientOrb")
+                val orbScale by if (!isReducedMotion) {
+                    orbTransition.animateFloat(
+                        initialValue = 0.85f,
+                        targetValue = 1.15f,
+                        animationSpec = infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse),
+                        label = "orbScale",
+                    )
+                } else {
+                    remember { mutableFloatStateOf(1.0f) }
+                }
+
+                // Harmony Light-Sensing Ambient Mood Orb
+                androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(Color(0xFF00E5FF).copy(alpha = 0.45f), Color.Transparent),
+                            center = center,
+                            radius = (size.minDimension * 0.65f) * orbScale,
+                        ),
+                    )
+                }
+
                 val previewTextColor = when {
                     reduceTransparency -> MaterialTheme.colorScheme.onSurface
                     isDark || sliderClarity < 0.35f -> Color.White
@@ -222,6 +262,30 @@ fun LiquidGlassOpticsCard(
                     },
                     enabled = !reduceTransparency,
                     valueRange = 0.0f..1.0f,
+                )
+            }
+
+            // M3 Expressive Granular Accent Intensity Slider
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Accent Chroma Intensity: ${"%.2f".format(sliderIntensity)}x (${when {
+                        sliderIntensity < 0.75f -> "Minimal M3"
+                        sliderIntensity > 1.15f -> "Vivid HDR Pop"
+                        else -> "Balanced Expressive"
+                    }})",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                )
+                Slider(
+                    value = sliderIntensity,
+                    onValueChange = {
+                        isIntensityDragging = true
+                        sliderIntensity = it
+                    },
+                    onValueChangeFinished = {
+                        isIntensityDragging = false
+                        onCommitAccentIntensity(sliderIntensity)
+                    },
+                    valueRange = 0.55f..1.35f,
                 )
             }
 

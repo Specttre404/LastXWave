@@ -1322,4 +1322,8 @@ class SettingsViewModel @Inject constructor(
     fun setScreenPrivacyLock(enabled: Boolean) = launchSettingsAction("update screen privacy lock") {
         settingsPreferences.setScreenPrivacyLock(enabled)
     }
+
+    fun setAccentIntensity(intensity: Float) = launchSettingsAction("update accent intensity") {
+        settingsPreferences.setAccentIntensity(intensity)
+    }
 }

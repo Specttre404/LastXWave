@@ -93,16 +93,20 @@ fun WavySeekBar(
     val inactiveColor = Color.White.copy(alpha = 0.22f)
     val textColor = Color(0xFFCBD5E1)
 
-    val infiniteTransition = rememberInfiniteTransition(label = "WaveAnimation")
-    val phase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(2000, easing = LinearEasing), repeatMode = RepeatMode.Restart),
-        label = "Phase",
-    )
-
     val density = LocalDensity.current
     val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+
+    val infiniteTransition = rememberInfiniteTransition(label = "WaveAnimation")
+    val phase by if (isPlaying && !isReducedMotion) {
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = (2 * PI).toFloat(),
+            animationSpec = infiniteRepeatable(tween(2000, easing = LinearEasing), repeatMode = RepeatMode.Restart),
+            label = "Phase",
+        )
+    } else {
+        remember { mutableFloatStateOf(0f) }
+    }
     val activeWaveAmpPx = if (!isReducedMotion) {
         with(density) { if (isPlaying && !dragging) 7.dp.toPx() else 3.5.dp.toPx() }
     } else 0f

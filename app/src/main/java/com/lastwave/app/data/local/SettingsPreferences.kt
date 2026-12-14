@@ -331,6 +331,8 @@ data class MiscSettings(
     val automixPhraseBars: Int = 8,
     /** Screen Privacy Lock (FLAG_SECURE) to block screenshots and recents preview. */
     val screenPrivacyLock: Boolean = false,
+    /** Chroma accent intensity scale (0.55f..1.35f, default 1.0f). */
+    val accentIntensity: Float = 1.0f,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -461,6 +463,7 @@ class SettingsPreferences @Inject constructor(
         val PERMANENT_REPEAT_MODE = intPreferencesKey("lw_permanent_repeat_mode")
         val REMEMBER_REPEAT_MODE = booleanPreferencesKey("lw_remember_repeat_mode")
         val SCREEN_PRIVACY_LOCK = booleanPreferencesKey("lw_screen_privacy_lock")
+        val ACCENT_INTENSITY = floatPreferencesKey("lw_accent_intensity")
         val SANITIZE_SHARED_LINKS = booleanPreferencesKey("lw_sanitize_shared_links")
         val FORCE_PORTRAIT_ORIENTATION = booleanPreferencesKey("lw_force_portrait_orientation")
         val APP_LANGUAGE = stringPreferencesKey("lw_app_language")
@@ -615,8 +618,13 @@ class SettingsPreferences @Inject constructor(
                 automixEnabled = p.readSafely(Keys.AUTOMIX_ENABLED) ?: false,
                 automixPhraseBars = (p.readSafely(Keys.AUTOMIX_PHRASE_BARS) ?: 8).coerceIn(4, 16),
                 screenPrivacyLock = p.readSafely(Keys.SCREEN_PRIVACY_LOCK) ?: false,
+                accentIntensity = (p.readSafely(Keys.ACCENT_INTENSITY) ?: 1.0f).coerceIn(0.55f, 1.35f),
             )
         }
+
+    suspend fun setAccentIntensity(intensity: Float) {
+        dataStore.edit { it[Keys.ACCENT_INTENSITY] = intensity.coerceIn(0.55f, 1.35f) }
+    }
 
     suspend fun setScreenPrivacyLock(enabled: Boolean) {
         dataStore.edit { it[Keys.SCREEN_PRIVACY_LOCK] = enabled }

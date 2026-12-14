@@ -77,10 +77,9 @@ fun Modifier.expressiveSpringBounce(triggered: Boolean): Modifier {
 
 @Composable
 fun Modifier.expressiveGlassPress(
-    onClick: (() -> Unit)? = null,
+    interactionSource: MutableInteractionSource,
     burstColor: Color = Color.White,
 ): Modifier {
-    val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val isReducedMotion = LocalReducedMotion.current
     val scale by animateFloatAsState(
@@ -94,7 +93,7 @@ fun Modifier.expressiveGlassPress(
         label = "burstAlpha",
     )
 
-    val baseModifier = this
+    return this
         .graphicsLayer {
             scaleX = scale
             scaleY = scale
@@ -111,6 +110,15 @@ fun Modifier.expressiveGlassPress(
                 )
             }
         }
+}
+
+@Composable
+fun Modifier.expressiveGlassPress(
+    onClick: (() -> Unit)? = null,
+    burstColor: Color = Color.White,
+): Modifier {
+    val interactionSource = remember { MutableInteractionSource() }
+    val baseModifier = this.expressiveGlassPress(interactionSource, burstColor)
 
     return if (onClick != null) {
         baseModifier.clickable(

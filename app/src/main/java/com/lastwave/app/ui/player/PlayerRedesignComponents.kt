@@ -2,6 +2,8 @@ package com.lastwave.app.ui.player
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
 import com.lastwave.app.ui.theme.fusion.expressiveGlassPress
 import com.lastwave.app.ui.theme.fusion.expressiveSpringBounce
 import androidx.compose.foundation.layout.Arrangement
@@ -188,6 +190,11 @@ fun ExpressiveTransportDeck(
     modifier: Modifier = Modifier,
 ) {
     val playPauseShape = rememberExpressiveMorphShape(isPlaying)
+    val shuffleSource = remember { MutableInteractionSource() }
+    val prevSource = remember { MutableInteractionSource() }
+    val playPauseSource = remember { MutableInteractionSource() }
+    val nextSource = remember { MutableInteractionSource() }
+    val repeatSource = remember { MutableInteractionSource() }
 
     Row(
         modifier = modifier
@@ -196,7 +203,11 @@ fun ExpressiveTransportDeck(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onToggleShuffle) {
+        IconButton(
+            onClick = onToggleShuffle,
+            interactionSource = shuffleSource,
+            modifier = Modifier.expressiveGlassPress(shuffleSource),
+        ) {
             Icon(
                 Icons.Rounded.Shuffle,
                 contentDescription = "Shuffle",
@@ -205,7 +216,11 @@ fun ExpressiveTransportDeck(
             )
         }
 
-        IconButton(onClick = onPrevious, modifier = Modifier.expressiveGlassPress(onPrevious)) {
+        IconButton(
+            onClick = onPrevious,
+            interactionSource = prevSource,
+            modifier = Modifier.expressiveGlassPress(prevSource),
+        ) {
             Icon(
                 Icons.Rounded.SkipPrevious,
                 contentDescription = "Previous",
@@ -216,12 +231,13 @@ fun ExpressiveTransportDeck(
 
         Surface(
             onClick = onPlayPause,
+            interactionSource = playPauseSource,
             shape = playPauseShape,
             color = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier
                 .size(68.dp)
                 .expressiveSpringBounce(isPlaying)
-                .expressiveGlassPress(onPlayPause),
+                .expressiveGlassPress(playPauseSource),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
@@ -233,7 +249,11 @@ fun ExpressiveTransportDeck(
             }
         }
 
-        IconButton(onClick = onNext, modifier = Modifier.expressiveGlassPress(onNext)) {
+        IconButton(
+            onClick = onNext,
+            interactionSource = nextSource,
+            modifier = Modifier.expressiveGlassPress(nextSource),
+        ) {
             Icon(
                 Icons.Rounded.SkipNext,
                 contentDescription = "Next",
@@ -242,7 +262,11 @@ fun ExpressiveTransportDeck(
             )
         }
 
-        IconButton(onClick = onCycleRepeat) {
+        IconButton(
+            onClick = onCycleRepeat,
+            interactionSource = repeatSource,
+            modifier = Modifier.expressiveGlassPress(repeatSource),
+        ) {
             Icon(
                 imageVector = if (repeatMode == 1) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
                 contentDescription = "Repeat",

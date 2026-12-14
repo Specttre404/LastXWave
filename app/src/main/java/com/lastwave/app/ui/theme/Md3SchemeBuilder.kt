@@ -47,11 +47,11 @@ object Md3SchemeBuilder {
 
     /** Full dynamic dark scheme, seeded from [hex]'s hue. Matches _applyMaterialYouScheme(). */
     @Suppress("UNUSED_PARAMETER")
-    fun buildScheme(hex: String, amoled: Boolean, liquidGlass: Boolean = false): ColorScheme =
-        buildDarkScheme(hex, amoled, liquidGlass)
+    fun buildScheme(hex: String, amoled: Boolean, liquidGlass: Boolean = false, intensity: Float = 1.0f): ColorScheme =
+        buildDarkScheme(hex, amoled, liquidGlass, intensity)
 
     /** Dark scheme, seeded from [hex]'s hue. */
-    fun buildDarkScheme(hex: String, amoled: Boolean, liquidGlass: Boolean = false): ColorScheme {
+    fun buildDarkScheme(hex: String, amoled: Boolean, liquidGlass: Boolean = false, intensity: Float = 1.0f): ColorScheme {
         val h = hueOf(hex)
         val hT = (h + 60) % 360
         return build(
@@ -60,12 +60,13 @@ object Md3SchemeBuilder {
             tertiaryHue = hT,
             neutralHue = h,
             amoled = amoled,
+            intensity = intensity,
         )
     }
 
     /** Full dynamic light scheme, seeded from [hex]'s hue. */
     @Suppress("UNUSED_PARAMETER")
-    fun buildLightScheme(hex: String, liquidGlass: Boolean = false): ColorScheme {
+    fun buildLightScheme(hex: String, liquidGlass: Boolean = false, intensity: Float = 1.0f): ColorScheme {
         val h = hueOf(hex)
         val hT = (h + 60) % 360
         return buildLight(
@@ -74,6 +75,7 @@ object Md3SchemeBuilder {
             tertiaryHue = hT,
             neutralHue = h,
             monochrome = false,
+            intensity = intensity,
         )
     }
 
@@ -109,10 +111,11 @@ object Md3SchemeBuilder {
         neutralHue: Int,
         amoled: Boolean,
         monochrome: Boolean = false,
+        intensity: Float = 1.0f,
     ): ColorScheme {
-        val cP = if (monochrome) 0 else CHROMA_PRIMARY
-        val cS = if (monochrome) 0 else CHROMA_SECONDARY
-        val cT = if (monochrome) 0 else CHROMA_TERTIARY
+        val cP = if (monochrome) 0 else (CHROMA_PRIMARY * intensity).roundToInt().coerceIn(0, 100)
+        val cS = if (monochrome) 0 else (CHROMA_SECONDARY * intensity).roundToInt().coerceIn(0, 100)
+        val cT = if (monochrome) 0 else (CHROMA_TERTIARY * intensity).roundToInt().coerceIn(0, 100)
         val cNV = if (monochrome) 0 else CHROMA_NEUTRAL_VARIANT
         val sc2L = if (amoled) 8 else 16
 
@@ -176,10 +179,11 @@ object Md3SchemeBuilder {
         tertiaryHue: Int,
         neutralHue: Int,
         monochrome: Boolean = false,
+        intensity: Float = 1.0f,
     ): ColorScheme {
-        val cP = if (monochrome) 0 else CHROMA_PRIMARY + 15
-        val cS = if (monochrome) 0 else CHROMA_SECONDARY + 8
-        val cT = if (monochrome) 0 else CHROMA_TERTIARY + 12
+        val cP = if (monochrome) 0 else ((CHROMA_PRIMARY + 15) * intensity).roundToInt().coerceIn(0, 100)
+        val cS = if (monochrome) 0 else ((CHROMA_SECONDARY + 8) * intensity).roundToInt().coerceIn(0, 100)
+        val cT = if (monochrome) 0 else ((CHROMA_TERTIARY + 12) * intensity).roundToInt().coerceIn(0, 100)
         val cN = if (monochrome) 0 else 4
         val cNV = if (monochrome) 0 else 6
 

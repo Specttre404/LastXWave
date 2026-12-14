@@ -1,7 +1,6 @@
 package com.lastwave.app.ui.widget
 
 import android.content.Context
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -24,7 +23,6 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import com.lastwave.app.MainActivity
 
 private fun getWidgetState(context: Context): Map<String, String> {
@@ -33,7 +31,7 @@ private fun getWidgetState(context: Context): Map<String, String> {
     return mapOf(
         "title" to (prefs.getString("title", "LastXWave Player") ?: "LastXWave Player"),
         "artist" to (prefs.getString("artist", "Hi-Res Lossless Audio") ?: "Hi-Res Lossless Audio"),
-        "status" to if (isPlaying) "PLAYING" else "PAUSED",
+        "status" to if (isPlaying) "PLAYING · 24/192 FLAC" else "PAUSED · Direct DAC",
     )
 }
 
@@ -45,7 +43,7 @@ class CompactPlayerGlanceWidget : GlanceAppWidget() {
                 Column(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .background(ColorProvider(Color(0xFF0E1320)))
+                        .background(GlanceTheme.colors.surface)
                         .padding(16.dp)
                         .clickable(actionStartActivity<MainActivity>()),
                     verticalAlignment = Alignment.CenterVertically,
@@ -56,18 +54,31 @@ class CompactPlayerGlanceWidget : GlanceAppWidget() {
                     ) {
                         Text(
                             state["title"] ?: "LastXWave",
-                            style = TextStyle(color = ColorProvider(Color.White), fontWeight = FontWeight.Bold, fontSize = 15.sp),
+                            style = TextStyle(
+                                color = GlanceTheme.colors.onSurface,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp,
+                            ),
+                            maxLines = 1,
                         )
                     }
                     Spacer(GlanceModifier.height(4.dp))
                     Text(
                         state["artist"] ?: "Audio Engine",
-                        style = TextStyle(color = ColorProvider(Color(0xFF00E5FF)), fontSize = 12.sp),
+                        style = TextStyle(
+                            color = GlanceTheme.colors.onSurfaceVariant,
+                            fontSize = 12.sp,
+                        ),
+                        maxLines = 1,
                     )
-                    Spacer(GlanceModifier.height(6.dp))
+                    Spacer(GlanceModifier.height(8.dp))
                     Text(
                         state["status"] ?: "PAUSED",
-                        style = TextStyle(color = ColorProvider(Color(0xFF7F52FF)), fontWeight = FontWeight.Bold, fontSize = 10.sp),
+                        style = TextStyle(
+                            color = GlanceTheme.colors.primary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp,
+                        ),
                     )
                 }
             }

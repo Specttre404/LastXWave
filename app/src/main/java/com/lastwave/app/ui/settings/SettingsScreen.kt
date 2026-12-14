@@ -71,6 +71,7 @@ import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Link
 import com.lastwave.app.util.BatteryOptimizationHelper
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.filled.Code
@@ -488,6 +489,59 @@ fun SettingsScreen(
 
             if (page == 0) {
             item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.setShowDownloadsNavTab(!misc.showDownloadsNavTab) },
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
+                                icon = Icons.AutoMirrored.Filled.QueueMusic,
+                                domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL,
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text("Downloads Tab", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(if (misc.showDownloadsNavTab) "Visible" else "Hidden", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.showDownloadsNavTab,
+                                onCheckedChange = { viewModel.setShowDownloadsNavTab(it) },
+                            )
+                        }
+                    }
+
+                    com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.setSanitizeSharedLinks(!misc.sanitizeSharedLinks) },
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
+                                icon = Icons.Filled.Link,
+                                domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS,
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text("Sanitize Links", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(if (misc.sanitizeSharedLinks) "Active" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.sanitizeSharedLinks,
+                                onCheckedChange = { viewModel.setSanitizeSharedLinks(it) },
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
                 com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         CleanSectionHeader(title = "Navigation & Privacy Tweaks", subtitle = "Inspired by Morphe 9.50.51, southstar21 & PatchLab", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS)
@@ -510,42 +564,12 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Show Downloads Tab in Dock", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                Text("Add a 4th Downloads tab to the floating glass dock", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Switch(
-                                checked = misc.showDownloadsNavTab,
-                                onCheckedChange = viewModel::setShowDownloadsNavTab,
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
                                 Text("Remember Last Feed Filter", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 Text("Restore selected Feed category filter on launch", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Switch(
                                 checked = misc.rememberLastFeedFilter,
                                 onCheckedChange = viewModel::setRememberLastFeedFilter,
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Sanitize Shared Links", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                Text("Strip tracking query parameters (?si=) when sharing", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Switch(
-                                checked = misc.sanitizeSharedLinks,
-                                onCheckedChange = viewModel::setSanitizeSharedLinks,
                             )
                         }
 
@@ -584,7 +608,7 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel("Integrations / Scrobbling")
+                    SectionLabel("Integrations / Scrobbling", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL)
                     // Last.fm is optional here — never a gate. Connected:
                     // global scrobbles + stats sync. Disconnected: Stats and
                     // recommendations run local-first from Room.
@@ -615,7 +639,7 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel(stringResource(R.string.settings_section_youtube))
+                    SectionLabel(stringResource(R.string.settings_section_youtube), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL)
                     val ytConnected = ytConnection.isConnected
                     val syncSubtitle = when (val sync = ytSyncState) {
                         is com.lastwave.app.data.ytmusic.YtSyncState.Running ->
@@ -936,6 +960,8 @@ fun SettingsScreen(
                     onCommitClarity = viewModel::setGlassClarity,
                     onToggleReduceTransparency = viewModel::setReduceTransparency,
                     onToggleHighContrast = viewModel::setHighContrastEnabled,
+                    persistedAccentIntensity = misc.accentIntensity,
+                    onCommitAccentIntensity = viewModel::setAccentIntensity,
                 )
             }
 
@@ -1007,7 +1033,7 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel("Player & Lyrics Visuals")
+                    SectionLabel("Player & Lyrics Visuals", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
                     SettingsGroup(rowCount = 2) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(
@@ -1075,7 +1101,7 @@ fun SettingsScreen(
             if (page == 1) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel("Sound Engine & Equalizer")
+                    SectionLabel("Sound Engine & Equalizer", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
                     SettingsGroup(rowCount = 2) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(
@@ -1114,7 +1140,7 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel(stringResource(R.string.settings_section_audio))
+                    SectionLabel(stringResource(R.string.settings_section_audio), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
                     val qualitySubtitle = when {
                         misc.autoDataSaverEnabled -> {
                             val wifiLabel = when (misc.wifiStreamingQuality) {
@@ -1593,7 +1619,7 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel("Synchronized Lyrics Providers")
+                    SectionLabel("Synchronized Lyrics Providers", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)
                     Card(
                         shape = CardOuterShape,
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -1655,7 +1681,7 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel(stringResource(R.string.settings_section_data))
+                    SectionLabel(stringResource(R.string.settings_section_data), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)
                     SettingsGroup(rowCount = 4) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(
@@ -1702,7 +1728,7 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel(stringResource(R.string.settings_section_backup))
+                    SectionLabel(stringResource(R.string.settings_section_backup), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)
                     SettingsGroup(rowCount = 2) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(
@@ -1736,7 +1762,7 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel(stringResource(R.string.settings_section_about))
+                    SectionLabel(stringResource(R.string.settings_section_about), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)
                     SettingsGroup(rowCount = 4) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(

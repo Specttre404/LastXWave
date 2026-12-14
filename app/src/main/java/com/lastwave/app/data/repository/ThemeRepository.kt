@@ -195,10 +195,11 @@ class ThemeRepository @Inject constructor(
     ) { prefs: ThemePrefs, dynamic: String?, nowPlaying: String?, misc: MiscSettings ->
         val isAmoled = prefs.amoled
         val isGlass = true
+        val intensity = misc.accentIntensity
         val (darkScheme, lightScheme) = when {
             misc.dynamicNowPlayingEnabled && nowPlaying != null -> {
-                val dark = Md3SchemeBuilder.buildDarkScheme(nowPlaying, isAmoled, isGlass)
-                val light = Md3SchemeBuilder.buildLightScheme(nowPlaying, isGlass)
+                val dark = Md3SchemeBuilder.buildDarkScheme(nowPlaying, isAmoled, isGlass, intensity)
+                val light = Md3SchemeBuilder.buildLightScheme(nowPlaying, isGlass, intensity)
                 dark to light
             }
             prefs.accentMode == AccentMode.MONOCHROME -> {
@@ -222,21 +223,21 @@ class ThemeRepository @Inject constructor(
                         adaptedDark to sysLight
                     } else {
                         val seed = dynamic ?: getSystemWallpaperColorHex() ?: prefs.accentColor
-                        val dark = Md3SchemeBuilder.buildDarkScheme(seed, isAmoled, isGlass)
-                        val light = Md3SchemeBuilder.buildLightScheme(seed, isGlass)
+                        val dark = Md3SchemeBuilder.buildDarkScheme(seed, isAmoled, isGlass, intensity)
+                        val light = Md3SchemeBuilder.buildLightScheme(seed, isGlass, intensity)
                         dark to light
                     }
                 } else {
                     val seed = dynamic ?: getSystemWallpaperColorHex() ?: prefs.accentColor
-                    val dark = Md3SchemeBuilder.buildDarkScheme(seed, isAmoled, isGlass)
-                    val light = Md3SchemeBuilder.buildLightScheme(seed, isGlass)
+                    val dark = Md3SchemeBuilder.buildDarkScheme(seed, isAmoled, isGlass, intensity)
+                    val light = Md3SchemeBuilder.buildLightScheme(seed, isGlass, intensity)
                     dark to light
                 }
             }
             else -> {
                 val seed = if (isGlass) "#00E5FF" else "#7F52FF"
-                val dark = Md3SchemeBuilder.buildDarkScheme(seed, isAmoled, isGlass)
-                val light = Md3SchemeBuilder.buildLightScheme(seed, isGlass)
+                val dark = Md3SchemeBuilder.buildDarkScheme(seed, isAmoled, isGlass, intensity)
+                val light = Md3SchemeBuilder.buildLightScheme(seed, isGlass, intensity)
                 dark to light
             }
         }

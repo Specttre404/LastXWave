@@ -11,20 +11,16 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Part 2 Evolution** | 50/50 Glass Polish, Font Weight Variation & Vivid Domain Headers | **VERIFIED & SEALED** | 2026-03-31 |
+| **2-File Finisher** | Settings AnimatedContent & Domain-Grouped TrackContextMenuSheet | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## PART 2 IMPLEMENTATION LEDGER
+## 2-FILE FINISHER LEDGER
 
-| Component / File | Implementation Details |
+| Component / File | Implementation & Polish Details |
 | :--- | :--- |
-| **`Type.kt`** | Sealed Catch 1: Updated `plusJakarta` and `interUi` with explicit `FontVariation.weight(weight.weight)` and `FontVariation.Setting("opsz", opticalSize)`. |
-| **`ExpressiveMotionAndShapes.kt`** | Sealed Catch 2: Updated `expressiveGlassPress` modifier with `MutableInteractionSource` + `collectIsPressedAsState()` + `clickable` for press feedback & TalkBack semantics. |
-| **`SettingsPreferences.kt` & `PlayerHost.kt`** | Sealed Catch 3: Verified 1:1 `Keys.SEEKBAR_STYLE` read-back (`"lw_seekbar_style"`) and live propagation in `PlayerHost.kt`. |
-| **`FusionComponents.kt`** | Upgraded `ExpressiveTonalCard` with 50/50 frosted glass container (`#E8F6F9FF` Light / `#101727` Dark) & directional specular edge rim. |
-| **`ExpressiveHeader.kt`** | Upgraded screen headers with `domain: ExpressiveDomain` parameter & vivid domain-tinted typography. |
-| **`TrackContextMenuSheet.kt`** | Applied opaque 50/50 glass surface container with `scrimColor = Color.Black.copy(alpha = 0.48f)` for zero bleed-through. |
+| **`SettingsScreen.kt`** | Updated `SectionLabel` to accept `domain: ExpressiveDomain` with `vividDomainColor(domain)` typography; wrapped tab page switcher in fluid `AnimatedContent` with directional horizontal slide & `fadeIn`/`fadeOut` transitions. |
+| **`TrackContextMenuSheet.kt`** | Organized menu actions under 4 vivid domain mini-headers (`PLAYBACK & QUEUE` [AUDIO], `LIBRARY & COLLECTION` [APPEARANCE], `EXPLORE & DETAILS` [GENERAL], `SHARE & EXTERNAL` [SYSTEM]) inside `ExpressiveTonalCard` groups with zero bleed-through. |
 
 ---
 

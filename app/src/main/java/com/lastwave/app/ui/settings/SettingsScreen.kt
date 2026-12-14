@@ -7,12 +7,19 @@ import com.lastwave.app.data.local.MiscSettings
 import com.lastwave.app.data.local.BitPerfectRoutingMode
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -432,11 +439,27 @@ fun SettingsScreen(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
         )
 
+        val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
         ) { page ->
-            when (page) {
+            AnimatedContent(
+                targetState = page,
+                transitionSpec = {
+                    if (isReducedMotion) {
+                        fadeIn(tween(180)) togetherWith fadeOut(tween(180))
+                    } else if (targetState > initialState) {
+                        slideInHorizontally(tween(300)) { it / 4 } + fadeIn(tween(250)) togetherWith
+                            slideOutHorizontally(tween(300)) { -it / 4 } + fadeOut(tween(250))
+                    } else {
+                        slideInHorizontally(tween(300)) { -it / 4 } + fadeIn(tween(250)) togetherWith
+                            slideOutHorizontally(tween(300)) { it / 4 } + fadeOut(tween(250))
+                    }
+                },
+                label = "settingsAnimatedTab",
+            ) { targetPage ->
+                when (targetPage) {
                 3 -> {
                     DiagnosticsScreen(
                         player = playerViewModel.player,
@@ -1728,6 +1751,7 @@ fun SettingsScreen(
         }
         }
     }
+}
 }
 }
 }

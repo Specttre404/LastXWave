@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.BorderStroke
@@ -582,6 +584,7 @@ fun TrackContextMenuSheet(
                 }
 
                 val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
+                MenuDomainHeader("PLAYBACK & QUEUE", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
                 QuickActionsRow(
                     onPlay = {
                         onPlayInLastWave?.invoke() ?: musicPlayer.play(playable, sourceLabel = playbackSourceLabel)
@@ -717,6 +720,7 @@ fun TrackContextMenuSheet(
                         }
                     }
                 }
+                MenuDomainHeader("EXPLORE & DETAILS", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL)
                 ExpressiveGroup(rowCount = rows.size) { index, position -> rows[index](position) }
             } else if (target is TrackMenuTarget.Artist) {
                 val rows = buildList<@Composable (GroupPosition) -> Unit> {
@@ -922,6 +926,21 @@ private fun MenuActionRow(
             )
         }
     }
+}
+
+@Composable
+private fun MenuDomainHeader(title: String, domain: com.lastwave.app.ui.theme.fusion.ExpressiveDomain) {
+    val color = com.lastwave.app.ui.theme.fusion.vividDomainColor(domain)
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelMedium.copy(
+            fontFeatureSettings = "ss02, tnum",
+            fontWeight = FontWeight.ExtraBold,
+            letterSpacing = 1.sp,
+        ),
+        color = color,
+        modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp),
+    )
 }
 
 @Composable

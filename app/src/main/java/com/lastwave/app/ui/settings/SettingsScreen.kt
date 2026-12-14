@@ -555,6 +555,21 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
+                                Text("Screen Privacy Lock", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Block screenshots & recents preview (FLAG_SECURE)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.screenPrivacyLock,
+                                onCheckedChange = viewModel::setScreenPrivacyLock,
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text("Force Portrait Orientation", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 Text("Lock app window in portrait orientation", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -1750,8 +1765,7 @@ fun SettingsScreen(
                                 title = stringResource(R.string.settings_source_code),
                                 subtitle = "github.com/Specttre404/LastXWave",
                                 onClick = {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Specttre404/LastXWave"))
-                                    if (!startActivitySafely(context, intent)) {
+                                    if (!com.lastwave.app.util.SafeExternalIntents.openSafeWebUrl(context, "https://github.com/Specttre404/LastXWave")) {
                                         viewModel.showToast("No browser is available")
                                     }
                                 },
@@ -1764,8 +1778,7 @@ fun SettingsScreen(
                                 title = "Developer & Community (@Ishan____404)",
                                 subtitle = "Follow updates and connect on X (Twitter)",
                                 onClick = {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://x.com/Ishan____404"))
-                                    if (!startActivitySafely(context, intent)) {
+                                    if (!com.lastwave.app.util.SafeExternalIntents.openSafeWebUrl(context, "https://x.com/Ishan____404")) {
                                         viewModel.showToast("No browser is available")
                                     }
                                 },

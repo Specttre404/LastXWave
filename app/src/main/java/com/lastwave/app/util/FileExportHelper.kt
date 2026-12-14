@@ -39,6 +39,7 @@ class FileExportHelper @Inject constructor(
         private const val PLAYLIST_RECOVERY_FILENAME = "lastwave-playlists-recovery.json"
         private const val MIRROR_PREFS = "playlist_file_mirror"
         private const val MIRROR_URI_KEY = "persisted_uri"
+        const val MAX_IMPORT_BYTES = 10L * 1024L * 1024L // 10 MB Cap
     }
 
     private fun documentsDir(): File {
@@ -126,9 +127,22 @@ class FileExportHelper @Inject constructor(
         bytes.size.toLong()
     }
 
+    fun isPayloadWithinMaxImportLimit(uri: Uri, maxBytes: Long = MAX_IMPORT_BYTES): Boolean {
+        return try {
+            val afd = context.contentResolver.openAssetFileDescriptor(uri, "r")
+            val size = afd?.use { it.length } ?: -1L
+            size == -1L || size <= maxBytes
+        } catch (_: Exception) {
+            true
+        }
+    }
+
     /** Reads raw text content from a SAF Uri on Dispatchers.IO. */
     suspend fun readTextFromUri(uri: Uri): String? = withContext(Dispatchers.IO) {
         try {
+            if (!isPayloadWithinMaxImportLimit(uri)) {
+                return@withContext null
+            }
             runCatching {
                 context.contentResolver.takePersistableUriPermission(
                     uri,

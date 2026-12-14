@@ -11,22 +11,23 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Part 1B Finisher** | Player Controls, All 7-Style Seekbars & Isolated MiniPlayer Progress | **VERIFIED & SEALED** | 2026-03-31 |
+| **Part 2B Security** | SafeExternalIntents Guard, FLAG_SECURE Lock, 10MB Cap & Unit Tests | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## PART 1B FINISHER LEDGER
+## PART 2B SECURITY & PRIVACY LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`PlayerRedesignComponents.kt`** | Wired `expressiveSpringBounce(isPlaying)` onto Play/Pause FAB and `expressiveGlassPress` onto Previous & Next transport controls. |
-| **`WavySeekBar.kt`** | Applied `thumbRadiusScale` (`ScrubThumbSpring`) across ALL 7 `SeekbarStyle` modes (`WAVY_FLUID`, `SEGMENTED_DASH`, `MINIMAL_PILL`, `STUDIO_CONSOLE`, `CAPSULE_PILL`, `PRISM_SPECTRUM`, `NUVIA_WAVEFORM`). |
-| **`ExpressiveMiniPlayer.kt`** | Extracted `MiniPlayerMicroProgressBar` into an isolated composable so playback progress ticks never recompose MiniPlayer artwork or transport buttons. |
+| **`SafeExternalIntents.kt`** | Created centralized URL & intent guard: `isSafeWebUrl` (HTTPS/local HTTP validation), `sanitizeTrackingUrl` (strips `si`, `utm_*`, `fbclid`), and `openSafeWebUrl`. |
+| **`MainActivity.kt` & `SettingsPreferences.kt`** | Added persisted `lw_screen_privacy_lock` toggle and observed it in `MainActivity` to toggle `WindowManager.LayoutParams.FLAG_SECURE`. |
+| **`FileExportHelper.kt`** | Added `MAX_IMPORT_BYTES` (10 MB cap) SAF URI payload size limit check for backups & imports. |
+| **`SecurityAndSanitizerTest.kt`** | Created 5 new JUnit unit tests verifying URL validation, malicious scheme rejection, LAN HTTP allowlisting, link sanitization, and 10 MB payload cap. |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (45 passed)**
+- `app:test`: **SUCCESS (50 passed — 45 existing + 5 new security unit tests)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
 - **Single Release APK Size**: **18.51 MB** (`app/build/outputs/apk/release/app-release.apk`)

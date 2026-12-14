@@ -85,6 +85,20 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     }
             }
         }
+        lifecycleScope.launch {
+            runCatching {
+                settingsPreferences.settings
+                    .map { it.screenPrivacyLock }
+                    .distinctUntilChanged()
+                    .collect { lockEnabled ->
+                        if (lockEnabled) {
+                            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                        } else {
+                            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                        }
+                    }
+            }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // Adopt choices made via system Settings -> App languages so the
             // in-app picker shows the truth. The framework recreates us itself.

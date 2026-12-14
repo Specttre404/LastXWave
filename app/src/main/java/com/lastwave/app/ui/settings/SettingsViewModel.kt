@@ -1318,4 +1318,8 @@ class SettingsViewModel @Inject constructor(
     fun setAutomixPhraseBars(bars: Int) = launchSettingsAction("update automix phrase bars") {
         settingsPreferences.setAutomixPhraseBars(bars)
     }
+
+    fun setScreenPrivacyLock(enabled: Boolean) = launchSettingsAction("update screen privacy lock") {
+        settingsPreferences.setScreenPrivacyLock(enabled)
+    }
 }

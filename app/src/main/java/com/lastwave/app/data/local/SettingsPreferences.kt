@@ -329,6 +329,8 @@ data class MiscSettings(
     /** Beat Wave Phrase-Aligned DJ Automix. */
     val automixEnabled: Boolean = false,
     val automixPhraseBars: Int = 8,
+    /** Screen Privacy Lock (FLAG_SECURE) to block screenshots and recents preview. */
+    val screenPrivacyLock: Boolean = false,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -458,6 +460,7 @@ class SettingsPreferences @Inject constructor(
         val DISABLE_SWIPE_TO_CHANGE_TRACK = booleanPreferencesKey("lw_disable_swipe_to_change_track")
         val PERMANENT_REPEAT_MODE = intPreferencesKey("lw_permanent_repeat_mode")
         val REMEMBER_REPEAT_MODE = booleanPreferencesKey("lw_remember_repeat_mode")
+        val SCREEN_PRIVACY_LOCK = booleanPreferencesKey("lw_screen_privacy_lock")
         val SANITIZE_SHARED_LINKS = booleanPreferencesKey("lw_sanitize_shared_links")
         val FORCE_PORTRAIT_ORIENTATION = booleanPreferencesKey("lw_force_portrait_orientation")
         val APP_LANGUAGE = stringPreferencesKey("lw_app_language")
@@ -611,8 +614,13 @@ class SettingsPreferences @Inject constructor(
                 crossfeedPreset = p.readSafely(Keys.CROSSFEED_PRESET) ?: "bauer_default",
                 automixEnabled = p.readSafely(Keys.AUTOMIX_ENABLED) ?: false,
                 automixPhraseBars = (p.readSafely(Keys.AUTOMIX_PHRASE_BARS) ?: 8).coerceIn(4, 16),
+                screenPrivacyLock = p.readSafely(Keys.SCREEN_PRIVACY_LOCK) ?: false,
             )
         }
+
+    suspend fun setScreenPrivacyLock(enabled: Boolean) {
+        dataStore.edit { it[Keys.SCREEN_PRIVACY_LOCK] = enabled }
+    }
 
     suspend fun setDynamicNowPlaying(enabled: Boolean) {
         dataStore.edit { it[Keys.DYNAMIC_NOW_PLAYING] = enabled }

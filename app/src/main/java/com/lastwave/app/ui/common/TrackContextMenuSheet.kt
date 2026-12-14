@@ -577,14 +577,15 @@ fun TrackContextMenuSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (target is TrackMenuTarget.Track) {
+                val t = target
+                val playable = playableTrack ?: PlayableTrack(title = t.name, artist = t.artist)
+
                 StartMixCard {
-                    if (onStartMix != null) onStartMix(target.name, target.artist)
-                    else startMixViewModel.startMix(target.name, target.artist, playableTrack?.videoId)
+                    if (onStartMix != null) onStartMix(t.name, t.artist)
+                    else startMixViewModel.startMix(t.name, t.artist, playable.videoId)
                     onDismiss()
                 }
 
-                val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
-                MenuDomainHeader("PLAYBACK & QUEUE", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
                 QuickActionsRow(
                     onPlay = {
                         onPlayInLastWave?.invoke() ?: musicPlayer.play(playable, sourceLabel = playbackSourceLabel)
@@ -593,9 +594,54 @@ fun TrackContextMenuSheet(
                     onPlayNext = { musicPlayer.playNext(playable); onDismiss() },
                     onTimer = { showTimerDialog = true },
                 )
-                val rows = buildList<@Composable (GroupPosition) -> Unit> {
-                    val t = target
-                    add { _ -> MenuDomainHeader("LIBRARY & COLLECTION", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE) }
+
+                // 1. PLAYBACK & QUEUE
+                val playbackRows = buildList<@Composable (GroupPosition) -> Unit> {
+                    add { pos -> MenuActionRow(Icons.Filled.QueuePlayNext, "Play next", position = pos) { musicPlayer.playNext(playable); onDismiss() } }
+                    add { pos -> MenuActionRow(Icons.Filled.QueuePlayNext, "Insert after latest", position = pos) { musicPlayer.insertAfterLatest(listOf(playable)); onDismiss() } }
+                    add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.QueueMusic, "Add to queue", position = pos) { musicPlayer.addToQueue(playable); onDismiss() } }
+                    add { pos -> MenuActionRow(Icons.Filled.GraphicEq, "Equalizer & Sound FX", position = pos) { showEqualizerSheet = true } }
+                    add { pos -> MenuActionRow(Icons.Filled.Speed, "Playback Speed", position = pos) { showPlaybackSpeedDialog = true } }
+                }
+                if (playbackRows.isNotEmpty()) {
+                    MenuDomainHeader("PLAYBACK & QUEUE", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
+                    ExpressiveGroup(rowCount = playbackRows.size) { index, position -> playbackRows[index](position) }
+                }
+
+                // 2. LIBRARY & COLLECTION
+                val downloadKey = com.lastwave.app.data.download.TrackDownloadManager.makeDownloadKey(t.name, t.artist)
+                val isDownloading = activeDownloads[downloadKey]?.let { !it.isFinished } == true
+
+                val libraryRows = buildList<@Composable (GroupPosition) -> Unit> {
+                    add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.PlaylistAdd, "Add to playlist", position = pos) { addToPlaylist(playable); onDismiss() } }
+                    add { pos ->
+                        when {
+                            isDownloaded -> MenuActionRow(Icons.Filled.CheckCircle, "Downloaded", position = pos) {
+                                android.widget.Toast.makeText(context, "Track is already downloaded", android.widget.Toast.LENGTH_SHORT).show()
+                                onDismiss()
+                            }
+                            isDownloading -> MenuActionRow(Icons.Filled.Download, "Downloading\u2026", position = pos) {
+                                android.widget.Toast.makeText(context, "Download is in progress", android.widget.Toast.LENGTH_SHORT).show()
+                                onDismiss()
+                            }
+                            else -> MenuActionRow(Icons.Filled.Download, "Download (Max Quality)", position = pos) {
+                                downloadViewModel.download(t.name, t.artist, playable.album, playable.artworkUrl)
+                                onDismiss()
+                            }
+                        }
+                    }
+                    if (onRemoveFromPlaylist != null) {
+                        add { pos -> MenuActionRow(Icons.Filled.Delete, "Remove from Playlist", danger = true, position = pos) { onRemoveFromPlaylist(); onDismiss() } }
+                    }
+                    add { pos -> MenuActionRow(Icons.Filled.ThumbDown, "Don't recommend again", danger = true, position = pos) { exclusionViewModel.exclude(t.name, t.artist); onDismiss() } }
+                }
+                if (libraryRows.isNotEmpty()) {
+                    MenuDomainHeader("LIBRARY & COLLECTION", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
+                    ExpressiveGroup(rowCount = libraryRows.size) { index, position -> libraryRows[index](position) }
+                }
+
+                // 3. EXPLORE & DETAILS
+                val exploreRows = buildList<@Composable (GroupPosition) -> Unit> {
                     if (resolvingGenre || !resolvedGenre.isNullOrBlank()) {
                         add { pos ->
                             val genre = resolvedGenre
@@ -604,126 +650,45 @@ fun TrackContextMenuSheet(
                                 text = if (resolvingGenre) "Resolving genre\u2026" else "Genre: ${genre?.takeIf { it.isNotBlank() } ?: "Unknown"}",
                                 loading = resolvingGenre,
                                 position = pos,
-                                onClick = if (!resolvingGenre && !genre.isNullOrBlank()) {
-                                    { exploreGenre(genre); onDismiss() }
-                                } else null,
+                                onClick = if (!resolvingGenre && !genre.isNullOrBlank()) { { exploreGenre(genre); onDismiss() } } else null,
                             )
                         }
                     }
-                    add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.PlaylistAdd, "Add to playlist", position = pos) { addToPlaylist(playable); onDismiss() } }
                     val splitArtists = com.lastwave.app.util.ArtistHelper.splitArtists(t.artist)
                     for (art in splitArtists) {
-                        add { pos ->
-                            MenuActionRow(Icons.Filled.Person, "Go to Artist ($art)", position = pos) {
-                                artistAlbumViewModel.openArtist(art)
-                                onDismiss()
-                            }
-                        }
+                        add { pos -> MenuActionRow(Icons.Filled.Person, "Go to Artist ($art)", position = pos) { artistAlbumViewModel.openArtist(art); onDismiss() } }
                     }
                     if (!playable.album.isNullOrBlank()) {
                         add { pos ->
                             val primaryArt = splitArtists.firstOrNull() ?: t.artist
                             val album = playable.album
-                            if (album.isNullOrBlank()) return@add
-                            MenuActionRow(Icons.Filled.Album, "Go to Album ($album)", position = pos) {
-                                artistAlbumViewModel.openAlbum(album, primaryArt)
-                                onDismiss()
-                            }
+                            MenuActionRow(Icons.Filled.Album, "Go to Album ($album)", position = pos) { artistAlbumViewModel.openAlbum(album, primaryArt); onDismiss() }
                         }
                     }
-                    val downloadKey = com.lastwave.app.data.download.TrackDownloadManager.makeDownloadKey(t.name, t.artist)
-                    val isDownloading = activeDownloads[downloadKey]?.let { !it.isFinished } == true
-                    add { pos ->
-                        when {
-                            isDownloaded -> {
-                                MenuActionRow(Icons.Filled.CheckCircle, "Downloaded", position = pos) {
-                                    android.widget.Toast.makeText(
-                                        context,
-                                        "Track is already downloaded",
-                                        android.widget.Toast.LENGTH_SHORT,
-                                    ).show()
-                                    onDismiss()
-                                }
-                            }
-                            isDownloading -> {
-                                MenuActionRow(Icons.Filled.Download, "Downloading\u2026", position = pos) {
-                                    android.widget.Toast.makeText(
-                                        context,
-                                        "Download is in progress",
-                                        android.widget.Toast.LENGTH_SHORT,
-                                    ).show()
-                                    onDismiss()
-                                }
-                            }
-                            else -> {
-                                MenuActionRow(Icons.Filled.Download, "Download (Max Quality)", position = pos) {
-                                    downloadViewModel.download(t.name, t.artist, playable.album, playable.artworkUrl)
-                                    onDismiss()
-                                }
-                            }
-                        }
-                    }
-                    add { pos -> MenuActionRow(Icons.Filled.QueuePlayNext, "Play next", position = pos) { musicPlayer.playNext(playable); onDismiss() } }
-                    add { pos -> MenuActionRow(Icons.Filled.QueuePlayNext, "Insert after latest", position = pos) { musicPlayer.insertAfterLatest(listOf(playable)); onDismiss() } }
-                    add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.QueueMusic, "Add to queue", position = pos) { musicPlayer.addToQueue(playable); onDismiss() } }
-
-                    add { _ -> MenuDomainHeader("SHARE & EXTERNAL", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM) }
-                    add { pos -> MenuActionRow(Icons.Filled.Language, "Open in Last.fm", position = pos) { openUrl(context, buildLastFmUrl(target)); onDismiss() } }
                     if (onRefreshArtwork != null) {
                         add { pos -> MenuActionRow(Icons.Filled.Refresh, "Refresh Cover Art", position = pos) { onRefreshArtwork(); onDismiss() } }
                     }
+                    add { pos -> MenuActionRow(Icons.Filled.Edit, "Edit ID3 Tags & Metadata", position = pos) { showTagEditorSheet = true } }
+                    add { pos -> MenuActionRow(Icons.Filled.Edit, "Convert / Transcode Audio", position = pos) { showTranscodeDialog = true } }
+                    add { pos -> MenuActionRow(Icons.Filled.Info, "Stats for Nerds", position = pos) { showStatsForNerdsDialog = true } }
+                    add { pos -> MenuActionRow(Icons.Filled.Info, "Details & Audio Specs", position = pos) { showDetailsSheet = true } }
+                }
+                if (exploreRows.isNotEmpty()) {
+                    MenuDomainHeader("EXPLORE & DETAILS", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL)
+                    ExpressiveGroup(rowCount = exploreRows.size) { index, position -> exploreRows[index](position) }
+                }
+
+                // 4. SHARE & EXTERNAL
+                val shareRows = buildList<@Composable (GroupPosition) -> Unit> {
                     if (capabilities.showCopyActions) {
                         add { pos -> MenuActionRow(Icons.Filled.ContentCopy, "Copy Song", position = pos) { clipboard.setText(AnnotatedString("${t.name} \u2014 ${t.artist}")); onDismiss() } }
                     }
-                    add { pos ->
-                        MenuActionRow(Icons.Filled.Edit, "Edit ID3 Tags & Metadata", position = pos) {
-                            showTagEditorSheet = true
-                        }
-                    }
-
-                    add { pos ->
-                        MenuActionRow(Icons.Filled.Edit, "Convert / Transcode Audio", position = pos) {
-                            showTranscodeDialog = true
-                        }
-                    }
-
-                    add { pos ->
-                        MenuActionRow(Icons.Filled.GraphicEq, "Equalizer & Sound FX", position = pos) {
-                            showEqualizerSheet = true
-                        }
-                    }
-                    add { pos ->
-                        MenuActionRow(Icons.Filled.Speed, "Playback Speed", position = pos) {
-                            showPlaybackSpeedDialog = true
-                        }
-                    }
-                    add { pos ->
-                        MenuActionRow(Icons.Filled.Info, "Stats for Nerds", position = pos) {
-                            showStatsForNerdsDialog = true
-                        }
-                    }
-                    add { pos ->
-                        MenuActionRow(Icons.Filled.Info, "Details & Audio Specs", position = pos) {
-                            showDetailsSheet = true
-                        }
-                    }
-                    add { pos ->
-                        MenuActionRow(Icons.Filled.ThumbDown, "Don't recommend again", danger = true, position = pos) {
-                            exclusionViewModel.exclude(t.name, t.artist)
-                            onDismiss()
-                        }
-                    }
-                    if (onRemoveFromPlaylist != null) {
-                        add { pos ->
-                            MenuActionRow(Icons.Filled.Delete, "Remove from Playlist", danger = true, position = pos) {
-                                onRemoveFromPlaylist()
-                                onDismiss()
-                            }
-                        }
-                    }
+                    add { pos -> MenuActionRow(Icons.Filled.Language, "Open in Last.fm", position = pos) { openUrl(context, buildLastFmUrl(target)); onDismiss() } }
                 }
-                MenuDomainHeader("EXPLORE & DETAILS", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL)
-                ExpressiveGroup(rowCount = rows.size) { index, position -> rows[index](position) }
+                if (shareRows.isNotEmpty()) {
+                    MenuDomainHeader("SHARE & EXTERNAL", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)
+                    ExpressiveGroup(rowCount = shareRows.size) { index, position -> shareRows[index](position) }
+                }
             } else if (target is TrackMenuTarget.Artist) {
                 val rows = buildList<@Composable (GroupPosition) -> Unit> {
                     add { pos ->

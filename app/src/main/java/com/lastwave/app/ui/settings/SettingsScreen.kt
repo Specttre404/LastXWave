@@ -797,9 +797,62 @@ fun SettingsScreen(
 
             if (page == 2) {
             item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.setAmoled(!theme.amoled) },
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
+                                icon = Icons.Filled.Contrast,
+                                domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text("AMOLED", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(if (theme.amoled) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = theme.amoled,
+                                onCheckedChange = { viewModel.setAmoled(it) },
+                            )
+                        }
+                    }
+
+                    com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.setDisableDynamicPlayerColor(!misc.disableDynamicPlayerColor) },
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
+                                icon = Icons.Filled.Album,
+                                domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text("Dynamic", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(if (!misc.disableDynamicPlayerColor) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = !misc.disableDynamicPlayerColor,
+                                onCheckedChange = { viewModel.setDisableDynamicPlayerColor(!it) },
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel(stringResource(R.string.settings_section_appearance))
-                    SettingsGroup(rowCount = 7) { index, position ->
+                    SectionLabel(stringResource(R.string.settings_section_appearance), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
+                    SettingsGroup(rowCount = 5) { index, position ->
                         when (index) {
                             0 -> ThemeModeSelectorCard(
                                 currentThemeMode = theme.themeMode,
@@ -807,17 +860,6 @@ fun SettingsScreen(
                                 position = position,
                             )
                             1 -> SettingsToggleCard(
-                                icon = Icons.Filled.Contrast,
-                                iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                title = stringResource(R.string.settings_amoled),
-                                subtitle = stringResource(R.string.settings_amoled_sub),
-                                checked = theme.amoled,
-                                enabled = theme.themeMode != ThemeMode.LIGHT,
-                                onCheckedChange = viewModel::setAmoled,
-                                position = position,
-                            )
-                            2 -> SettingsToggleCard(
                                 icon = Icons.Filled.Palette,
                                 iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -829,17 +871,7 @@ fun SettingsScreen(
                                 },
                                 position = position,
                             )
-                            3 -> SettingsToggleCard(
-                                icon = Icons.Filled.Album,
-                                iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                title = stringResource(R.string.settings_dynamic_now_playing),
-                                subtitle = stringResource(R.string.settings_dynamic_now_playing_sub),
-                                checked = !misc.disableDynamicPlayerColor,
-                                onCheckedChange = { viewModel.setDisableDynamicPlayerColor(!it) },
-                                position = position,
-                            )
-                            4 -> SettingsActionCard(
+                            2 -> SettingsActionCard(
                                 icon = Icons.Filled.Dashboard,
                                 iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -848,7 +880,7 @@ fun SettingsScreen(
                                 onClick = { showPlayerStyleSheet = true },
                                 position = position,
                             )
-                            5 -> SettingsActionCard(
+                            3 -> SettingsActionCard(
                                 icon = Icons.Filled.Image,
                                 iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -857,7 +889,7 @@ fun SettingsScreen(
                                 onClick = { showPlayerBgStyleSheet = true },
                                 position = position,
                             )
-                            6 -> SettingsToggleCard(
+                            4 -> SettingsToggleCard(
                                 icon = Icons.Filled.Album,
                                 iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -2603,8 +2635,21 @@ private fun rememberPressScale(interactionSource: MutableInteractionSource): Flo
 }
 
 @Composable
-private fun SectionLabel(text: String) {
-    CleanSectionHeader(title = text)
+private fun SectionLabel(
+    text: String,
+    domain: com.lastwave.app.ui.theme.fusion.ExpressiveDomain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL,
+) {
+    val accentColor = com.lastwave.app.ui.theme.fusion.vividDomainColor(domain)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 6.dp, top = 8.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        CleanSectionHeader(title = text, domain = domain, modifier = Modifier.weight(1f))
+        com.lastwave.app.ui.theme.fusion.DotMatrixDivider(accentColor = accentColor, dotCount = 5)
+    }
 }
 
 

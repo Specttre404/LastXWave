@@ -32,7 +32,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -127,7 +130,7 @@ fun ExpressiveTonalCard(
     val isDark = LocalIsDarkTheme.current
     val reduceTransparency = LocalReduceTransparency.current
     val highContrast = LocalHighContrast.current
-    val gyroOffset by rememberGyroGlintOffset()
+    val gyroState = rememberGyroGlintOffset()
     val touchModifier = if (onClick != null) Modifier.expressiveGlassPress(onClick) else Modifier
 
     val containerColor = when {
@@ -137,18 +140,36 @@ fun ExpressiveTonalCard(
     }
 
     val borderWidth = if (highContrast) 1.5.dp else 1.2.dp
-    val shiftPx = gyroOffset * 80f
-    val borderBrush = when {
-        highContrast -> Brush.linearGradient(listOf(MaterialTheme.colorScheme.outline, MaterialTheme.colorScheme.outline))
-        isDark -> Brush.linearGradient(
-            colors = listOf(Color.White.copy(alpha = (0.22f + gyroOffset * 0.06f).coerceIn(0.10f, 0.40f)), Color(0xFF7F52FF).copy(alpha = 0.14f), Color.White.copy(alpha = 0.05f)),
-            start = Offset(0f + shiftPx, 0f),
-            end = Offset(400f + shiftPx, 400f),
-        )
-        else -> Brush.linearGradient(
-            colors = listOf(Color.White.copy(alpha = (0.85f + gyroOffset * 0.10f).coerceIn(0.50f, 1.0f)), Color(0xFFCBD8EE).copy(alpha = 0.45f)),
-            start = Offset(0f + shiftPx, 0f),
-            end = Offset(400f + shiftPx, 400f),
+    val outlineColor = MaterialTheme.colorScheme.outline
+
+    val glintModifier = Modifier.drawWithContent {
+        drawContent()
+        val gyro = gyroState.value
+        val shiftPx = gyro * 80f
+        val borderBrush = when {
+            highContrast -> Brush.linearGradient(listOf(outlineColor, outlineColor))
+            isDark -> Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = (0.22f + gyro * 0.06f).coerceIn(0.10f, 0.40f)),
+                    Color(0xFF7F52FF).copy(alpha = 0.14f),
+                    Color.White.copy(alpha = 0.05f),
+                ),
+                start = Offset(0f + shiftPx, 0f),
+                end = Offset(400f + shiftPx, 400f),
+            )
+            else -> Brush.linearGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = (0.85f + gyro * 0.10f).coerceIn(0.50f, 1.0f)),
+                    Color(0xFFCBD8EE).copy(alpha = 0.45f),
+                ),
+                start = Offset(0f + shiftPx, 0f),
+                end = Offset(400f + shiftPx, 400f),
+            )
+        }
+        drawOutline(
+            outline = shape.createOutline(size, layoutDirection, this),
+            brush = borderBrush,
+            style = Stroke(width = borderWidth.toPx()),
         )
     }
 
@@ -157,7 +178,7 @@ fun ExpressiveTonalCard(
         colors = CardDefaults.cardColors(containerColor = containerColor),
         modifier = modifier
             .fillMaxWidth()
-            .border(width = borderWidth, brush = borderBrush, shape = shape)
+            .then(glintModifier)
             .then(touchModifier),
     ) {
         Box(modifier = Modifier.padding(contentPadding)) {

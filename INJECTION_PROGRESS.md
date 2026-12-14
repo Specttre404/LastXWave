@@ -11,22 +11,18 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Evolution** | Master Seal & 50/50 Expressive Glass Evolution Pass | **VERIFIED & SEALED** | 2026-03-31 |
+| **Part 1 Evolution** | 3-Tier Typography, 50/50 Glass Engine, Vivid Ink & Seekbar Fix | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## 50/50 EXPRESSIVE GLASS EVOLUTION LEDGER
+## PART 1 IMPLEMENTATION LEDGER
 
-| Component / File | Design & Architecture Details |
+| Component / File | Implementation Details |
 | :--- | :--- |
-| **`DiscoverScreen.kt` & `MainShell.kt`** | Sealed Gap 1: Changed `DiscoverScreen(onBack = null)` on root dock tab so top-left back arrow is hidden cleanly. |
-| **`PlayerHost.kt` & Seekbars** | Sealed Gap 2: Verified live propagation of all 7 `SeekbarStyle` modes in `PlayerHost.kt` → `SeekBar` → `WavySeekBar`. |
-| **`ExpressiveMiniPlayer.kt`** | Sealed Gap 3: Enforced `com.lastwave.app.ui.theme.LocalIsDarkTheme.current` (never `isSystemInDarkTheme()`) for Dark/AMOLED mode styling. |
-| **`SettingsRedesignComponents.kt` & `SettingsPreferences.kt`** | Sealed Gap 4: Fixed Dark Mode preview capsule fill in `LiquidGlassOpticsCard` (`Color(0xFF0F172A)`) & 1:1 synced `dynamicNowPlayingEnabled` with `disableDynamicPlayerColor`. |
-| **`hero-banner-*.svg`** | Sealed Gap 5: Fixed `.active-dot` `transform-origin: 16px 16px;`, `@media (prefers-reduced-motion: reduce) *`, and 50/50 design ratio in both Light & Dark hero SVGs. |
-| **`ExpressiveGlassMotion.kt`** | Added `ExpressiveGlassMotion` spring physics (`SpatialSpring`, `EffectsSpring`) for fluid transitions. |
-| **`FusionColorAndTypography.kt`** | Added `CobaltDark`/`Light` and `VioletDark`/`Light` semantic token hues for vivid expressive typography. |
-| **`Type.kt`** | Configured 3-tier font stack with `PlusJakartaSansTextStyle` (`fontFeatureSettings = "ss02, tnum"`). |
+| **`WavySeekBar.kt`** | Fixed Seekbar deep trace root cause: assigned `3.5.dp` static amplitude when paused so `WAVY_FLUID` remains unmistakably wavy across states. |
+| **`res/font/` & `Type.kt`** | Bundled and wired official **Plus Jakarta Sans** (`plus_jakarta_sans.ttf`, `"ss02, tnum"`) & **Inter** (`inter_variable.ttf`, `"tnum"`) alongside **Google Sans Flex** into 3-tier `LastWaveTypography`. |
+| **`ExpressiveMotionAndShapes.kt` & `FusionComponents.kt`** | Added `expressiveGlassPress` modifier and wired `ExpressiveGlassMotion` spring physics (`SpatialSpring`, `EffectsSpring`) into `ExpressiveTonalCard` with 0 unused warnings. |
+| **`Md3SchemeBuilder.kt` & `FusionColorAndTypography.kt`** | Replaced dead-black text with deep sapphire-indigo ink (`Color(0xFF111B36)`) in Light mode; added `ExpressiveDomain` & `vividDomainColor` helper in `FusionColorAndTypography.kt`. |
 
 ---
 
@@ -34,4 +30,4 @@
 - `app:compileReleaseKotlin`: **SUCCESS**
 - `app:test`: **SUCCESS (45 passed)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
-- **Single Release APK Size**: **17.99 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **18.50 MB** (`app/build/outputs/apk/release/app-release.apk`)

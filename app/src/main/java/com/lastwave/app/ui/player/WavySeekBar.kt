@@ -103,7 +103,9 @@ fun WavySeekBar(
 
     val density = LocalDensity.current
     val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
-    val activeWaveAmpPx = if (isPlaying && !dragging && !isReducedMotion) with(density) { 7.dp.toPx() } else 0f
+    val activeWaveAmpPx = if (!isReducedMotion) {
+        with(density) { if (isPlaying && !dragging) 7.dp.toPx() else 3.5.dp.toPx() }
+    } else 0f
     val waveAmpPx by animateFloatAsState(
         targetValue = activeWaveAmpPx,
         animationSpec = spring(stiffness = 300f, dampingRatio = 0.7f),

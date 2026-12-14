@@ -42,8 +42,10 @@ import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.liquidGlassSurface
 fun CleanSectionHeader(
     title: String,
     subtitle: String? = null,
+    domain: com.lastwave.app.ui.theme.fusion.ExpressiveDomain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL,
     modifier: Modifier = Modifier,
 ) {
+    val titleColor = com.lastwave.app.ui.theme.fusion.vividDomainColor(domain)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -56,7 +58,7 @@ fun CleanSectionHeader(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.4.sp,
             ),
-            color = MaterialTheme.colorScheme.primary,
+            color = titleColor,
         )
         if (!subtitle.isNullOrBlank()) {
             Text(

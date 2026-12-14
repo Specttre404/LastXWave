@@ -63,7 +63,7 @@ fun ExpressiveTonalCard(
     content: @Composable () -> Unit,
 ) {
     val highContrast = LocalHighContrast.current
-    val touchModifier = if (onClick != null) Modifier.liquidTouchLens(onTap = onClick) else Modifier
+    val touchModifier = if (onClick != null) Modifier.expressiveGlassPress(onClick) else Modifier
     val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val borderModifier = if (highContrast) {
         Modifier.border(1.5.dp, MaterialTheme.colorScheme.outline, shape)

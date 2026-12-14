@@ -6,6 +6,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,11 +18,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,11 +58,38 @@ object FusionShapes {
 }
 
 @Composable
+fun Modifier.expressiveGlassPress(onClick: (() -> Unit)? = null): Modifier {
+    var isPressed by remember { mutableStateOf(false) }
+    val isReducedMotion = LocalReducedMotion.current
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed && !isReducedMotion) 0.965f else 1.0f,
+        animationSpec = ExpressiveGlassMotion.SpatialSpring,
+        label = "pressScale",
+    )
+
+    return this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .pointerInput(Unit) {
+            detectTapGestures(
+                onPress = {
+                    isPressed = true
+                    tryAwaitRelease()
+                    isPressed = false
+                },
+                onTap = { onClick?.invoke() },
+            )
+        }
+}
+
+@Composable
 fun rememberExpressiveMorphShape(isPressedOrSelected: Boolean): Shape {
     val isReducedMotion = LocalReducedMotion.current
     val cornerRadius: Dp by animateDpAsState(
         targetValue = if (isPressedOrSelected) 12.dp else 24.dp,
-        animationSpec = if (isReducedMotion) snap() else FusionSprings.SpatialFastDp,
+        animationSpec = if (isReducedMotion) snap() else ExpressiveGlassMotion.SpatialSpringDp,
         label = "cornerMorph",
     )
     return RoundedCornerShape(cornerRadius)
@@ -82,12 +115,12 @@ fun ExpressiveConnectedButtonGroup(
             val isSelected = pair.second
             val weight by animateFloatAsState(
                 targetValue = if (isSelected) 1.25f else 1.0f,
-                animationSpec = if (isReducedMotion) snap() else FusionSprings.SpatialFast,
+                animationSpec = if (isReducedMotion) snap() else ExpressiveGlassMotion.SpatialSpring,
                 label = "buttonWeight",
             )
             val cornerRadius by animateDpAsState(
                 targetValue = if (isSelected) 18.dp else 12.dp,
-                animationSpec = if (isReducedMotion) snap() else FusionSprings.SpatialFastDp,
+                animationSpec = if (isReducedMotion) snap() else ExpressiveGlassMotion.SpatialSpringDp,
                 label = "buttonCorner",
             )
 

@@ -46,9 +46,26 @@ object FusionPalette {
     val VioletLight = Color(0xFF7C3AED)
 }
 
+enum class ExpressiveDomain {
+    GENERAL,
+    AUDIO,
+    APPEARANCE,
+    SYSTEM,
+    POWER_TWEAKS,
+}
+
 @Composable
 fun semanticColor(dark: Color, light: Color): Color =
     if (LocalIsDarkTheme.current) dark else light
+
+@Composable
+fun vividDomainColor(domain: ExpressiveDomain): Color = when (domain) {
+    ExpressiveDomain.GENERAL -> semanticColor(FusionPalette.CobaltDark, FusionPalette.CobaltLight)
+    ExpressiveDomain.AUDIO -> semanticColor(FusionPalette.InfoDark, FusionPalette.InfoLight)
+    ExpressiveDomain.APPEARANCE -> semanticColor(FusionPalette.VioletDark, FusionPalette.VioletLight)
+    ExpressiveDomain.SYSTEM -> semanticColor(FusionPalette.SuccessDark, FusionPalette.SuccessLight)
+    ExpressiveDomain.POWER_TWEAKS -> semanticColor(FusionPalette.WarningDark, FusionPalette.WarningLight)
+}
 
 @Composable
 fun FusionIconBadge(

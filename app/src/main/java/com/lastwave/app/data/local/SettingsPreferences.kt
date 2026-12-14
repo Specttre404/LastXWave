@@ -932,7 +932,10 @@ class SettingsPreferences @Inject constructor(
     }
 
     suspend fun setDisableDynamicPlayerColor(disabled: Boolean) {
-        dataStore.edit { it[Keys.DISABLE_DYNAMIC_PLAYER_COLOR] = disabled }
+        dataStore.edit {
+            it[Keys.DISABLE_DYNAMIC_PLAYER_COLOR] = disabled
+            it[Keys.DYNAMIC_NOW_PLAYING] = !disabled
+        }
     }
 
     suspend fun setIconOnlyPlayerActions(iconOnly: Boolean) {

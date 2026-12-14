@@ -135,11 +135,12 @@ fun LiquidGlassOpticsCard(
                     isDark || sliderClarity < 0.35f -> Color.White
                     else -> Color(0xFF0F172A)
                 }
+                val previewTint = if (isDark) Color(0xFF0F172A) else Color(0xFFFFFFFF)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(0.85f)
                         .height(44.dp)
-                        .liquidGlassSurface(shape = RoundedCornerShape(18.dp), clarity = sliderClarity)
+                        .liquidGlassSurface(shape = RoundedCornerShape(18.dp), clarity = sliderClarity, tint = previewTint)
                         .padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {

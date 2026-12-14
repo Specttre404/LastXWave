@@ -60,3 +60,8 @@ val SystemTypography = LastWaveTypography
 val TabularNumeralsTextStyle = TextStyle(
     fontFeatureSettings = "tnum",
 )
+
+/** Plus Jakarta Sans SS02 OpenType Style for section headers, pills & chips */
+val PlusJakartaSansTextStyle = TextStyle(
+    fontFeatureSettings = "ss02, tnum",
+)

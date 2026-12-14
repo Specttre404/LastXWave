@@ -40,6 +40,10 @@ object FusionPalette {
     val ErrorLight = Color(0xFFDC2626)
     val InfoDark = Color(0xFF38BDF8)
     val InfoLight = Color(0xFF0284C7)
+    val CobaltDark = Color(0xFF818CF8)
+    val CobaltLight = Color(0xFF3B5BDB)
+    val VioletDark = Color(0xFFC084FC)
+    val VioletLight = Color(0xFF7C3AED)
 }
 
 @Composable

@@ -39,6 +39,12 @@ object FusionSprings {
     val EffectsSlow = spring<Float>(dampingRatio = 1.0f, stiffness = 260f)
 }
 
+object ExpressiveGlassMotion {
+    val SpatialSpring = spring<Float>(dampingRatio = 0.72f, stiffness = 420f)
+    val SpatialSpringDp = spring<Dp>(dampingRatio = 0.72f, stiffness = 420f)
+    val EffectsSpring = spring<Float>(dampingRatio = 0.85f, stiffness = 550f)
+}
+
 object FusionShapes {
     val Capsule = RoundedCornerShape(28.dp)
     val Squircle = RoundedCornerShape(18.dp)

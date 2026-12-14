@@ -197,7 +197,7 @@ fun MainShell(
                         onOpenNewReleases = onOpenNewReleases,
                     )
                     MainTab.DISCOVER -> DiscoverScreen(
-                        onBack = {},
+                        onBack = null,
                     )
                     MainTab.PLAYLISTS -> PlaylistScreen(
                         onOpenPlaylist = onOpenPlaylist,

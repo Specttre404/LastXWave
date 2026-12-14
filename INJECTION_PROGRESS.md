@@ -11,22 +11,22 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **14-Point Audit** | Deep Audit Master Bugfix & Visual Polish Pass | **VERIFIED & SEALED** | 2026-03-31 |
+| **Evolution** | Master Seal & 50/50 Expressive Glass Evolution Pass | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## 14-POINT DEEP AUDIT BUGFIX LEDGER
+## 50/50 EXPRESSIVE GLASS EVOLUTION LEDGER
 
-| Component / File | Fix & Polish Details |
+| Component / File | Design & Architecture Details |
 | :--- | :--- |
-| **`PlayerHost.kt` & Seekbars** | Wired `seekbarStyle` and `wavySeekbarEnabled` directly to Full Player seekbars for all player layouts; wired `iconOnly` to all 4 utility chips (Audio, Haptics, Key/BPM, Pitch); added top gradient scrim behind `PlayerEditorialTopBar`. |
-| **`ExpressiveMiniPlayer.kt`** | Applied deep obsidian glass surface (`#101522`) and high-contrast text (`#F8FAFC` title / `#94A3B8` artist) in Dark Mode; fixed `SkipNext` icon tint in both Light & Dark modes. |
-| **`SettingsScreen.kt`** | Set `LyricsAnimationSheet` to opaque M3 surface container with dark modal scrim; consolidated duplicate `Dynamic Now Playing` toggle; fixed Equalizer `Copy` button label fit. |
-| **`DiagnosticsScreen.kt`** | Added `horizontalScroll` to Hardware Signal Path Flow and fixed R128 LUFS target sign to `-14.0 LUFS`. |
-| **`SearchScreen.kt`** | Fixed `SearchTab.USERS` filter chip leading icon layout to prevent text overlap. |
-| **`SettingsRedesignComponents.kt`** | Updated `LiquidGlassOpticsCard` disabled state when `reduceTransparency == true`, synced preset highlights, and fixed Dark Mode preview container color. |
-| **`DiscoverScreen.kt` & `FeedScreen.kt`** | Added extra bottom content scroll clearance so MiniPlayer & dock never obscure bottom tracks or footers. |
-| **`hero-banner-*.svg`** | Updated hero banner launcher icon to reproduce `ic_launcher_foreground.xml` gradient wave on pure `#000000` squircle. |
+| **`DiscoverScreen.kt` & `MainShell.kt`** | Sealed Gap 1: Changed `DiscoverScreen(onBack = null)` on root dock tab so top-left back arrow is hidden cleanly. |
+| **`PlayerHost.kt` & Seekbars** | Sealed Gap 2: Verified live propagation of all 7 `SeekbarStyle` modes in `PlayerHost.kt` → `SeekBar` → `WavySeekBar`. |
+| **`ExpressiveMiniPlayer.kt`** | Sealed Gap 3: Enforced `com.lastwave.app.ui.theme.LocalIsDarkTheme.current` (never `isSystemInDarkTheme()`) for Dark/AMOLED mode styling. |
+| **`SettingsRedesignComponents.kt` & `SettingsPreferences.kt`** | Sealed Gap 4: Fixed Dark Mode preview capsule fill in `LiquidGlassOpticsCard` (`Color(0xFF0F172A)`) & 1:1 synced `dynamicNowPlayingEnabled` with `disableDynamicPlayerColor`. |
+| **`hero-banner-*.svg`** | Sealed Gap 5: Fixed `.active-dot` `transform-origin: 16px 16px;`, `@media (prefers-reduced-motion: reduce) *`, and 50/50 design ratio in both Light & Dark hero SVGs. |
+| **`ExpressiveGlassMotion.kt`** | Added `ExpressiveGlassMotion` spring physics (`SpatialSpring`, `EffectsSpring`) for fluid transitions. |
+| **`FusionColorAndTypography.kt`** | Added `CobaltDark`/`Light` and `VioletDark`/`Light` semantic token hues for vivid expressive typography. |
+| **`Type.kt`** | Configured 3-tier font stack with `PlusJakartaSansTextStyle` (`fontFeatureSettings = "ss02, tnum"`). |
 
 ---
 
@@ -34,4 +34,4 @@
 - `app:compileReleaseKotlin`: **SUCCESS**
 - `app:test`: **SUCCESS (45 passed)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
-- **Single Release APK Size**: **17.98 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **17.99 MB** (`app/build/outputs/apk/release/app-release.apk`)

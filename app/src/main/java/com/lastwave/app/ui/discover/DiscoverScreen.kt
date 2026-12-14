@@ -111,7 +111,7 @@ private fun shimmerBrush(): Brush {
 }
 
 @Composable
-fun DiscoverScreen(onBack: () -> Unit = {}, viewModel: DiscoverViewModel = hiltViewModel()) {
+fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val musicPlayer = LocalMusicPlayer.current
     val playbackState by musicPlayer.chromeState.collectAsStateWithLifecycle()

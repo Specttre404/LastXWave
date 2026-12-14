@@ -15,7 +15,6 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -88,7 +87,7 @@ fun ExpressiveMiniPlayer(
     val liquidGlass = LocalLiquidGlass.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    val isDark = isSystemInDarkTheme()
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
 
     // Dynamic HDR Accent Palette & WCAG Ink Contrast Detection
     val accentTone = MaterialTheme.colorScheme.primary

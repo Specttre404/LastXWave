@@ -11,17 +11,18 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **8-OS Hero Pass** | 2.5D Animated Launcher Icon, Wave Energy & 18 Uniform Badges | **VERIFIED & SEALED** | 2026-03-31 |
+| **Part 1 Motion** | Dedly/Inspora Spring Physics, MiniPlayer Micro-Progress & Dock | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## 8-OS EXPRESSIVE GLASS HERO & BADGES LEDGER
+## PART 1 MOTION & PLAYER LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`hero-banner-light.svg` & `hero-banner-dark.svg`** | Rebuilt `viewBox="0 0 1200 284"`: 2.5D launcher icon tile with dual-layer animated wave energy (`waveFloat` + `@keyframes waveEnergy`), Origin-Island status pill with expanding halo (`haloPulse`), Nothing OS micro dot-matrix accent, floating Now-Brief card (`18.5 MB Single APK`), and 360° unclipped glass border. |
-| **`docs/assets/badges/*-{light,dark}.svg` (18 SVGs)** | Rebuilt 18 uniform badges (`242x36 viewBox`, total row width `750px`): left label segment (`84px`), animated glint sweep, centered domain text, and unclipped 360° glass rim drawn last. |
-| **`README.md`** | Formatted 3 rows of 3 `<picture>` badges with uniform `&nbsp;&nbsp;` spacing. |
+| **`ExpressiveMotionAndShapes.kt`** | Added `PillGlideSpring`, `TactilePopSpring`, `ScrubThumbSpring`, and `Modifier.expressiveSpringBounce(triggered)` with 0 unused warnings. |
+| **`ExpressiveMiniPlayer.kt`** | Added 2.5dp live micro-progress bar (`Canvas` fill) along bottom edge of MiniPlayer pill & confirmed zero `isSystemInDarkTheme()` calls. |
+| **`WavySeekBar.kt`** | Applied `ScrubThumbSpring` animation to thumb radius during drag gesture. |
+| **`MainShell.kt`** | Wired `PillGlideSpring` for active tab indicator glide and applied `expressiveSpringBounce(selected)` to dock icons. |
 
 ---
 

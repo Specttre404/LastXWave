@@ -50,12 +50,29 @@ object ExpressiveGlassMotion {
     val SpatialSpring = spring<Float>(dampingRatio = 0.72f, stiffness = 420f)
     val SpatialSpringDp = spring<Dp>(dampingRatio = 0.72f, stiffness = 420f)
     val EffectsSpring = spring<Float>(dampingRatio = 0.85f, stiffness = 550f)
+    val PillGlideSpring = spring<Dp>(dampingRatio = 0.74f, stiffness = 460f)
+    val TactilePopSpring = spring<Float>(dampingRatio = 0.58f, stiffness = 620f)
+    val ScrubThumbSpring = spring<Float>(dampingRatio = 0.68f, stiffness = 520f)
 }
 
 object FusionShapes {
     val Capsule = RoundedCornerShape(28.dp)
     val Squircle = RoundedCornerShape(18.dp)
     val SoftSquare = RoundedCornerShape(12.dp)
+}
+
+@Composable
+fun Modifier.expressiveSpringBounce(triggered: Boolean): Modifier {
+    val isReducedMotion = LocalReducedMotion.current
+    val scale by animateFloatAsState(
+        targetValue = if (triggered && !isReducedMotion) 1.12f else 1.0f,
+        animationSpec = ExpressiveGlassMotion.TactilePopSpring,
+        label = "bounceScale",
+    )
+    return this.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
 }
 
 @Composable
@@ -166,7 +183,7 @@ fun ExpressiveConnectedButtonGroup(
                     text = label,
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontSize = 12.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                         fontFeatureSettings = "tnum",
                     ),
                     color = if (isSelected) {

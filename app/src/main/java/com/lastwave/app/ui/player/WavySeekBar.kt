@@ -111,6 +111,11 @@ fun WavySeekBar(
         animationSpec = spring(stiffness = 300f, dampingRatio = 0.7f),
         label = "waveAmplitude",
     )
+    val thumbRadiusScale by animateFloatAsState(
+        targetValue = if (dragging && !isReducedMotion) 1.4f else 1.0f,
+        animationSpec = com.lastwave.app.ui.theme.fusion.ExpressiveGlassMotion.ScrubThumbSpring,
+        label = "thumbScrubScale",
+    )
     val wavePeriodPx = with(density) { 28.dp.toPx() }
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -212,7 +217,7 @@ fun WavySeekBar(
                             // Glowing thumb
                             drawCircle(
                                 color = primaryColor,
-                                radius = 8.dp.toPx(),
+                                radius = 8.dp.toPx() * thumbRadiusScale,
                                 center = Offset(thumbX, centerY),
                             )
                         }

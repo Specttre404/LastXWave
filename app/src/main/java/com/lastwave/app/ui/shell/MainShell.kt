@@ -28,6 +28,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.liquidGlassSurface
+import com.lastwave.app.ui.theme.fusion.expressiveSpringBounce
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -315,6 +318,12 @@ private fun FloatingNavItem(
         label = "navItemContent",
     )
 
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    val pillPadding by animateDpAsState(
+        targetValue = if (selected && !hideLabels) 18.dp else 12.dp,
+        animationSpec = if (isReducedMotion) snap() else com.lastwave.app.ui.theme.fusion.ExpressiveGlassMotion.PillGlideSpring,
+        label = "pillGlide",
+    )
     val activeIcon = if (isPlaying) Icons.Rounded.GraphicEq else icon
 
     if (!liquidGlass) {
@@ -360,14 +369,16 @@ private fun FloatingNavItem(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier
-                    .padding(horizontal = if (selected && !hideLabels) 18.dp else 12.dp)
+                    .padding(horizontal = pillPadding)
                     .height(48.dp),
             ) {
                 Icon(
                     imageVector = activeIcon,
                     contentDescription = label,
                     tint = contentColor,
-                    modifier = Modifier.size(22.dp),
+                    modifier = Modifier
+                        .size(22.dp)
+                        .expressiveSpringBounce(selected),
                 )
                 AnimatedVisibility(
                     visible = selected && !hideLabels,

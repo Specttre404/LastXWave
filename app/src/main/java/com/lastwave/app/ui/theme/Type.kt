@@ -42,15 +42,23 @@ private fun plusJakarta(
     Font(
         R.font.plus_jakarta_sans,
         weight = weight,
+        variationSettings = FontVariation.Settings(
+            FontVariation.weight(weight.weight),
+        ),
     ),
 )
 
 private fun interUi(
     weight: FontWeight = FontWeight.Normal,
+    opticalSize: Float = 14f,
 ): FontFamily = FontFamily(
     Font(
         R.font.inter_variable,
         weight = weight,
+        variationSettings = FontVariation.Settings(
+            FontVariation.weight(weight.weight),
+            FontVariation.Setting("opsz", opticalSize),
+        ),
     ),
 )
 

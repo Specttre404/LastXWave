@@ -25,9 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,15 +35,11 @@ fun ExpressiveHeader(
     title: String = "LastXWave",
     subtitle: String? = null,
     onBack: (() -> Unit)? = null,
+    domain: com.lastwave.app.ui.theme.fusion.ExpressiveDomain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL,
     actions: @Composable RowScope.() -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val titleGradient = Brush.verticalGradient(
-        listOf(
-            MaterialTheme.colorScheme.onSurface,
-            MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    )
+    val titleColor = com.lastwave.app.ui.theme.fusion.vividDomainColor(domain)
 
     Box(
         modifier = modifier
@@ -82,11 +76,10 @@ fun ExpressiveHeader(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.headlineMedium.copy(
-                            fontFamily = FontFamily.Serif,
                             fontWeight = FontWeight.ExtraBold,
-                            brush = titleGradient,
                             letterSpacing = (-0.6).sp,
                         ),
+                        color = titleColor,
                     )
                     if (!subtitle.isNullOrBlank()) {
                         Text(

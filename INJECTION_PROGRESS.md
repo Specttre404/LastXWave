@@ -11,18 +11,20 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Part 1 Evolution** | 3-Tier Typography, 50/50 Glass Engine, Vivid Ink & Seekbar Fix | **VERIFIED & SEALED** | 2026-03-31 |
+| **Part 2 Evolution** | 50/50 Glass Polish, Font Weight Variation & Vivid Domain Headers | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## PART 1 IMPLEMENTATION LEDGER
+## PART 2 IMPLEMENTATION LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`WavySeekBar.kt`** | Fixed Seekbar deep trace root cause: assigned `3.5.dp` static amplitude when paused so `WAVY_FLUID` remains unmistakably wavy across states. |
-| **`res/font/` & `Type.kt`** | Bundled and wired official **Plus Jakarta Sans** (`plus_jakarta_sans.ttf`, `"ss02, tnum"`) & **Inter** (`inter_variable.ttf`, `"tnum"`) alongside **Google Sans Flex** into 3-tier `LastWaveTypography`. |
-| **`ExpressiveMotionAndShapes.kt` & `FusionComponents.kt`** | Added `expressiveGlassPress` modifier and wired `ExpressiveGlassMotion` spring physics (`SpatialSpring`, `EffectsSpring`) into `ExpressiveTonalCard` with 0 unused warnings. |
-| **`Md3SchemeBuilder.kt` & `FusionColorAndTypography.kt`** | Replaced dead-black text with deep sapphire-indigo ink (`Color(0xFF111B36)`) in Light mode; added `ExpressiveDomain` & `vividDomainColor` helper in `FusionColorAndTypography.kt`. |
+| **`Type.kt`** | Sealed Catch 1: Updated `plusJakarta` and `interUi` with explicit `FontVariation.weight(weight.weight)` and `FontVariation.Setting("opsz", opticalSize)`. |
+| **`ExpressiveMotionAndShapes.kt`** | Sealed Catch 2: Updated `expressiveGlassPress` modifier with `MutableInteractionSource` + `collectIsPressedAsState()` + `clickable` for press feedback & TalkBack semantics. |
+| **`SettingsPreferences.kt` & `PlayerHost.kt`** | Sealed Catch 3: Verified 1:1 `Keys.SEEKBAR_STYLE` read-back (`"lw_seekbar_style"`) and live propagation in `PlayerHost.kt`. |
+| **`FusionComponents.kt`** | Upgraded `ExpressiveTonalCard` with 50/50 frosted glass container (`#E8F6F9FF` Light / `#101727` Dark) & directional specular edge rim. |
+| **`ExpressiveHeader.kt`** | Upgraded screen headers with `domain: ExpressiveDomain` parameter & vivid domain-tinted typography. |
+| **`TrackContextMenuSheet.kt`** | Applied opaque 50/50 glass surface container with `scrimColor = Color.Black.copy(alpha = 0.48f)` for zero bleed-through. |
 
 ---
 

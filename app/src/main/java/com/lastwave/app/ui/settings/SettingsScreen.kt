@@ -460,7 +460,7 @@ fun SettingsScreen(
             item {
                 com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        CleanSectionHeader(title = "Navigation & Privacy Tweaks", subtitle = "Inspired by Morphe 9.50.51, southstar21 & PatchLab")
+                        CleanSectionHeader(title = "Navigation & Privacy Tweaks", subtitle = "Inspired by Morphe 9.50.51, southstar21 & PatchLab", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS)
 
                         Text("Start Page", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         val startPages = listOf(
@@ -865,7 +865,7 @@ fun SettingsScreen(
             item {
                 com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        CleanSectionHeader(title = "Player & Interface Tweaks", subtitle = "Southstar21 & Morphe appearance options")
+                        CleanSectionHeader(title = "Player & Interface Tweaks", subtitle = "Southstar21 & Morphe appearance options", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS)
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),

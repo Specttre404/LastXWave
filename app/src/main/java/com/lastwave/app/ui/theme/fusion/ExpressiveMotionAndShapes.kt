@@ -6,7 +6,8 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -59,7 +60,8 @@ object FusionShapes {
 
 @Composable
 fun Modifier.expressiveGlassPress(onClick: (() -> Unit)? = null): Modifier {
-    var isPressed by remember { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
     val isReducedMotion = LocalReducedMotion.current
     val scale by animateFloatAsState(
         targetValue = if (isPressed && !isReducedMotion) 0.965f else 1.0f,
@@ -67,21 +69,20 @@ fun Modifier.expressiveGlassPress(onClick: (() -> Unit)? = null): Modifier {
         label = "pressScale",
     )
 
-    return this
-        .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-        }
-        .pointerInput(Unit) {
-            detectTapGestures(
-                onPress = {
-                    isPressed = true
-                    tryAwaitRelease()
-                    isPressed = false
-                },
-                onTap = { onClick?.invoke() },
-            )
-        }
+    val baseModifier = this.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+
+    return if (onClick != null) {
+        baseModifier.clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            onClick = onClick,
+        )
+    } else {
+        baseModifier
+    }
 }
 
 @Composable

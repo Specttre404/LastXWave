@@ -1,6 +1,9 @@
 package com.lastwave.app.ui.theme.fusion
 
 import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Brush
+import com.lastwave.app.ui.theme.LocalIsDarkTheme
+import com.lastwave.app.ui.theme.LocalReduceTransparency
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,13 +65,22 @@ fun ExpressiveTonalCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val isDark = LocalIsDarkTheme.current
+    val reduceTransparency = LocalReduceTransparency.current
     val highContrast = LocalHighContrast.current
     val touchModifier = if (onClick != null) Modifier.expressiveGlassPress(onClick) else Modifier
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    val borderModifier = if (highContrast) {
-        Modifier.border(1.5.dp, MaterialTheme.colorScheme.outline, shape)
-    } else {
-        Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.40f), shape)
+
+    val containerColor = when {
+        reduceTransparency -> MaterialTheme.colorScheme.surfaceContainerHigh
+        isDark -> Color(0xD9101727)
+        else -> Color(0xE8F6F9FF)
+    }
+
+    val borderWidth = if (highContrast) 1.5.dp else 1.2.dp
+    val borderBrush = when {
+        highContrast -> Brush.linearGradient(listOf(MaterialTheme.colorScheme.outline, MaterialTheme.colorScheme.outline))
+        isDark -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.22f), Color(0xFF7F52FF).copy(alpha = 0.14f), Color.White.copy(alpha = 0.05f)))
+        else -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color(0xFFCBD8EE).copy(alpha = 0.45f)))
     }
 
     Card(
@@ -76,7 +88,7 @@ fun ExpressiveTonalCard(
         colors = CardDefaults.cardColors(containerColor = containerColor),
         modifier = modifier
             .fillMaxWidth()
-            .then(borderModifier)
+            .border(width = borderWidth, brush = borderBrush, shape = shape)
             .then(touchModifier),
     ) {
         Box(modifier = Modifier.padding(contentPadding)) {

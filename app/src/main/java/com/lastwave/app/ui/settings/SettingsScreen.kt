@@ -805,8 +805,8 @@ fun SettingsScreen(
                                 iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
                                 title = stringResource(R.string.settings_dynamic_now_playing),
                                 subtitle = stringResource(R.string.settings_dynamic_now_playing_sub),
-                                checked = misc.dynamicNowPlayingEnabled,
-                                onCheckedChange = viewModel::setDynamicNowPlaying,
+                                checked = !misc.disableDynamicPlayerColor,
+                                onCheckedChange = { viewModel.setDisableDynamicPlayerColor(!it) },
                                 position = position,
                             )
                             4 -> SettingsActionCard(
@@ -892,21 +892,6 @@ fun SettingsScreen(
                             items = coverSizes.map { it.label to (misc.listCoverSize == it) },
                             onSelect = { idx -> viewModel.setListCoverSize(coverSizes[idx]) },
                         )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Disable Dynamic Player Color", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                Text("Use neutral dark backdrop instead of artwork color", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Switch(
-                                checked = misc.disableDynamicPlayerColor,
-                                onCheckedChange = viewModel::setDisableDynamicPlayerColor,
-                            )
-                        }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -3467,7 +3452,12 @@ private fun AudiophileDspLabCard(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Multi-Band Dynamics (MBC)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 val mbcPresets = listOf("OFF", "LIGHT", "MEDIUM", "STRONG", "NIGHT MODE (8:1)")
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     mbcPresets.forEachIndexed { idx, name ->
                         FilterChip(
                             selected = selectedMbcPreset == idx,
@@ -3475,7 +3465,7 @@ private fun AudiophileDspLabCard(
                                 selectedMbcPreset = idx
                                 onSelectMbcPreset(idx)
                             },
-                            label = { Text(name, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) },
+                            label = { Text(name, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), maxLines = 1, softWrap = false) },
                         )
                     }
                 }
@@ -5154,7 +5144,7 @@ private fun EqualizerSheet(
                 ) {
                     Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Copy Code", style = MaterialTheme.typography.labelMedium)
+                    Text("Copy", style = MaterialTheme.typography.labelMedium)
                 }
             }
 
@@ -5800,16 +5790,8 @@ private fun LyricsAnimationSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        modifier = Modifier.liquidGlassChrome(
-            RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            liquidGlass,
-            LiquidGlassPreset.ModalSheet,
-            LocalLiquidGlassOverlayBackdrop.current,
-        ),
-        containerColor = liquidGlassContainerColor(
-            MaterialTheme.colorScheme.surfaceContainer,
-            backdrop = LocalLiquidGlassOverlayBackdrop.current,
-        ),
+        scrimColor = Color.Black.copy(alpha = 0.48f),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
     ) {
         Column(

@@ -197,13 +197,13 @@ fun MainShell(
                         onOpenNewReleases = onOpenNewReleases,
                     )
                     MainTab.DISCOVER -> DiscoverScreen(
-                        onBack = { scope.launch { pagerState.animateScrollToPage(feedIndex) } },
+                        onBack = {},
                     )
                     MainTab.PLAYLISTS -> PlaylistScreen(
                         onOpenPlaylist = onOpenPlaylist,
                     )
                     MainTab.DOWNLOADS -> com.lastwave.app.ui.settings.DownloadsScreen(
-                        onBack = { scope.launch { pagerState.animateScrollToPage(feedIndex) } },
+                        onBack = null,
                     )
                 }
             }

@@ -165,7 +165,7 @@ fun DiscoverScreen(onBack: () -> Unit = {}, viewModel: DiscoverViewModel = hiltV
                             start = 16.dp,
                             end = 16.dp,
                             top = 16.dp,
-                            bottom = 24.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
+                            bottom = com.lastwave.app.ui.shell.FloatingNavDefaults.contentBottomPadding() + 16.dp,
                         ),
                         verticalArrangement = Arrangement.spacedBy(GroupGap),
                     ) {
@@ -202,7 +202,7 @@ fun DiscoverScreen(onBack: () -> Unit = {}, viewModel: DiscoverViewModel = hiltV
                             start = 16.dp,
                             end = 16.dp,
                             top = 12.dp,
-                            bottom = 24.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding()
+                            bottom = com.lastwave.app.ui.shell.FloatingNavDefaults.contentBottomPadding() + 16.dp,
                         ),
                         verticalArrangement = Arrangement.spacedBy(GroupGap),
                         modifier = Modifier,

@@ -110,6 +110,9 @@ import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Favorite
@@ -2769,7 +2772,13 @@ private fun PlayerUtilityControls(
             },
             colors = chipColors,
             border = chipBorder,
-            label = { Text("Bass Haptics", style = MaterialTheme.typography.labelSmall) },
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.Vibration, contentDescription = "Bass Haptics", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Bass Haptics", style = MaterialTheme.typography.labelSmall)
+                }
+            },
         )
 
         val keyResult = remember(state.current?.title, state.current?.artist) {
@@ -2784,7 +2793,13 @@ private fun PlayerUtilityControls(
             onClick = { showCamelotSheet = true },
             colors = chipColors,
             border = chipBorder,
-            label = { Text("${keyResult.camelotKey} • ${keyResult.bpm} BPM", style = MaterialTheme.typography.labelSmall) },
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.Speed, contentDescription = "Key & BPM", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("${keyResult.camelotKey} • ${keyResult.bpm} BPM", style = MaterialTheme.typography.labelSmall)
+                }
+            },
         )
 
         val keyLockOn by player.keyLockEnabled.collectAsStateWithLifecycle()
@@ -2797,10 +2812,14 @@ private fun PlayerUtilityControls(
             colors = chipColors,
             border = chipBorder,
             label = {
-                Text(
-                    if (pitchSemitones == 0f) "Pitch: 0st" else "Pitch: ${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)}st",
-                    style = MaterialTheme.typography.labelSmall,
-                )
+                if (iconOnly) {
+                    Icon(Icons.Filled.Tune, contentDescription = "Pitch", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text(
+                        if (pitchSemitones == 0f) "Pitch: 0st" else "Pitch: ${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)}st",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
             },
         )
 

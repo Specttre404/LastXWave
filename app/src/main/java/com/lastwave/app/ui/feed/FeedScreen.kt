@@ -377,7 +377,7 @@ fun FeedScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().safeHorizontalContentPadding(),
                     contentPadding = PaddingValues(
-                        bottom = FloatingNavDefaults.contentBottomPadding(),
+                        bottom = FloatingNavDefaults.contentBottomPadding() + 24.dp,
                         top = 12.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(24.dp),

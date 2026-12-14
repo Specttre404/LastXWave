@@ -176,15 +176,17 @@ fun LiquidGlassOpticsCard(
             }
 
             // Quick Preset Chips
-            val presetList = listOf(0.20f to "Clear 20%", 0.45f to "Balanced 45%", 0.80f to "Frosted 80%")
-            ExpressiveConnectedButtonGroup(
-                items = presetList.map { (valClarity, label) -> label to (kotlin.math.abs(sliderClarity - valClarity) < 0.08f) },
-                onSelect = { idx ->
-                    val chosen = presetList[idx].first
-                    sliderClarity = chosen
-                    onCommitClarity(chosen)
-                },
-            )
+            if (!reduceTransparency) {
+                val presetList = listOf(0.20f to "Clear 20%", 0.45f to "Balanced 45%", 0.80f to "Frosted 80%")
+                ExpressiveConnectedButtonGroup(
+                    items = presetList.map { (valClarity, label) -> label to (kotlin.math.abs(sliderClarity - valClarity) < 0.08f) },
+                    onSelect = { idx ->
+                        val chosen = presetList[idx].first
+                        sliderClarity = chosen
+                        onCommitClarity(chosen)
+                    },
+                )
+            }
 
             // Accessibility Switches
             Row(

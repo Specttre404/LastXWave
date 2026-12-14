@@ -183,7 +183,7 @@ fun ExpressiveMiniPlayer(
         Surface(
             shape = MiniPlayerPillShape,
             color = liquidGlassContainerColor(
-                if (isDark) Color(0xFF111726).copy(alpha = 0.88f) else Color(0xFFF8FAFC).copy(alpha = 0.90f),
+                if (isDark) Color(0xE6101522) else Color(0xF2F4F7FC),
             ),
             tonalElevation = 6.dp,
             shadowElevation = 8.dp,
@@ -225,9 +225,9 @@ fun ExpressiveMiniPlayer(
                     Spacer(Modifier.width(12.dp))
 
                     // Title & Artist
-                    val titleColor = if (isDark) Color.White else Color(0xFF0F172A)
-                    val artistColor = if (isDark) Color.White.copy(alpha = 0.76f) else Color(0xFF475569)
-                    val iconTint = if (isDark) Color.White.copy(alpha = 0.85f) else Color(0xFF334155)
+                    val titleColor = if (isDark) Color(0xFFF8FAFC) else Color(0xFF0F172A)
+                    val artistColor = if (isDark) Color(0xFF94A3B8) else Color(0xFF475569)
+                    val iconTint = if (isDark) Color(0xFFF8FAFC).copy(alpha = 0.88f) else Color(0xFF0F172A).copy(alpha = 0.88f)
 
                     Column(
                         modifier = Modifier.weight(1f),
@@ -306,7 +306,7 @@ fun ExpressiveMiniPlayer(
                             Icon(
                                 imageVector = Icons.Rounded.SkipNext,
                                 contentDescription = "Next",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = iconTint,
                                 modifier = Modifier.size(22.dp),
                             )
                         }

@@ -136,7 +136,7 @@ fun DiagnosticsScreen(
                         "Input Source" to if (playerState.isLossless) "FLAC Hi-Res" else "Opus / AAC",
                         "Decoder" to "Native MediaCodec",
                         "DSP Engine" to "31-Band C++ Engine",
-                        "Loudness" to "R128 Leveler (+2.0 LUFS)",
+                        "Loudness" to "R128 Leveler (-14.0 LUFS)",
                         "Output" to (signalPath.dacName ?: "AudioTrack / USB DAC"),
                     )
 
@@ -192,7 +192,7 @@ fun DiagnosticsScreen(
                     DiagnosticItem("Active Bitrate", playerState.bitrateKbps?.let { "$it kbps" } ?: "320 kbps")
                     DiagnosticItem("Jitter / Clock Drift", "0.0 ms")
                     DiagnosticItem("Buffer Health", if (playerState.isBuffering) "Caching..." else "12.4s cached")
-                    DiagnosticItem("R128 Integrated Target", "+2.0 LUFS")
+                    DiagnosticItem("R128 Integrated Target", "-14.0 LUFS")
                     DiagnosticItem("Volume Headroom", "-0.5 dBFS")
                 }
 
@@ -222,7 +222,7 @@ fun DiagnosticsScreen(
                             Bit Depth: ${playerState.bitDepth ?: 24}-bit
                             Bitrate: ${playerState.bitrateKbps ?: 320} kbps
                             Buffer Health: ${if (playerState.isBuffering) "Buffering" else "Healthy"}
-                            R128 Target: +2.0 LUFS
+                            R128 Target: -14.0 LUFS
                             DAC Output: ${signalPath.dacName ?: "Default"}
                             Bit-Perfect: ${signalPath.bitPerfect}
                             ============================================

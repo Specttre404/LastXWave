@@ -11,16 +11,19 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **2-File Finisher** | Settings AnimatedContent & Domain-Grouped TrackContextMenuSheet | **VERIFIED & SEALED** | 2026-03-31 |
+| **Master 8-OS Pass** | Unified 8-OS Expressive Glass (50/50) Optics & Architecture | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## 2-FILE FINISHER LEDGER
+## UNIFIED 8-OS EXPRESSIVE GLASS (50/50) LEDGER
 
-| Component / File | Implementation & Polish Details |
+| Component / File | Implementation Details |
 | :--- | :--- |
-| **`SettingsScreen.kt`** | Updated `SectionLabel` to accept `domain: ExpressiveDomain` with `vividDomainColor(domain)` typography; wrapped tab page switcher in fluid `AnimatedContent` with directional horizontal slide & `fadeIn`/`fadeOut` transitions. |
-| **`TrackContextMenuSheet.kt`** | Organized menu actions under 4 vivid domain mini-headers (`PLAYBACK & QUEUE` [AUDIO], `LIBRARY & COLLECTION` [APPEARANCE], `EXPLORE & DETAILS` [GENERAL], `SHARE & EXTERNAL` [SYSTEM]) inside `ExpressiveTonalCard` groups with zero bleed-through. |
+| **`ExpressiveMotionAndShapes.kt`** | Enhanced `Modifier.expressiveGlassPress` with HyperOS Soft Light Burst radial sheen inside `drawWithContent` + spring press-scale. |
+| **`FusionComponents.kt`** | Added `rememberGyroGlintOffset()` (OriginOS 7 tilt glint), `Depth25DIconBadge` (HyperOS 2.5D squircle), `DotMatrixDivider` (Nothing OS micro-dots), and upgraded `ExpressiveTonalCard` to 50/50 Liquid Glass specular rim. |
+| **`SettingsRedesignComponents.kt`** | Upgraded `LiquidGlassOpticsCard` to 3-Tier Comfort Engineering (`Opaque`, `Transparent`, `Glass`) & created `SettingsNowBriefIsland` (One UI 9.5 Now Brief x Origin Island). |
+| **`SettingsScreen.kt`** | Cleaned up pager switcher, added `SettingsNowBriefIsland` with `AnimatedContent`, restored vivid per-tab `SectionLabel` domain colors, and added Nothing OS Split Quick Settings tiles. |
+| **`TrackContextMenuSheet.kt`** | Split menu actions under 4 distinct domain mini-headers (`PLAYBACK & QUEUE`, `LIBRARY & COLLECTION`, `EXPLORE & DETAILS`, `SHARE & EXTERNAL`) inside 50/50 glass cards with 2.5D icon badges. |
 
 ---
 

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -82,6 +83,52 @@ fun SettingsSegmentedTabBar(
         onSelect = onSelect,
         modifier = modifier.fillMaxWidth(),
     )
+}
+
+@Composable
+fun SettingsNowBriefIsland(
+    activeDomain: com.lastwave.app.ui.theme.fusion.ExpressiveDomain,
+    materialTierLabel: String,
+    audioStatusLabel: String,
+    modifier: Modifier = Modifier,
+) {
+    val accentColor = com.lastwave.app.ui.theme.fusion.vividDomainColor(activeDomain)
+    ExpressiveTonalCard(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(10.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(accentColor),
+                )
+                Column {
+                    Text(
+                        text = "Now Brief · $materialTierLabel",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = audioStatusLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            com.lastwave.app.ui.theme.fusion.DotMatrixDivider(accentColor = accentColor, dotCount = 4)
+        }
+    }
 }
 
 @Composable
@@ -178,18 +225,30 @@ fun LiquidGlassOpticsCard(
                 )
             }
 
-            // Quick Preset Chips
-            if (!reduceTransparency) {
-                val presetList = listOf(0.20f to "Clear 20%", 0.45f to "Balanced 45%", 0.80f to "Frosted 80%")
-                ExpressiveConnectedButtonGroup(
-                    items = presetList.map { (valClarity, label) -> label to (kotlin.math.abs(sliderClarity - valClarity) < 0.08f) },
-                    onSelect = { idx ->
-                        val chosen = presetList[idx].first
-                        sliderClarity = chosen
-                        onCommitClarity(chosen)
-                    },
-                )
-            }
+            // 3-Tier Comfort Engineering Preset Chips
+            val comfortList = listOf(
+                "Opaque" to reduceTransparency,
+                "Transparent" to (!reduceTransparency && sliderClarity < 0.35f),
+                "Glass" to (!reduceTransparency && sliderClarity >= 0.35f),
+            )
+            ExpressiveConnectedButtonGroup(
+                items = comfortList,
+                onSelect = { idx ->
+                    when (idx) {
+                        0 -> onToggleReduceTransparency(true)
+                        1 -> {
+                            onToggleReduceTransparency(false)
+                            sliderClarity = 0.22f
+                            onCommitClarity(0.22f)
+                        }
+                        2 -> {
+                            onToggleReduceTransparency(false)
+                            sliderClarity = 0.56f
+                            onCommitClarity(0.56f)
+                        }
+                    }
+                },
+            )
 
             // Accessibility Switches
             Row(

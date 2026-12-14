@@ -1,9 +1,13 @@
 package com.lastwave.app.ui.theme.fusion
 
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.ui.graphics.Brush
-import com.lastwave.app.ui.theme.LocalIsDarkTheme
-import com.lastwave.app.ui.theme.LocalReduceTransparency
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,24 +16,79 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lastwave.app.ui.theme.LocalHighContrast
+import com.lastwave.app.ui.theme.LocalIsDarkTheme
+import com.lastwave.app.ui.theme.LocalReduceTransparency
+import com.lastwave.app.ui.theme.LocalReducedMotion
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.liquidGlassSurface
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.liquidTouchLens
+
+@Composable
+fun rememberGyroGlintOffset(): State<Float> {
+    val context = LocalContext.current
+    val isReducedMotion = LocalReducedMotion.current
+    val reduceTransparency = LocalReduceTransparency.current
+    val offsetState = remember { mutableFloatStateOf(0f) }
+
+    DisposableEffect(context, isReducedMotion, reduceTransparency) {
+        if (isReducedMotion || reduceTransparency) {
+            offsetState.floatValue = 0f
+            return@DisposableEffect onDispose {}
+        }
+
+        val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        val sensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY)
+            ?: sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+
+        if (sensorManager == null || sensor == null) {
+            return@DisposableEffect onDispose {}
+        }
+
+        var lastVal = 0f
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent?) {
+                if (event == null) return
+                val raw = event.values.getOrNull(0) ?: 0f
+                val normalized = (raw / 9.81f).coerceIn(-1f, 1f)
+                lastVal = lastVal + 0.15f * (normalized - lastVal)
+                offsetState.floatValue = lastVal
+            }
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+        }
+
+        sensorManager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
+        onDispose {
+            sensorManager.unregisterListener(listener)
+        }
+    }
+    return offsetState
+}
 
 @Composable
 fun FusionGlassCard(
@@ -68,6 +127,7 @@ fun ExpressiveTonalCard(
     val isDark = LocalIsDarkTheme.current
     val reduceTransparency = LocalReduceTransparency.current
     val highContrast = LocalHighContrast.current
+    val gyroOffset by rememberGyroGlintOffset()
     val touchModifier = if (onClick != null) Modifier.expressiveGlassPress(onClick) else Modifier
 
     val containerColor = when {
@@ -77,10 +137,19 @@ fun ExpressiveTonalCard(
     }
 
     val borderWidth = if (highContrast) 1.5.dp else 1.2.dp
+    val shiftPx = gyroOffset * 80f
     val borderBrush = when {
         highContrast -> Brush.linearGradient(listOf(MaterialTheme.colorScheme.outline, MaterialTheme.colorScheme.outline))
-        isDark -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.22f), Color(0xFF7F52FF).copy(alpha = 0.14f), Color.White.copy(alpha = 0.05f)))
-        else -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color(0xFFCBD8EE).copy(alpha = 0.45f)))
+        isDark -> Brush.linearGradient(
+            colors = listOf(Color.White.copy(alpha = (0.22f + gyroOffset * 0.06f).coerceIn(0.10f, 0.40f)), Color(0xFF7F52FF).copy(alpha = 0.14f), Color.White.copy(alpha = 0.05f)),
+            start = Offset(0f + shiftPx, 0f),
+            end = Offset(400f + shiftPx, 400f),
+        )
+        else -> Brush.linearGradient(
+            colors = listOf(Color.White.copy(alpha = (0.85f + gyroOffset * 0.10f).coerceIn(0.50f, 1.0f)), Color(0xFFCBD8EE).copy(alpha = 0.45f)),
+            start = Offset(0f + shiftPx, 0f),
+            end = Offset(400f + shiftPx, 400f),
+        )
     }
 
     Card(
@@ -98,39 +167,63 @@ fun ExpressiveTonalCard(
 }
 
 @Composable
-fun FusionSectionHeader(
-    title: String,
-    subtitle: String? = null,
+fun Depth25DIconBadge(
+    icon: ImageVector,
+    domain: ExpressiveDomain,
     modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null,
+    size: Dp = 38.dp,
 ) {
-    Row(
+    val isDark = LocalIsDarkTheme.current
+    val accentColor = vividDomainColor(domain)
+    val shape = RoundedCornerShape(13.dp)
+
+    val bgGradient = if (isDark) {
+        Brush.verticalGradient(
+            listOf(accentColor.copy(alpha = 0.24f), accentColor.copy(alpha = 0.12f)),
+        )
+    } else {
+        Brush.verticalGradient(
+            listOf(accentColor.copy(alpha = 0.18f), accentColor.copy(alpha = 0.08f)),
+        )
+    }
+
+    Box(
         modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.3).sp,
+            .size(size)
+            .clip(shape)
+            .background(bgGradient)
+            .border(
+                width = 1.dp,
+                brush = Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = if (isDark) 0.35f else 0.70f), Color.Transparent),
                 ),
-                color = MaterialTheme.colorScheme.onSurface,
+                shape = shape,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = accentColor,
+            modifier = Modifier.size(size * 0.52f),
+        )
+    }
+}
+
+@Composable
+fun DotMatrixDivider(
+    accentColor: Color,
+    dotCount: Int = 5,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier.size(width = (dotCount * 6).dp, height = 4.dp)) {
+        val r = 1.5.dp.toPx()
+        for (i in 0 until dotCount) {
+            drawCircle(
+                color = accentColor.copy(alpha = 0.35f + (i % 2) * 0.25f),
+                radius = r,
+                center = Offset(x = i * 6.dp.toPx() + r, y = size.height / 2f),
             )
-            if (!subtitle.isNullOrBlank()) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        if (action != null) {
-            action()
         }
     }
 }
@@ -165,5 +258,32 @@ fun FusionFilterPill(
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
         )
+    }
+}
+
+@Composable
+fun FusionSectionHeader(
+    title: String,
+    subtitle: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 6.dp, top = 8.dp, bottom = 4.dp),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        if (!subtitle.isNullOrBlank()) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }

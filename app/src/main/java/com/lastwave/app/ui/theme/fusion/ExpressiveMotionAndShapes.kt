@@ -19,16 +19,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.center
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,7 +59,10 @@ object FusionShapes {
 }
 
 @Composable
-fun Modifier.expressiveGlassPress(onClick: (() -> Unit)? = null): Modifier {
+fun Modifier.expressiveGlassPress(
+    onClick: (() -> Unit)? = null,
+    burstColor: Color = Color.White,
+): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val isReducedMotion = LocalReducedMotion.current
@@ -68,11 +71,29 @@ fun Modifier.expressiveGlassPress(onClick: (() -> Unit)? = null): Modifier {
         animationSpec = ExpressiveGlassMotion.SpatialSpring,
         label = "pressScale",
     )
+    val burstAlpha by animateFloatAsState(
+        targetValue = if (isPressed && !isReducedMotion) 0.18f else 0.0f,
+        animationSpec = ExpressiveGlassMotion.EffectsSpring,
+        label = "burstAlpha",
+    )
 
-    val baseModifier = this.graphicsLayer {
-        scaleX = scale
-        scaleY = scale
-    }
+    val baseModifier = this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .drawWithContent {
+            drawContent()
+            if (burstAlpha > 0f) {
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colors = listOf(burstColor.copy(alpha = burstAlpha), Color.Transparent),
+                        center = size.center,
+                        radius = size.maxDimension * 0.75f,
+                    ),
+                )
+            }
+        }
 
     return if (onClick != null) {
         baseModifier.clickable(

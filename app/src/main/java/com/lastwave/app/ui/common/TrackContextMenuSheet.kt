@@ -595,6 +595,7 @@ fun TrackContextMenuSheet(
                 )
                 val rows = buildList<@Composable (GroupPosition) -> Unit> {
                     val t = target
+                    add { _ -> MenuDomainHeader("LIBRARY & COLLECTION", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE) }
                     if (resolvingGenre || !resolvedGenre.isNullOrBlank()) {
                         add { pos ->
                             val genre = resolvedGenre
@@ -666,6 +667,7 @@ fun TrackContextMenuSheet(
                     add { pos -> MenuActionRow(Icons.Filled.QueuePlayNext, "Insert after latest", position = pos) { musicPlayer.insertAfterLatest(listOf(playable)); onDismiss() } }
                     add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.QueueMusic, "Add to queue", position = pos) { musicPlayer.addToQueue(playable); onDismiss() } }
 
+                    add { _ -> MenuDomainHeader("SHARE & EXTERNAL", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM) }
                     add { pos -> MenuActionRow(Icons.Filled.Language, "Open in Last.fm", position = pos) { openUrl(context, buildLastFmUrl(target)); onDismiss() } }
                     if (onRefreshArtwork != null) {
                         add { pos -> MenuActionRow(Icons.Filled.Refresh, "Refresh Cover Art", position = pos) { onRefreshArtwork(); onDismiss() } }

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import com.lastwave.app.data.local.MiscSettings
 import com.lastwave.app.data.local.BitPerfectRoutingMode
+import com.lastwave.app.ui.theme.LocalReduceTransparency
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -439,27 +440,33 @@ fun SettingsScreen(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
         )
 
-        val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+        val activeDomain = when (pagerState.currentPage) {
+            0 -> com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL
+            1 -> com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO
+            2 -> com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE
+            else -> com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM
+        }
+        val materialTierLabel = if (LocalReduceTransparency.current) "Opaque M3 Tier" else "Frosted Glass 50/50"
+        val audioStatusLabel = if (misc.isBitPerfectEnabled) "Bit-Perfect USB DAC Active" else "Native C++ 31-Band Engine"
+
+        AnimatedContent(
+            targetState = activeDomain,
+            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(220)) },
+            label = "nowBriefDomain",
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        ) { domain ->
+            SettingsNowBriefIsland(
+                activeDomain = domain,
+                materialTierLabel = materialTierLabel,
+                audioStatusLabel = audioStatusLabel,
+            )
+        }
+
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
         ) { page ->
-            AnimatedContent(
-                targetState = page,
-                transitionSpec = {
-                    if (isReducedMotion) {
-                        fadeIn(tween(180)) togetherWith fadeOut(tween(180))
-                    } else if (targetState > initialState) {
-                        slideInHorizontally(tween(300)) { it / 4 } + fadeIn(tween(250)) togetherWith
-                            slideOutHorizontally(tween(300)) { -it / 4 } + fadeOut(tween(250))
-                    } else {
-                        slideInHorizontally(tween(300)) { -it / 4 } + fadeIn(tween(250)) togetherWith
-                            slideOutHorizontally(tween(300)) { it / 4 } + fadeOut(tween(250))
-                    }
-                },
-                label = "settingsAnimatedTab",
-            ) { targetPage ->
-                when (targetPage) {
+            when (page) {
                 3 -> {
                     DiagnosticsScreen(
                         player = playerViewModel.player,
@@ -1751,7 +1758,6 @@ fun SettingsScreen(
         }
         }
     }
-}
 }
 }
 }

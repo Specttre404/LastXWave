@@ -11,17 +11,17 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **3-File Cleanup** | Draw-Phase Gyro Glint, Split Tiles & 4-Group TrackContextMenuSheet | **VERIFIED & SEALED** | 2026-03-31 |
+| **8-OS Hero Pass** | 2.5D Animated Launcher Icon, Wave Energy & 18 Uniform Badges | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## 3-FILE CLEANUP LEDGER
+## 8-OS EXPRESSIVE GLASS HERO & BADGES LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`FusionComponents.kt`** | Moved `rememberGyroGlintOffset()` reading inside `drawWithContent` stroke in `ExpressiveTonalCard` for zero composition passes per sensor tick. |
-| **`SettingsScreen.kt`** | Restored `SectionLabel(..., domain = ...)` with `DotMatrixDivider(vividDomainColor(domain))`, passed explicit domains across all 4 tabs, and added 2-column Split Quick Settings tiles for AMOLED Black & Dynamic Color. |
-| **`TrackContextMenuSheet.kt`** | Split `TrackMenuTarget.Track` actions cleanly into 4 separate `ExpressiveGroup` blocks (`PLAYBACK & QUEUE`, `LIBRARY & COLLECTION`, `EXPLORE & DETAILS`, `SHARE & EXTERNAL`) each with its own `MenuDomainHeader(title, domain)`. |
+| **`hero-banner-light.svg` & `hero-banner-dark.svg`** | Rebuilt `viewBox="0 0 1200 284"`: 2.5D launcher icon tile with dual-layer animated wave energy (`waveFloat` + `@keyframes waveEnergy`), Origin-Island status pill with expanding halo (`haloPulse`), Nothing OS micro dot-matrix accent, floating Now-Brief card (`18.5 MB Single APK`), and 360° unclipped glass border. |
+| **`docs/assets/badges/*-{light,dark}.svg` (18 SVGs)** | Rebuilt 18 uniform badges (`242x36 viewBox`, total row width `750px`): left label segment (`84px`), animated glint sweep, centered domain text, and unclipped 360° glass rim drawn last. |
+| **`README.md`** | Formatted 3 rows of 3 `<picture>` badges with uniform `&nbsp;&nbsp;` spacing. |
 
 ---
 

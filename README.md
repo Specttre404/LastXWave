@@ -12,12 +12,12 @@
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/status-dark.svg">
       <img src="docs/assets/badges/status-light.svg" alt="Status">
     </picture>
-    &nbsp;
+    &nbsp;&nbsp;
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/version-dark.svg">
       <img src="docs/assets/badges/version-light.svg" alt="Version">
     </picture>
-    &nbsp;
+    &nbsp;&nbsp;
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/platform-dark.svg">
       <img src="docs/assets/badges/platform-light.svg" alt="Platform">
@@ -29,12 +29,12 @@
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/ui-dark.svg">
       <img src="docs/assets/badges/ui-light.svg" alt="UI System">
     </picture>
-    &nbsp;
+    &nbsp;&nbsp;
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/visual-dark.svg">
       <img src="docs/assets/badges/visual-light.svg" alt="Visuals">
     </picture>
-    &nbsp;
+    &nbsp;&nbsp;
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/audio-dark.svg">
       <img src="docs/assets/badges/audio-light.svg" alt="Audio Engine">
@@ -46,12 +46,12 @@
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/framework-dark.svg">
       <img src="docs/assets/badges/framework-light.svg" alt="Framework">
     </picture>
-    &nbsp;
+    &nbsp;&nbsp;
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/language-dark.svg">
       <img src="docs/assets/badges/language-light.svg" alt="Language">
     </picture>
-    &nbsp;
+    &nbsp;&nbsp;
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/badges/architecture-dark.svg">
       <img src="docs/assets/badges/architecture-light.svg" alt="Architecture">

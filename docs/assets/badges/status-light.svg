@@ -14,16 +14,16 @@
     </linearGradient>
     <style>
       @keyframes glassGlint {
-        0% { transform: translateX(-140%) skewX(-22deg); }
-        26%, 100% { transform: translateX(240%) skewX(-22deg); }
+        0% { transform: translateX(-70px) skewX(-22deg); }
+        26%, 100% { transform: translateX(310px) skewX(-22deg); }
       }
       @keyframes activePulse {
         0%, 100% { opacity: 1; transform: scale(1); }
         50% { opacity: 0.35; transform: scale(0.85); }
       }
       @keyframes haloPulse {
-        0% { r: 3.2px; opacity: 0.8; stroke-width: 1.5px; }
-        100% { r: 9px; opacity: 0; stroke-width: 0.5px; }
+        0% { transform: scale(1); opacity: 0.85; }
+        100% { transform: scale(2.6); opacity: 0; }
       }
       .glint { animation: glassGlint 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite 0.0s; }
       .active-dot { animation: activePulse 2.8s ease-in-out infinite; transform-origin: 16px 18px; }

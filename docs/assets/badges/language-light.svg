@@ -14,8 +14,8 @@
     </linearGradient>
     <style>
       @keyframes glassGlint {
-        0% { transform: translateX(-140%) skewX(-22deg); }
-        26%, 100% { transform: translateX(240%) skewX(-22deg); }
+        0% { transform: translateX(-70px) skewX(-22deg); }
+        26%, 100% { transform: translateX(310px) skewX(-22deg); }
       }
       .glint { animation: glassGlint 5.4s cubic-bezier(0.22, 1, 0.36, 1) infinite 2.45s; }
 

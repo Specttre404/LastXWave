@@ -312,33 +312,43 @@ fun ExpressiveMiniPlayer(
                     }
                 }
 
-                // 2.5dp Live Micro-Progress Bar
-                val musicPlayer = LocalMusicPlayer.current
-                val progress by musicPlayer.progressState.collectAsStateWithLifecycle()
-                val progressFraction = (progress.positionMs.toFloat() / progress.durationMs.coerceAtLeast(1L)).coerceIn(0f, 1f)
-                Canvas(
+                // 2.5dp Live Micro-Progress Bar (Isolated Component)
+                MiniPlayerMicroProgressBar(
+                    accentTone = accentTone,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(2.5.dp)
                         .align(Alignment.BottomCenter),
-                ) {
-                    val filledWidth = size.width * progressFraction
-                    drawRect(
-                        color = accentTone.copy(alpha = 0.25f),
-                        size = size,
-                    )
-                    if (filledWidth > 0f) {
-                        drawRect(
-                            brush = Brush.horizontalGradient(
-                                colors = listOf(accentTone, Color(0xFF00E5FF)),
-                                startX = 0f,
-                                endX = filledWidth,
-                            ),
-                            size = androidx.compose.ui.geometry.Size(filledWidth, size.height),
-                        )
-                    }
-                }
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun MiniPlayerMicroProgressBar(
+    accentTone: Color,
+    modifier: Modifier = Modifier,
+) {
+    val musicPlayer = LocalMusicPlayer.current
+    val progress by musicPlayer.progressState.collectAsStateWithLifecycle()
+    val progressFraction = (progress.positionMs.toFloat() / progress.durationMs.coerceAtLeast(1L)).coerceIn(0f, 1f)
+
+    Canvas(modifier = modifier) {
+        val filledWidth = size.width * progressFraction
+        drawRect(
+            color = accentTone.copy(alpha = 0.25f),
+            size = size,
+        )
+        if (filledWidth > 0f) {
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    colors = listOf(accentTone, Color(0xFF00E5FF)),
+                    startX = 0f,
+                    endX = filledWidth,
+                ),
+                size = androidx.compose.ui.geometry.Size(filledWidth, size.height),
+            )
         }
     }
 }

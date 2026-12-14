@@ -2,6 +2,8 @@ package com.lastwave.app.ui.player
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import com.lastwave.app.ui.theme.fusion.expressiveGlassPress
+import com.lastwave.app.ui.theme.fusion.expressiveSpringBounce
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -203,7 +205,7 @@ fun ExpressiveTransportDeck(
             )
         }
 
-        IconButton(onClick = onPrevious) {
+        IconButton(onClick = onPrevious, modifier = Modifier.expressiveGlassPress(onPrevious)) {
             Icon(
                 Icons.Rounded.SkipPrevious,
                 contentDescription = "Previous",
@@ -218,7 +220,8 @@ fun ExpressiveTransportDeck(
             color = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier
                 .size(68.dp)
-                .liquidTouchLens(),
+                .expressiveSpringBounce(isPlaying)
+                .expressiveGlassPress(onPlayPause),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
@@ -230,7 +233,7 @@ fun ExpressiveTransportDeck(
             }
         }
 
-        IconButton(onClick = onNext) {
+        IconButton(onClick = onNext, modifier = Modifier.expressiveGlassPress(onNext)) {
             Icon(
                 Icons.Rounded.SkipNext,
                 contentDescription = "Next",

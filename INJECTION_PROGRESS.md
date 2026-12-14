@@ -11,18 +11,17 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Part 1 Motion** | Dedly/Inspora Spring Physics, MiniPlayer Micro-Progress & Dock | **VERIFIED & SEALED** | 2026-03-31 |
+| **Part 1B Finisher** | Player Controls, All 7-Style Seekbars & Isolated MiniPlayer Progress | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## PART 1 MOTION & PLAYER LEDGER
+## PART 1B FINISHER LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`ExpressiveMotionAndShapes.kt`** | Added `PillGlideSpring`, `TactilePopSpring`, `ScrubThumbSpring`, and `Modifier.expressiveSpringBounce(triggered)` with 0 unused warnings. |
-| **`ExpressiveMiniPlayer.kt`** | Added 2.5dp live micro-progress bar (`Canvas` fill) along bottom edge of MiniPlayer pill & confirmed zero `isSystemInDarkTheme()` calls. |
-| **`WavySeekBar.kt`** | Applied `ScrubThumbSpring` animation to thumb radius during drag gesture. |
-| **`MainShell.kt`** | Wired `PillGlideSpring` for active tab indicator glide and applied `expressiveSpringBounce(selected)` to dock icons. |
+| **`PlayerRedesignComponents.kt`** | Wired `expressiveSpringBounce(isPlaying)` onto Play/Pause FAB and `expressiveGlassPress` onto Previous & Next transport controls. |
+| **`WavySeekBar.kt`** | Applied `thumbRadiusScale` (`ScrubThumbSpring`) across ALL 7 `SeekbarStyle` modes (`WAVY_FLUID`, `SEGMENTED_DASH`, `MINIMAL_PILL`, `STUDIO_CONSOLE`, `CAPSULE_PILL`, `PRISM_SPECTRUM`, `NUVIA_WAVEFORM`). |
+| **`ExpressiveMiniPlayer.kt`** | Extracted `MiniPlayerMicroProgressBar` into an isolated composable so playback progress ticks never recompose MiniPlayer artwork or transport buttons. |
 
 ---
 

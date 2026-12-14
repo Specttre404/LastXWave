@@ -243,7 +243,7 @@ fun WavySeekBar(
                             }
                             drawCircle(
                                 color = primaryColor,
-                                radius = 8.dp.toPx(),
+                                radius = 8.dp.toPx() * thumbRadiusScale,
                                 center = Offset(thumbX, centerY),
                             )
                         }
@@ -268,7 +268,7 @@ fun WavySeekBar(
                             }
                             drawCircle(
                                 color = primaryColor,
-                                radius = if (dragging) 9.dp.toPx() else 5.dp.toPx(),
+                                radius = (if (dragging) 9.dp.toPx() else 5.dp.toPx()) * thumbRadiusScale,
                                 center = Offset(thumbX, centerY),
                             )
                         }
@@ -304,7 +304,7 @@ fun WavySeekBar(
                                 color = secondaryColor,
                                 start = Offset(thumbX, centerY - maxBarHeight / 2f - 2.dp.toPx()),
                                 end = Offset(thumbX, centerY + maxBarHeight / 2f + 2.dp.toPx()),
-                                strokeWidth = 2.5.dp.toPx(),
+                                strokeWidth = 2.5.dp.toPx() * thumbRadiusScale,
                                 cap = StrokeCap.Round,
                             )
                         }
@@ -333,7 +333,7 @@ fun WavySeekBar(
                             }
                             drawCircle(
                                 color = primaryColor,
-                                radius = 9.dp.toPx(),
+                                radius = 9.dp.toPx() * thumbRadiusScale,
                                 center = Offset(thumbX, centerY),
                             )
                         }
@@ -366,7 +366,7 @@ fun WavySeekBar(
                             }
                             drawCircle(
                                 color = primaryColor,
-                                radius = 9.dp.toPx(),
+                                radius = 9.dp.toPx() * thumbRadiusScale,
                                 center = Offset(thumbX, centerY),
                             )
                         }
@@ -394,6 +394,11 @@ fun WavySeekBar(
                                     cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
                                 )
                             }
+                            drawCircle(
+                                color = primaryColor,
+                                radius = 7.dp.toPx() * thumbRadiusScale,
+                                center = Offset(thumbX, centerY),
+                            )
                             drawCircle(
                                 color = primaryColor,
                                 radius = 7.dp.toPx(),

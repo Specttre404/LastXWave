@@ -3,6 +3,7 @@ package com.lastwave.app.di
 import android.content.Context
 import androidx.room.Room
 import androidx.room.migration.Migration
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.lastwave.app.data.local.db.AppDatabase
 import com.lastwave.app.data.local.db.ArtworkCacheDao
 import com.lastwave.app.data.local.db.SavedPlaylistDao
@@ -282,6 +283,8 @@ object DatabaseModule {
     @Singleton
     fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "lastwave.db")
+            .setDriver(androidx.sqlite.driver.bundled.BundledSQLiteDriver())
+            .setQueryCoroutineContext(kotlinx.coroutines.Dispatchers.IO)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .addMigrations(

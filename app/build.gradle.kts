@@ -277,6 +277,7 @@ dependencies {
 
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
+    implementation(libs.sqlite.bundled)
     ksp(libs.room.compiler)
 
     implementation(libs.datastore.preferences)

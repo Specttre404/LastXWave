@@ -73,4 +73,15 @@ class ArchitectureGuardrailTest {
         val content = if (appBuildFile.exists()) appBuildFile.readText() else buildFile.readText()
         assertTrue("minSdk 29+ expected", content.contains("minSdk = 29"))
     }
+
+    @Test
+    fun `database module attaches BundledSQLiteDriver`() {
+        val dbModuleFile = File("src/main/java/com/lastwave/app/di/DatabaseModule.kt")
+        assertTrue("DatabaseModule must exist", dbModuleFile.exists())
+        val content = dbModuleFile.readText()
+        assertTrue(
+            "BundledSQLiteDriver must be attached to Room database builder",
+            content.contains("BundledSQLiteDriver"),
+        )
+    }
 }

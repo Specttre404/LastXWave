@@ -11,19 +11,16 @@
 | **Phase 4** | GLES 3.0 Liquid Glass, Animated Canvas & Android OS Hooks | **SEALED** | 2026-03-31 |
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
-| **Part 2A Pass** | Glance 50/50 Glass Widget, Accent Intensity, Split Tiles & Transport Fix | **VERIFIED & SEALED** | 2026-03-31 |
+| **Phase M1** | Gradle 9.9, AGP 9.6, API 37/38, Kotlin 2.5.0, KSP2, Hilt 2.61 & Android 10+ Single-APK | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## PART 2A IMPLEMENTATION LEDGER
+## MIGRATION PHASE M1 LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`PlayerRedesignComponents.kt`** | Passed dedicated `MutableInteractionSource` instances to `IconButton` / `Surface` and `expressiveGlassPress` to resolve double-clickable conflicts. |
-| **`WavySeekBar.kt`** | Gated infinite wave phase animation on `isPlaying && !isReducedMotion`, passing static `0f` phase when paused for battery-safe idling. |
-| **`LastWaveGlanceWidgets.kt`** | Upgraded Glance AppWidget to 50/50 Expressive Glass with adaptive light/dark GlanceTheme colors & status telemetry pill. |
-| **`SettingsPreferences.kt` & `Md3SchemeBuilder.kt`** | Added `lw_accent_intensity` preference (`0.55f..1.35f`) and scaled chroma in `Md3SchemeBuilder.kt` (`0.55f` monochrome -> `1.35f` vivid HDR pop). |
-| **`SettingsScreen.kt`** | Added Nothing OS 5.0 Split Quick Tiles in Tab 0 (`Downloads Tab` & `Sanitize Links`), updated `SettingsSegmentedTabBar` domain color animation, and passed explicit `ExpressiveDomain` to all `SectionLabel(...)` calls across all 4 tabs. |
+| **`gradle.properties` & `gradle/libs.versions.toml`** | Enabled AGP 9.6 flags (`android.builtInKotlin=true`, `android.newDsl=true`, `android.suppressUnsupportedCompileSdk=38`), upgraded AGP `9.6.0-alpha09`, Kotlin `2.5.0`, KSP2 `2.3.15`, Hilt `2.61`, Coroutines `1.11.0`, Serialization `1.13.0`. |
+| **`app/build.gradle.kts`** | Configured `compileSdk = 37`, `minSdk = 29` (Android 10+), `targetSdk = 37`, `useLegacyPackaging = false` (16 KB page-aligned native libs). |
 
 ---
 
@@ -31,4 +28,4 @@
 - `app:compileReleaseKotlin`: **SUCCESS**
 - `app:test`: **SUCCESS (50 passed — 45 existing + 5 security unit tests)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
-- **Single Release APK Size**: **18.52 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **22.38 MB** (`app/build/outputs/apk/release/app-release.apk` with uncompressed 16 KB page-aligned native .so libs)

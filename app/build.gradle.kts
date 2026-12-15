@@ -105,7 +105,11 @@ android {
         fun obfuscateSecret(plainText: String): String {
             if (plainText.isEmpty()) return "new byte[] {}"
             val bytes = plainText.toByteArray(Charsets.UTF_8)
-            val obfuscated = bytes.mapIndexed { idx, b -> (b.toInt() xor secretMask[idx % secretMask.size]).toByte() }
+            val obfuscated = ArrayList<Byte>(bytes.size)
+            for (idx in bytes.indices) {
+                val b = bytes[idx]
+                obfuscated.add((b.toInt() xor secretMask[idx % secretMask.size]).toByte())
+            }
             return "new byte[] { " + obfuscated.joinToString(", ") { "(byte) $it" } + " }"
         }
         val maskLiteral = "new byte[] { " + secretMask.joinToString(", ") { "(byte) $it" } + " }"
@@ -207,7 +211,7 @@ android {
             )
         }
         jniLibs {
-            useLegacyPackaging = true
+            useLegacyPackaging = false
         }
     }
 
@@ -220,7 +224,6 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
-    compileSdkMinor = 0
     ndkVersion = "28.2.13676358"
 }
 

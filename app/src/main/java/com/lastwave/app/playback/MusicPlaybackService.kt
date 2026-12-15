@@ -451,11 +451,8 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         }.onFailure { firstError ->
             android.util.Log.w("MusicPlaybackService", "Rich startup notification rejected; retrying minimal", firstError)
         }.recoverCatching {
-            val minimal = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                Notification.Builder(this, CHANNEL_ID)
-            } else {
-                @Suppress("DEPRECATION") Notification.Builder(this)
-            }.setSmallIcon(R.drawable.ic_launcher_logo)
+            val minimal = Notification.Builder(this, CHANNEL_ID)
+             .setSmallIcon(R.drawable.ic_launcher_logo)
              .setContentTitle(musicPlayer.state.value.current?.title ?: "LASTWAVEX")
              .setContentText(musicPlayer.state.value.current?.artist ?: "Music player")
              .build()
@@ -526,8 +523,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         detectorJob?.cancel()
         artworkJob?.cancel()
         if (isPlaybackForeground) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE)
-            else @Suppress("DEPRECATION") stopForeground(true)
+            stopForeground(STOP_FOREGROUND_REMOVE)
             isPlaybackForeground = false
         }
         getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
@@ -853,8 +849,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         if (track == null) {
             notificationSignature = ""
             if (isPlaybackForeground) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE)
-                else @Suppress("DEPRECATION") stopForeground(true)
+                stopForeground(STOP_FOREGROUND_REMOVE)
                 isPlaybackForeground = false
             }
             getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
@@ -956,11 +951,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     )
 
     private fun buildNotification(state: MusicPlayerState, art: Bitmap?): Notification {
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, CHANNEL_ID)
-        } else {
-            @Suppress("DEPRECATION") Notification.Builder(this)
-        }
+        val builder = Notification.Builder(this, CHANNEL_ID)
 
         oreoNotificationDecorator.decorateNotification(builder, art, currentMiscSettings.expressiveNotificationEnabled)
 
@@ -1197,7 +1188,6 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     )
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         runCatching {
             getSystemService(NotificationManager::class.java)?.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "Music playback", NotificationManager.IMPORTANCE_LOW).apply {

@@ -12,6 +12,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # library inherits the same alignment.
 add_link_options("-Wl,-z,max-page-size=16384")
 
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    add_compile_options("-mbranch-protection=standard")
+endif()
+
 find_package(oboe REQUIRED CONFIG)
 
 # libsoxr 0.1.3 is pinned for reproducible HQ sinc resampling. It is built as

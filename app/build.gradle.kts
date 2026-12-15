@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    id("org.cyclonedx.bom") version "2.2.0" apply false
 }
 
 android {
@@ -214,6 +215,12 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     ndkVersion = "31.0.16996043"
 }
 
@@ -271,6 +278,7 @@ dependencies {
     ksp(libs.room.compiler)
 
     implementation(libs.datastore.preferences)
+    implementation(libs.tink.android)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.lyrics.ui)
@@ -317,12 +325,17 @@ dependencies {
     runtimeOnly(libs.innertubex)
     runtimeOnly("io.ktor:ktor-client-cio:3.6.2")
 
-    // Unit Testing dependencies
+    // Debug-only LeakCanary memory leak detector
+    debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
+
+    // Unit Testing & Architecture Guardrail dependencies
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.google.truth:truth:1.4.5")
     testImplementation("org.robolectric:robolectric:4.19-beta-1")
     testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    testImplementation("app.cash.turbine:turbine:1.2.1")
+    testImplementation("com.lemonappdev:konsist:0.17.0")
 }
 
 kotlin {

@@ -1,7 +1,10 @@
 package com.lastwave.app
 
+import app.cash.turbine.test
 import com.lastwave.app.util.FileExportHelper
 import com.lastwave.app.util.SafeExternalIntents
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,5 +55,16 @@ class SecurityAndSanitizerTest {
     fun testMaxImportPayloadLimit_CapConstantIsTenMegabytes() {
         val tenMbInBytes = 10L * 1024L * 1024L
         assertEquals(tenMbInBytes, FileExportHelper.MAX_IMPORT_BYTES)
+    }
+
+    @Test
+    fun testTurbineStateFlow_SanitizedUrlStream() = runTest {
+        val flow = MutableStateFlow("https://music.youtube.com/watch?v=123&si=456")
+        flow.test {
+            val initial = awaitItem()
+            val sanitized = SafeExternalIntents.sanitizeTrackingUrl(initial)
+            assertEquals("https://music.youtube.com/watch?v=123", sanitized)
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 }

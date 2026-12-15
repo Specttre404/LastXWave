@@ -45,9 +45,7 @@ class OreoNotificationDecorator @Inject constructor(
                 if (swatch != null) {
                     val saturatedColor = shiftSaturation(swatch.rgb, 0.20f)
                     builder.setColor(saturatedColor)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        builder.setColorized(true)
-                    }
+                    builder.setColorized(true)
                 }
             }
         }

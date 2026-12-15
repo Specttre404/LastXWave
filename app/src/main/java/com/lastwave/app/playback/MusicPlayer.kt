@@ -3962,8 +3962,7 @@ class MusicPlayer @Inject constructor(
         // playback is triggered from widget/tile paths — that must never take
         // the app down; playback simply continues without foreground priority.
         runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) appContext.startForegroundService(intent)
-            else appContext.startService(intent)
+            appContext.startForegroundService(intent)
         }.onFailure {
             android.util.Log.w("MusicPlayer", "Foreground service start rejected", it)
         }

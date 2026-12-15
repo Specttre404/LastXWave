@@ -225,10 +225,7 @@ class AudioEffectsEngine @Inject constructor(
     }
 
     private fun createToneEffect(audioSessionId: Int): ToneEffect? {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            ModernDynamicsEffect.create(audioSessionId)?.let { return it }
-        }
-        return LegacyEqualizerEffect.create(audioSessionId)
+        return ModernDynamicsEffect.create(audioSessionId) ?: LegacyEqualizerEffect.create(audioSessionId)
     }
 
 
@@ -243,7 +240,6 @@ class AudioEffectsEngine @Inject constructor(
         fun release()
     }
 
-    @RequiresApi(Build.VERSION_CODES.P)
     private class ModernDynamicsEffect private constructor(
         private val processor: DynamicsProcessing,
     ) : ToneEffect {

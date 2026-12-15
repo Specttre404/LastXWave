@@ -190,7 +190,6 @@ object BotGuardTokenGenerator {
         engineReady && engineSessionId == sessionId && cachedSessionToken != null && engine?.isExpired == false
 
     private fun hasUsableWebView(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
         return runCatching { WebView.getCurrentWebViewPackage() != null }
             .onFailure { Log.w(TAG, "Unable to inspect WebView provider", it) }
             .getOrDefault(false)

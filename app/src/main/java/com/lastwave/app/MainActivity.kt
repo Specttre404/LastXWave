@@ -211,7 +211,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             val highestMode = matchingModes.maxByOrNull { it.refreshRate } ?: currentMode
             val attributes = window.attributes
             var changed = false
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && attributes.preferredDisplayModeId != highestMode.modeId) {
+            if (attributes.preferredDisplayModeId != highestMode.modeId) {
                 attributes.preferredDisplayModeId = highestMode.modeId
                 changed = true
             }

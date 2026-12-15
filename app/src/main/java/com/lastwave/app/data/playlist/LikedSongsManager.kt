@@ -101,11 +101,8 @@ class LikedSongsManager @Inject constructor(
         }
     }
 
-    @Suppress("DEPRECATION")
     private fun installedVersionCode(): Long {
-        val info = context.packageManager.getPackageInfo(context.packageName, 0)
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode
-        else info.versionCode.toLong()
+        return context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
     }
 
     private companion object {

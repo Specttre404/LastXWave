@@ -46,6 +46,12 @@ data class RadioParadiseNowPlaying(
     val cover: String? = null,
 )
 
+data class RadioStreamResolution(
+    val url: String,
+    val isSteppedDown: Boolean,
+    val warningMessage: String? = null,
+)
+
 @Singleton
 class LosslessRadioProvider @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -110,13 +116,21 @@ class LosslessRadioProvider @Inject constructor(
     suspend fun resolveQualitySafeUrl(
         stationUrl: String,
         isMeteredCellular: Boolean,
-    ): String = withContext(Dispatchers.IO) {
+    ): RadioStreamResolution = withContext(Dispatchers.IO) {
         val misc = settingsPreferences.settings.first()
         if (isMeteredCellular && misc.autoDataSaverEnabled) {
-            // Data Saver active on cellular: fallback or warning stepdown
-            stationUrl
+            val steppedUrl = when {
+                stationUrl.contains("stream.radioparadise.com/flacm") -> "https://stream.radioparadise.com/aac-320"
+                stationUrl.contains("stream.radioparadise.com/mellow-flacm") -> "https://stream.radioparadise.com/mellow-320"
+                stationUrl.contains("stream.radioparadise.com/rock-flacm") -> "https://stream.radioparadise.com/rock-320"
+                stationUrl.contains("stream.radioparadise.com/global-flacm") -> "https://stream.radioparadise.com/global-320"
+                else -> stationUrl
+            }
+            val isStepped = steppedUrl != stationUrl
+            val warning = if (isStepped) "Stepped down to 320k AAC on cellular data saver" else "Cellular data saver active"
+            RadioStreamResolution(steppedUrl, isStepped, warning)
         } else {
-            stationUrl
+            RadioStreamResolution(stationUrl, isSteppedDown = false)
         }
     }
 }

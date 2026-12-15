@@ -13,7 +13,7 @@ import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.util.Base64
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import javax.crypto.Cipher
 import javax.crypto.spec.SecretKeySpec
@@ -94,7 +94,9 @@ class JioSaavnProvider @Inject constructor(
                 .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
                 .build()
 
-            val client = okHttpClient.get()
+            val client = okHttpClient.get().newBuilder()
+                .callTimeout(1200, TimeUnit.MILLISECONDS)
+                .build()
             val responseStr = client.newCall(request).execute().use { res ->
                 if (!res.isSuccessful) {
                     recordFailure()

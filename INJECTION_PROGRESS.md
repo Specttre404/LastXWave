@@ -23,24 +23,24 @@
 | **Wave M4C-Room3** | BundledSQLiteDriver Attachment & Preserved Schema Migrations 4..14 | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M4C-Hotfix** | SQLiteConnection Migration Conversion for BundledSQLiteDriver Safety | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5A** | Archive 24/96 FLAC, Radio Paradise FLAC, JioSaavn 320k, InnerTube Waterfall & CodePoint Lyrics | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M5B-1** | Dolby Atmos Probe, C++20 DSP BS2B/HRTF Exclusion + AutoEQ, 3-Tier Bit-Perfect Safety Router | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M5A LEDGER
+## MIGRATION WAVE M5B-1 LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`InternetArchiveProvider.kt`** | Created open search & metadata API provider for Archive.org with `24bit Flac` > `Flac` > `Ogg` selection, 2-permit rate-limiter, and direct HTTPS Range streaming. |
-| **`LosslessRadioProvider.kt`** | Created provider with Radio Paradise 4 built-in HTTPS FLAC channels (`flacm`), live now-playing API, Radio Browser HTTPS-only dynamic mirror resolution (`all.api.radio-browser.info`), and metered cellular data saver guard. |
-| **`JioSaavnProvider.kt`** | Created native 320k provider with normalized title/artist/duration matcher, DES-ECB URL decryption helper, and rolling circuit breaker. |
-| **`ProviderStatusTester.kt` & InnerTube Waterfall** | Aligned default InnerTube client waterfall (`visionOS` → `TVHTML5` → `ANDROID_VR` → `WEB_REMIX`). Created `ProviderStatusTester.kt` probing reachability & latency across all providers and wired summary into `SettingsViewModel.exportDiagnostics()`. |
-| **`UnicodeLyricsTokenizer.kt` & Unit Tests** | Created `UnicodeLyricsTokenizer.kt` utilizing Kotlin 2.5 `CodePoint` math for surrogate-pair-safe multilingual tokenization. Added `AudioProvidersWaveM5ATest.kt` with 6 deterministic unit tests (65/65 tests passing). |
+| **Radio & JioSaavn Polish** | Polished `LosslessRadioProvider.resolveQualitySafeUrl` with Radio Paradise 320k AAC step-down on cellular data saver (`flacm` → `aac-320`). Added `1.2s` call timeout to JioSaavn search requests in `JioSaavnProvider.kt`. |
+| **Dolby Atmos Hardware Probe** | Created `SpatialAudioCapabilityProbe.kt` probing `MediaCodecList` for `eac3-joc`/`ac4`, direct profiles for `ENCODING_E_AC3_JOC`/`AC4`/`DOLBY_TRUEHD`, HDMI eARC output, and system spatializer. |
+| **C++20 DSP Mutual Exclusion & AutoEQ** | Enforced BS2B XOR HRTF mutual exclusion in `DspProcessor.cpp`. Created `AutoEqProfileParser.kt` parsing `ParametricEQ.txt` with mandatory negative preamp headroom computation. |
+| **3-Tier Bit-Perfect Router & Safety Lock** | Created `BitPerfectOutputRouter.kt` with 3-tier output ladder (Exclusive USB UAC2, Android 14+ Mixer, Direct PCM HAL) and mandatory `resolveDsdOutputSafety` lock forcing PCM decimation on Speakers & Bluetooth. |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (65 passed — 59 existing + 6 AudioProvidersWaveM5ATest)**
+- `app:test`: **SUCCESS (70 passed — 65 existing + 5 AudioEngineWaveM5B1Test)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
 - `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
 - **Single Release APK Size**: **19.75 MB** (`app/build/outputs/apk/release/app-release.apk`)

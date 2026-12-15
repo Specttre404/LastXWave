@@ -43,6 +43,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import kotlin.math.TAU
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -100,7 +101,7 @@ fun WavySeekBar(
     val phase by if (isPlaying && !isReducedMotion) {
         infiniteTransition.animateFloat(
             initialValue = 0f,
-            targetValue = (2 * PI).toFloat(),
+            targetValue = TAU.toFloat(),
             animationSpec = infiniteRepeatable(tween(2000, easing = LinearEasing), repeatMode = RepeatMode.Restart),
             label = "Phase",
         )

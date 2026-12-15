@@ -242,8 +242,7 @@ class MusicPlayer @Inject constructor(
             "LastWave:StreamResolutionWakeLock",
         )?.apply { setReferenceCounted(false) }
     }
-    private var castPlayback: com.lastwave.app.playback.cast.CastPlayback? = null
-    private val isCasting: Boolean get() = castPlayback?.active == true
+    private val isCasting: Boolean get() = false
 
     fun initializeCast(): Boolean = false
 
@@ -290,7 +289,7 @@ class MusicPlayer @Inject constructor(
 
     internal fun castTrackEnded() {
         if (_state.value.repeatMode == Player.REPEAT_MODE_ONE) {
-            castPlayback?.load(_state.value.copy(positionMs = 0))
+            seekTo(0)
         } else {
             next()
         }
@@ -1241,7 +1240,6 @@ class MusicPlayer @Inject constructor(
                     currentIndex = selectedIndex, positionMs = startPositionMs, durationMs = 0,
                     sourceLabel = sourceLabel, isEndlessQueue = endlessDiscover,
                     shuffleEnabled = startShuffled, error = null)
-                castPlayback?.load(_state.value)
             }
             return
         }
@@ -1490,10 +1488,7 @@ class MusicPlayer @Inject constructor(
     }
 
     fun resume() = onMain {
-        if (isCasting) {
-            castPlayback?.play()
-            return@onMain
-        }
+        if (isCasting) return@onMain
         ensureForegroundService()
         if (retryInterruptedPlayback()) return@onMain
         val pendingCurrent = _state.value.current
@@ -1531,7 +1526,6 @@ class MusicPlayer @Inject constructor(
     fun pause() {
         cancelPendingPlaybackResolution()
         onMain {
-            if (isCasting) castPlayback?.pause()
             if (playerDelegate.isInitialized()) {
                 player.pause()
                 outgoingPlayer?.pause()
@@ -1606,10 +1600,6 @@ class MusicPlayer @Inject constructor(
         return true
     }
     fun seekTo(positionMs: Long) = onMain {
-        if (isCasting) {
-            castPlayback?.seek(positionMs.coerceAtLeast(0))
-            return@onMain
-        }
         cancelCrossfade()
         val target = positionMs.coerceAtLeast(0)
         player.seekTo(target)
@@ -1922,15 +1912,6 @@ class MusicPlayer @Inject constructor(
     }
 
     fun seekToQueueItem(index: Int) = onMain {
-        if (isCasting) {
-            val snapshot = _state.value
-            if (index in snapshot.queue.indices) {
-                _state.value = snapshot.copy(current = snapshot.queue[index], currentIndex = index,
-                    positionMs = 0, durationMs = 0, error = null)
-                castPlayback?.load(_state.value)
-            }
-            return@onMain
-        }
         if (index in 0 until player.mediaItemCount) {
             resolveAndPlayQueueItem(index)
         } else {
@@ -2153,11 +2134,6 @@ class MusicPlayer @Inject constructor(
     }
     fun setPlaybackSpeed(speed: Float) = onMain {
         val targetSpeed = speed.coerceIn(0.5f, 2.0f)
-        if (isCasting) {
-            castPlayback?.setSpeed(targetSpeed)
-            _state.update { it.copy(speed = targetSpeed) }
-            return@onMain
-        }
         cancelCrossfade()
         if (playerDelegate.isInitialized()) {
             player.setPlaybackSpeed(targetSpeed)
@@ -2498,7 +2474,6 @@ class MusicPlayer @Inject constructor(
      *   time the app opens.
      */
     fun stopAndClear(clearSession: Boolean = true) = onMain {
-        if (isCasting) castPlayback?.disconnect()
         cancelCrossfade()
         resolutionRequests.values.forEach { it.second.cancel() }
         resolutionRequests.clear()

@@ -214,7 +214,7 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
-    ndkVersion = "28.2.13676358"
+    ndkVersion = "31.0.16996043"
 }
 
 dependencies {
@@ -283,7 +283,7 @@ dependencies {
 
     // Native in-app audio playback, background service, system media
     // controls, Bluetooth/headset controls and a MediaController-backed UI.
-    val media3Version = "1.12.0-beta01"
+    val media3Version = "1.12.0-rc01"
     implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
     // Segmented provider-module path: DASH chunk source + CDM decryption.
     implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
@@ -305,7 +305,7 @@ dependencies {
 
     // Low-latency native output. Version 1.10 remains API-compatible with the
     // requested Oboe 1.8+ baseline and exposes its CMake target through Prefab.
-    implementation("com.google.oboe:oboe:1.11.0")
+    implementation("com.google.oboe:oboe:1.11.2")
 
     // Metadata/search remains local InnerTube/NewPipe functionality; playback
     // resolves through InnerTubeX first and retains NewPipe as a fallback.
@@ -315,12 +315,12 @@ dependencies {
     // current release is built with a newer Kotlin metadata version than the
     // app. Runtime-only keeps the app compiler on its existing Kotlin line.
     runtimeOnly(libs.innertubex)
-    runtimeOnly("io.ktor:ktor-client-cio:3.6.1")
+    runtimeOnly("io.ktor:ktor-client-cio:3.6.2")
 
     // Unit Testing dependencies
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.google.truth:truth:1.4.5")
-    testImplementation("org.robolectric:robolectric:4.18")
+    testImplementation("org.robolectric:robolectric:4.19-beta-1")
     testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
 }

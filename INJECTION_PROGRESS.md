@@ -21,22 +21,22 @@
 | **Wave M4A-Unlock** | API 37.2 CANARY, Compose 1.14, M3 1.6, Coil 3.7, Haze 2.2, Glance 1.3 & Tink 1.24 | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M4B** | Haze 2.2 Progressive Glass Bridge & Coil Memory Cache Background Clear | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M4C-Room3** | BundledSQLiteDriver Attachment & Preserved Schema Migrations 4..14 | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4C-Hotfix** | SQLiteConnection Migration Conversion for BundledSQLiteDriver Safety | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M4C-ROOM3 LEDGER
+## MIGRATION WAVE M4C-HOTFIX LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **BundledSQLiteDriver Integration** | Added `sqlite-bundled` (`androidx.sqlite:sqlite-bundled:2.5.0-alpha13`) and attached `.setDriver(BundledSQLiteDriver())` to `Room.databaseBuilder(...)` in `DatabaseModule.kt`. |
-| **Preserved Migrations 4..14** | Preserved all 10 continuous schema migrations (`4..14`) verbatim for 0 data loss. |
-| **Architecture Guardrail Test** | Added `database module attaches BundledSQLiteDriver` unit test to `ArchitectureGuardrailTest.kt` (58/58 tests passing). |
+| **SQLiteConnection Migration Safety** | Converted all 10 Room migrations (`4..14`) in `DatabaseModule.kt` to override `migrate(connection: SQLiteConnection)` using native `SQLiteConnection` + `execSQL` and `PRAGMA table_info` statement step loops. Completely removed legacy `SupportSQLiteDatabase`. |
+| **Architecture Guardrail Test** | Added `database module migrations use SQLiteConnection and zero SupportSQLiteDatabase` unit test to `ArchitectureGuardrailTest.kt` (59/59 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (58 passed — 45 existing + 6 security + 6 ArchitectureGuardrailTest + 1 Turbine test)**
+- `app:test`: **SUCCESS (59 passed — 45 existing + 6 security + 7 ArchitectureGuardrailTest + 1 Turbine test)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
 - `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
 - **Single Release APK Size**: **19.72 MB** (`app/build/outputs/apk/release/app-release.apk` with C++ native SQLite driver)

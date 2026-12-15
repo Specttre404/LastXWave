@@ -100,6 +100,13 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
         }
     }
 
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        runCatching {
+            androidx.core.os.MemorySnapshot.capture(level)
+        }
+    }
+
     /**
      * App-wide Coil configuration (purely a performance concern — request
      * semantics are unchanged):

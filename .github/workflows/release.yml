@@ -52,7 +52,7 @@ jobs:
       - name: Grant Gradle execute permission
         run: chmod +x gradlew
 
-      - name: Build Android Release APK
+      - name: Build Android Release APK & CycloneDX SBOM
         env:
           LOSSLESS_BACKEND_URL: ${{ secrets.LOSSLESS_BACKEND_URL }}
           LOSSLESS_API_KEY: ${{ secrets.LOSSLESS_API_KEY }}
@@ -62,9 +62,9 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.ALIAS || secrets.RELEASE_KEY_ALIAS || 'release_key' }}
           RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew app:assembleRelease --stacktrace
+        run: ./gradlew app:assembleRelease app:cyclonedxBom --stacktrace
 
-      - name: Stage Final Release APK
+      - name: Stage Final Release APK & SBOM
         run: |
           mkdir -p final_apk
           TAG="${{ inputs.tag_name }}"
@@ -73,6 +73,14 @@ jobs:
           else
             cp app/build/outputs/apk/release/app-release.apk final_apk/LastWave-v${TAG}-universal.apk
           fi
+          if [ -f "app/build/reports/bom.json" ]; then
+            cp app/build/reports/bom.json final_apk/bom.json
+          fi
+
+      - name: Generate SLSA Build Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: final_apk/*.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

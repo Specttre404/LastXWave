@@ -1,11 +1,13 @@
 package com.lastwave.app.ui.widget
 
 import android.content.Context
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.color.ColorProvider
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -43,7 +45,12 @@ class CompactPlayerGlanceWidget : GlanceAppWidget() {
                 Column(
                     modifier = GlanceModifier
                         .fillMaxSize()
-                        .background(GlanceTheme.colors.surface)
+                        .background(
+                            ColorProvider(
+                                day = Color(0xF2F5F8FF),
+                                night = Color(0xE6101727),
+                            ),
+                        )
                         .padding(16.dp)
                         .clickable(actionStartActivity<MainActivity>()),
                     verticalAlignment = Alignment.CenterVertically,
@@ -55,7 +62,10 @@ class CompactPlayerGlanceWidget : GlanceAppWidget() {
                         Text(
                             state["title"] ?: "LastXWave",
                             style = TextStyle(
-                                color = GlanceTheme.colors.onSurface,
+                                color = ColorProvider(
+                                    day = Color(0xFF111B36),
+                                    night = Color(0xFFF8FAFC),
+                                ),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp,
                             ),
@@ -66,7 +76,10 @@ class CompactPlayerGlanceWidget : GlanceAppWidget() {
                     Text(
                         state["artist"] ?: "Audio Engine",
                         style = TextStyle(
-                            color = GlanceTheme.colors.onSurfaceVariant,
+                            color = ColorProvider(
+                                day = Color(0xFF425275),
+                                night = Color(0xFF94A3B8),
+                            ),
                             fontSize = 12.sp,
                         ),
                         maxLines = 1,
@@ -75,7 +88,10 @@ class CompactPlayerGlanceWidget : GlanceAppWidget() {
                     Text(
                         state["status"] ?: "PAUSED",
                         style = TextStyle(
-                            color = GlanceTheme.colors.primary,
+                            color = ColorProvider(
+                                day = Color(0xFF0284C7),
+                                night = Color(0xFF38BDF8),
+                            ),
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.sp,
                         ),

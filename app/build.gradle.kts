@@ -13,7 +13,7 @@ plugins {
 
 android {
     namespace = "com.lastwave.app"
-    compileSdk = 37
+    compileSdkPreview = "CANARY"
 
     val localProps = Properties().apply {
         val localPropsFile = rootProject.file("local.properties")
@@ -241,8 +241,10 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.browser)
-    implementation("androidx.glance:glance-appwidget:1.1.0")
-    implementation("androidx.glance:glance-material3:1.1.0")
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
+    implementation(libs.haze)
+    implementation(libs.haze.glass)
     implementation(libs.androidx.palette)
 
     // Required even in a Compose-only app: Theme.Material3.DayNight.NoActionBar

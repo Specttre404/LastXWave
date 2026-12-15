@@ -287,6 +287,7 @@ dependencies {
 
     implementation(libs.datastore.preferences)
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.lyrics.ui)
     implementation(libs.lyrics.core)
     // Installs the baseline profiles bundled inside Compose (and other
@@ -346,6 +347,8 @@ kotlin {
         optIn.add("kotlin.RequiresOptIn")
         optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
         optIn.add("androidx.compose.animation.ExperimentalSharedTransitionApi")
+        freeCompilerArgs.add("-P")
+        freeCompilerArgs.add("plugin:androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath=" + project.file("compose_compiler_config.conf").absolutePath)
     }
 }
 

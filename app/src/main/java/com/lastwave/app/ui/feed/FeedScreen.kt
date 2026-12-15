@@ -110,7 +110,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import com.lastwave.app.data.feed.FeedAlbum
 import com.lastwave.app.data.feed.FeedArtist
 import com.lastwave.app.data.feed.FeedSpotlight

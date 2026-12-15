@@ -3,9 +3,11 @@ package com.lastwave.app.data.repository
 import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import androidx.palette.graphics.Palette
-import coil.imageLoader
-import coil.request.ImageRequest
-import coil.request.SuccessResult
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -36,7 +38,7 @@ class NowPlayingPaletteExtractor @Inject constructor(
                 .allowHardware(false) // Palette needs to read pixels from a software bitmap
                 .build()
             val result = context.imageLoader.execute(request)
-            val bitmap = ((result as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap
+            val bitmap = (result as? SuccessResult)?.image?.toBitmap()
                 ?: return@withContext null
 
             val palette = Palette.from(bitmap).generate()

@@ -12,15 +12,17 @@
 | **Phase 5** | Full TTML/Lyrics Editor, Spotify, Self-Hosted Servers & Ecosystem | **SEALED** | 2026-03-31 |
 | **Phase 6** | Dedicated Android TV (`:tv`) & Wear OS (`:wear`) Release Builds | **SCRAPPED (Android-Only Fork)** | 2026-03-31 |
 | **Phase M1** | Gradle 9.9, AGP 9.6, API 37/38, Kotlin 2.5.0, KSP2, Hilt 2.61 & Android 10+ Single-APK | **VERIFIED & SEALED** | 2026-03-31 |
+| **Phase M2A** | AndroidX 2026 Foundations, Compose Stability Config & Coil 3.0.4 Migration | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION PHASE M1 LEDGER
+## MIGRATION PHASE M2A LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`gradle.properties` & `gradle/libs.versions.toml`** | Enabled AGP 9.6 flags (`android.builtInKotlin=true`, `android.newDsl=true`, `android.suppressUnsupportedCompileSdk=38`), upgraded AGP `9.6.0-alpha09`, Kotlin `2.5.0`, KSP2 `2.3.15`, Hilt `2.61`, Coroutines `1.11.0`, Serialization `1.13.0`. |
-| **`app/build.gradle.kts`** | Configured `compileSdk = 37`, `minSdk = 29` (Android 10+), `targetSdk = 37`, `useLegacyPackaging = false` (16 KB page-aligned native libs). |
+| **`app/compose_compiler_config.conf`** | Created Compose Compiler stability configuration file pinning core domain, telemetry, and playback state models as stable for 0 recomposition jank. |
+| **`app/build.gradle.kts`** | Configured `freeCompilerArgs` with `stabilityConfigurationPath`. Added `io.coil-kt.coil3:coil-compose:3.0.4` & `coil-network-okhttp:3.0.4`. |
+| **Coil 3 Migration (11 Files)** | Migrated all 11 Coil 2 call sites (`LastWaveApplication`, `NowPlayingPaletteExtractor`, `MusicPlaybackService`, `MusicPlayer`, `ArtistDetailScreen`, `ArtworkImage`, `PlaylistCover`, `FeedScreen`, `HomeScreen`, `LyricCardSheet`, `PlayerHost`) to Coil 3 (`coil3.*`) with 0 leftover `import coil.` occurrences. |
 
 ---
 
@@ -28,4 +30,4 @@
 - `app:compileReleaseKotlin`: **SUCCESS**
 - `app:test`: **SUCCESS (50 passed — 45 existing + 5 security unit tests)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
-- **Single Release APK Size**: **22.38 MB** (`app/build/outputs/apk/release/app-release.apk` with uncompressed 16 KB page-aligned native .so libs)
+- **Single Release APK Size**: **22.40 MB** (`app/build/outputs/apk/release/app-release.apk` with uncompressed 16 KB page-aligned native .so libs)

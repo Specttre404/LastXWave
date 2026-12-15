@@ -3,10 +3,14 @@ package com.lastwave.app
 import android.app.Application
 import android.app.ActivityManager
 import android.content.Context
-import coil.ImageLoader
-import coil.ImageLoaderFactory
-import coil.disk.DiskCache
-import coil.memory.MemoryCache
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.disk.DiskCache
+import coil3.memory.MemoryCache
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.allowHardware
+import coil3.request.crossfade
+import okio.Path.Companion.toOkioPath
 import com.lastwave.app.data.repository.ThemeRepository
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
@@ -21,7 +25,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
-class LastWaveApplication : Application(), ImageLoaderFactory {
+class LastWaveApplication : Application(), SingletonImageLoader.Factory {
 
     @Inject lateinit var themeRepository: dagger.Lazy<ThemeRepository>
     @Inject lateinit var applicationScope: CoroutineScope
@@ -116,16 +120,13 @@ class LastWaveApplication : Application(), ImageLoaderFactory {
      *    seen rows are pure in-memory hits.
      *  - Hardware acceleration enabled for fast GPU texture uploading.
      */
-    override fun newImageLoader(): ImageLoader {
+    override fun newImageLoader(context: Context): ImageLoader {
         val lowRamDevice = runCatching {
             (getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
         }.getOrDefault(false)
         val imageClient = try {
             okHttpClient.get().newBuilder()
             .dispatcher(okhttp3.Dispatcher().apply {
-                // Bound decode/network bursts: artwork hosts are shared by
-                // many visible rows, and 128 simultaneous responses can turn
-                // into a GC/decode storm on mobile CPUs.
                 maxRequests = if (lowRamDevice) 16 else 48
                 maxRequestsPerHost = if (lowRamDevice) 4 else 8
             })
@@ -141,26 +142,24 @@ class LastWaveApplication : Application(), ImageLoaderFactory {
             okhttp3.OkHttpClient.Builder().build()
         }
 
-        return ImageLoader.Builder(this)
-            .okHttpClient(imageClient)
+        return ImageLoader.Builder(context)
+            .components {
+                add(OkHttpNetworkFetcherFactory(callFactory = { imageClient }))
+            }
             .memoryCache {
-                MemoryCache.Builder(this)
-                    .maxSizePercent(if (lowRamDevice) 0.08 else 0.18)
+                MemoryCache.Builder()
+                    .maxSizePercent(context, if (lowRamDevice) 0.08 else 0.18)
                     .build()
             }
             .diskCache {
                 DiskCache.Builder()
-                    .directory(cacheDir.resolve("image_cache"))
-                    // Enough for hundreds of compressed covers without
-                    // allowing artwork to dominate the app's storage usage.
+                    .directory(cacheDir.resolve("image_cache").toOkioPath())
                     .maxSizeBytes(if (lowRamDevice) LOW_RAM_IMAGE_DISK_CACHE_BYTES else IMAGE_DISK_CACHE_BYTES)
                     .build()
             }
-            .respectCacheHeaders(false)
             .allowHardware(true)
             .crossfade(150)
             .build()
-
     }
 
     private companion object {

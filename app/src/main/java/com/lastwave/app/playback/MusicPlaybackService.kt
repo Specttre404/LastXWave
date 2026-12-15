@@ -35,9 +35,11 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toBitmap
 import androidx.media.MediaBrowserServiceCompat
-import coil.imageLoader
-import coil.request.ImageRequest
-import coil.request.SuccessResult
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import com.lastwave.app.MainActivity
 import com.lastwave.app.R
 import com.lastwave.app.data.local.ScrobblerPreferences
@@ -938,7 +940,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                 )
             }
             if (expectedUrl != artworkUrl) return@launch
-            artworkBitmap = (result as? SuccessResult)?.drawable?.toBitmap()
+            artworkBitmap = (result as? SuccessResult)?.image?.toBitmap()
             val state = musicPlayer.state.value
             publishSystemState(state)
             publishNotification(state, force = true)

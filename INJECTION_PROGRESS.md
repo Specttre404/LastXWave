@@ -17,21 +17,26 @@
 | **Phase M2C** | Media3 1.12-rc01, Oboe 1.11.2, Ktor 3.6.2, Robolectric 4.19-beta-1 & NDK r31 Bumps | **VERIFIED & SEALED** | 2026-03-31 |
 | **Phase M3** | Security, Native PAC/BTI, Tink 1.16/1.24, Konsist + Turbine Tests & CycloneDX | **VERIFIED & SEALED** | 2026-03-31 |
 | **Phase M3B** | CycloneDX Active, ci-security YAML Indentation & Expanded Guardrails | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4A** | arm64-v8a Only, Tink Live Vault, C++20 Standard & SLSA CI Attestation | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4A-Unlock** | API 37.2 CANARY, Compose 1.14, M3 1.6, Coil 3.7, Haze 2.2, Glance 1.3 & Tink 1.24 | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4B** | Haze 2.2 Progressive Glass Bridge & Coil Memory Cache Background Clear | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4C-Room3** | BundledSQLiteDriver Attachment & Preserved Schema Migrations 4..14 | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4C-Hotfix** | SQLiteConnection Migration Conversion for BundledSQLiteDriver Safety | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION PHASE M3B LEDGER
+## MIGRATION WAVE M4C-HOTFIX LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`ci-security.yml` & Workflows** | Verified clean 6-space `steps:` indentation in `ci-security.yml` & confirmed zero `blacksmith` paid runners exist across all 6 workflow files. |
-| **CycloneDX SBOM Active** | Activated `id("org.cyclonedx.bom") version "2.2.0"` on `:app` for ./gradlew :app:cyclonedxDirectBom SBOM generation. |
-| **`SecureVault.kt` & Guardrails** | Removed unused import in `SecureVault.kt`, removed unused Konsist dependency, and expanded `ArchitectureGuardrailTest.kt` to cover `ui/shell` and enforce `minSdk 29` (56/56 tests passing). |
+| **SQLiteConnection Migration Safety** | Converted all 10 Room migrations (`4..14`) in `DatabaseModule.kt` to override `migrate(connection: SQLiteConnection)` using native `SQLiteConnection` + `execSQL` and `PRAGMA table_info` statement step loops. Completely removed legacy `SupportSQLiteDatabase`. |
+| **Architecture Guardrail Test** | Added `database module migrations use SQLiteConnection and zero SupportSQLiteDatabase` unit test to `ArchitectureGuardrailTest.kt` (59/59 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (56 passed — 45 existing + 5 security + 5 ArchitectureGuardrailTest + 1 Turbine test)**
+- `app:test`: **SUCCESS (59 passed — 45 existing + 6 security + 7 ArchitectureGuardrailTest + 1 Turbine test)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
-- **Single Release APK Size**: **21.34 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
+- **Single Release APK Size**: **19.72 MB** (`app/build/outputs/apk/release/app-release.apk` with C++ native SQLite driver)

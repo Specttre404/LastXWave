@@ -3,10 +3,16 @@ package com.lastwave.app.di
 import android.content.Context
 import androidx.room.Room
 import androidx.room.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import com.lastwave.app.data.local.db.AppDatabase
 import com.lastwave.app.data.local.db.ArtworkCacheDao
-import com.lastwave.app.data.local.db.SavedPlaylistDao
+import com.lastwave.app.data.local.db.DownloadedTrackDao
 import com.lastwave.app.data.local.db.RecommendationExclusionDao
+import com.lastwave.app.data.local.db.SavedPlaylistDao
+import com.lastwave.app.data.local.db.SongPlayStatsDao
+import com.lastwave.app.data.local.db.TrackAudioPresetDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,81 +25,26 @@ import javax.inject.Singleton
 object DatabaseModule {
 
     private val migration4To5 = object : Migration(4, 5) {
-        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-            database.execSQL("ALTER TABLE saved_playlists ADD COLUMN customCoverUri TEXT")
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("ALTER TABLE saved_playlists ADD COLUMN customCoverUri TEXT")
         }
     }
 
     private val migration5To6 = object : Migration(5, 6) {
-        // Completion no longer exists. This step stays only so databases on
-        // v5 still have a continuous, data-preserving path to the latest DB.
-        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) = Unit
+        override fun migrate(connection: SQLiteConnection) = Unit
     }
 
     private val migration6To7 = object : Migration(6, 7) {
-        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-            database.execSQL(
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
                 "ALTER TABLE saved_playlists ADD COLUMN isPinned INTEGER NOT NULL DEFAULT 0",
             )
         }
     }
 
-    /** Removes the old automatic Discovery history and starts a clean,
-     * explicit-only "Don't recommend again" exclusion list. */
-    private val migration8To9 = object : Migration(8, 9) {
-        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-            database.execSQL("DROP TABLE IF EXISTS seen_tracks")
-            database.execSQL(
-                """CREATE TABLE saved_playlists_without_completion (
-                    id INTEGER NOT NULL,
-                    title TEXT NOT NULL,
-                    subtitle TEXT NOT NULL,
-                    mode TEXT NOT NULL,
-                    tracksJson TEXT NOT NULL,
-                    createdAtMillis INTEGER NOT NULL,
-                    discoverSignature TEXT,
-                    customCoverUri TEXT,
-                    isPinned INTEGER NOT NULL,
-                    PRIMARY KEY(id)
-                )""".trimIndent(),
-            )
-            database.execSQL(
-                """INSERT INTO saved_playlists_without_completion
-                    (id, title, subtitle, mode, tracksJson, createdAtMillis,
-                     discoverSignature, customCoverUri, isPinned)
-                    SELECT id, title, subtitle, mode, tracksJson, createdAtMillis,
-                           discoverSignature, customCoverUri, isPinned
-                    FROM saved_playlists""".trimIndent(),
-            )
-            database.execSQL("DROP TABLE saved_playlists")
-            database.execSQL(
-                "ALTER TABLE saved_playlists_without_completion RENAME TO saved_playlists",
-            )
-            database.execSQL(
-                """CREATE TABLE IF NOT EXISTS recommendation_exclusions (
-                    trackKey TEXT NOT NULL,
-                    excludedAtMillis INTEGER NOT NULL,
-                    PRIMARY KEY(trackKey)
-                )""".trimIndent(),
-            )
-        }
-    }
-
-    /** Adds display metadata so exclusions can be managed individually. */
-    private val migration9To10 = object : Migration(9, 10) {
-        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-            database.execSQL(
-                "ALTER TABLE recommendation_exclusions ADD COLUMN trackName TEXT NOT NULL DEFAULT ''",
-            )
-            database.execSQL(
-                "ALTER TABLE recommendation_exclusions ADD COLUMN artistName TEXT NOT NULL DEFAULT ''",
-            )
-        }
-    }
-
     private val migration7To8 = object : Migration(7, 8) {
-        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-            database.execSQL(
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
                 """CREATE TABLE IF NOT EXISTS downloaded_tracks (
                     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                     title TEXT NOT NULL,
@@ -117,18 +68,74 @@ object DatabaseModule {
         }
     }
 
-    private fun migrateDownloadedTracksToLosslessAndUniqueKey(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-        val cursor = database.query("PRAGMA table_info(downloaded_tracks)")
-        val existingColumns = mutableSetOf<String>()
-        cursor.use { c ->
-            val nameIndex = c.getColumnIndex("name")
-            while (c.moveToNext()) {
-                existingColumns.add(c.getString(nameIndex))
+    /** Removes the old automatic Discovery history and starts a clean,
+     * explicit-only "Don't recommend again" exclusion list. */
+    private val migration8To9 = object : Migration(8, 9) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL("DROP TABLE IF EXISTS seen_tracks")
+            connection.execSQL(
+                """CREATE TABLE saved_playlists_without_completion (
+                    id INTEGER NOT NULL,
+                    title TEXT NOT NULL,
+                    subtitle TEXT NOT NULL,
+                    mode TEXT NOT NULL,
+                    tracksJson TEXT NOT NULL,
+                    createdAtMillis INTEGER NOT NULL,
+                    discoverSignature TEXT,
+                    customCoverUri TEXT,
+                    isPinned INTEGER NOT NULL,
+                    PRIMARY KEY(id)
+                )""".trimIndent(),
+            )
+            connection.execSQL(
+                """INSERT INTO saved_playlists_without_completion
+                    (id, title, subtitle, mode, tracksJson, createdAtMillis,
+                     discoverSignature, customCoverUri, isPinned)
+                    SELECT id, title, subtitle, mode, tracksJson, createdAtMillis,
+                           discoverSignature, customCoverUri, isPinned
+                    FROM saved_playlists""".trimIndent(),
+            )
+            connection.execSQL("DROP TABLE saved_playlists")
+            connection.execSQL(
+                "ALTER TABLE saved_playlists_without_completion RENAME TO saved_playlists",
+            )
+            connection.execSQL(
+                """CREATE TABLE IF NOT EXISTS recommendation_exclusions (
+                    trackKey TEXT NOT NULL,
+                    excludedAtMillis INTEGER NOT NULL,
+                    PRIMARY KEY(trackKey)
+                )""".trimIndent(),
+            )
+        }
+    }
+
+    /** Adds display metadata so exclusions can be managed individually. */
+    private val migration9To10 = object : Migration(9, 10) {
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
+                "ALTER TABLE recommendation_exclusions ADD COLUMN trackName TEXT NOT NULL DEFAULT ''",
+            )
+            connection.execSQL(
+                "ALTER TABLE recommendation_exclusions ADD COLUMN artistName TEXT NOT NULL DEFAULT ''",
+            )
+        }
+    }
+
+    private fun queryPRAGMATableInfoColumns(connection: SQLiteConnection, tableName: String): Set<String> {
+        val columns = mutableSetOf<String>()
+        connection.prepare("PRAGMA table_info($tableName)").use { stmt ->
+            while (stmt.step()) {
+                columns.add(stmt.getText(1))
             }
         }
+        return columns
+    }
+
+    private fun migrateDownloadedTracksToLosslessAndUniqueKey(connection: SQLiteConnection) {
+        val existingColumns = queryPRAGMATableInfoColumns(connection, "downloaded_tracks")
         if (existingColumns.isEmpty()) return
 
-        database.execSQL(
+        connection.execSQL(
             """CREATE TABLE IF NOT EXISTS downloaded_tracks_v12 (
                 id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                 trackKey TEXT NOT NULL DEFAULT '',
@@ -165,7 +172,7 @@ object DatabaseModule {
             else -> "LOWER(TRIM(artist)) || '_' || LOWER(TRIM(title))"
         }
 
-        database.execSQL(
+        connection.execSQL(
             """INSERT OR REPLACE INTO downloaded_tracks_v12 (
                 id, trackKey, title, artist, album, artworkUrl, filePath, mediaStoreUri,
                 fileSizeBytes, formatBadge, durationMs, bitrateKbps, isLossless,
@@ -177,29 +184,22 @@ object DatabaseModule {
             FROM downloaded_tracks""".trimIndent(),
         )
 
-        database.execSQL(
+        connection.execSQL(
             """DELETE FROM downloaded_tracks_v12
                 WHERE id NOT IN (
                     SELECT MAX(id) FROM downloaded_tracks_v12 GROUP BY trackKey
                 )""".trimIndent(),
         )
 
-        database.execSQL("DROP TABLE downloaded_tracks")
-        database.execSQL("ALTER TABLE downloaded_tracks_v12 RENAME TO downloaded_tracks")
-        database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_downloaded_tracks_trackKey ON downloaded_tracks(trackKey)")
+        connection.execSQL("DROP TABLE downloaded_tracks")
+        connection.execSQL("ALTER TABLE downloaded_tracks_v12 RENAME TO downloaded_tracks")
+        connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_downloaded_tracks_trackKey ON downloaded_tracks(trackKey)")
     }
 
-    private fun verifyAndRepairSavedPlaylists(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-        val cursor = database.query("PRAGMA table_info(saved_playlists)")
-        val columns = mutableSetOf<String>()
-        cursor.use { c ->
-            val nameIndex = c.getColumnIndex("name")
-            while (c.moveToNext()) {
-                columns.add(c.getString(nameIndex))
-            }
-        }
+    private fun verifyAndRepairSavedPlaylists(connection: SQLiteConnection) {
+        val columns = queryPRAGMATableInfoColumns(connection, "saved_playlists")
         if (columns.isEmpty()) {
-            database.execSQL(
+            connection.execSQL(
                 """CREATE TABLE IF NOT EXISTS saved_playlists (
                     id INTEGER NOT NULL,
                     title TEXT NOT NULL,
@@ -216,33 +216,33 @@ object DatabaseModule {
             return
         }
         if (!columns.contains("customCoverUri")) {
-            database.execSQL("ALTER TABLE saved_playlists ADD COLUMN customCoverUri TEXT")
+            connection.execSQL("ALTER TABLE saved_playlists ADD COLUMN customCoverUri TEXT")
         }
         if (!columns.contains("isPinned")) {
-            database.execSQL("ALTER TABLE saved_playlists ADD COLUMN isPinned INTEGER NOT NULL DEFAULT 0")
+            connection.execSQL("ALTER TABLE saved_playlists ADD COLUMN isPinned INTEGER NOT NULL DEFAULT 0")
         }
         if (!columns.contains("discoverSignature")) {
-            database.execSQL("ALTER TABLE saved_playlists ADD COLUMN discoverSignature TEXT")
+            connection.execSQL("ALTER TABLE saved_playlists ADD COLUMN discoverSignature TEXT")
         }
     }
 
     private val migration10To11 = object : Migration(10, 11) {
-        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-            migrateDownloadedTracksToLosslessAndUniqueKey(database)
-            verifyAndRepairSavedPlaylists(database)
+        override fun migrate(connection: SQLiteConnection) {
+            migrateDownloadedTracksToLosslessAndUniqueKey(connection)
+            verifyAndRepairSavedPlaylists(connection)
         }
     }
 
     private val migration11To12 = object : Migration(11, 12) {
-        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-            migrateDownloadedTracksToLosslessAndUniqueKey(database)
-            verifyAndRepairSavedPlaylists(database)
+        override fun migrate(connection: SQLiteConnection) {
+            migrateDownloadedTracksToLosslessAndUniqueKey(connection)
+            verifyAndRepairSavedPlaylists(connection)
         }
     }
 
     private val migration12To13 = object : Migration(12, 13) {
-        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-            database.execSQL(
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
                 """
                 CREATE TABLE IF NOT EXISTS `song_play_stats` (
                     `trackKey` TEXT NOT NULL PRIMARY KEY,
@@ -261,8 +261,8 @@ object DatabaseModule {
     }
 
     private val migration13To14 = object : Migration(13, 14) {
-        override fun migrate(database: androidx.sqlite.db.SupportSQLiteDatabase) {
-            database.execSQL(
+        override fun migrate(connection: SQLiteConnection) {
+            connection.execSQL(
                 """
                 CREATE TABLE IF NOT EXISTS `track_audio_presets` (
                     `trackKey` TEXT NOT NULL PRIMARY KEY,
@@ -282,6 +282,8 @@ object DatabaseModule {
     @Singleton
     fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "lastwave.db")
+            .setDriver(BundledSQLiteDriver())
+            .setQueryCoroutineContext(kotlinx.coroutines.Dispatchers.IO)
             .fallbackToDestructiveMigration(dropAllTables = true)
             .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
             .addMigrations(
@@ -313,17 +315,16 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideDownloadedTrackDao(database: AppDatabase): com.lastwave.app.data.local.db.DownloadedTrackDao =
+    fun provideDownloadedTrackDao(database: AppDatabase): DownloadedTrackDao =
         database.downloadedTrackDao()
 
     @Provides
     @Singleton
-    fun provideSongPlayStatsDao(database: AppDatabase): com.lastwave.app.data.local.db.SongPlayStatsDao =
+    fun provideSongPlayStatsDao(database: AppDatabase): SongPlayStatsDao =
         database.songPlayStatsDao()
 
     @Provides
     @Singleton
-    fun provideTrackAudioPresetDao(database: AppDatabase): com.lastwave.app.data.local.db.TrackAudioPresetDao =
+    fun provideTrackAudioPresetDao(database: AppDatabase): TrackAudioPresetDao =
         database.trackAudioPresetDao()
 }
-

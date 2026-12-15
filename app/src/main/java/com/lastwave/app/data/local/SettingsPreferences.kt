@@ -557,7 +557,7 @@ class SettingsPreferences @Inject constructor(
                 sponsorBlockEnabled = p.readSafely(Keys.SPONSOR_BLOCK_ENABLED) ?: true,
                 skipMusicVideoIntros = p.readSafely(Keys.SKIP_MUSIC_VIDEO_INTROS) ?: true,
                 discordRpcEnabled = p.readSafely(Keys.DISCORD_RPC_ENABLED) ?: false,
-                discordUserToken = p.readSafely(Keys.DISCORD_USER_TOKEN).orEmpty(),
+                discordUserToken = readSecureToken(p.readSafely(Keys.DISCORD_USER_TOKEN)),
                 discordConnectedUsername = p.readSafely(Keys.DISCORD_CONNECTED_USERNAME).orEmpty(),
                 crossfeedEnabled = p.readSafely(Keys.CROSSFEED_ENABLED) ?: false,
                 crossfeedLevelDb = p.readSafely(Keys.CROSSFEED_LEVEL_DB)?.takeIf { it.isFinite() }?.coerceIn(3.0f, 9.5f) ?: 4.5f,
@@ -600,7 +600,7 @@ class SettingsPreferences @Inject constructor(
                 convolutionWetLevel = (p.readSafely(Keys.CONVOLUTION_WET_LEVEL) ?: 0.35f).coerceIn(0.0f, 1.0f),
                 innerTubeClientName = p.readSafely(Keys.INNERTUBE_CLIENT_NAME) ?: "ANDROID_VR",
                 dohProviderName = p.readSafely(Keys.DOH_PROVIDER_NAME) ?: "System",
-                listenBrainzToken = p.readSafely(Keys.LISTENBRAINZ_TOKEN).orEmpty(),
+                listenBrainzToken = readSecureToken(p.readSafely(Keys.LISTENBRAINZ_TOKEN)),
                 lyricsFontSize = (p.readSafely(Keys.LYRICS_FONT_SIZE) ?: 24).coerceIn(18, 36),
                 lyricsLineSpacing = (p.readSafely(Keys.LYRICS_LINE_SPACING) ?: 14).coerceIn(8, 24),
                 lyricsInactiveBlurRadius = (p.readSafely(Keys.LYRICS_INACTIVE_BLUR_RADIUS) ?: 3).coerceIn(0, 8),
@@ -744,8 +744,20 @@ class SettingsPreferences @Inject constructor(
         dataStore.edit { it[Keys.DISCORD_RPC_ENABLED] = enabled }
     }
 
+    private fun readSecureToken(rawToken: String?): String {
+        if (rawToken.isNullOrBlank()) return ""
+        return if (rawToken.startsWith("enc:v1:")) {
+            val encrypted = rawToken.removePrefix("enc:v1:")
+            com.lastwave.app.util.SecureVault.decrypt(appContext, encrypted)
+        } else {
+            rawToken
+        }
+    }
+
     suspend fun setDiscordUserToken(token: String) {
-        dataStore.edit { it[Keys.DISCORD_USER_TOKEN] = token.trim() }
+        val trimmed = token.trim()
+        val stored = if (trimmed.isNotBlank()) "enc:v1:" + com.lastwave.app.util.SecureVault.encrypt(appContext, trimmed) else ""
+        dataStore.edit { it[Keys.DISCORD_USER_TOKEN] = stored }
     }
 
     suspend fun setDiscordConnectedUsername(username: String) {
@@ -825,7 +837,9 @@ class SettingsPreferences @Inject constructor(
     }
 
     suspend fun setListenBrainzToken(token: String) {
-        dataStore.edit { it[Keys.LISTENBRAINZ_TOKEN] = token.trim() }
+        val trimmed = token.trim()
+        val stored = if (trimmed.isNotBlank()) "enc:v1:" + com.lastwave.app.util.SecureVault.encrypt(appContext, trimmed) else ""
+        dataStore.edit { it[Keys.LISTENBRAINZ_TOKEN] = stored }
     }
 
     suspend fun setLyricsTypographySettings(fontSize: Int, lineSpacing: Int, blurRadius: Int) {

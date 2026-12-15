@@ -13,7 +13,7 @@ plugins {
 
 android {
     namespace = "com.lastwave.app"
-    compileSdk = 37
+    compileSdkPreview = "CANARY"
 
     val localProps = Properties().apply {
         val localPropsFile = rootProject.file("local.properties")
@@ -97,7 +97,7 @@ android {
         resourceConfigurations += listOf("en")
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            abiFilters += listOf("arm64-v8a")
         }
 
         val secretMask = listOf(0x5A, 0x3F, 0x7E, 0x1B, 0x92, 0x4C, 0xA1, 0x6D)
@@ -153,7 +153,7 @@ android {
                     "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
                 )
                 cFlags += "-Wl,-z,max-page-size=16384"
-                cppFlags += listOf("-Wl,-z,max-page-size=16384", "-std=c++26", "-O3", "-flto")
+                cppFlags += listOf("-Wl,-z,max-page-size=16384", "-std=c++20", "-O3", "-flto")
             }
         }
         proguardFiles()
@@ -241,8 +241,10 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.browser)
-    implementation("androidx.glance:glance-appwidget:1.1.0")
-    implementation("androidx.glance:glance-material3:1.1.0")
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
+    implementation(libs.haze)
+    implementation(libs.haze.glass)
     implementation(libs.androidx.palette)
 
     // Required even in a Compose-only app: Theme.Material3.DayNight.NoActionBar
@@ -275,6 +277,7 @@ dependencies {
 
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
+    implementation(libs.sqlite.bundled)
     ksp(libs.room.compiler)
 
     implementation(libs.datastore.preferences)

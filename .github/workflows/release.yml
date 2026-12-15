@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     env:
       SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
 
@@ -45,12 +47,12 @@ jobs:
       - name: Accept Android SDK & NDK Licenses
         run: |
           yes | sdkmanager --licenses || true
-          sdkmanager "ndk;31.0.16996043" "cmake;3.22.1"
+          sdkmanager --channel=3 "ndk;31.0.16996043" "cmake;3.22.1" "platforms;android-canary-20261104"
 
       - name: Grant Gradle execute permission
         run: chmod +x gradlew
 
-      - name: Build Android Release APK
+      - name: Build Android Release APK & CycloneDX SBOM
         env:
           LOSSLESS_BACKEND_URL: ${{ secrets.LOSSLESS_BACKEND_URL }}
           LOSSLESS_API_KEY: ${{ secrets.LOSSLESS_API_KEY }}
@@ -60,9 +62,9 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.ALIAS || secrets.RELEASE_KEY_ALIAS || 'release_key' }}
           RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew app:assembleRelease --stacktrace
+        run: ./gradlew app:assembleRelease app:cyclonedxBom --stacktrace
 
-      - name: Stage Final Release APK
+      - name: Stage Final Release APK & SBOM
         run: |
           mkdir -p final_apk
           TAG="${{ inputs.tag_name }}"
@@ -71,6 +73,14 @@ jobs:
           else
             cp app/build/outputs/apk/release/app-release.apk final_apk/LastWave-v${TAG}-universal.apk
           fi
+          if [ -f "app/build/reports/bom.json" ]; then
+            cp app/build/reports/bom.json final_apk/bom.json
+          fi
+
+      - name: Generate SLSA Build Attestation
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: final_apk/*.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -78,7 +88,9 @@ jobs:
           tag_name: ${{ inputs.tag_name }}
           name: ${{ inputs.release_name }}
           body: ${{ inputs.release_notes }}
-          files: final_apk/*.apk
+          files: |
+          final_apk/*.apk
+          final_apk/bom.json
           draft: false
           prerelease: false
         env:

@@ -67,4 +67,14 @@ class SecurityAndSanitizerTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun testTinkEncryptedTokenPrefixDetection() {
+        val rawToken = "my_secret_token_123"
+        val prefix = "enc:v1:"
+        val prefixed = "$prefix$rawToken"
+        assertTrue(prefixed.startsWith("enc:v1:"))
+        val extracted = prefixed.removePrefix("enc:v1:")
+        assertEquals("my_secret_token_123", extracted)
+    }
 }

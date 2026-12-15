@@ -66,9 +66,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
-import coil.imageLoader
-import coil.request.ImageRequest
-import coil.request.SuccessResult
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
 import com.lastwave.app.data.lyrics.LyricLine
 import com.lastwave.app.ui.theme.LiquidGlassPreset
 import com.lastwave.app.ui.theme.LocalLiquidGlass
@@ -509,7 +511,7 @@ fun LyricCardSheet(
                         .allowHardware(false)
                         .build()
                     val result = context.imageLoader.execute(request)
-                    ((result as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap
+                    (result as? SuccessResult)?.image?.toBitmap()
                 }.getOrNull()?.let { loaded ->
                     loadedArtwork = loaded
                 }

@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
-    id("com.google.gms.google-services")
+    id("org.cyclonedx.bom") version "2.2.0"
 }
 
 android {
@@ -80,7 +80,6 @@ android {
                 storePassword = storePasswordProp
                 keyAlias = keyAliasProp
                 keyPassword = keyPasswordProp
-                enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
             } else {
@@ -105,7 +104,11 @@ android {
         fun obfuscateSecret(plainText: String): String {
             if (plainText.isEmpty()) return "new byte[] {}"
             val bytes = plainText.toByteArray(Charsets.UTF_8)
-            val obfuscated = bytes.mapIndexed { idx, b -> (b.toInt() xor secretMask[idx % secretMask.size]).toByte() }
+            val obfuscated = ArrayList<Byte>(bytes.size)
+            for (idx in bytes.indices) {
+                val b = bytes[idx]
+                obfuscated.add((b.toInt() xor secretMask[idx % secretMask.size]).toByte())
+            }
             return "new byte[] { " + obfuscated.joinToString(", ") { "(byte) $it" } + " }"
         }
         val maskLiteral = "new byte[] { " + secretMask.joinToString(", ") { "(byte) $it" } + " }"
@@ -165,14 +168,6 @@ android {
                 ?: signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        create("rawRelease") {
-            initWith(getByName("release"))
-            isMinifyEnabled = false
-            isShrinkResources = false
-            // Raw variant — no code/resource shrinking, no ProGuard/R8
-            signingConfig = signingConfigs.getByName("release")
-            // proguardFiles from initWith are ignored when minify is off
-        }
         debug {
             isDebuggable = true
         }
@@ -207,7 +202,7 @@ android {
             )
         }
         jniLibs {
-            useLegacyPackaging = true
+            useLegacyPackaging = false
         }
     }
 
@@ -220,8 +215,13 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
-    compileSdkMinor = 0
-    ndkVersion = "28.2.13676358"
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    ndkVersion = "31.0.16996043"
 }
 
 dependencies {
@@ -233,7 +233,6 @@ dependencies {
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.foundation)
 
-    implementation("com.google.android.gms:play-services-cast-framework:23.0.0")
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -254,10 +253,6 @@ dependencies {
     implementation(libs.material)
 
     implementation(platform(libs.androidx.compose.bom))
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.ai)
-    implementation(libs.firebase.appcheck.playintegrity)
-    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.kyant.backdrop)
@@ -283,7 +278,9 @@ dependencies {
     ksp(libs.room.compiler)
 
     implementation(libs.datastore.preferences)
+    implementation(libs.tink.android)
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     implementation(libs.lyrics.ui)
     implementation(libs.lyrics.core)
     // Installs the baseline profiles bundled inside Compose (and other
@@ -294,7 +291,7 @@ dependencies {
 
     // Native in-app audio playback, background service, system media
     // controls, Bluetooth/headset controls and a MediaController-backed UI.
-    val media3Version = "1.12.0-beta01"
+    val media3Version = "1.12.0-rc01"
     implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
     // Segmented provider-module path: DASH chunk source + CDM decryption.
     implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
@@ -316,7 +313,7 @@ dependencies {
 
     // Low-latency native output. Version 1.10 remains API-compatible with the
     // requested Oboe 1.8+ baseline and exposes its CMake target through Prefab.
-    implementation("com.google.oboe:oboe:1.11.0")
+    implementation("com.google.oboe:oboe:1.11.2")
 
     // Metadata/search remains local InnerTube/NewPipe functionality; playback
     // resolves through InnerTubeX first and retains NewPipe as a fallback.
@@ -326,14 +323,18 @@ dependencies {
     // current release is built with a newer Kotlin metadata version than the
     // app. Runtime-only keeps the app compiler on its existing Kotlin line.
     runtimeOnly(libs.innertubex)
-    runtimeOnly("io.ktor:ktor-client-cio:3.6.1")
+    runtimeOnly("io.ktor:ktor-client-cio:3.6.2")
 
-    // Unit Testing dependencies
+    // Debug-only LeakCanary memory leak detector
+    debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")
+
+    // Unit Testing & Architecture Guardrail dependencies
     testImplementation("junit:junit:4.13.2")
     testImplementation("com.google.truth:truth:1.4.5")
-    testImplementation("org.robolectric:robolectric:4.18")
+    testImplementation("org.robolectric:robolectric:4.19-beta-1")
     testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+    testImplementation("app.cash.turbine:turbine:1.2.1")
 }
 
 kotlin {
@@ -343,6 +344,7 @@ kotlin {
         optIn.add("kotlin.RequiresOptIn")
         optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
         optIn.add("androidx.compose.animation.ExperimentalSharedTransitionApi")
+        freeCompilerArgs.addAll(listOf("-P", "plugin:androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath=" + project.file("compose_compiler_config.conf").absolutePath))
     }
 }
 

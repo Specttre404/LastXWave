@@ -219,9 +219,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.palette.graphics.Palette
-import coil.imageLoader
-import coil.request.ImageRequest
-import coil.request.SuccessResult
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.request.crossfade
+import coil3.toBitmap
 import androidx.media3.common.Player
 import com.lastwave.app.data.generate.GeneratedTrack
 import com.lastwave.app.data.lyrics.LyricsRepository
@@ -576,8 +579,8 @@ fun PlayerHost(
     LaunchedEffect(trackKey) {
         val url = state.current?.artworkUrl
         if (!url.isNullOrBlank()) {
-            val imageLoader = coil.Coil.imageLoader(context)
-            val request = coil.request.ImageRequest.Builder(context)
+            val imageLoader = context.imageLoader
+            val request = ImageRequest.Builder(context)
                 .data(url)
                 .crossfade(true)
                 .build()
@@ -1367,7 +1370,7 @@ private fun FullPlayer(
                     .allowHardware(false)
                     .size(128)
                     .build()
-                val bitmap = ((context.imageLoader.execute(request) as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap
+                val bitmap = (context.imageLoader.execute(request) as? SuccessResult)?.image?.toBitmap()
                     ?: return@runCatching
                 val palette = Palette.from(bitmap).clearFilters().generate()
                 val p = palette.vibrantSwatch ?: palette.dominantSwatch ?: palette.mutedSwatch

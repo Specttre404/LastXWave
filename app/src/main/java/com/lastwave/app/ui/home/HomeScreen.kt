@@ -123,7 +123,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.lastwave.app.ui.shell.FloatingNavDefaults
-import coil.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImage
 import com.lastwave.app.data.repository.HomeAlbum
 import com.lastwave.app.data.repository.HomeArtistItem
 import com.lastwave.app.data.repository.HomeSortMode

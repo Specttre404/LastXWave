@@ -1120,11 +1120,7 @@ class SettingsViewModel @Inject constructor(
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }.getOrNull() ?: "unknown"
         val versionCode = runCatching {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode.toString()
-            } else {
-                @Suppress("DEPRECATION") context.packageManager.getPackageInfo(context.packageName, 0).versionCode.toString()
-            }
+            context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode.toString()
         }.getOrNull() ?: "unknown"
         sb.appendLine("app=${context.packageName} version=$versionName ($versionCode)")
         sb.appendLine("device=${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} sdk=${android.os.Build.VERSION.SDK_INT}")
@@ -1133,6 +1129,8 @@ class SettingsViewModel @Inject constructor(
                 .contains(context.packageName)
         }.getOrDefault(false)
         sb.appendLine("notificationListenerAccess=$hasNotificationAccess")
+        sb.appendLine()
+        sb.appendLine(com.lastwave.app.util.LocalCrashDiagnostics.generateSummary(context))
         sb.appendLine("---- logcat (this process) ----")
         sb.append(readOwnLogcat())
         sb.appendLine("---- end ----")

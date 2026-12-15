@@ -1,0 +1,76 @@
+package com.lastwave.app
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class ArchitectureGuardrailTest {
+
+    private val mainSourceDir = File("src/main/java")
+
+    @Test
+    fun `no source file imports forbidden trackers, firebase or cast`() {
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Forbidden tracker/firebase/cast import found in ${file.path}",
+                content.contains("import io.sentry") ||
+                    content.contains("import com.google.firebase") ||
+                    content.contains("import com.google.android.gms.cast"),
+            )
+        }
+    }
+
+    @Test
+    fun `player and shell composables do not call isSystemInDarkTheme directly`() {
+        val uiDirs = listOf(
+            File("src/main/java/com/lastwave/app/ui/player"),
+            File("src/main/java/com/lastwave/app/ui/shell"),
+        )
+        for (dir in uiDirs) {
+            val files = dir.walk().filter { it.isFile && it.extension == "kt" }
+            for (file in files) {
+                val content = file.readText()
+                assertFalse(
+                    "Forbidden isSystemInDarkTheme call found in ${file.path}",
+                    content.contains("import androidx.compose.foundation.isSystemInDarkTheme"),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `no file in project imports legacy Coil 2 packages`() {
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Legacy Coil 2 import found in ${file.path}",
+                content.contains("import coil.") || content.contains("import coil.compose."),
+            )
+        }
+    }
+
+    @Test
+    fun `no pre-API-29 VERSION_CODES M N O P regressions in source code`() {
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        val pattern = Regex("""VERSION_CODES\.[MNOP]\b""")
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Deprecated pre-API-29 VERSION_CODES check found in ${file.path}",
+                pattern.containsMatchIn(content),
+            )
+        }
+    }
+
+    @Test
+    fun `minSdk is pinned to Android 10 or higher`() {
+        val buildFile = File("build.gradle.kts")
+        val appBuildFile = File("app/build.gradle.kts")
+        val content = if (appBuildFile.exists()) appBuildFile.readText() else buildFile.readText()
+        assertTrue("minSdk 29+ expected", content.contains("minSdk = 29"))
+    }
+}

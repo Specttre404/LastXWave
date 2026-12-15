@@ -47,7 +47,7 @@ jobs:
       - name: Accept Android SDK & NDK Licenses
         run: |
           yes | sdkmanager --licenses || true
-          sdkmanager "ndk;31.0.16996043" "cmake;3.22.1"
+          sdkmanager --channel=3 "ndk;31.0.16996043" "cmake;3.22.1" "platforms;android-canary-20261104"
 
       - name: Grant Gradle execute permission
         run: chmod +x gradlew
@@ -88,7 +88,9 @@ jobs:
           tag_name: ${{ inputs.tag_name }}
           name: ${{ inputs.release_name }}
           body: ${{ inputs.release_notes }}
-          files: final_apk/*.apk
+          files: |
+          final_apk/*.apk
+          final_apk/bom.json
           draft: false
           prerelease: false
         env:

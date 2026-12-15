@@ -12,13 +12,12 @@ import coil3.request.allowHardware
 import coil3.request.crossfade
 import okio.Path.Companion.toOkioPath
 import com.lastwave.app.data.repository.ThemeRepository
-import com.google.firebase.FirebaseApp
-import com.google.firebase.appcheck.FirebaseAppCheck
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -55,15 +54,8 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
         runCatching { appLocaleManager.get().start() }
         runCatching { com.lastwave.app.playback.PlaybackDiagnostics.install(this) }
         runCatching { com.lastwave.app.data.music.potoken.BotGuardTokenGenerator.initialize(this) }
-        runCatching {
-            FirebaseApp.initializeApp(this)
-            val providerFactory = com.lastwave.app.util.AppCheckHelper.createProviderFactory(this)
-            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(providerFactory)
-        }.onFailure { error ->
-            android.util.Log.w("LastWaveStartup", "Firebase / App Check initialization skipped", error)
-        }
         applicationScope.launch(Dispatchers.IO) {
-            delay(OPTIONAL_STARTUP_DELAY_MS)
+            delay(2_500.milliseconds)
             // A process kill can bypass TrackDownloadManager's finally block
             // and strand a full lossless track in cache. Remove only old temp
             // files so cleanup cannot race a newly started download.

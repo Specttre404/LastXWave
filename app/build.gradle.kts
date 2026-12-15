@@ -8,7 +8,6 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
-    id("com.google.gms.google-services")
 }
 
 android {
@@ -80,7 +79,6 @@ android {
                 storePassword = storePasswordProp
                 keyAlias = keyAliasProp
                 keyPassword = keyPasswordProp
-                enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
             } else {
@@ -169,14 +167,6 @@ android {
                 ?: signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
-        create("rawRelease") {
-            initWith(getByName("release"))
-            isMinifyEnabled = false
-            isShrinkResources = false
-            // Raw variant — no code/resource shrinking, no ProGuard/R8
-            signingConfig = signingConfigs.getByName("release")
-            // proguardFiles from initWith are ignored when minify is off
-        }
         debug {
             isDebuggable = true
         }
@@ -236,7 +226,6 @@ dependencies {
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.foundation)
 
-    implementation("com.google.android.gms:play-services-cast-framework:23.0.0")
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -257,10 +246,6 @@ dependencies {
     implementation(libs.material)
 
     implementation(platform(libs.androidx.compose.bom))
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.ai)
-    implementation(libs.firebase.appcheck.playintegrity)
-    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.kyant.backdrop)
@@ -347,8 +332,7 @@ kotlin {
         optIn.add("kotlin.RequiresOptIn")
         optIn.add("androidx.compose.material3.ExperimentalMaterial3ExpressiveApi")
         optIn.add("androidx.compose.animation.ExperimentalSharedTransitionApi")
-        freeCompilerArgs.add("-P")
-        freeCompilerArgs.add("plugin:androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath=" + project.file("compose_compiler_config.conf").absolutePath)
+        freeCompilerArgs.addAll(listOf("-P", "plugin:androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath=" + project.file("compose_compiler_config.conf").absolutePath))
     }
 }
 

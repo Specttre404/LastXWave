@@ -62,27 +62,33 @@ private fun interUi(
     ),
 )
 
+private val expressiveLineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
+    alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Proportional,
+    trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.None,
+    mode = androidx.compose.ui.text.style.LineHeightStyle.Mode.Minimum,
+)
+
 val LastWaveTypography = Typography(
     // Tier 1: Tuned Google Sans Flex (Display & Hero Headlines)
-    displayLarge = TextStyle(fontFamily = gsFlex(weight = 760f, width = 122f, round = 42f, opticalSize = 57f), fontWeight = FontWeight.Bold, fontSize = 57.sp, lineHeight = 64.sp, letterSpacing = (-0.4).sp),
-    displayMedium = TextStyle(fontFamily = gsFlex(weight = 740f, width = 120f, round = 40f, opticalSize = 45f), fontWeight = FontWeight.Bold, fontSize = 45.sp, lineHeight = 52.sp, letterSpacing = (-0.4).sp),
-    displaySmall = TextStyle(fontFamily = gsFlex(weight = 720f, width = 118f, round = 38f, opticalSize = 36f), fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 44.sp, letterSpacing = (-0.4).sp),
-    headlineLarge = TextStyle(fontFamily = gsFlex(weight = 800f, width = 122f, round = 40f, opticalSize = 32f), fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 40.sp, letterSpacing = (-0.4).sp),
-    headlineMedium = TextStyle(fontFamily = gsFlex(weight = 780f, width = 120f, round = 38f, opticalSize = 28f), fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 36.sp, letterSpacing = (-0.4).sp),
+    displayLarge = TextStyle(fontFamily = gsFlex(weight = 760f, width = 122f, round = 42f, opticalSize = 57f), fontWeight = FontWeight.Bold, fontSize = 57.sp, lineHeight = 64.sp, letterSpacing = (-0.4).sp, lineHeightStyle = expressiveLineHeightStyle),
+    displayMedium = TextStyle(fontFamily = gsFlex(weight = 740f, width = 120f, round = 40f, opticalSize = 45f), fontWeight = FontWeight.Bold, fontSize = 45.sp, lineHeight = 52.sp, letterSpacing = (-0.4).sp, lineHeightStyle = expressiveLineHeightStyle),
+    displaySmall = TextStyle(fontFamily = gsFlex(weight = 720f, width = 118f, round = 38f, opticalSize = 36f), fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 44.sp, letterSpacing = (-0.4).sp, lineHeightStyle = expressiveLineHeightStyle),
+    headlineLarge = TextStyle(fontFamily = gsFlex(weight = 800f, width = 122f, round = 40f, opticalSize = 32f), fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 40.sp, letterSpacing = (-0.4).sp, lineHeightStyle = expressiveLineHeightStyle),
+    headlineMedium = TextStyle(fontFamily = gsFlex(weight = 780f, width = 120f, round = 38f, opticalSize = 28f), fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 36.sp, letterSpacing = (-0.4).sp, lineHeightStyle = expressiveLineHeightStyle),
 
     // Tier 2: Plus Jakarta Sans SS02 (Titles, Headers, Pills & Chips)
-    headlineSmall = TextStyle(fontFamily = plusJakarta(FontWeight.Bold), fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 32.sp, letterSpacing = (-0.2).sp, fontFeatureSettings = "ss02, tnum"),
-    titleLarge = TextStyle(fontFamily = plusJakarta(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp, fontFeatureSettings = "ss02, tnum"),
-    titleMedium = TextStyle(fontFamily = plusJakarta(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp, fontFeatureSettings = "ss02, tnum"),
-    titleSmall = TextStyle(fontFamily = plusJakarta(FontWeight.Medium), fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "ss02, tnum"),
-    labelLarge = TextStyle(fontFamily = plusJakarta(FontWeight.Bold), fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.8.sp, fontFeatureSettings = "ss02, tnum"),
+    headlineSmall = TextStyle(fontFamily = plusJakarta(FontWeight.Bold), fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 32.sp, letterSpacing = (-0.2).sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle),
+    titleLarge = TextStyle(fontFamily = plusJakarta(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle),
+    titleMedium = TextStyle(fontFamily = plusJakarta(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle),
+    titleSmall = TextStyle(fontFamily = plusJakarta(FontWeight.Medium), fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle),
+    labelLarge = TextStyle(fontFamily = plusJakarta(FontWeight.Bold), fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.8.sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle),
 
     // Tier 3: Inter SF Pro (Body, Subtitles, Telemetry & Technical Readouts)
-    bodyLarge = TextStyle(fontFamily = interUi(FontWeight.Normal), fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, fontFeatureSettings = "tnum"),
-    bodyMedium = TextStyle(fontFamily = interUi(FontWeight.Normal), fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp, fontFeatureSettings = "tnum"),
-    bodySmall = TextStyle(fontFamily = interUi(FontWeight.Normal), fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp, fontFeatureSettings = "tnum"),
-    labelMedium = TextStyle(fontFamily = interUi(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.8.sp, fontFeatureSettings = "tnum"),
-    labelSmall = TextStyle(fontFamily = interUi(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp, fontFeatureSettings = "tnum"),
+    bodyLarge = TextStyle(fontFamily = interUi(FontWeight.Normal), fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle),
+    bodyMedium = TextStyle(fontFamily = interUi(FontWeight.Normal), fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle),
+    bodySmall = TextStyle(fontFamily = interUi(FontWeight.Normal), fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle),
+    labelMedium = TextStyle(fontFamily = interUi(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.8.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle),
+    labelSmall = TextStyle(fontFamily = interUi(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle),
 )
 
 val SystemTypography = LastWaveTypography

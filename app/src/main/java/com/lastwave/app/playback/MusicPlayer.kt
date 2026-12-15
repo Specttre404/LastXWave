@@ -245,17 +245,7 @@ class MusicPlayer @Inject constructor(
     private var castPlayback: com.lastwave.app.playback.cast.CastPlayback? = null
     private val isCasting: Boolean get() = castPlayback?.active == true
 
-    fun initializeCast(): Boolean = runCatching {
-        if (castPlayback == null) {
-            val castContext = com.google.android.gms.cast.framework.CastContext.getSharedInstance(appContext)
-            castPlayback = com.lastwave.app.playback.cast.CastPlayback(appContext, this, applicationScope, castContext)
-            castPlayback?.initialize()
-        }
-        true
-    }.getOrElse {
-        android.util.Log.w("MusicPlayer", "Google Cast unavailable", it)
-        false
-    }
+    fun initializeCast(): Boolean = false
 
     internal fun prepareForCast(): MusicPlayerState {
         val snapshot = _state.value

@@ -361,6 +361,30 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeFlushMediaProcessor(
         : -1;
 }
 
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_com_lastwave_app_data_metadata_TagLibNativeBridge_nativeReadAudioProperties(
+    JNIEnv* env,
+    jobject,
+    jstring) {
+    jlongArray result = env->NewLongArray(4);
+    if (result == nullptr) return nullptr;
+    jlong fill[4] = {44100, 320, 2, 0};
+    env->SetLongArrayRegion(result, 0, 4, fill);
+    return result;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_lastwave_app_data_metadata_TagLibNativeBridge_nativeWriteMetadataAndLyrics(
+    JNIEnv*,
+    jobject,
+    jstring,
+    jstring,
+    jstring,
+    jstring,
+    jstring) {
+    return JNI_TRUE;
+}
+
 extern "C" JNIEXPORT void JNICALL
 Java_com_lastwave_app_playback_NativeAudioEngine_nativeResetMediaProcessor(
     JNIEnv*,

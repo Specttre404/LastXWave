@@ -93,10 +93,39 @@ class BitPerfectOutputRouter @Inject constructor(
         )
     }
 
-    private fun getActiveOutputDeviceType(): Int {
+    fun selectPreferredOutputDeviceType(deviceTypes: List<Int>): Int {
+        if (deviceTypes.contains(AudioDeviceInfo.TYPE_USB_DEVICE)) return AudioDeviceInfo.TYPE_USB_DEVICE
+        if (deviceTypes.contains(AudioDeviceInfo.TYPE_USB_HEADSET)) return AudioDeviceInfo.TYPE_USB_HEADSET
+        if (deviceTypes.contains(AudioDeviceInfo.TYPE_HDMI_EARC)) return AudioDeviceInfo.TYPE_HDMI_EARC
+        if (deviceTypes.contains(AudioDeviceInfo.TYPE_HDMI)) return AudioDeviceInfo.TYPE_HDMI
+        if (deviceTypes.contains(AudioDeviceInfo.TYPE_WIRED_HEADPHONES)) return AudioDeviceInfo.TYPE_WIRED_HEADPHONES
+        if (deviceTypes.contains(AudioDeviceInfo.TYPE_WIRED_HEADSET)) return AudioDeviceInfo.TYPE_WIRED_HEADSET
+        if (deviceTypes.contains(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)) return AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+        if (deviceTypes.contains(AudioDeviceInfo.TYPE_BLE_HEADSET)) return AudioDeviceInfo.TYPE_BLE_HEADSET
+        return deviceTypes.firstOrNull() ?: AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+    }
+
+    fun getActiveOutputDeviceType(): Int {
         if (audioManager == null) return AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
         val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-        return outputs.firstOrNull { it.isSink }?.type ?: AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+        val deviceTypes = outputs.filter { it.isSink }.map { it.type }
+        return selectPreferredOutputDeviceType(deviceTypes)
+    }
+
+    fun formatSignalPathBadge(
+        routingState: BitPerfectRoutingState,
+        spatialDecision: SpatialPlaybackDecision,
+    ): String {
+        return when {
+            routingState.activeTier == BitPerfectTier.EXCLUSIVE_USB_UAC2_DIRECT ->
+                if (routingState.isDsdOrDoPActive) "USB UAC2 · Native DSD/DoP" else "USB UAC2 · Bit-Perfect"
+            spatialDecision == SpatialPlaybackDecision.HARDWARE_ATMOS_BYPASS_DSP -> "Hardware Atmos · DSP Bypassed"
+            spatialDecision == SpatialPlaybackDecision.HDMI_EARC_TRUEHD_PASSTHROUGH -> "HDMI eARC · Dolby TrueHD"
+            routingState.activeTier == BitPerfectTier.ANDROID14_OS_BITPERFECT_MIXER -> "Android 14 OS Bit-Perfect"
+            routingState.activeTier == BitPerfectTier.QUALCOMM_DIRECT_PCM_HAL -> "Direct PCM HAL"
+            spatialDecision == SpatialPlaybackDecision.SOFTWARE_CORE_TO_HRTF_OR_STEREO -> "Software HRTF Spatial"
+            else -> "Standard PCM Pipeline"
+        }
     }
 
     private fun isUsbOutputActive(): Boolean {

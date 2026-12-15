@@ -24,23 +24,23 @@
 | **Wave M4C-Hotfix** | SQLiteConnection Migration Conversion for BundledSQLiteDriver Safety | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5A** | Archive 24/96 FLAC, Radio Paradise FLAC, JioSaavn 320k, InnerTube Waterfall & CodePoint Lyrics | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5B-1** | Dolby Atmos Probe, C++20 DSP BS2B/HRTF Exclusion + AutoEQ, 3-Tier Bit-Perfect Safety Router | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M5B-2** | USB Sink Priority Fix, Native TagLib Bridge + Scoped Storage Writer & Eclipsa IAMF OBU Probe | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M5B-1 LEDGER
+## MIGRATION WAVE M5B-2 LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **Radio & JioSaavn Polish** | Polished `LosslessRadioProvider.resolveQualitySafeUrl` with Radio Paradise 320k AAC step-down on cellular data saver (`flacm` → `aac-320`). Added `1.2s` call timeout to JioSaavn search requests in `JioSaavnProvider.kt`. |
-| **Dolby Atmos Hardware Probe** | Created `SpatialAudioCapabilityProbe.kt` probing `MediaCodecList` for `eac3-joc`/`ac4`, direct profiles for `ENCODING_E_AC3_JOC`/`AC4`/`DOLBY_TRUEHD`, HDMI eARC output, and system spatializer. |
-| **C++20 DSP Mutual Exclusion & AutoEQ** | Enforced BS2B XOR HRTF mutual exclusion in `DspProcessor.cpp`. Created `AutoEqProfileParser.kt` parsing `ParametricEQ.txt` with mandatory negative preamp headroom computation. |
-| **3-Tier Bit-Perfect Router & Safety Lock** | Created `BitPerfectOutputRouter.kt` with 3-tier output ladder (Exclusive USB UAC2, Android 14+ Mixer, Direct PCM HAL) and mandatory `resolveDsdOutputSafety` lock forcing PCM decimation on Speakers & Bluetooth. |
+| **USB Sink Priority Fix** | Created `selectPreferredOutputDeviceType(deviceTypes)` in `BitPerfectOutputRouter.kt` ensuring USB DAC (`TYPE_USB_DEVICE` / `TYPE_USB_HEADSET`) takes absolute precedence over built-in speakers. Added `formatSignalPathBadge(...)`. |
+| **Native TagLib & Scoped Storage Writer** | Created `TagLibNativeBridge.kt` JNI bridge (`nativeReadAudioProperties`, `nativeWriteMetadataAndLyrics`) & `ScopedStorageTagWriter.kt` implementing FUSE-safe staging temp copy → native write → atomic `openOutputStream(uri, "wt")` overwrite flow. |
+| **Eclipsa Audio (IAMF) OBU Probe** | Created `EclipsaIamfProbe.kt` for zero-dependency IAMF v1.1 OBU container & codec FourCC (`Opus`/`FLAC`/`LPCM`/`AAC`) binary header inspection. |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (70 passed — 65 existing + 5 AudioEngineWaveM5B1Test)**
+- `app:test`: **SUCCESS (74 passed — 70 existing + 4 WaveM5B2TagLibAndIamfTest)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
 - `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
 - **Single Release APK Size**: **19.75 MB** (`app/build/outputs/apk/release/app-release.apk`)

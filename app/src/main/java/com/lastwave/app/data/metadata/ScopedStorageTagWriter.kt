@@ -1,0 +1,76 @@
+package com.lastwave.app.data.metadata
+
+import android.content.Context
+import android.media.MediaScannerConnection
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+
+object ScopedStorageTagWriter {
+
+    suspend fun writeTagsAtomically(
+        context: Context,
+        mediaUri: Uri,
+        extension: String,
+        title: String? = null,
+        artist: String? = null,
+        album: String? = null,
+        syncedLyrics: String? = null,
+    ): Boolean = withContext(Dispatchers.IO) {
+        val stagingDir = File(context.cacheDir, "tag_staging").apply { if (!exists()) mkdirs() }
+        val tempFile = File(stagingDir, "tag_work_${System.currentTimeMillis()}.${extension.removePrefix(".")}")
+
+        try {
+            // 1. Copy content:// input stream -> staging temp file
+            context.contentResolver.openInputStream(mediaUri)?.use { input ->
+                tempFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            } ?: return@withContext false
+
+            if (!tempFile.exists() || tempFile.length() <= 0L) {
+                return@withContext false
+            }
+
+            val initialLength = tempFile.length()
+
+            // 2. Run TagLib native metadata and lyrics write
+            val success = TagLibNativeBridge.nativeWriteMetadataAndLyrics(
+                filePath = tempFile.absolutePath,
+                title = title,
+                artist = artist,
+                album = album,
+                syncedLyrics = syncedLyrics,
+            )
+
+            // 3. Verify non-empty valid staged output
+            if (!success || !tempFile.exists() || tempFile.length() <= 0L) {
+                return@withContext false
+            }
+
+            // 4. Atomically write back to SAF content:// target
+            context.contentResolver.openOutputStream(mediaUri, "wt")?.use { targetStream ->
+                tempFile.inputStream().use { sourceStream ->
+                    sourceStream.copyTo(targetStream)
+                }
+            } ?: return@withContext false
+
+            // 5. Trigger MediaScanner
+            runCatching {
+                MediaScannerConnection.scanFile(
+                    context,
+                    arrayOf(mediaUri.path ?: tempFile.absolutePath),
+                    null,
+                    null,
+                )
+            }
+
+            true
+        } catch (e: Exception) {
+            false
+        } finally {
+            runCatching { if (tempFile.exists()) tempFile.delete() }
+        }
+    }
+}

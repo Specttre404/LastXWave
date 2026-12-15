@@ -66,7 +66,8 @@ class JioSaavnProvider @Inject constructor(
         return false
     }
 
-    private fun recordFailure() {
+    @androidx.annotation.VisibleForTesting
+    internal fun recordFailure() {
         if (failureCount.incrementAndGet() >= 3) {
             breakerOpenUntilMillis = System.currentTimeMillis() + (5 * 60 * 1000L) // 5 mins
         }

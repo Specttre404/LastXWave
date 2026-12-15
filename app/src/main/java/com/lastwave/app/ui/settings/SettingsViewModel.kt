@@ -104,6 +104,7 @@ class SettingsViewModel @Inject constructor(
     val innerTube: com.lastwave.app.data.music.InnerTubeMusicApi,
     val appUpdateManager: com.lastwave.app.data.update.AppUpdateManager,
     val musicPlayer: com.lastwave.app.playback.MusicPlayer,
+    val providerStatusTester: dagger.Lazy<com.lastwave.app.data.music.providers.ProviderStatusTester>,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
@@ -1131,6 +1132,8 @@ class SettingsViewModel @Inject constructor(
         sb.appendLine("notificationListenerAccess=$hasNotificationAccess")
         sb.appendLine()
         sb.appendLine(com.lastwave.app.util.LocalCrashDiagnostics.generateSummary(context))
+        sb.appendLine()
+        sb.appendLine(providerStatusTester.get().generateDiagnosticSummary())
         sb.appendLine("---- logcat (this process) ----")
         sb.append(readOwnLogcat())
         sb.appendLine("---- end ----")

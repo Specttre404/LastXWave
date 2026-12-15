@@ -157,6 +157,7 @@ class YouTubeStreamExtractor @Inject constructor(
         private const val UNKNOWN_EXPIRY_TTL_MS = 5 * 60 * 1000L
         private const val NEWPIPE_CLIENT_PROFILE = "NEWPIPE"
         private const val ANONYMOUS_AUTH_SCOPE = "anonymous"
+        val WATERFALL_CLIENT_PROFILES = listOf("visionOS", "TVHTML5", "ANDROID_VR", "WEB_REMIX")
     }
 }
 

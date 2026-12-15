@@ -97,7 +97,7 @@ android {
         resourceConfigurations += listOf("en")
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            abiFilters += listOf("arm64-v8a")
         }
 
         val secretMask = listOf(0x5A, 0x3F, 0x7E, 0x1B, 0x92, 0x4C, 0xA1, 0x6D)
@@ -153,7 +153,7 @@ android {
                     "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
                 )
                 cFlags += "-Wl,-z,max-page-size=16384"
-                cppFlags += listOf("-Wl,-z,max-page-size=16384", "-std=c++26", "-O3", "-flto")
+                cppFlags += listOf("-Wl,-z,max-page-size=16384", "-std=c++20", "-O3", "-flto")
             }
         }
         proguardFiles()

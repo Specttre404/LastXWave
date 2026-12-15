@@ -17,21 +17,22 @@
 | **Phase M2C** | Media3 1.12-rc01, Oboe 1.11.2, Ktor 3.6.2, Robolectric 4.19-beta-1 & NDK r31 Bumps | **VERIFIED & SEALED** | 2026-03-31 |
 | **Phase M3** | Security, Native PAC/BTI, Tink 1.16/1.24, Konsist + Turbine Tests & CycloneDX | **VERIFIED & SEALED** | 2026-03-31 |
 | **Phase M3B** | CycloneDX Active, ci-security YAML Indentation & Expanded Guardrails | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4A** | arm64-v8a Only, Tink Live Vault, C++20 Standard & SLSA CI Attestation | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION PHASE M3B LEDGER
+## MIGRATION WAVE M4A LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`ci-security.yml` & Workflows** | Verified clean 6-space `steps:` indentation in `ci-security.yml` & confirmed zero `blacksmith` paid runners exist across all 6 workflow files. |
-| **CycloneDX SBOM Active** | Activated `id("org.cyclonedx.bom") version "2.2.0"` on `:app` for ./gradlew :app:cyclonedxDirectBom SBOM generation. |
-| **`SecureVault.kt` & Guardrails** | Removed unused import in `SecureVault.kt`, removed unused Konsist dependency, and expanded `ArchitectureGuardrailTest.kt` to cover `ui/shell` and enforce `minSdk 29` (56/56 tests passing). |
+| **Single ABI & C++20 Alignment** | Restricted `abiFilters` to `listOf("arm64-v8a")` in `app/build.gradle.kts` (dropping 32-bit `armeabi-v7a` bloat) and aligned C++ standard flags to `-std=c++20` & `CMAKE_CXX_STANDARD 20`. |
+| **Live Tink Vault Wiring** | Routed `discordUserToken` and `listenBrainzToken` writes through `SecureVault.encrypt(appContext, token)` with `"enc:v1:"` prefix in `SettingsPreferences.kt` with zero breaking changes for legacy tokens. Added unit test. |
+| **Manifest & CI SLSA Attestation** | Removed unused automotive manifest metadata, updated GitHub workflows with `--channel=3`, and added `id-token: write` & `attestations: write` permissions. |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (56 passed — 45 existing + 5 security + 5 ArchitectureGuardrailTest + 1 Turbine test)**
+- `app:test`: **SUCCESS (57 passed — 45 existing + 6 security + 5 ArchitectureGuardrailTest + 1 Turbine test)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
-- **Single Release APK Size**: **21.34 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **18.38 MB** (`app/build/outputs/apk/release/app-release.apk` — down from 21.34 MB)

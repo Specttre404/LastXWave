@@ -39,7 +39,7 @@ jobs:
       - name: Accept Android SDK & NDK Licenses
         run: |
           yes | sdkmanager --licenses || true
-          sdkmanager "ndk;31.0.16996043" "cmake;3.22.1"
+          sdkmanager --channel=3 "ndk;31.0.16996043" "cmake;3.22.1" "build-tools;37.0.2" "platforms;android-37"
 
       - name: Grant Gradle execute permission
         run: chmod +x gradlew

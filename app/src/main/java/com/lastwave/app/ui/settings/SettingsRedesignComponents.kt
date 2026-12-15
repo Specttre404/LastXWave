@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.hazeGlassSurface
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -225,10 +226,12 @@ fun LiquidGlassOpticsCard(
                     else -> Color(0xFF0F172A)
                 }
                 val previewTint = if (isDark) Color(0xFF0F172A) else Color(0xFFFFFFFF)
+                val hazeState = remember { dev.chrisbanes.haze.HazeState() }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(0.85f)
                         .height(44.dp)
+                        .hazeGlassSurface(hazeState = hazeState, shape = RoundedCornerShape(18.dp))
                         .liquidGlassSurface(shape = RoundedCornerShape(18.dp), clarity = sliderClarity, tint = previewTint)
                         .padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,

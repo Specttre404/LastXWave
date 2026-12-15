@@ -19,17 +19,16 @@
 | **Phase M3B** | CycloneDX Active, ci-security YAML Indentation & Expanded Guardrails | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M4A** | arm64-v8a Only, Tink Live Vault, C++20 Standard & SLSA CI Attestation | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M4A-Unlock** | API 37.2 CANARY, Compose 1.14, M3 1.6, Coil 3.7, Haze 2.2, Glance 1.3 & Tink 1.24 | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4B** | Haze 2.2 Progressive Glass Bridge & Coil Memory Cache Background Clear | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M4A-UNLOCK LEDGER
+## MIGRATION WAVE M4B LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **API 37.2 CANARY Unlock** | Set `compileSdkPreview = "CANARY"` in `app/build.gradle.kts` (binding to `platforms/android-canary-20261104` = API 37.2). |
-| **Dec 2026 Canary Stack** | Upgraded `coreKtx` → `1.20.0-rc01`, `activityCompose` → `1.14.0-alpha03`, `lifecycle` → `2.12.0-alpha07`, `compose` → `1.14.0-alpha02`, `compose-m3-expressive` → `1.6.0-alpha02`, `glance` → `1.3.0-alpha02`, `coil3` → `3.7.0`, `haze` → `2.2.0`, `tink` → `1.24.0`. |
-| **Typography & Memory Guard** | Applied `LineHeightStyle.Mode.PerLine` in `Type.kt`. Wired `MemorySnapshot.capture(level)` in `LastWaveApplication.kt` & upgraded Glance 1.3 `ColorProvider(day = ..., night = ...)` in `LastWaveGlanceWidgets.kt`. |
-| **Release SLSA & SBOM** | Configured `./gradlew app:assembleRelease app:cyclonedxBom` & `actions/attest-build-provenance@v2` in `.github/workflows/release.yml`. |
+| **Haze 2.2 Progressive Glass Bridge** | Created `@Composable fun Modifier.hazeGlassSurface(...)` in `LiquidGlassEngine.kt` backed by `dev.chrisbanes.haze.hazeSource` (honoring `LocalReduceTransparency`) and wired live into `LiquidGlassOpticsCard` in `SettingsRedesignComponents.kt`. |
+| **Coil Memory Cache Trim** | Added background memory cache clearing (`coil3.SingletonImageLoader.get(this).memoryCache?.clear()`) when `level >= TRIM_MEMORY_UI_HIDDEN` in `LastWaveApplication.kt`. |
 
 ---
 
@@ -37,4 +36,5 @@
 - `app:compileReleaseKotlin`: **SUCCESS**
 - `app:test`: **SUCCESS (57 passed — 45 existing + 6 security + 5 ArchitectureGuardrailTest + 1 Turbine test)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
+- `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
 - **Single Release APK Size**: **18.63 MB** (`app/build/outputs/apk/release/app-release.apk`)

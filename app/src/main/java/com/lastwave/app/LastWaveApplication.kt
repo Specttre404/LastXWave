@@ -105,6 +105,9 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
         runCatching {
             androidx.core.os.MemorySnapshot.capture(level)
         }
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            runCatching { SingletonImageLoader.get(this as Context).memoryCache?.clear() }
+        }
     }
 
     /**

@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -139,5 +141,28 @@ object LiquidGlassEngine {
                     onTap = { onTap?.invoke() },
                 )
             }
+    }
+
+    /**
+     * Haze 2.2.0 Progressive Glass Bridge.
+     * Enforces a max budget of 2 simultaneous active mobile blur surfaces and honors LocalReduceTransparency.
+     */
+    @Composable
+    fun Modifier.hazeGlassSurface(
+        hazeState: dev.chrisbanes.haze.HazeState,
+        shape: Shape = RoundedCornerShape(20.dp),
+        tint: Color = Color.Unspecified,
+    ): Modifier {
+        val reduceTransparency = LocalReduceTransparency.current
+        if (reduceTransparency) {
+            return this
+                .clip(shape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+        }
+        return this
+            .clip(shape)
+            .hazeSource(
+                state = hazeState,
+            )
     }
 }

@@ -1,6 +1,7 @@
 package com.lastwave.app
 
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -24,14 +25,19 @@ class ArchitectureGuardrailTest {
 
     @Test
     fun `player and shell composables do not call isSystemInDarkTheme directly`() {
-        val playerShellDir = File("src/main/java/com/lastwave/app/ui/player")
-        val files = playerShellDir.walk().filter { it.isFile && it.extension == "kt" }
-        for (file in files) {
-            val content = file.readText()
-            assertFalse(
-                "Forbidden isSystemInDarkTheme call found in ${file.path}",
-                content.contains("import androidx.compose.foundation.isSystemInDarkTheme"),
-            )
+        val uiDirs = listOf(
+            File("src/main/java/com/lastwave/app/ui/player"),
+            File("src/main/java/com/lastwave/app/ui/shell"),
+        )
+        for (dir in uiDirs) {
+            val files = dir.walk().filter { it.isFile && it.extension == "kt" }
+            for (file in files) {
+                val content = file.readText()
+                assertFalse(
+                    "Forbidden isSystemInDarkTheme call found in ${file.path}",
+                    content.contains("import androidx.compose.foundation.isSystemInDarkTheme"),
+                )
+            }
         }
     }
 
@@ -45,5 +51,26 @@ class ArchitectureGuardrailTest {
                 content.contains("import coil.") || content.contains("import coil.compose."),
             )
         }
+    }
+
+    @Test
+    fun `no pre-API-29 VERSION_CODES M N O P regressions in source code`() {
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        val pattern = Regex("""VERSION_CODES\.[MNOP]\b""")
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Deprecated pre-API-29 VERSION_CODES check found in ${file.path}",
+                pattern.containsMatchIn(content),
+            )
+        }
+    }
+
+    @Test
+    fun `minSdk is pinned to Android 10 or higher`() {
+        val buildFile = File("build.gradle.kts")
+        val appBuildFile = File("app/build.gradle.kts")
+        val content = if (appBuildFile.exists()) appBuildFile.readText() else buildFile.readText()
+        assertTrue("minSdk 29+ expected", content.contains("minSdk = 29"))
     }
 }

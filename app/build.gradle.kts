@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
-    id("org.cyclonedx.bom") version "2.2.0" apply false
+    id("org.cyclonedx.bom") version "2.2.0"
 }
 
 android {
@@ -335,7 +335,6 @@ dependencies {
     testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("app.cash.turbine:turbine:1.2.1")
-    testImplementation("com.lemonappdev:konsist:0.17.0")
 }
 
 kotlin {

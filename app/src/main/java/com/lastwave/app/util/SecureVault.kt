@@ -3,7 +3,6 @@ package com.lastwave.app.util
 import android.content.Context
 import com.google.crypto.tink.Aead
 import com.google.crypto.tink.aead.AeadConfig
-import com.google.crypto.tink.aead.PredefinedAeadParameters
 import com.google.crypto.tink.integration.android.AndroidKeysetManager
 import java.nio.charset.StandardCharsets
 import java.util.Base64

@@ -27,22 +27,23 @@
 | **Wave M5B-2** | USB Sink Priority Fix, Native TagLib Bridge + Scoped Storage Writer & Eclipsa IAMF OBU Probe | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5B-3** | Real C++20 TagLib 2.0.2 Static Link, Media3 1.12 FFmpeg Linkage Guard & Telemetry Wiring | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5C** | Live Runtime Audio Wiring & Media3 1.12 FFmpeg buildAudioRenderers Linkage Guard | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4C-Nav3** | Haze 2.2.0 Glass Refraction Role Split & Jetpack Navigation 3 NavDisplay Migration | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M5C LEDGER
+## MIGRATION WAVE M4C-NAV3 LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **`buildAudioRenderers` Guard** | Overrode `buildAudioRenderers(...)` inside `DefaultRenderersFactory` in `MusicPlayer.kt` with a `try-catch (t: Throwable)` catching `LinkageError` / `NoSuchMethodError` / `AbstractMethodError` for automatic fallback to platform decoders + Oboe. |
-| **Live Telemetry StateFlows** | Injected `BitPerfectOutputRouter` & `SpatialAudioCapabilityProbe` live into `MusicPlayer.kt` signal path evaluation, exposing `signalPathBadge` and `spatialDecision` StateFlows with DSD/DoP safety lock checks. |
-| **Download Tagging & Lyrics** | Wired `ScopedStorageTagWriter` / `TagLibNativeBridge` into `TrackDownloadManager.kt` upon download completion (wrapped safely in `runCatching`). Wired `UnicodeLyricsTokenizer` into `LyricsRepository.kt` line sanitization. |
+| **Haze 2.2.0 Glass Refraction Role Split** | Fixed role inversion: applied `dev.chrisbanes.haze.hazeSource(state = hazeState)` to the background preview stage in `SettingsRedesignComponents.kt` and `hazeGlass(input = HazeInput.Sources(hazeState), style = GlassStyle.regular)` on the foreground surface in `LiquidGlassEngine.kt`. |
+| **Jetpack Navigation 3 Migration** | Migrated entire app from legacy `androidx.navigation.compose` (`2.10.2`) to `androidx.navigation3` (`1.3.0-alpha06`) `NavDisplay` and `rememberViewModelStoreNavEntryDecorator()`. Purged all legacy Navigation 2 dependencies. |
+| **Architecture Guardrail Tests** | Added permanent unit tests verifying zero legacy Navigation 2 imports remain and `LiquidGlassEngine.kt` uses the Haze 2.2 `hazeGlass` consumer modifier (82/82 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (80 passed — 76 existing + 4 Wave M5C unit tests)**
+- `app:test`: **SUCCESS (82 passed — 80 existing + 2 Wave M4C-Nav3 architecture guardrail tests)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
 - `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
-- **Single Release APK Size**: **20.67 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **20.83 MB** (`app/build/outputs/apk/release/app-release.apk`)

@@ -6,7 +6,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
@@ -161,8 +164,9 @@ object LiquidGlassEngine {
         }
         return this
             .clip(shape)
-            .hazeSource(
-                state = hazeState,
+            .hazeGlass(
+                input = HazeInput.Sources(hazeState),
+                style = GlassStyle.regular,
             )
     }
 }

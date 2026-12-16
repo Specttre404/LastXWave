@@ -99,4 +99,32 @@ class ArchitectureGuardrailTest {
             content.contains("SupportSQLiteDatabase"),
         )
     }
+
+    @Test
+    fun `no file in project imports legacy Navigation 2 compose packages`() {
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Legacy Navigation 2 import found in ${file.path}",
+                content.contains("import androidx.navigation.compose.") ||
+                    content.contains("import androidx.navigation.NavHostController"),
+            )
+        }
+    }
+
+    @Test
+    fun `LiquidGlassEngine uses Haze 2_2 hazeGlass consumer modifier`() {
+        val engineFile = File("src/main/java/com/lastwave/app/ui/theme/fusion/LiquidGlassEngine.kt")
+        assertTrue("LiquidGlassEngine.kt must exist", engineFile.exists())
+        val content = engineFile.readText()
+        assertTrue(
+            "LiquidGlassEngine must import dev.chrisbanes.haze.glass.hazeGlass",
+            content.contains("import dev.chrisbanes.haze.glass.hazeGlass"),
+        )
+        assertTrue(
+            "LiquidGlassEngine.hazeGlassSurface must use .hazeGlass consumer modifier",
+            content.contains(".hazeGlass("),
+        )
+    }
 }

@@ -562,6 +562,9 @@ void DspProcessor::Crossfeed::configure(
 
 void DspProcessor::setCrossfeed(bool enabled, float levelDb, float cutoffHz) noexcept {
     targetCrossfeedEnabled_.store(enabled, std::memory_order_release);
+    if (enabled) {
+        targetSpatialEnabled_.store(false, std::memory_order_release);
+    }
     targetCrossfeedLevelDb_.store(levelDb, std::memory_order_release);
     targetCrossfeedCutoffHz_.store(cutoffHz, std::memory_order_release);
     crossfeed_.configure(sampleRate_, cutoffHz, levelDb);
@@ -571,6 +574,7 @@ void DspProcessor::setCrossfeedPreset(int presetId) noexcept {
     if (presetId >= 0 && presetId <= 2) {
         crossfeed_.setPreset(presetId, sampleRate_);
         targetCrossfeedEnabled_.store(true, std::memory_order_release);
+        targetSpatialEnabled_.store(false, std::memory_order_release);
     }
 }
 
@@ -581,6 +585,9 @@ void DspProcessor::setSpatialAudio(
     float haasDelayMs,
     float widthRatio) noexcept {
     targetSpatialEnabled_.store(enabled, std::memory_order_release);
+    if (enabled) {
+        targetCrossfeedEnabled_.store(false, std::memory_order_release);
+    }
     targetSpatialRoomSize_.store(std::clamp(roomSize, 0.0F, 1.0F), std::memory_order_release);
     targetSpatialDamping_.store(std::clamp(damping, 0.0F, 1.0F), std::memory_order_release);
     targetSpatialHaasDelayMs_.store(std::clamp(haasDelayMs, 5.0F, 35.0F), std::memory_order_release);

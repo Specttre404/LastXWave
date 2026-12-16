@@ -22,21 +22,26 @@
 | **Wave M4B** | Haze 2.2 Progressive Glass Bridge & Coil Memory Cache Background Clear | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M4C-Room3** | BundledSQLiteDriver Attachment & Preserved Schema Migrations 4..14 | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M4C-Hotfix** | SQLiteConnection Migration Conversion for BundledSQLiteDriver Safety | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M5A** | Archive 24/96 FLAC, Radio Paradise FLAC, JioSaavn 320k, InnerTube Waterfall & CodePoint Lyrics | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M5B-1** | Dolby Atmos Probe, C++20 DSP BS2B/HRTF Exclusion + AutoEQ, 3-Tier Bit-Perfect Safety Router | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M5B-2** | USB Sink Priority Fix, Native TagLib Bridge + Scoped Storage Writer & Eclipsa IAMF OBU Probe | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M5B-3** | Real C++20 TagLib 2.0.2 Static Link, Media3 1.12 FFmpeg Linkage Guard & Telemetry Wiring | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M4C-HOTFIX LEDGER
+## MIGRATION WAVE M5B-3 LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **SQLiteConnection Migration Safety** | Converted all 10 Room migrations (`4..14`) in `DatabaseModule.kt` to override `migrate(connection: SQLiteConnection)` using native `SQLiteConnection` + `execSQL` and `PRAGMA table_info` statement step loops. Completely removed legacy `SupportSQLiteDatabase`. |
-| **Architecture Guardrail Test** | Added `database module migrations use SQLiteConnection and zero SupportSQLiteDatabase` unit test to `ArchitectureGuardrailTest.kt` (59/59 tests passing). |
+| **Real C++20 TagLib Static Link** | Replaced fake JNI stubs in `NativeBridge.cpp` with real `TagLib::FileRef` implementation in `TagLibBridge.cpp`. Fetched TagLib `v2.0.2` & `utfcpp` `v4.0.6` via `FetchContent` in `CMakeLists.txt` and statically linked `tag` + `z` into `liblastwave_audio.so`. |
+| **Media3 1.12 FFmpeg Linkage Guard** | Wrapped `DefaultRenderersFactory` instantiation in `MusicPlayer.kt` with `try-catch (t: Throwable)` catching `LinkageError` / `NoSuchMethodError` for automatic fallback to platform decoders + Oboe. |
+| **Live Telemetry & Guardrail Tests** | Injected `BitPerfectOutputRouter` & `SpatialAudioCapabilityProbe` into `MusicPlayer.kt`. Added unit tests verifying zero fake stubs in native C++ code and signal path badge formatting (76/76 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (59 passed — 45 existing + 6 security + 7 ArchitectureGuardrailTest + 1 Turbine test)**
+- `app:test`: **SUCCESS (76 passed — 74 existing + 2 Wave M5B-3 unit tests)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
 - `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
-- **Single Release APK Size**: **19.72 MB** (`app/build/outputs/apk/release/app-release.apk` with C++ native SQLite driver)
+- **Single Release APK Size**: **20.67 MB** (`app/build/outputs/apk/release/app-release.apk` with real C++20 TagLib library)

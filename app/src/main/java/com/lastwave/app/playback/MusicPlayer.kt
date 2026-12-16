@@ -203,6 +203,8 @@ class MusicPlayer @Inject constructor(
     private val trackAudioPresetDao: com.lastwave.app.data.local.db.TrackAudioPresetDao,
     private val smartAutomixEngine: com.lastwave.app.playback.automix.SmartAutomixEngine,
     private val statusBarLyricsBridge: com.lastwave.app.playback.lyrics.StatusBarLyricsBridge,
+    private val bitPerfectOutputRouter: dagger.Lazy<BitPerfectOutputRouter>,
+    private val spatialAudioCapabilityProbe: dagger.Lazy<SpatialAudioCapabilityProbe>,
 ) {
     val deviceTelemetry: StateFlow<AudioDeviceTelemetry> = audioDeviceManager.telemetry
     val bluetoothTelemetry: StateFlow<com.lastwave.app.audio.BluetoothCodecTelemetry> = bluetoothCodecMonitor.telemetry
@@ -839,63 +841,71 @@ class MusicPlayer @Inject constructor(
             .setPrioritizeTimeOverSizeThresholds(true)
             .setBackBuffer(15_000, true)
             .build()
-        val renderersFactory = object : DefaultRenderersFactory(appContext) {
-            override fun buildAudioSink(
-                context: Context,
-                enableFloatOutput: Boolean,
-                enableAudioTrackPlaybackParams: Boolean,
-            ): androidx.media3.exoplayer.audio.AudioSink {
-                val fallbackSink = DefaultAudioSink.Builder(context)
-                    .setEnableFloatOutput(false)
-                    .setEnableAudioTrackPlaybackParams(false)
-                    .build()
-                val engine = runCatching(engineProvider).getOrNull()
-                if (engine?.isAvailable != true) {
-                    effects.setFallbackRequired(true)
-                    return fallbackSink
-                }
-                val enhancedSink = try {
-                    DefaultAudioSink.Builder(context)
-                        .setEnableFloatOutput(true)
+        val renderersFactory = try {
+            object : DefaultRenderersFactory(appContext) {
+                override fun buildAudioSink(
+                    context: Context,
+                    enableFloatOutput: Boolean,
+                    enableAudioTrackPlaybackParams: Boolean,
+                ): androidx.media3.exoplayer.audio.AudioSink {
+                    val fallbackSink = DefaultAudioSink.Builder(context)
+                        .setEnableFloatOutput(false)
                         .setEnableAudioTrackPlaybackParams(false)
                         .build()
-                } catch (error: Exception) {
-                    android.util.Log.w("MusicPlayer", "Enhanced audio sink unavailable; using PCM16", error)
-                    effects.setFallbackRequired(true)
-                    return fallbackSink
-                } catch (error: LinkageError) {
-                    android.util.Log.w("MusicPlayer", "Enhanced audio sink linkage failed; using PCM16", error)
-                    effects.setFallbackRequired(true)
-                    return fallbackSink
-                }
-                effects.setFallbackRequired(false)
-                return NativeProcessingAudioSink(
-                    enhancedDelegate = enhancedSink,
-                    fallbackDelegate = fallbackSink,
-                    processor = NativePcmAudioProcessor(engine),
-                    onPlatformEffectsRequired = effects::setFallbackRequired,
-                    usbOutput = if (handleAudioFocus) UsbBitPerfectOutput(audioManager) else null,
-                ).also { sink ->
-                    sink.setBitPerfectRequested(bitPerfectEnabled)
-                    audioSinks.add(sink)
-                    // A sink built after routing was requested (e.g. crossfade
-                    // player) must join the same DAC route immediately.
-                    runCatching {
-                        routedDacDeviceId?.let { id -> findOutputDevice(id)?.let(sink::setPreferredDevice) }
+                    val engine = runCatching(engineProvider).getOrNull()
+                    if (engine?.isAvailable != true) {
+                        effects.setFallbackRequired(true)
+                        return fallbackSink
+                    }
+                    val enhancedSink = try {
+                        DefaultAudioSink.Builder(context)
+                            .setEnableFloatOutput(true)
+                            .setEnableAudioTrackPlaybackParams(false)
+                            .build()
+                    } catch (error: Exception) {
+                        android.util.Log.w("MusicPlayer", "Enhanced audio sink unavailable; using PCM16", error)
+                        effects.setFallbackRequired(true)
+                        return fallbackSink
+                    } catch (error: LinkageError) {
+                        android.util.Log.w("MusicPlayer", "Enhanced audio sink linkage failed; using PCM16", error)
+                        effects.setFallbackRequired(true)
+                        return fallbackSink
+                    }
+                    effects.setFallbackRequired(false)
+                    return NativeProcessingAudioSink(
+                        enhancedDelegate = enhancedSink,
+                        fallbackDelegate = fallbackSink,
+                        processor = NativePcmAudioProcessor(engine),
+                        onPlatformEffectsRequired = effects::setFallbackRequired,
+                        usbOutput = if (handleAudioFocus) UsbBitPerfectOutput(audioManager) else null,
+                    ).also { sink ->
+                        sink.setBitPerfectRequested(bitPerfectEnabled)
+                        audioSinks.add(sink)
+                        // A sink built after routing was requested (e.g. crossfade
+                        // player) must join the same DAC route immediately.
+                        runCatching {
+                            routedDacDeviceId?.let { id -> findOutputDevice(id)?.let(sink::setPreferredDevice) }
+                        }
                     }
                 }
+            }.apply {
+                // FFmpeg-first decoding, the Poweramp/VLC model: every codec the
+                // bundled GPL build supports (FLAC 24/96-192, Opus, AAC, MP3,
+                // Vorbis) decodes through the same battle-tested software path on
+                // every device, eliminating per-OEM platform codec bugs that
+                // surface as noise/distortion. setEnableDecoderFallback keeps the
+                // platform decoder for anything FFmpeg rejects.
+                setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
+                setEnableDecoderFallback(true)
+                setEnableAudioTrackPlaybackParams(false)
+                setMediaCodecSelector(accurateAudioMediaCodecSelector)
             }
-        }.apply {
-            // FFmpeg-first decoding, the Poweramp/VLC model: every codec the
-            // bundled GPL build supports (FLAC 24/96-192, Opus, AAC, MP3,
-            // Vorbis) decodes through the same battle-tested software path on
-            // every device, eliminating per-OEM platform codec bugs that
-            // surface as noise/distortion. setEnableDecoderFallback keeps the
-            // platform decoder for anything FFmpeg rejects.
-            setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER)
-            setEnableDecoderFallback(true)
-            setEnableAudioTrackPlaybackParams(false)
-            setMediaCodecSelector(accurateAudioMediaCodecSelector)
+        } catch (t: Throwable) {
+            android.util.Log.w("MusicPlayer", "Extension renderer initialization failed; falling back to default", t)
+            DefaultRenderersFactory(appContext).apply {
+                setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF)
+                setEnableDecoderFallback(true)
+            }
         }
 
         return ExoPlayer.Builder(appContext, renderersFactory)

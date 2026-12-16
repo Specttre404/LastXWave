@@ -61,7 +61,7 @@ include_directories("${utfcpp_source_SOURCE_DIR}/source")
 
 FetchContent_Declare(
     taglib_source
-    URL https://github.com/taglib/taglib/archive/refs/tags/v2.0.2.tar.gz
+    URL https://github.com/taglib/taglib/archive/refs/tags/v2.3.2.tar.gz
 )
 FetchContent_GetProperties(taglib_source)
 if(NOT taglib_source_POPULATED)

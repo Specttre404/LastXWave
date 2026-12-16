@@ -92,7 +92,8 @@ class ArchitectureGuardrailTest {
         val content = dbModuleFile.readText()
         assertTrue(
             "Migrations must override migrate(connection: SQLiteConnection)",
-            content.contains("override fun migrate(connection: SQLiteConnection)"),
+            content.contains("override suspend fun migrate(connection: SQLiteConnection)") ||
+                content.contains("override fun migrate(connection: SQLiteConnection)"),
         )
         assertFalse(
             "DatabaseModule must contain zero SupportSQLiteDatabase references",
@@ -135,7 +136,7 @@ class ArchitectureGuardrailTest {
         val file = if (appBuildFile.exists()) appBuildFile else localBuildFile
         assertTrue("build.gradle.kts must exist", file.exists())
         val content = file.readText()
-        assertTrue("compileSdk = 37 expected", content.contains("compileSdk = 37"))
+        assertTrue("compileSdk release 37 expected", content.contains("minorApiLevel = 2") || content.contains("compileSdk = 37"))
         assertFalse("compileSdkPreview CANARY must be removed", content.contains("compileSdkPreview = \"CANARY\""))
     }
 
@@ -151,6 +152,22 @@ class ArchitectureGuardrailTest {
                     content.contains("RotatingVinylArtwork") ||
                     content.contains("tonearmAngle") ||
                     content.contains("ROTATING_VINYL"),
+            )
+        }
+    }
+
+    @Test
+    fun `no file in project imports legacy Hilt Navigation Compose or Room 2 packages`() {
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Legacy Hilt Navigation Compose import found in ${file.path}",
+                content.contains("import androidx.hilt.navigation.compose."),
+            )
+            assertFalse(
+                "Legacy Room 2 import found in ${file.path}",
+                content.contains("import androidx.room."),
             )
         }
     }

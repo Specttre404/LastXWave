@@ -13,7 +13,9 @@ plugins {
 
 android {
     namespace = "com.lastwave.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     val localProps = Properties().apply {
         val localPropsFile = rootProject.file("local.properties")
@@ -80,12 +82,12 @@ android {
                 storePassword = storePasswordProp
                 keyAlias = keyAliasProp
                 keyPassword = keyPasswordProp
-                enableV1Signing = true
-                enableV2Signing = true
-                enableV3Signing = true
             } else {
                 initWith(getByName("debug"))
             }
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
     }
 
@@ -268,7 +270,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
-    implementation(libs.hilt.navigation.compose)
+    implementation(libs.hilt.lifecycle.viewmodel.compose)
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
@@ -279,7 +281,6 @@ dependencies {
     implementation(libs.okhttp.logging)
 
     implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
     implementation(libs.sqlite.bundled)
     ksp(libs.room.compiler)
 

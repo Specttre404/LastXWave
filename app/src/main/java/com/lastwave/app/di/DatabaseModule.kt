@@ -1,8 +1,8 @@
 package com.lastwave.app.di
 
 import android.content.Context
-import androidx.room.Room
-import androidx.room.migration.Migration
+import androidx.room3.Room
+import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
@@ -25,17 +25,17 @@ import javax.inject.Singleton
 object DatabaseModule {
 
     private val migration4To5 = object : Migration(4, 5) {
-        override fun migrate(connection: SQLiteConnection) {
+        override suspend fun migrate(connection: SQLiteConnection) {
             connection.execSQL("ALTER TABLE saved_playlists ADD COLUMN customCoverUri TEXT")
         }
     }
 
     private val migration5To6 = object : Migration(5, 6) {
-        override fun migrate(connection: SQLiteConnection) = Unit
+        override suspend fun migrate(connection: SQLiteConnection) = Unit
     }
 
     private val migration6To7 = object : Migration(6, 7) {
-        override fun migrate(connection: SQLiteConnection) {
+        override suspend fun migrate(connection: SQLiteConnection) {
             connection.execSQL(
                 "ALTER TABLE saved_playlists ADD COLUMN isPinned INTEGER NOT NULL DEFAULT 0",
             )
@@ -43,7 +43,7 @@ object DatabaseModule {
     }
 
     private val migration7To8 = object : Migration(7, 8) {
-        override fun migrate(connection: SQLiteConnection) {
+        override suspend fun migrate(connection: SQLiteConnection) {
             connection.execSQL(
                 """CREATE TABLE IF NOT EXISTS downloaded_tracks (
                     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -71,7 +71,7 @@ object DatabaseModule {
     /** Removes the old automatic Discovery history and starts a clean,
      * explicit-only "Don't recommend again" exclusion list. */
     private val migration8To9 = object : Migration(8, 9) {
-        override fun migrate(connection: SQLiteConnection) {
+        override suspend fun migrate(connection: SQLiteConnection) {
             connection.execSQL("DROP TABLE IF EXISTS seen_tracks")
             connection.execSQL(
                 """CREATE TABLE saved_playlists_without_completion (
@@ -111,7 +111,7 @@ object DatabaseModule {
 
     /** Adds display metadata so exclusions can be managed individually. */
     private val migration9To10 = object : Migration(9, 10) {
-        override fun migrate(connection: SQLiteConnection) {
+        override suspend fun migrate(connection: SQLiteConnection) {
             connection.execSQL(
                 "ALTER TABLE recommendation_exclusions ADD COLUMN trackName TEXT NOT NULL DEFAULT ''",
             )
@@ -131,7 +131,7 @@ object DatabaseModule {
         return columns
     }
 
-    private fun migrateDownloadedTracksToLosslessAndUniqueKey(connection: SQLiteConnection) {
+    private suspend fun migrateDownloadedTracksToLosslessAndUniqueKey(connection: SQLiteConnection) {
         val existingColumns = queryPRAGMATableInfoColumns(connection, "downloaded_tracks")
         if (existingColumns.isEmpty()) return
 
@@ -196,7 +196,7 @@ object DatabaseModule {
         connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_downloaded_tracks_trackKey ON downloaded_tracks(trackKey)")
     }
 
-    private fun verifyAndRepairSavedPlaylists(connection: SQLiteConnection) {
+    private suspend fun verifyAndRepairSavedPlaylists(connection: SQLiteConnection) {
         val columns = queryPRAGMATableInfoColumns(connection, "saved_playlists")
         if (columns.isEmpty()) {
             connection.execSQL(
@@ -227,21 +227,21 @@ object DatabaseModule {
     }
 
     private val migration10To11 = object : Migration(10, 11) {
-        override fun migrate(connection: SQLiteConnection) {
+        override suspend fun migrate(connection: SQLiteConnection) {
             migrateDownloadedTracksToLosslessAndUniqueKey(connection)
             verifyAndRepairSavedPlaylists(connection)
         }
     }
 
     private val migration11To12 = object : Migration(11, 12) {
-        override fun migrate(connection: SQLiteConnection) {
+        override suspend fun migrate(connection: SQLiteConnection) {
             migrateDownloadedTracksToLosslessAndUniqueKey(connection)
             verifyAndRepairSavedPlaylists(connection)
         }
     }
 
     private val migration12To13 = object : Migration(12, 13) {
-        override fun migrate(connection: SQLiteConnection) {
+        override suspend fun migrate(connection: SQLiteConnection) {
             connection.execSQL(
                 """
                 CREATE TABLE IF NOT EXISTS `song_play_stats` (
@@ -261,7 +261,7 @@ object DatabaseModule {
     }
 
     private val migration13To14 = object : Migration(13, 14) {
-        override fun migrate(connection: SQLiteConnection) {
+        override suspend fun migrate(connection: SQLiteConnection) {
             connection.execSQL(
                 """
                 CREATE TABLE IF NOT EXISTS `track_audio_presets` (

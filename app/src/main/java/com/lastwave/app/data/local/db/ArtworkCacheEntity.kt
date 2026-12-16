@@ -1,7 +1,7 @@
 package com.lastwave.app.data.local.db
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import androidx.room3.Entity
+import androidx.room3.PrimaryKey
 
 /** Port of the original's localStorage disk cache (_artDiskGet/_artDiskSet):
  *  one row per "t:name|artist" key. [url] is "" for a confirmed no-art

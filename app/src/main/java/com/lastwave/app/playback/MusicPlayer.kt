@@ -1967,7 +1967,7 @@ class MusicPlayer @Inject constructor(
         val isDsdOrDoP = snapshot.current?.playbackMimeType?.contains("dsd") == true || snapshot.current?.title?.contains("DSD", ignoreCase = true) == true
         val routingState = bitPerfectOutputRouter.get().evaluateRouting(
             requestedSampleRate = sourceRateHz ?: 44100,
-            requestedBitDepth = 16,
+            requestedBitDepth = snapshot.bitDepth ?: 16,
             isDsdOrDoP = isDsdOrDoP,
             isExclusiveUsbRequested = bitPerfectEnabled,
             isExclusiveUsbConnected = usbDacMonitor.state.value.dac != null,

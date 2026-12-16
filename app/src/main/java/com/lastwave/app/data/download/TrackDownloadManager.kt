@@ -912,7 +912,7 @@ class TrackDownloadManager @Inject constructor(
                         com.lastwave.app.data.metadata.ScopedStorageTagWriter.writeTagsAtomically(
                             context = context,
                             mediaUri = mUri,
-                            extension = "flac",
+                            extension = finalPath.substringAfterLast('.', "flac").ifBlank { "flac" },
                             title = title,
                             artist = artist,
                             album = resolvedAlbum.orEmpty(),

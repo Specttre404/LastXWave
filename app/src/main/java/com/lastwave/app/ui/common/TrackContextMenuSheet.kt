@@ -214,12 +214,16 @@ class ExploreGenreMenuViewModel @Inject constructor(private val genreExplorer: c
 @HiltViewModel
 class BlacklistMenuViewModel @Inject constructor(
     private val settingsPreferences: com.lastwave.app.data.local.SettingsPreferences,
+    private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) : ViewModel() {
     fun muteTrack(videoId: String) {
         viewModelScope.launch { settingsPreferences.muteTrack(videoId) }
     }
     fun blockArtist(artist: String) {
-        viewModelScope.launch { settingsPreferences.blockArtist(artist) }
+        viewModelScope.launch {
+            aiMusicShield.blockArtistAsAi(artist)
+            settingsPreferences.blockArtist(artist)
+        }
     }
 }
 

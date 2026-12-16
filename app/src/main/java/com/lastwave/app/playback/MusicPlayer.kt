@@ -207,6 +207,7 @@ class MusicPlayer @Inject constructor(
     private val statusBarLyricsBridge: com.lastwave.app.playback.lyrics.StatusBarLyricsBridge,
     private val bitPerfectOutputRouter: dagger.Lazy<BitPerfectOutputRouter>,
     private val spatialAudioCapabilityProbe: dagger.Lazy<SpatialAudioCapabilityProbe>,
+    private val aiMusicShield: dagger.Lazy<com.lastwave.app.data.filter.AiMusicShield>,
 ) {
     val deviceTelemetry: StateFlow<AudioDeviceTelemetry> = audioDeviceManager.telemetry
     val bluetoothTelemetry: StateFlow<com.lastwave.app.audio.BluetoothCodecTelemetry> = bluetoothCodecMonitor.telemetry

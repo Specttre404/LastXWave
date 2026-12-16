@@ -105,8 +105,34 @@ class SettingsViewModel @Inject constructor(
     val appUpdateManager: com.lastwave.app.data.update.AppUpdateManager,
     val musicPlayer: com.lastwave.app.playback.MusicPlayer,
     val providerStatusTester: dagger.Lazy<com.lastwave.app.data.music.providers.ProviderStatusTester>,
+    val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
+
+    fun setAiMusicShieldEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsPreferences.setAiMusicShieldEnabled(enabled)
+            aiMusicShield.reloadUserSettings()
+        }
+    }
+
+    fun setAiShieldStrictSearch(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsPreferences.setAiShieldStrictSearch(enabled)
+            aiMusicShield.reloadUserSettings()
+        }
+    }
+
+    fun syncCommunityAiBlocklists() {
+        viewModelScope.launch {
+            val result = aiMusicShield.syncCommunityBlocklists(force = true)
+            if (result.isSuccess) {
+                _uiState.update { it.copy(toastMessage = "Synced ${result.getOrNull()} AI artists & channels") }
+            } else {
+                _uiState.update { it.copy(toastMessage = "Sync failed — using offline cache") }
+            }
+        }
+    }
 
     val authState: StateFlow<com.lastwave.app.data.model.AuthState> = authRepository.authState
     val updateInfo = appUpdateManager.updateInfo

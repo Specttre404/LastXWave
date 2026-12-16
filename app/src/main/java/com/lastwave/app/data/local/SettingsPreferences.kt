@@ -323,6 +323,11 @@ data class MiscSettings(
     val screenOffBatterySaver: Boolean = true,
     /** Windows Phone Metro-style panoramic interface. */
     val metroHubEnabled: Boolean = false,
+    /** Anti-AI Music Shield local blocklist & filter preferences. */
+    val aiMusicShieldEnabled: Boolean = true,
+    val aiShieldStrictSearch: Boolean = true,
+    val aiBlockedArtists: Set<String> = emptySet(),
+    val aiWhitelistedArtists: Set<String> = emptySet(),
     /** Bauer BS2B crossfeed preset ("bauer_default", "chu_moy", "jan_meier", "custom"). */
     val crossfeedPreset: String = "bauer_default",
     /** Beat Wave Phrase-Aligned DJ Automix. */
@@ -507,6 +512,10 @@ class SettingsPreferences @Inject constructor(
         val CROSSFEED_PRESET = stringPreferencesKey("lw_crossfeed_preset")
         val AUTOMIX_ENABLED = booleanPreferencesKey("lw_automix_enabled")
         val AUTOMIX_PHRASE_BARS = intPreferencesKey("lw_automix_phrase_bars")
+        val AI_MUSIC_SHIELD_ENABLED = booleanPreferencesKey("lw_ai_music_shield_enabled")
+        val AI_SHIELD_STRICT_SEARCH = booleanPreferencesKey("lw_ai_shield_strict_search")
+        val AI_BLOCKED_ARTISTS = stringSetPreferencesKey("lw_ai_blocked_artists")
+        val AI_WHITELISTED_ARTISTS = stringSetPreferencesKey("lw_ai_whitelisted_artists")
     }
 
     val settings: Flow<MiscSettings> = dataStore.data
@@ -618,6 +627,10 @@ class SettingsPreferences @Inject constructor(
                 automixPhraseBars = (p.readSafely(Keys.AUTOMIX_PHRASE_BARS) ?: 8).coerceIn(4, 16),
                 screenPrivacyLock = p.readSafely(Keys.SCREEN_PRIVACY_LOCK) ?: false,
                 accentIntensity = (p.readSafely(Keys.ACCENT_INTENSITY) ?: 1.0f).coerceIn(0.55f, 1.35f),
+                aiMusicShieldEnabled = p.readSafely(Keys.AI_MUSIC_SHIELD_ENABLED) ?: true,
+                aiShieldStrictSearch = p.readSafely(Keys.AI_SHIELD_STRICT_SEARCH) ?: true,
+                aiBlockedArtists = p.readSafely(Keys.AI_BLOCKED_ARTISTS) ?: emptySet(),
+                aiWhitelistedArtists = p.readSafely(Keys.AI_WHITELISTED_ARTISTS) ?: emptySet(),
             )
         }
 
@@ -1122,6 +1135,48 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setAutomixPhraseBars(bars: Int) {
         dataStore.edit { it[Keys.AUTOMIX_PHRASE_BARS] = bars.coerceIn(4, 16) }
+    }
+
+    suspend fun setAiMusicShieldEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.AI_MUSIC_SHIELD_ENABLED] = enabled }
+    }
+
+    suspend fun setAiShieldStrictSearch(enabled: Boolean) {
+        dataStore.edit { it[Keys.AI_SHIELD_STRICT_SEARCH] = enabled }
+    }
+
+    suspend fun addBlockedAiArtist(artist: String) {
+        val trimmed = artist.trim()
+        if (trimmed.isBlank()) return
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.AI_BLOCKED_ARTISTS].orEmpty()
+            prefs[Keys.AI_BLOCKED_ARTISTS] = current + trimmed
+        }
+    }
+
+    suspend fun removeBlockedAiArtist(artist: String) {
+        val trimmed = artist.trim()
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.AI_BLOCKED_ARTISTS].orEmpty()
+            prefs[Keys.AI_BLOCKED_ARTISTS] = current - trimmed
+        }
+    }
+
+    suspend fun addWhitelistedHumanArtist(artist: String) {
+        val trimmed = artist.trim()
+        if (trimmed.isBlank()) return
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.AI_WHITELISTED_ARTISTS].orEmpty()
+            prefs[Keys.AI_WHITELISTED_ARTISTS] = current + trimmed
+        }
+    }
+
+    suspend fun removeWhitelistedHumanArtist(artist: String) {
+        val trimmed = artist.trim()
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.AI_WHITELISTED_ARTISTS].orEmpty()
+            prefs[Keys.AI_WHITELISTED_ARTISTS] = current - trimmed
+        }
     }
 
     private companion object {

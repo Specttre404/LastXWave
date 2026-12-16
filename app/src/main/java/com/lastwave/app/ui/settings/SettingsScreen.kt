@@ -64,6 +64,9 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ChevronRight
@@ -935,16 +938,45 @@ fun SettingsScreen(
             }
 
             item {
-                LiquidGlassOpticsCard(
-                    persistedClarity = misc.glassClarity,
-                    reduceTransparency = misc.reduceTransparency,
-                    highContrast = misc.highContrastEnabled,
-                    onCommitClarity = viewModel::setGlassClarity,
-                    onToggleReduceTransparency = viewModel::setReduceTransparency,
-                    onToggleHighContrast = viewModel::setHighContrastEnabled,
-                    persistedAccentIntensity = misc.accentIntensity,
-                    onCommitAccentIntensity = viewModel::setAccentIntensity,
-                )
+                val knownAiCount by viewModel.aiMusicShield.knownAiArtistCount.collectAsStateWithLifecycle()
+                val sessionBlockedCount by viewModel.aiMusicShield.sessionBlockedCount.collectAsStateWithLifecycle()
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SectionLabel("Anti-AI Music Shield (100% Free, Local)", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
+                    SettingsGroup(rowCount = 3) { index, position ->
+                        when (index) {
+                            0 -> SettingsToggleCard(
+                                icon = Icons.Filled.Shield,
+                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                title = "Block & Filter AI-Generated Music",
+                                subtitle = "Offline 3-layer protection active • $knownAiCount confirmed AI artists ($sessionBlockedCount blocked this session)",
+                                checked = misc.aiMusicShieldEnabled,
+                                onCheckedChange = viewModel::setAiMusicShieldEnabled,
+                                position = position,
+                            )
+                            1 -> SettingsToggleCard(
+                                icon = Icons.Filled.FilterList,
+                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                title = "Filter AI from Search Results",
+                                subtitle = "Filter confirmed synthetic tracks and AI channels out of live search",
+                                checked = misc.aiShieldStrictSearch,
+                                onCheckedChange = viewModel::setAiShieldStrictSearch,
+                                position = position,
+                            )
+                            2 -> SettingsActionCard(
+                                icon = Icons.Filled.Refresh,
+                                iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                title = "Sync Live Community AI Blocklists",
+                                subtitle = "Fetch latest HEAD lists from CennoxX, AiSList & flow-tube without login",
+                                onClick = viewModel::syncCommunityAiBlocklists,
+                                position = position,
+                            )
+                        }
+                    }
+                }
             }
 
             item {

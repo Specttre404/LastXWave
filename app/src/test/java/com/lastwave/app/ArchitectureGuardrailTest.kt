@@ -171,4 +171,22 @@ class ArchitectureGuardrailTest {
             )
         }
     }
+
+    @Test
+    fun `zero cloud AI, LLM, ML, or generative SDKs exist in dependencies or source`() {
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Forbidden cloud AI/LLM SDK import found in ${file.path}",
+                content.contains("import com.google.ai.client.generativeai") ||
+                    content.contains("import com.openai") ||
+                    content.contains("import com.anthropic") ||
+                    content.contains("import com.google.mlkit") ||
+                    content.contains("import com.google.firebase.vertexai") ||
+                    content.contains("import org.tensorflow") ||
+                    content.contains("import ai.onnxruntime"),
+            )
+        }
+    }
 }

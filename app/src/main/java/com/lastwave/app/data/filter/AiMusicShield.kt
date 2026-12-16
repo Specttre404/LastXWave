@@ -1,0 +1,337 @@
+package com.lastwave.app.data.filter
+
+import android.content.Context
+import com.lastwave.app.data.local.SettingsPreferences
+import dagger.Lazy
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.File
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
+import javax.inject.Inject
+import javax.inject.Singleton
+
+enum class AiFilterVerdict {
+    ALLOWED,
+    BLOCKED_CONFIRMED_AI_ARTIST,
+    BLOCKED_AI_CHANNEL_ID,
+    BLOCKED_USER_RULE,
+    BLOCKED_AI_METADATA_HEURISTIC,
+}
+
+@Singleton
+class AiMusicShield @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val okHttpClient: Lazy<OkHttpClient>,
+    private val settingsPreferences: SettingsPreferences,
+) {
+    private val _isEnabled = MutableStateFlow(true)
+    val isEnabled: StateFlow<Boolean> = _isEnabled.asStateFlow()
+
+    private val _filterSearchResults = MutableStateFlow(true)
+    val filterSearchResults: StateFlow<Boolean> = _filterSearchResults.asStateFlow()
+
+    private val _knownAiArtistCount = MutableStateFlow(0)
+    val knownAiArtistCount: StateFlow<Int> = _knownAiArtistCount.asStateFlow()
+
+    private val sessionBlockedCounter = AtomicInteger(0)
+    private val _sessionBlockedCount = MutableStateFlow(0)
+    val sessionBlockedCount: StateFlow<Int> = _sessionBlockedCount.asStateFlow()
+
+    private val _lastSyncEpochMs = MutableStateFlow(0L)
+    val lastSyncEpochMs: StateFlow<Long> = _lastSyncEpochMs.asStateFlow()
+
+    private val communityAiArtists = ConcurrentHashMap.newKeySet<String>()
+    private val communityAiChannels = ConcurrentHashMap.newKeySet<String>()
+    private val userBlockedArtists = ConcurrentHashMap.newKeySet<String>()
+    private val whitelistedArtists = ConcurrentHashMap.newKeySet<String>()
+
+    private val artistsFile by lazy { File(context.filesDir, "ai_shield_artists.txt") }
+    private val channelsFile by lazy { File(context.filesDir, "ai_shield_channels.txt") }
+    private val lastSyncFile by lazy { File(context.filesDir, "ai_shield_last_sync.txt") }
+
+    init {
+        loadEmbeddedSeeds()
+        loadLocalCaches()
+    }
+
+    private fun loadEmbeddedSeeds() {
+        val seeds = listOf(
+            "the velvet sundown", "ghostwriter", "boomy ai", "suno ai", "udio ai",
+            "ai cover", "neural beats", "synthetic soundscapes", "ai metalhead",
+            "blandino ai", "ai lo-fi", "virtual vocalist", "ai idol",
+        )
+        for (seed in seeds) {
+            communityAiArtists.add(normalizeName(seed))
+        }
+        _knownAiArtistCount.value = communityAiArtists.size
+    }
+
+    private fun loadLocalCaches() {
+        runCatching {
+            if (artistsFile.exists()) {
+                artistsFile.readLines().forEach { line ->
+                    val norm = normalizeName(line)
+                    if (norm.isNotBlank()) communityAiArtists.add(norm)
+                }
+            }
+            if (channelsFile.exists()) {
+                channelsFile.readLines().forEach { line ->
+                    val trimmed = line.trim()
+                    if (trimmed.startsWith("UC") && trimmed.length >= 20) communityAiChannels.add(trimmed)
+                }
+            }
+            if (lastSyncFile.exists()) {
+                _lastSyncEpochMs.value = lastSyncFile.readText().trim().toLongOrNull() ?: 0L
+            }
+            _knownAiArtistCount.value = communityAiArtists.size
+        }
+    }
+
+    suspend fun syncCommunityBlocklists(force: Boolean = false): Result<Int> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        if (!force && (now - _lastSyncEpochMs.value < 12 * 60 * 60 * 1000L)) {
+            return@withContext Result.success(communityAiArtists.size)
+        }
+
+        try {
+            val fetchedArtists = ConcurrentHashMap.newKeySet<String>()
+            val fetchedChannels = ConcurrentHashMap.newKeySet<String>()
+
+            // Feed 1: CennoxX/spotify-ai-blocker (SpotifyAiArtists.csv)
+            runCatching {
+                val req = Request.Builder()
+                    .url("https://raw.githubusercontent.com/CennoxX/spotify-ai-blocker/refs/heads/main/SpotifyAiArtists.csv")
+                    .header("User-Agent", "LastXWave/Android")
+                    .build()
+                okHttpClient.get().newCall(req).execute().use { res ->
+                    if (res.isSuccessful) {
+                        val csvText = res.body?.string().orEmpty()
+                        val parsed = parseCennoxCsv(csvText)
+                        fetchedArtists.addAll(parsed)
+                    }
+                }
+            }
+
+            // Feed 2: Override92/AiSList (raw README / list)
+            runCatching {
+                val req = Request.Builder()
+                    .url("https://raw.githubusercontent.com/Override92/AiSList/refs/heads/main/README.md")
+                    .header("User-Agent", "LastXWave/Android")
+                    .build()
+                okHttpClient.get().newCall(req).execute().use { res ->
+                    if (res.isSuccessful) {
+                        val text = res.body?.string().orEmpty()
+                        fetchedChannels.addAll(extractChannelIds(text))
+                    }
+                }
+            }
+
+            // Feed 3: flow-tube API list
+            runCatching {
+                val req = Request.Builder()
+                    .url("https://ailist.flow-tube.org/api/list")
+                    .header("User-Agent", "LastXWave/Android")
+                    .build()
+                okHttpClient.get().newCall(req).execute().use { res ->
+                    if (res.isSuccessful) {
+                        val text = res.body?.string().orEmpty()
+                        fetchedChannels.addAll(extractChannelIds(text))
+                    }
+                }
+            }
+
+            if (fetchedArtists.isNotEmpty() || fetchedChannels.isNotEmpty()) {
+                communityAiArtists.addAll(fetchedArtists)
+                communityAiChannels.addAll(fetchedChannels)
+
+                val tempArtists = File(context.filesDir, "ai_shield_artists.tmp")
+                tempArtists.writeText(communityAiArtists.joinToString("\n"))
+                tempArtists.renameTo(artistsFile)
+
+                val tempChannels = File(context.filesDir, "ai_shield_channels.tmp")
+                tempChannels.writeText(communityAiChannels.joinToString("\n"))
+                tempChannels.renameTo(channelsFile)
+
+                _lastSyncEpochMs.value = now
+                runCatching { lastSyncFile.writeText(now.toString()) }
+                _knownAiArtistCount.value = communityAiArtists.size
+            }
+
+            Result.success(communityAiArtists.size)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun reloadUserSettings() = withContext(Dispatchers.IO) {
+        val misc = settingsPreferences.settings.first()
+        _isEnabled.value = misc.aiMusicShieldEnabled
+        _filterSearchResults.value = misc.aiShieldStrictSearch
+
+        userBlockedArtists.clear()
+        misc.aiBlockedArtists.forEach { raw ->
+            val norm = normalizeName(raw)
+            if (norm.isNotBlank()) userBlockedArtists.add(norm)
+        }
+
+        whitelistedArtists.clear()
+        misc.aiWhitelistedArtists.forEach { raw ->
+            val norm = normalizeName(raw)
+            if (norm.isNotBlank()) whitelistedArtists.add(norm)
+        }
+    }
+
+    fun evaluate(
+        title: String?,
+        artist: String?,
+        album: String? = null,
+        channelId: String? = null,
+        description: String? = null,
+    ): AiFilterVerdict {
+        if (!_isEnabled.value) return AiFilterVerdict.ALLOWED
+
+        val normArtist = normalizeName(artist.orEmpty())
+
+        // Whitelist Check (Overrides all block layers)
+        if (normArtist.isNotBlank() && isWhitelisted(normArtist)) {
+            return AiFilterVerdict.ALLOWED
+        }
+
+        // Channel ID Check
+        if (!channelId.isNullOrBlank() && (communityAiChannels.contains(channelId) || userBlockedArtists.contains(channelId))) {
+            incrementBlockedCounter()
+            return AiFilterVerdict.BLOCKED_AI_CHANNEL_ID
+        }
+
+        // Layer 2: User Blocklist
+        if (normArtist.isNotBlank() && userBlockedArtists.contains(normArtist)) {
+            incrementBlockedCounter()
+            return AiFilterVerdict.BLOCKED_USER_RULE
+        }
+
+        // Layer 1: Community AI Database
+        if (normArtist.isNotBlank() && isCommunityAiArtist(normArtist)) {
+            incrementBlockedCounter()
+            return AiFilterVerdict.BLOCKED_CONFIRMED_AI_ARTIST
+        }
+
+        // Layer 3: Metadata & Disclosure Heuristics
+        if (matchesAiHeuristic(title, artist, album, description)) {
+            incrementBlockedCounter()
+            return AiFilterVerdict.BLOCKED_AI_METADATA_HEURISTIC
+        }
+
+        return AiFilterVerdict.ALLOWED
+    }
+
+    fun isAiTrack(title: String?, artist: String?, album: String? = null, channelId: String? = null, description: String? = null): Boolean {
+        return evaluate(title, artist, album, channelId, description) != AiFilterVerdict.ALLOWED
+    }
+
+    fun isAiArtist(artist: String?, channelId: String? = null): Boolean {
+        if (!_isEnabled.value || artist.isNullOrBlank()) return false
+        val norm = normalizeName(artist)
+        if (isWhitelisted(norm)) return false
+        if (!channelId.isNullOrBlank() && communityAiChannels.contains(channelId)) return true
+        return isCommunityAiArtist(norm) || userBlockedArtists.contains(norm)
+    }
+
+    suspend fun blockArtistAsAi(artistName: String) = withContext(Dispatchers.IO) {
+        val norm = normalizeName(artistName)
+        if (norm.isNotBlank()) {
+            userBlockedArtists.add(norm)
+            settingsPreferences.addBlockedAiArtist(artistName)
+        }
+    }
+
+    suspend fun whitelistHumanArtist(artistName: String) = withContext(Dispatchers.IO) {
+        val norm = normalizeName(artistName)
+        if (norm.isNotBlank()) {
+            whitelistedArtists.add(norm)
+            settingsPreferences.addWhitelistedHumanArtist(artistName)
+        }
+    }
+
+    private fun isWhitelisted(normArtist: String): Boolean {
+        if (whitelistedArtists.contains(normArtist)) return true
+        val tokens = extractArtistTokens(normArtist)
+        return tokens.any { whitelistedArtists.contains(it) }
+    }
+
+    private fun isCommunityAiArtist(normArtist: String): Boolean {
+        if (communityAiArtists.contains(normArtist)) return true
+        val tokens = extractArtistTokens(normArtist)
+        return tokens.any { communityAiArtists.contains(it) }
+    }
+
+    private fun incrementBlockedCounter() {
+        _sessionBlockedCount.value = sessionBlockedCounter.incrementAndGet()
+    }
+
+    companion object {
+        private val AI_METADATA_REGEX = Regex(
+            """\b(ai[\s\-]?cover|ai[\s\-]?generated|generated\s+(by|with)\s+ai|made\s+with\s+(ai|suno|udio)|created\s+with\s+ai|suno(\s+ai)?|udio(\s+ai)?|riffusion|musicgen|boomy|mubert|aiva|stable\s+audio|ai[\s\-]?vocals?|ai[\s\-]?voice|ai[\s\-]?music|ai[\s\-]?remix|ai[\s\-]?version|ai[\s\-]?slop|altered\s+or\s+synthetic\s+content|synthetic\s+audio|100%\s+ai)\b""",
+            RegexOption.IGNORE_CASE,
+        )
+
+        fun normalizeName(raw: String): String {
+            return raw.lowercase(Locale.ROOT)
+                .replace(Regex("[^a-z0-9\\s]"), "")
+                .replace(Regex("\\s+"), " ")
+                .trim()
+        }
+
+        fun extractArtistTokens(raw: String): List<String> {
+            val normalized = normalizeName(raw)
+            if (normalized.isBlank()) return emptyList()
+            // Split credits on feat., ft., &, x, •, ; — never blind commas
+            val splitTokens = normalized.split(Regex("\\s*(feat\\.?|ft\\.?|\\&|\\bx\\b|•|\\;)\\s*"))
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+            return (listOf(normalized) + splitTokens).distinct()
+        }
+
+        fun parseCennoxCsv(csvText: String): Set<String> {
+            val result = mutableSetOf<String>()
+            val lines = csvText.lines()
+            for (line in lines) {
+                val trimmed = line.trim()
+                if (trimmed.isEmpty() || trimmed.startsWith("artist", ignoreCase = true) || trimmed.startsWith("name", ignoreCase = true)) continue
+                val artistName = if (trimmed.startsWith("\"")) {
+                    trimmed.substringAfter("\"").substringBefore("\"")
+                } else {
+                    trimmed.substringBefore(",")
+                }
+                val norm = normalizeName(artistName)
+                if (norm.isNotBlank()) {
+                    result.add(norm)
+                }
+            }
+            return result
+        }
+
+        fun extractChannelIds(rawText: String): Set<String> {
+            val result = mutableSetOf<String>()
+            val regex = Regex("""UC[a-zA-Z0-9_-]{22}""")
+            regex.findAll(rawText).forEach { match ->
+                result.add(match.value)
+            }
+            return result
+        }
+
+        fun matchesAiHeuristic(title: String?, artist: String?, album: String?, description: String?): Boolean {
+            val combined = "${title.orEmpty()} ${artist.orEmpty()} ${album.orEmpty()} ${description.orEmpty()}"
+            if (combined.isBlank()) return false
+            return AI_METADATA_REGEX.containsMatchIn(combined)
+        }
+    }
+}

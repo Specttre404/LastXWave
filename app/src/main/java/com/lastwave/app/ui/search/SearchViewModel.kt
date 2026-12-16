@@ -42,6 +42,7 @@ class SearchViewModel @Inject constructor(
     private val historyRepository: SearchHistoryRepository,
     private val musicPlayer: MusicPlayer,
     val audioRecognitionManager: com.lastwave.app.data.recognition.AudioRecognitionManager,
+    private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SearchUiState())
@@ -219,7 +220,12 @@ class SearchViewModel @Inject constructor(
             historyRepository.add(query)
         }
         try {
-            val results = repository.search(tab, query)
+            val rawResults = repository.search(tab, query)
+            val results = if (aiMusicShield.isEnabled.value && aiMusicShield.filterSearchResults.value) {
+                rawResults.filter { item ->
+                    !aiMusicShield.isAiTrack(item.name, item.artist)
+                }
+            } else rawResults
             // Stale-response guard: discard if the user has typed something
             // new since this call was issued.
             if (lastIssuedQuery != query || _uiState.value.query != query || _uiState.value.tab != tab) return

@@ -938,6 +938,19 @@ fun SettingsScreen(
             }
 
             item {
+                LiquidGlassOpticsCard(
+                    persistedClarity = misc.glassClarity,
+                    reduceTransparency = misc.reduceTransparency,
+                    highContrast = misc.highContrastEnabled,
+                    onCommitClarity = viewModel::setGlassClarity,
+                    onToggleReduceTransparency = viewModel::setReduceTransparency,
+                    onToggleHighContrast = viewModel::setHighContrastEnabled,
+                    persistedAccentIntensity = misc.accentIntensity,
+                    onCommitAccentIntensity = viewModel::setAccentIntensity,
+                )
+            }
+
+            item {
                 val knownAiCount by viewModel.aiMusicShield.knownAiArtistCount.collectAsStateWithLifecycle()
                 val sessionBlockedCount by viewModel.aiMusicShield.sessionBlockedCount.collectAsStateWithLifecycle()
 

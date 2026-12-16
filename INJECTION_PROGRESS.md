@@ -32,22 +32,20 @@
 | **Wave M4C-Polish** | Appearance SettingsGroup rowCount = 4, Haze 2.2 Sibling Layer Split & Permanent Guardrails | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M6** | 100% Dec 2026 Canary Stack on compileSdk 37.2 (minorApiLevel = 2), Room 3.1-alpha04 + SQLite 2.8-alpha03, TagLib 2.3.2 & Nav 2 Purge | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M7A** | 100% Free Live Dev-Feed Anti-AI Music Shield, Strict AI Content Blocking & Zero-AI Codebase Guardrail | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M7A-Hotfix** | Restored LiquidGlassOpticsCard in SettingsScreen | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M7A LEDGER
+## MIGRATION WAVE M7A-HOTFIX LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **Zero-AI Codebase Audit** | Audited codebase and verified 0 cloud AI, LLM, OpenAI, Gemini, Anthropic, Vertex AI, MLKit, or TensorFlow SDKs exist in dependencies or source code. |
-| **Offline-First `AiMusicShield` Engine** | Created `AiMusicShield.kt` implementing a 3-layer pipeline: rolling community AI database (CennoxX CSV + AiSList README + flow-tube API list cached in local files + embedded seed set), user blocklist/whitelist, and word-boundary metadata regex. |
-| **Live Wiring & UI Controls** | Wired `AiMusicShield` live across `SearchViewModel` (filtering search results), `MusicPlayer.kt` (auto-skipping AI tracks & background sync), `SettingsScreen.kt` (Anti-AI Shield settings group), and `TrackContextMenuSheet.kt` ("Block as AI Artist" action). Default ON out of the box. |
-| **Unit Tests & Guardrails** | Created `WaveM7AAiShieldTest.kt` (6 unit tests) and added permanent zero-AI SDK guardrail test in `ArchitectureGuardrailTest.kt` (94/94 tests passing). |
+| **Restored `LiquidGlassOpticsCard`** | Restored `LiquidGlassOpticsCard` item block immediately above the Anti-AI Music Shield section in `SettingsScreen.kt`. |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (94 passed — 88 existing + 6 Wave M7A unit tests)**
+- `app:test`: **SUCCESS (94 passed)**
 - `app:assembleRelease`: **SUCCESS (1 Single Retail Release APK)**
-- **Single Release APK Size**: **21.22 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **21.47 MB** (`app/build/outputs/apk/release/app-release.apk`)

@@ -99,4 +99,59 @@ class ArchitectureGuardrailTest {
             content.contains("SupportSQLiteDatabase"),
         )
     }
+
+    @Test
+    fun `no file in project imports legacy Navigation 2 compose packages`() {
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Legacy Navigation 2 import found in ${file.path}",
+                content.contains("import androidx.navigation.compose.") ||
+                    content.contains("import androidx.navigation.NavHostController"),
+            )
+        }
+    }
+
+    @Test
+    fun `LiquidGlassEngine uses Haze 2_2 hazeGlass consumer modifier`() {
+        val engineFile = File("src/main/java/com/lastwave/app/ui/theme/fusion/LiquidGlassEngine.kt")
+        assertTrue("LiquidGlassEngine.kt must exist", engineFile.exists())
+        val content = engineFile.readText()
+        assertTrue(
+            "LiquidGlassEngine must import dev.chrisbanes.haze.glass.hazeGlass",
+            content.contains("import dev.chrisbanes.haze.glass.hazeGlass"),
+        )
+        assertTrue(
+            "LiquidGlassEngine.hazeGlassSurface must use .hazeGlass consumer modifier",
+            content.contains(".hazeGlass("),
+        )
+    }
+
+    @Test
+    fun `release build targets retail integer compileSdk without preview codename lock`() {
+        val appBuildFile = File("app/build.gradle.kts")
+        val localBuildFile = File("build.gradle.kts")
+        val file = if (appBuildFile.exists()) appBuildFile else localBuildFile
+        assertTrue("build.gradle.kts must exist", file.exists())
+        val content = file.readText()
+        assertTrue("compileSdk = 37 expected", content.contains("compileSdk = 37"))
+        assertFalse("compileSdkPreview CANARY must be removed", content.contains("compileSdkPreview = \"CANARY\""))
+    }
+
+    @Test
+    fun `rotating vinyl record player is completely scrapped from UI source code`() {
+        val uiDir = File("src/main/java/com/lastwave/app/ui")
+        val files = uiDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Vinyl UI reference found in ${file.path}",
+                content.contains("TurntablePlatterView") ||
+                    content.contains("RotatingVinylArtwork") ||
+                    content.contains("tonearmAngle") ||
+                    content.contains("ROTATING_VINYL"),
+            )
+        }
+    }
 }

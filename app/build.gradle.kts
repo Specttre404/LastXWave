@@ -13,7 +13,7 @@ plugins {
 
 android {
     namespace = "com.lastwave.app"
-    compileSdkPreview = "CANARY"
+    compileSdk = 37
 
     val localProps = Properties().apply {
         val localPropsFile = rootProject.file("local.properties")
@@ -80,6 +80,7 @@ android {
                 storePassword = storePasswordProp
                 keyAlias = keyAliasProp
                 keyPassword = keyPasswordProp
+                enableV1Signing = true
                 enableV2Signing = true
                 enableV3Signing = true
             } else {
@@ -238,6 +239,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.nav3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.browser)
@@ -260,7 +262,8 @@ dependencies {
     implementation(libs.kyant.backdrop)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material.icons.extended)
-    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
     debugImplementation(libs.androidx.ui.tooling)
 
     implementation(libs.hilt.android)

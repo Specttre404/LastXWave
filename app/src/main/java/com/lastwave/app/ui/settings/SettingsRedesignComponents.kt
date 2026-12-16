@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.hazeGlassSurface
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -181,18 +182,13 @@ fun LiquidGlassOpticsCard(
                 }
             }
 
+            val hazeState = dev.chrisbanes.haze.rememberHazeState()
             // Real Live Optical Preview Stage
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(84.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(Color(0xFF7F52FF), Color(0xFF00E5FF), Color(0xFFFF2E93)),
-                        ),
-                    )
-                    .padding(12.dp),
+                    .clip(RoundedCornerShape(18.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
@@ -209,15 +205,27 @@ fun LiquidGlassOpticsCard(
                     remember { mutableFloatStateOf(1.0f) }
                 }
 
-                // Harmony Light-Sensing Ambient Mood Orb
-                androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(Color(0xFF00E5FF).copy(alpha = 0.45f), Color.Transparent),
-                            center = center,
-                            radius = (size.minDimension * 0.65f) * orbScale,
-                        ),
-                    )
+                // Sibling sampled background layer
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(
+                            Brush.linearGradient(
+                                listOf(Color(0xFF7F52FF), Color(0xFF00E5FF), Color(0xFFFF2E93)),
+                            ),
+                        )
+                        .hazeSource(state = hazeState),
+                ) {
+                    // Harmony Light-Sensing Ambient Mood Orb
+                    androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(Color(0xFF00E5FF).copy(alpha = 0.45f), Color.Transparent),
+                                center = center,
+                                radius = (size.minDimension * 0.65f) * orbScale,
+                            ),
+                        )
+                    }
                 }
 
                 val previewTextColor = when {
@@ -226,7 +234,6 @@ fun LiquidGlassOpticsCard(
                     else -> Color(0xFF0F172A)
                 }
                 val previewTint = if (isDark) Color(0xFF0F172A) else Color(0xFFFFFFFF)
-                val hazeState = remember { dev.chrisbanes.haze.HazeState() }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(0.85f)

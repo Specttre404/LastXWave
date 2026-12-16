@@ -6,8 +6,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -149,9 +151,8 @@ object LiquidGlassEngine {
      */
     @Composable
     fun Modifier.hazeGlassSurface(
-        hazeState: dev.chrisbanes.haze.HazeState,
+        hazeState: HazeState,
         shape: Shape = RoundedCornerShape(20.dp),
-        tint: Color = Color.Unspecified,
     ): Modifier {
         val reduceTransparency = LocalReduceTransparency.current
         if (reduceTransparency) {
@@ -161,8 +162,9 @@ object LiquidGlassEngine {
         }
         return this
             .clip(shape)
-            .hazeSource(
-                state = hazeState,
+            .hazeGlass(
+                input = HazeInput.Sources(hazeState),
+                style = GlassStyle.regular,
             )
     }
 }

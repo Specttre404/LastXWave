@@ -13,8 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lastwave.app.util.AppLocaleManager
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -164,12 +163,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             val themeState by themeViewModel.uiState.collectAsStateWithLifecycle()
 
             LastWaveTheme(themeState = themeState) {
-                val navController = rememberNavController()
-                val backStackEntry by navController.currentBackStackEntryAsState()
-                val hasBottomNavigation = backStackEntry?.destination?.route == Screen.MainShell.route
+                val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
+                val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
 
                 PlayerHost(hasBottomNavigation = hasBottomNavigation) {
-                    LastWaveNavHost(navController)
+                    LastWaveNavHost(backStack = backStack)
                 }
             }
         }

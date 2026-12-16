@@ -29,12 +29,11 @@ enum class LyricsUiVersion(val id: String, val title: String) {
 }
 
 enum class PlayerCoverStyle(val id: String, val title: String) {
-    SQUARE_COVER("square", "Standard Square Cover"),
-    ROTATING_VINYL("vinyl", "Rotating Vinyl Record");
+    SQUARE_COVER("square", "Standard Square Cover");
 
     companion object {
         fun fromId(id: String?): PlayerCoverStyle =
-            entries.firstOrNull { it.id == id } ?: SQUARE_COVER
+            if (id == "vinyl") SQUARE_COVER else entries.firstOrNull { it.id == id } ?: SQUARE_COVER
     }
 }
 
@@ -237,7 +236,7 @@ data class MiscSettings(
     val crossfeedCutoffHz: Float = 700f,
     /** Shake device to skip to next track during playback. */
     val shakeToSkipEnabled: Boolean = false,
-    /** Player Now Playing artwork style (Square Cover or Rotating Vinyl). */
+    /** Player Now Playing artwork style (Square Cover). */
     val playerCoverStyle: PlayerCoverStyle = PlayerCoverStyle.SQUARE_COVER,
     /** Player UI layout style architecture (9 options). */
     val playerStyle: PlayerStyle = PlayerStyle.MODERN_M3,

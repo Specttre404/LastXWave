@@ -891,7 +891,7 @@ fun SettingsScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_appearance), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
-                    SettingsGroup(rowCount = 5) { index, position ->
+                    SettingsGroup(rowCount = 4) { index, position ->
                         when (index) {
                             0 -> ThemeModeSelectorCard(
                                 currentThemeMode = theme.themeMode,
@@ -928,25 +928,7 @@ fun SettingsScreen(
                                 onClick = { showPlayerBgStyleSheet = true },
                                 position = position,
                             )
-                            4 -> SettingsToggleCard(
-                                icon = Icons.Filled.Album,
-                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                title = stringResource(R.string.settings_cover_style),
-                                subtitle = if (misc.playerCoverStyle == com.lastwave.app.data.local.PlayerCoverStyle.ROTATING_VINYL) {
-                                    "Circular vinyl disc with grooved record rings & live rotation"
-                                } else {
-                                    stringResource(R.string.settings_cover_style_sub)
-                                },
-                                checked = misc.playerCoverStyle == com.lastwave.app.data.local.PlayerCoverStyle.ROTATING_VINYL,
-                                onCheckedChange = { isVinyl ->
-                                    viewModel.setPlayerCoverStyle(
-                                        if (isVinyl) com.lastwave.app.data.local.PlayerCoverStyle.ROTATING_VINYL
-                                        else com.lastwave.app.data.local.PlayerCoverStyle.SQUARE_COVER
-                                    )
-                                },
-                                position = position,
-                            )
+
                         }
                     }
                 }

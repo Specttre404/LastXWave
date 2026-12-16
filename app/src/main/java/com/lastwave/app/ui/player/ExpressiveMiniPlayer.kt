@@ -81,7 +81,6 @@ fun ExpressiveMiniPlayer(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     modifier: Modifier = Modifier,
-    enableVinylRotation: Boolean = true,
 ) {
     val track = playbackState.current ?: return
     val liquidGlass = LocalLiquidGlass.current
@@ -102,19 +101,7 @@ fun ExpressiveMiniPlayer(
 
     // Screen State Throttling
     val isScreenOn by com.lastwave.app.ui.visualizer.VisualizerStateHolder.isScreenOn.collectAsStateWithLifecycle()
-
-    // Vinyl Rotation Physics
     val infiniteTransition = rememberInfiniteTransition(label = "miniplayer_physics")
-    val continuousAngle by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(12000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "vinyl_rotation",
-    )
-    val rotationAngle = if (isScreenOn && enableVinylRotation && playbackState.isPlaying) continuousAngle else 0f
 
     // Ambient Halo Animation
     val pulseScale by infiniteTransition.animateFloat(
@@ -203,21 +190,19 @@ fun ExpressiveMiniPlayer(
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Artwork / Vinyl Record Disc container
+                    // Artwork container
                     Box(
                         modifier = Modifier
                             .size(52.dp)
-                            .shadow(6.dp, CircleShape)
-                            .clip(if (enableVinylRotation) CircleShape else RoundedCornerShape(14.dp)),
+                            .shadow(6.dp, RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(14.dp)),
                     ) {
                         ArtworkImage(
                             name = track.title,
                             artist = track.artist,
                             embeddedUrl = track.artworkUrl,
                             fallbackIcon = Icons.Filled.MusicNote,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .rotate(rotationAngle),
+                            modifier = Modifier.fillMaxSize(),
                         )
                     }
 

@@ -19,7 +19,6 @@ fun MiniPlayer(
         onPlayPause = onPlayPause,
         onNext = onNext,
         onPrevious = onPrevious,
-        enableVinylRotation = true,
         modifier = modifier,
     )
 }

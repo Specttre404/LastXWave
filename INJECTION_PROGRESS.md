@@ -26,22 +26,25 @@
 | **Wave M5B-1** | Dolby Atmos Probe, C++20 DSP BS2B/HRTF Exclusion + AutoEQ, 3-Tier Bit-Perfect Safety Router | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5B-2** | USB Sink Priority Fix, Native TagLib Bridge + Scoped Storage Writer & Eclipsa IAMF OBU Probe | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5B-3** | Real C++20 TagLib 2.0.2 Static Link, Media3 1.12 FFmpeg Linkage Guard & Telemetry Wiring | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M5C** | Live Runtime Audio Wiring & Media3 1.12 FFmpeg buildAudioRenderers Linkage Guard | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4C-Nav3** | Haze 2.2.0 Glass Refraction Role Split & Jetpack Navigation 3 NavDisplay Migration | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4C-Nav3-Hotfix** | Retail APK Installability Fix (compileSdk 37 + v1/v2/v3 Signing), Scrapped Vinyl Player & NavKey Serializer | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4C-Polish** | Appearance SettingsGroup rowCount = 4, Haze 2.2 Sibling Layer Split & Permanent Guardrails | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M5B-3 LEDGER
+## MIGRATION WAVE M4C-POLISH LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **Real C++20 TagLib Static Link** | Replaced fake JNI stubs in `NativeBridge.cpp` with real `TagLib::FileRef` implementation in `TagLibBridge.cpp`. Fetched TagLib `v2.0.2` & `utfcpp` `v4.0.6` via `FetchContent` in `CMakeLists.txt` and statically linked `tag` + `z` into `liblastwave_audio.so`. |
-| **Media3 1.12 FFmpeg Linkage Guard** | Wrapped `DefaultRenderersFactory` instantiation in `MusicPlayer.kt` with `try-catch (t: Throwable)` catching `LinkageError` / `NoSuchMethodError` for automatic fallback to platform decoders + Oboe. |
-| **Live Telemetry & Guardrail Tests** | Injected `BitPerfectOutputRouter` & `SpatialAudioCapabilityProbe` into `MusicPlayer.kt`. Added unit tests verifying zero fake stubs in native C++ code and signal path badge formatting (76/76 tests passing). |
+| **Appearance `rowCount = 4` Fix** | Updated `SettingsGroup(rowCount = 4)` in `SettingsScreen.kt` for proper bottom-row corner rounding on Player Background Canvas. Purged unused vinyl strings in `strings.xml` & leftover comments. |
+| **Haze 2.2 Sibling Layer Split** | Moved `.hazeSource(state = hazeState)` onto a sibling background `Box` inside the preview container in `SettingsRedesignComponents.kt` and cleaned unused warnings in `LiquidGlassEngine.kt`. |
+| **Permanent Guardrail Tests** | Added permanent unit tests in `ArchitectureGuardrailTest.kt` verifying integer `compileSdk = 37` target and 0 vinyl player references in UI source code (87/87 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (76 passed — 74 existing + 2 Wave M5B-3 unit tests)**
-- `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
-- `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
-- **Single Release APK Size**: **20.67 MB** (`app/build/outputs/apk/release/app-release.apk` with real C++20 TagLib library)
+- `app:test`: **SUCCESS (87 passed — 85 existing + 2 Wave M4C-Polish tests)**
+- `app:assembleRelease`: **SUCCESS (1 Single Retail Release APK)**
+- **Single Release APK Size**: **20.65 MB** (`app/build/outputs/apk/release/app-release.apk`)

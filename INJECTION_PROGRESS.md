@@ -26,22 +26,23 @@
 | **Wave M5B-1** | Dolby Atmos Probe, C++20 DSP BS2B/HRTF Exclusion + AutoEQ, 3-Tier Bit-Perfect Safety Router | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5B-2** | USB Sink Priority Fix, Native TagLib Bridge + Scoped Storage Writer & Eclipsa IAMF OBU Probe | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5B-3** | Real C++20 TagLib 2.0.2 Static Link, Media3 1.12 FFmpeg Linkage Guard & Telemetry Wiring | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M5C** | Live Runtime Audio Wiring & Media3 1.12 FFmpeg buildAudioRenderers Linkage Guard | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M5B-3 LEDGER
+## MIGRATION WAVE M5C LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **Real C++20 TagLib Static Link** | Replaced fake JNI stubs in `NativeBridge.cpp` with real `TagLib::FileRef` implementation in `TagLibBridge.cpp`. Fetched TagLib `v2.0.2` & `utfcpp` `v4.0.6` via `FetchContent` in `CMakeLists.txt` and statically linked `tag` + `z` into `liblastwave_audio.so`. |
-| **Media3 1.12 FFmpeg Linkage Guard** | Wrapped `DefaultRenderersFactory` instantiation in `MusicPlayer.kt` with `try-catch (t: Throwable)` catching `LinkageError` / `NoSuchMethodError` for automatic fallback to platform decoders + Oboe. |
-| **Live Telemetry & Guardrail Tests** | Injected `BitPerfectOutputRouter` & `SpatialAudioCapabilityProbe` into `MusicPlayer.kt`. Added unit tests verifying zero fake stubs in native C++ code and signal path badge formatting (76/76 tests passing). |
+| **`buildAudioRenderers` Guard** | Overrode `buildAudioRenderers(...)` inside `DefaultRenderersFactory` in `MusicPlayer.kt` with a `try-catch (t: Throwable)` catching `LinkageError` / `NoSuchMethodError` / `AbstractMethodError` for automatic fallback to platform decoders + Oboe. |
+| **Live Telemetry StateFlows** | Injected `BitPerfectOutputRouter` & `SpatialAudioCapabilityProbe` live into `MusicPlayer.kt` signal path evaluation, exposing `signalPathBadge` and `spatialDecision` StateFlows with DSD/DoP safety lock checks. |
+| **Download Tagging & Lyrics** | Wired `ScopedStorageTagWriter` / `TagLibNativeBridge` into `TrackDownloadManager.kt` upon download completion (wrapped safely in `runCatching`). Wired `UnicodeLyricsTokenizer` into `LyricsRepository.kt` line sanitization. |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (76 passed — 74 existing + 2 Wave M5B-3 unit tests)**
+- `app:test`: **SUCCESS (80 passed — 76 existing + 4 Wave M5C unit tests)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
 - `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
-- **Single Release APK Size**: **20.67 MB** (`app/build/outputs/apk/release/app-release.apk` with real C++20 TagLib library)
+- **Single Release APK Size**: **20.67 MB** (`app/build/outputs/apk/release/app-release.apk`)

@@ -48,15 +48,19 @@ object UnicodeLyricsTokenizer {
 
     fun isSurrogatePairSafe(input: String): Boolean {
         var i = 0
-        while (i < input.length) {
-            val codePoint = input.codePointAt(i)
-            val charCount = Character.charCount(codePoint)
-            if (charCount == 2) {
-                if (!Character.isHighSurrogate(input[i]) || !Character.isLowSurrogate(input[i + 1])) {
+        val length = input.length
+        while (i < length) {
+            val ch = input[i]
+            if (ch.isHighSurrogate()) {
+                if (i + 1 >= length || !input[i + 1].isLowSurrogate()) {
                     return false
                 }
+                i += 2
+            } else if (ch.isLowSurrogate()) {
+                return false
+            } else {
+                i++
             }
-            i += charCount
         }
         return true
     }

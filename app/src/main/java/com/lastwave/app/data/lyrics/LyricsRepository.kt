@@ -36,6 +36,16 @@ fun isRtlText(text: CharSequence?): Boolean {
     return (firstStrongRtl == true) || (rtlCount > 0 && rtlCount >= ltrCount)
 }
 
+private fun sanitizeLyricLines(lines: List<LyricLine>): List<LyricLine> {
+    return lines.map { line ->
+        if (UnicodeLyricsTokenizer.isSurrogatePairSafe(line.text)) {
+            line
+        } else {
+            line.copy(text = line.text.filter { !it.isSurrogate() })
+        }
+    }
+}
+
 data class LyricSyllable(
     val timeMs: Long,
     val durationMs: Long,
@@ -536,7 +546,7 @@ class LyricsRepository @Inject constructor(
                 }
             }
 
-            return result.sortedBy { it.timeMs }
+            return sanitizeLyricLines(result.sortedBy { it.timeMs })
         }
     }
 }

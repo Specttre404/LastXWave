@@ -26,6 +26,8 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.Cache
+import android.os.Handler
+import java.util.ArrayList
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.CacheWriter
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
@@ -420,6 +422,10 @@ class MusicPlayer @Inject constructor(
     private val _signalPath = MutableStateFlow(SignalPathReport.initial())
     /** Verified signal-path report; BIT-PERFECT shows only when all checks pass. */
     val signalPath: StateFlow<SignalPathReport> = _signalPath.asStateFlow()
+    private val _signalPathBadge = MutableStateFlow("Standard PCM Pipeline")
+    val signalPathBadge: StateFlow<String> = _signalPathBadge.asStateFlow()
+    private val _spatialDecision = MutableStateFlow(SpatialPlaybackDecision.STANDARD_PCM_PIPELINE)
+    val spatialDecision: StateFlow<SpatialPlaybackDecision> = _spatialDecision.asStateFlow()
     val usbDacState: StateFlow<UsbDacMonitor.State> = usbDacMonitor.state
     private val resolvingMediaIds = ConcurrentHashMap<String, Long>()
     private val preparedStreams = ConcurrentHashMap<String, ResolvedStream>()
@@ -843,6 +849,44 @@ class MusicPlayer @Inject constructor(
             .build()
         val renderersFactory = try {
             object : DefaultRenderersFactory(appContext) {
+                override fun buildAudioRenderers(
+                    context: Context,
+                    extensionRendererMode: Int,
+                    mediaCodecSelector: MediaCodecSelector,
+                    enableDecoderFallback: Boolean,
+                    audioSink: androidx.media3.exoplayer.audio.AudioSink,
+                    eventHandler: Handler,
+                    eventListener: androidx.media3.exoplayer.audio.AudioRendererEventListener,
+                    out: ArrayList<androidx.media3.exoplayer.Renderer>,
+                ) {
+                    try {
+                        super.buildAudioRenderers(
+                            context,
+                            extensionRendererMode,
+                            mediaCodecSelector,
+                            enableDecoderFallback,
+                            audioSink,
+                            eventHandler,
+                            eventListener,
+                            out,
+                        )
+                    } catch (t: Throwable) {
+                        if (t is CancellationException) throw t
+                        android.util.Log.w("MusicPlayer", "FFmpeg extension renderer ABI mismatch on Media3 1.12; falling back to platform MediaCodec", t)
+                        out.clear()
+                        super.buildAudioRenderers(
+                            context,
+                            EXTENSION_RENDERER_MODE_OFF,
+                            mediaCodecSelector,
+                            enableDecoderFallback,
+                            audioSink,
+                            eventHandler,
+                            eventListener,
+                            out,
+                        )
+                    }
+                }
+
                 override fun buildAudioSink(
                     context: Context,
                     enableFloatOutput: Boolean,
@@ -1919,6 +1963,24 @@ class MusicPlayer @Inject constructor(
                 isPlaying = snapshot.isPlaying,
             ),
         )
+
+        val isDsdOrDoP = snapshot.current?.playbackMimeType?.contains("dsd") == true || snapshot.current?.title?.contains("DSD", ignoreCase = true) == true
+        val routingState = bitPerfectOutputRouter.get().evaluateRouting(
+            requestedSampleRate = sourceRateHz ?: 44100,
+            requestedBitDepth = 16,
+            isDsdOrDoP = isDsdOrDoP,
+            isExclusiveUsbRequested = bitPerfectEnabled,
+            isExclusiveUsbConnected = usbDacMonitor.state.value.dac != null,
+        )
+        val decision = spatialAudioCapabilityProbe.get().makePlaybackDecision(
+            mimeType = snapshot.current?.playbackMimeType,
+        )
+        _signalPathBadge.value = bitPerfectOutputRouter.get().formatSignalPathBadge(routingState, decision)
+        _spatialDecision.value = decision
+
+        if (isDsdOrDoP && routingState.dsdSafetyAction == DsdSafetyAction.FORCE_PCM_DECIMATION) {
+            android.util.Log.i("MusicPlayer", "DSD/DoP safety lock engaged: forcing safe PCM decimation on non-USB route")
+        }
     }
 
     fun seekToQueueItem(index: Int) = onMain {

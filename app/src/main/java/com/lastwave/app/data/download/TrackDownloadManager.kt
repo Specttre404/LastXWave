@@ -904,6 +904,31 @@ class TrackDownloadManager @Inject constructor(
                     lrcFilePath = lrcPath,
                     downloadedAtMillis = System.currentTimeMillis(),
                 )
+                // 6a. TagLib C++20 Tagging & Scoped Storage Writer
+                runCatching {
+                    val mUri = uri
+                    val fFile = java.io.File(finalPath)
+                    if (mUri != null) {
+                        com.lastwave.app.data.metadata.ScopedStorageTagWriter.writeTagsAtomically(
+                            context = context,
+                            mediaUri = mUri,
+                            extension = "flac",
+                            title = title,
+                            artist = artist,
+                            album = resolvedAlbum.orEmpty(),
+                            syncedLyrics = syncedLyrics,
+                        )
+                    } else if (fFile.exists()) {
+                        com.lastwave.app.data.metadata.TagLibNativeBridge.nativeWriteMetadataAndLyrics(
+                            filePath = fFile.absolutePath,
+                            title = title,
+                            artist = artist,
+                            album = resolvedAlbum.orEmpty(),
+                            syncedLyrics = syncedLyrics,
+                        )
+                    }
+                }
+
                 downloadedTrackDao.insert(entity)
 
                 // 6b. Module DRM: persist offline keys + sidecar so the encrypted

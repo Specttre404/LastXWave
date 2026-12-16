@@ -29,25 +29,22 @@
 | **Wave M5C** | Live Runtime Audio Wiring & Media3 1.12 FFmpeg buildAudioRenderers Linkage Guard | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M4C-Nav3** | Haze 2.2.0 Glass Refraction Role Split & Jetpack Navigation 3 NavDisplay Migration | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M4C-Nav3-Hotfix** | Retail APK Installability Fix (compileSdk 37 + v1/v2/v3 Signing), Scrapped Vinyl Player & NavKey Serializer | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4C-Polish** | Appearance SettingsGroup rowCount = 4, Haze 2.2 Sibling Layer Split & Permanent Guardrails | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M4C-NAV3-HOTFIX LEDGER
+## MIGRATION WAVE M4C-POLISH LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **Retail APK Installability Fix** | Replaced `compileSdkPreview = "CANARY"` with integer `compileSdk = 37` in `app/build.gradle.kts` (removing `compileSdkVersionCodename='CANARY'` preview lock from merged manifest). Enabled `enableV1Signing = true`, `enableV2Signing = true`, `enableV3Signing = true` with debug keystore fallback. Verified badging, v2 signing, and 16 KB page alignment. |
-| **Rotating Vinyl Player Scrapped** | Purged `TurntablePlatterView.kt`, vinyl rotation physics, tonearm animations, and settings toggles. DataStore deserialization maps saved `"vinyl"` string cleanly to default `EXPRESSIVE_SQUARE`. |
-| **@Serializable NavKey & Navigation 3** | Converted `Screen` to `@Serializable NavKey` with 5 typed key data classes (`FeedPlaylistDetailKey`, `PlaylistDetailKey`, `ArtistDetailKey`, `AlbumDetailKey`, `FriendProfileKey`) & `fromRouteString` URL decoder. Fixed `MainActivity.kt` `rememberNavBackStack` and `hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell`. |
-| **Haze 2.2 Sibling Layer Split** | Moved `.hazeSource(state = hazeState)` to sibling background `Box` in `SettingsRedesignComponents.kt` and cleaned unused warnings in `LiquidGlassEngine.kt`. |
+| **Appearance `rowCount = 4` Fix** | Updated `SettingsGroup(rowCount = 4)` in `SettingsScreen.kt` for proper bottom-row corner rounding on Player Background Canvas. Purged unused vinyl strings in `strings.xml` & leftover comments. |
+| **Haze 2.2 Sibling Layer Split** | Moved `.hazeSource(state = hazeState)` onto a sibling background `Box` inside the preview container in `SettingsRedesignComponents.kt` and cleaned unused warnings in `LiquidGlassEngine.kt`. |
+| **Permanent Guardrail Tests** | Added permanent unit tests in `ArchitectureGuardrailTest.kt` verifying integer `compileSdk = 37` target and 0 vinyl player references in UI source code (87/87 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (85 passed — 82 existing + 3 Wave M4C-Nav3-Hotfix tests)**
+- `app:test`: **SUCCESS (87 passed — 85 existing + 2 Wave M4C-Polish tests)**
 - `app:assembleRelease`: **SUCCESS (1 Single Retail Release APK)**
-- `aapt2 dump badging`: **VERIFIED (`sdkVersion:'29'`, `targetSdkVersion:'37'`, zero `'CANARY'`)**
-- `apksigner verify`: **VERIFIED (`v2 scheme: true`, `Verification successful`)**
-- `zipalign -c`: **VERIFIED (`Verification successful`)**
-- **Single Release APK Size**: **20.83 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **20.65 MB** (`app/build/outputs/apk/release/app-release.apk`)

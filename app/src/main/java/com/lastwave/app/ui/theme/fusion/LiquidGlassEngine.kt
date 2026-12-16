@@ -10,7 +10,6 @@ import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
-import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -152,9 +151,8 @@ object LiquidGlassEngine {
      */
     @Composable
     fun Modifier.hazeGlassSurface(
-        hazeState: dev.chrisbanes.haze.HazeState,
+        hazeState: HazeState,
         shape: Shape = RoundedCornerShape(20.dp),
-        tint: Color = Color.Unspecified,
     ): Modifier {
         val reduceTransparency = LocalReduceTransparency.current
         if (reduceTransparency) {

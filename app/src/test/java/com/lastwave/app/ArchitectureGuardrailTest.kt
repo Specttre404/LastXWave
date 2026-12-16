@@ -127,4 +127,31 @@ class ArchitectureGuardrailTest {
             content.contains(".hazeGlass("),
         )
     }
+
+    @Test
+    fun `release build targets retail integer compileSdk without preview codename lock`() {
+        val appBuildFile = File("app/build.gradle.kts")
+        val localBuildFile = File("build.gradle.kts")
+        val file = if (appBuildFile.exists()) appBuildFile else localBuildFile
+        assertTrue("build.gradle.kts must exist", file.exists())
+        val content = file.readText()
+        assertTrue("compileSdk = 37 expected", content.contains("compileSdk = 37"))
+        assertFalse("compileSdkPreview CANARY must be removed", content.contains("compileSdkPreview = \"CANARY\""))
+    }
+
+    @Test
+    fun `rotating vinyl record player is completely scrapped from UI source code`() {
+        val uiDir = File("src/main/java/com/lastwave/app/ui")
+        val files = uiDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Vinyl UI reference found in ${file.path}",
+                content.contains("TurntablePlatterView") ||
+                    content.contains("RotatingVinylArtwork") ||
+                    content.contains("tonearmAngle") ||
+                    content.contains("ROTATING_VINYL"),
+            )
+        }
+    }
 }

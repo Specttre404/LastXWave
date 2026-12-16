@@ -236,7 +236,7 @@ data class MiscSettings(
     val crossfeedCutoffHz: Float = 700f,
     /** Shake device to skip to next track during playback. */
     val shakeToSkipEnabled: Boolean = false,
-    /** Player Now Playing artwork style (Square Cover or Rotating Vinyl). */
+    /** Player Now Playing artwork style (Square Cover). */
     val playerCoverStyle: PlayerCoverStyle = PlayerCoverStyle.SQUARE_COVER,
     /** Player UI layout style architecture (9 options). */
     val playerStyle: PlayerStyle = PlayerStyle.MODERN_M3,

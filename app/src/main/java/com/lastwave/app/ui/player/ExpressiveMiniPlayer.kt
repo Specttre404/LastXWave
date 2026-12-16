@@ -190,7 +190,7 @@ fun ExpressiveMiniPlayer(
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // Artwork / Vinyl Record Disc container
+                    // Artwork container
                     Box(
                         modifier = Modifier
                             .size(52.dp)

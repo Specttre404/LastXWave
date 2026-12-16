@@ -45,12 +45,42 @@ if(NOT soxr_source_POPULATED)
     set_target_properties(soxr PROPERTIES VERSION "" SOVERSION "")
 endif()
 
+find_package(ZLIB REQUIRED)
+
+FetchContent_Declare(
+    utfcpp_source
+    URL https://github.com/nemtrif/utfcpp/archive/refs/tags/v4.0.6.tar.gz
+)
+FetchContent_GetProperties(utfcpp_source)
+if(NOT utfcpp_source_POPULATED)
+    FetchContent_Populate(utfcpp_source)
+endif()
+set(utf8cpp_INCLUDE_DIR "${utfcpp_source_SOURCE_DIR}/source" CACHE PATH "" FORCE)
+set(UTF8CPP_INCLUDE_DIR "${utfcpp_source_SOURCE_DIR}/source" CACHE PATH "" FORCE)
+include_directories("${utfcpp_source_SOURCE_DIR}/source")
+
+FetchContent_Declare(
+    taglib_source
+    URL https://github.com/taglib/taglib/archive/refs/tags/v2.0.2.tar.gz
+)
+FetchContent_GetProperties(taglib_source)
+if(NOT taglib_source_POPULATED)
+    FetchContent_Populate(taglib_source)
+    set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+    set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(BUILD_BINDINGS OFF CACHE BOOL "" FORCE)
+    set(WITH_ZLIB ON CACHE BOOL "" FORCE)
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${taglib_source_SOURCE_DIR}" "${taglib_source_BINARY_DIR}" EXCLUDE_FROM_ALL)
+endif()
+
 add_library(
     lastwave_audio
     SHARED
     AudioEngine.cpp
     DspProcessor.cpp
     NativeBridge.cpp
+    TagLibBridge.cpp
 )
 
 target_include_directories(
@@ -58,6 +88,10 @@ target_include_directories(
     PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${soxr_source_SOURCE_DIR}/src"
+    "${utfcpp_source_SOURCE_DIR}/source"
+    "${taglib_source_SOURCE_DIR}"
+    "${taglib_source_SOURCE_DIR}/taglib"
+    "${taglib_source_SOURCE_DIR}/taglib/toolkit"
 )
 
 target_compile_options(
@@ -75,6 +109,8 @@ target_link_libraries(
     PRIVATE
     oboe::oboe
     soxr
+    tag
+    ZLIB::ZLIB
     android
     log
 )

@@ -33,8 +33,6 @@ object ScopedStorageTagWriter {
                 return@withContext false
             }
 
-            val initialLength = tempFile.length()
-
             // 2. Run TagLib native metadata and lyrics write
             val success = TagLibNativeBridge.nativeWriteMetadataAndLyrics(
                 filePath = tempFile.absolutePath,

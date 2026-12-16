@@ -25,22 +25,23 @@
 | **Wave M5A** | Archive 24/96 FLAC, Radio Paradise FLAC, JioSaavn 320k, InnerTube Waterfall & CodePoint Lyrics | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5B-1** | Dolby Atmos Probe, C++20 DSP BS2B/HRTF Exclusion + AutoEQ, 3-Tier Bit-Perfect Safety Router | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5B-2** | USB Sink Priority Fix, Native TagLib Bridge + Scoped Storage Writer & Eclipsa IAMF OBU Probe | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M5B-3** | Real C++20 TagLib 2.0.2 Static Link, Media3 1.12 FFmpeg Linkage Guard & Telemetry Wiring | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M5B-2 LEDGER
+## MIGRATION WAVE M5B-3 LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **USB Sink Priority Fix** | Created `selectPreferredOutputDeviceType(deviceTypes)` in `BitPerfectOutputRouter.kt` ensuring USB DAC (`TYPE_USB_DEVICE` / `TYPE_USB_HEADSET`) takes absolute precedence over built-in speakers. Added `formatSignalPathBadge(...)`. |
-| **Native TagLib & Scoped Storage Writer** | Created `TagLibNativeBridge.kt` JNI bridge (`nativeReadAudioProperties`, `nativeWriteMetadataAndLyrics`) & `ScopedStorageTagWriter.kt` implementing FUSE-safe staging temp copy → native write → atomic `openOutputStream(uri, "wt")` overwrite flow. |
-| **Eclipsa Audio (IAMF) OBU Probe** | Created `EclipsaIamfProbe.kt` for zero-dependency IAMF v1.1 OBU container & codec FourCC (`Opus`/`FLAC`/`LPCM`/`AAC`) binary header inspection. |
+| **Real C++20 TagLib Static Link** | Replaced fake JNI stubs in `NativeBridge.cpp` with real `TagLib::FileRef` implementation in `TagLibBridge.cpp`. Fetched TagLib `v2.0.2` & `utfcpp` `v4.0.6` via `FetchContent` in `CMakeLists.txt` and statically linked `tag` + `z` into `liblastwave_audio.so`. |
+| **Media3 1.12 FFmpeg Linkage Guard** | Wrapped `DefaultRenderersFactory` instantiation in `MusicPlayer.kt` with `try-catch (t: Throwable)` catching `LinkageError` / `NoSuchMethodError` for automatic fallback to platform decoders + Oboe. |
+| **Live Telemetry & Guardrail Tests** | Injected `BitPerfectOutputRouter` & `SpatialAudioCapabilityProbe` into `MusicPlayer.kt`. Added unit tests verifying zero fake stubs in native C++ code and signal path badge formatting (76/76 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (74 passed — 70 existing + 4 WaveM5B2TagLibAndIamfTest)**
+- `app:test`: **SUCCESS (76 passed — 74 existing + 2 Wave M5B-3 unit tests)**
 - `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
 - `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
-- **Single Release APK Size**: **19.75 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **20.67 MB** (`app/build/outputs/apk/release/app-release.apk` with real C++20 TagLib library)

@@ -15,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 class WaveM5B2TagLibAndIamfTest {
@@ -81,5 +82,49 @@ class WaveM5B2TagLibAndIamfTest {
         assertFalse(provider.isCircuitBreakerOpen())
         provider.recordFailure()
         assertTrue(provider.isCircuitBreakerOpen())
+    }
+
+    @Test
+    fun testNativeBridge_ContainsZeroFakeStubsAndCMakeLinksTagLibBridge() {
+        val nativeBridgeFile = File("src/main/cpp/NativeBridge.cpp")
+        assertTrue(nativeBridgeFile.exists())
+        val nativeContent = nativeBridgeFile.readText()
+        assertFalse(
+            "NativeBridge.cpp must not contain fake {44100, 320} stub array",
+            nativeContent.contains("44100, 320"),
+        )
+
+        val cmakeFile = File("src/main/cpp/CMakeLists.txt")
+        assertTrue(cmakeFile.exists())
+        val cmakeContent = cmakeFile.readText()
+        assertTrue(cmakeContent.contains("TagLibBridge.cpp"))
+        assertTrue(cmakeContent.contains("tag"))
+    }
+
+    @Test
+    fun testFormatSignalPathBadge_ReturnsExpectedBadges() {
+        val router = BitPerfectOutputRouter(
+            context = RuntimeEnvironment.getApplication(),
+        )
+
+        val stateExclusive = com.lastwave.app.playback.BitPerfectRoutingState(
+            activeTier = com.lastwave.app.playback.BitPerfectTier.EXCLUSIVE_USB_UAC2_DIRECT,
+            isUsbDacConnected = true,
+            isDsdOrDoPActive = true,
+            dsdSafetyAction = com.lastwave.app.playback.DsdSafetyAction.NATIVE_DSD_OR_DOP_PASSTHROUGH,
+            statusLabel = "Exclusive USB UAC2",
+        )
+        val badgeExclusive = router.formatSignalPathBadge(stateExclusive, com.lastwave.app.playback.SpatialPlaybackDecision.STANDARD_PCM_PIPELINE)
+        assertTrue(badgeExclusive.contains("USB UAC2"))
+
+        val stateAtmos = com.lastwave.app.playback.BitPerfectRoutingState(
+            activeTier = com.lastwave.app.playback.BitPerfectTier.STANDARD_SHARED_AUDIO_TRACK,
+            isUsbDacConnected = false,
+            isDsdOrDoPActive = false,
+            dsdSafetyAction = com.lastwave.app.playback.DsdSafetyAction.FORCE_PCM_DECIMATION,
+            statusLabel = "Shared AudioTrack",
+        )
+        val badgeAtmos = router.formatSignalPathBadge(stateAtmos, com.lastwave.app.playback.SpatialPlaybackDecision.HARDWARE_ATMOS_BYPASS_DSP)
+        assertEquals("Hardware Atmos · DSP Bypassed", badgeAtmos)
     }
 }

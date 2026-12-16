@@ -29,12 +29,11 @@ enum class LyricsUiVersion(val id: String, val title: String) {
 }
 
 enum class PlayerCoverStyle(val id: String, val title: String) {
-    SQUARE_COVER("square", "Standard Square Cover"),
-    ROTATING_VINYL("vinyl", "Rotating Vinyl Record");
+    SQUARE_COVER("square", "Standard Square Cover");
 
     companion object {
         fun fromId(id: String?): PlayerCoverStyle =
-            entries.firstOrNull { it.id == id } ?: SQUARE_COVER
+            if (id == "vinyl") SQUARE_COVER else entries.firstOrNull { it.id == id } ?: SQUARE_COVER
     }
 }
 

@@ -1797,15 +1797,6 @@ private fun FullPlayer(
                                             label = "artworkPlayingScale",
                                         )
 
-                                        val isVinylMode = playerCoverStyle == com.lastwave.app.data.local.PlayerCoverStyle.ROTATING_VINYL
-                                        val effectiveCoverStyle = if (isVinylMode) com.lastwave.app.data.local.PlayerCoverStyle.ROTATING_VINYL else playerCoverStyle
-
-                                        val tonearmAngle by animateFloatAsState(
-                                            targetValue = if (state.isPlaying && isVinylMode) 28f else 0f,
-                                            animationSpec = spring(stiffness = 300f, dampingRatio = 0.7f),
-                                            label = "tonearmAngle",
-                                        )
-
                                         if (playerStyle == com.lastwave.app.data.local.PlayerStyle.CAROUSEL) {
                                             val queue = state.queue.ifEmpty { listOf(track) }
                                             val initialPage = state.currentIndex.coerceIn(0, queue.lastIndex)
@@ -1851,10 +1842,10 @@ private fun FullPlayer(
                                             }
                                         } else {
                                         Surface(
-                                            shape = if (isVinylMode) RoundedCornerShape(0.dp) else RoundedCornerShape(32.dp),
-                                            color = if (isVinylMode) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f),
-                                            tonalElevation = if (isVinylMode) 0.dp else 6.dp,
-                                            shadowElevation = if (isVinylMode) 0.dp else (if (state.isPlaying) 28.dp else 12.dp),
+                                            shape = RoundedCornerShape(32.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f),
+                                            tonalElevation = 6.dp,
+                                            shadowElevation = if (state.isPlaying) 28.dp else 12.dp,
                                             modifier = Modifier
                                                 .size(artworkSize)
                                                 .graphicsLayer {
@@ -1963,17 +1954,10 @@ private fun FullPlayer(
                                                 PlayerArtwork(
                                                     track = track,
                                                     modifier = Modifier.fillMaxSize(),
-                                                    corner = if (isVinylMode) 0.dp else 32.dp,
-                                                    coverStyle = effectiveCoverStyle,
+                                                    corner = 32.dp,
+                                                    coverStyle = playerCoverStyle,
                                                     isPlaying = state.isPlaying,
                                                 )
-
-                                                if (isVinylMode) {
-                                                    com.lastwave.app.ui.player.vinyl.TurntablePlatterView(
-                                                        musicPlayer = player,
-                                                        modifier = Modifier.fillMaxSize(),
-                                                    )
-                                                }
 
                                                 androidx.compose.animation.AnimatedVisibility(
                                                     visible = seekOverlayDirection == SeekDirection.REWIND,
@@ -3326,96 +3310,14 @@ private fun PlayerArtwork(
     coverStyle: com.lastwave.app.data.local.PlayerCoverStyle = com.lastwave.app.data.local.PlayerCoverStyle.SQUARE_COVER,
     isPlaying: Boolean = false,
 ) {
-    if (coverStyle == com.lastwave.app.data.local.PlayerCoverStyle.ROTATING_VINYL) {
-        RotatingVinylArtwork(
-            track = track,
-            isPlaying = isPlaying,
-            modifier = modifier,
-        )
-    } else {
-        Box(modifier.clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-            ArtworkImage(
-                name = track.title,
-                artist = track.artist,
-                embeddedUrl = track.artworkUrl,
-                fallbackIcon = Icons.Filled.MusicNote,
-                modifier = Modifier.fillMaxSize(),
-                decodeSizePx = decodeSizePx,
-            )
-        }
-    }
-}
-
-@Composable
-private fun RotatingVinylArtwork(
-    track: PlayableTrack,
-    isPlaying: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    var rotationAngle by remember { mutableFloatStateOf(0f) }
-
-    LaunchedEffect(isPlaying) {
-        if (!isPlaying) return@LaunchedEffect
-        var lastTimeNanos = withFrameNanos { it }
-        while (isActive && isPlaying) {
-            withFrameNanos { currentTimeNanos ->
-                val deltaSeconds = (currentTimeNanos - lastTimeNanos) / 1_000_000_000f
-                lastTimeNanos = currentTimeNanos
-                rotationAngle = (rotationAngle + deltaSeconds * 200f) % 360f
-            }
-        }
-    }
-
-    Box(
-        modifier = modifier
-            .aspectRatio(1f)
-            .background(Color.Transparent)
-            .graphicsLayer { rotationZ = rotationAngle },
-        contentAlignment = Alignment.Center,
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = Color(0xFF121212),
-            border = BorderStroke(1.dp, Color(0xFF2E2E2E)),
-            shadowElevation = 0.dp,
+    Box(modifier.clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+        ArtworkImage(
+            name = track.title,
+            artist = track.artist,
+            embeddedUrl = track.artworkUrl,
+            fallbackIcon = Icons.Filled.MusicNote,
             modifier = Modifier.fillMaxSize(),
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val radius = size.minDimension / 2f
-                val center = Offset(size.width / 2f, size.height / 2f)
-                for (r in listOf(0.92f, 0.84f, 0.76f, 0.68f, 0.60f, 0.52f)) {
-                    drawCircle(
-                        color = Color.White.copy(alpha = 0.08f),
-                        radius = radius * r,
-                        center = center,
-                        style = Stroke(width = 1.5.dp.toPx()),
-                    )
-                }
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize(0.48f)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-            contentAlignment = Alignment.Center,
-        ) {
-            ArtworkImage(
-                name = track.title,
-                artist = track.artist,
-                embeddedUrl = track.artworkUrl,
-                fallbackIcon = Icons.Filled.MusicNote,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize(0.08f)
-                .clip(CircleShape)
-                .background(Color.Black)
-                .border(1.dp, Color(0xFF3D3D3D), CircleShape),
+            decodeSizePx = decodeSizePx,
         )
     }
 }

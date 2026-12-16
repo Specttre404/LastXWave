@@ -28,22 +28,26 @@
 | **Wave M5B-3** | Real C++20 TagLib 2.0.2 Static Link, Media3 1.12 FFmpeg Linkage Guard & Telemetry Wiring | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M5C** | Live Runtime Audio Wiring & Media3 1.12 FFmpeg buildAudioRenderers Linkage Guard | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M4C-Nav3** | Haze 2.2.0 Glass Refraction Role Split & Jetpack Navigation 3 NavDisplay Migration | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M4C-Nav3-Hotfix** | Retail APK Installability Fix (compileSdk 37 + v1/v2/v3 Signing), Scrapped Vinyl Player & NavKey Serializer | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M4C-NAV3 LEDGER
+## MIGRATION WAVE M4C-NAV3-HOTFIX LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **Haze 2.2.0 Glass Refraction Role Split** | Fixed role inversion: applied `dev.chrisbanes.haze.hazeSource(state = hazeState)` to the background preview stage in `SettingsRedesignComponents.kt` and `hazeGlass(input = HazeInput.Sources(hazeState), style = GlassStyle.regular)` on the foreground surface in `LiquidGlassEngine.kt`. |
-| **Jetpack Navigation 3 Migration** | Migrated entire app from legacy `androidx.navigation.compose` (`2.10.2`) to `androidx.navigation3` (`1.3.0-alpha06`) `NavDisplay` and `rememberViewModelStoreNavEntryDecorator()`. Purged all legacy Navigation 2 dependencies. |
-| **Architecture Guardrail Tests** | Added permanent unit tests verifying zero legacy Navigation 2 imports remain and `LiquidGlassEngine.kt` uses the Haze 2.2 `hazeGlass` consumer modifier (82/82 tests passing). |
+| **Retail APK Installability Fix** | Replaced `compileSdkPreview = "CANARY"` with integer `compileSdk = 37` in `app/build.gradle.kts` (removing `compileSdkVersionCodename='CANARY'` preview lock from merged manifest). Enabled `enableV1Signing = true`, `enableV2Signing = true`, `enableV3Signing = true` with debug keystore fallback. Verified badging, v2 signing, and 16 KB page alignment. |
+| **Rotating Vinyl Player Scrapped** | Purged `TurntablePlatterView.kt`, vinyl rotation physics, tonearm animations, and settings toggles. DataStore deserialization maps saved `"vinyl"` string cleanly to default `EXPRESSIVE_SQUARE`. |
+| **@Serializable NavKey & Navigation 3** | Converted `Screen` to `@Serializable NavKey` with 5 typed key data classes (`FeedPlaylistDetailKey`, `PlaylistDetailKey`, `ArtistDetailKey`, `AlbumDetailKey`, `FriendProfileKey`) & `fromRouteString` URL decoder. Fixed `MainActivity.kt` `rememberNavBackStack` and `hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell`. |
+| **Haze 2.2 Sibling Layer Split** | Moved `.hazeSource(state = hazeState)` to sibling background `Box` in `SettingsRedesignComponents.kt` and cleaned unused warnings in `LiquidGlassEngine.kt`. |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (82 passed — 80 existing + 2 Wave M4C-Nav3 architecture guardrail tests)**
-- `app:assembleRelease`: **SUCCESS (1 Single Release APK)**
-- `app:cyclonedxBom`: **SUCCESS (`bom.json` generated)**
+- `app:test`: **SUCCESS (85 passed — 82 existing + 3 Wave M4C-Nav3-Hotfix tests)**
+- `app:assembleRelease`: **SUCCESS (1 Single Retail Release APK)**
+- `aapt2 dump badging`: **VERIFIED (`sdkVersion:'29'`, `targetSdkVersion:'37'`, zero `'CANARY'`)**
+- `apksigner verify`: **VERIFIED (`v2 scheme: true`, `Verification successful`)**
+- `zipalign -c`: **VERIFIED (`Verification successful`)**
 - **Single Release APK Size**: **20.83 MB** (`app/build/outputs/apk/release/app-release.apk`)

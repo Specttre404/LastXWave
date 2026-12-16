@@ -65,7 +65,7 @@ private fun interUi(
 private val expressiveLineHeightStyle = androidx.compose.ui.text.style.LineHeightStyle(
     alignment = androidx.compose.ui.text.style.LineHeightStyle.Alignment.Proportional,
     trim = androidx.compose.ui.text.style.LineHeightStyle.Trim.None,
-    mode = androidx.compose.ui.text.style.LineHeightStyle.Mode.PerLine,
+    mode = androidx.compose.ui.text.style.LineHeightStyle.Mode.Minimum,
 )
 
 val LastWaveTypography = Typography(

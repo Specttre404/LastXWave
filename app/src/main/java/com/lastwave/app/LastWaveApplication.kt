@@ -102,9 +102,6 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        runCatching {
-            androidx.core.os.MemorySnapshot.capture(level)
-        }
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
             runCatching { SingletonImageLoader.get(this as Context).memoryCache?.clear() }
         }

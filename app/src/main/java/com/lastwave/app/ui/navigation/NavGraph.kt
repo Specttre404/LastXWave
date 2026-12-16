@@ -23,9 +23,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.runtime.remember
-
-import androidx.navigation3.runtime.*
-import androidx.navigation3.ui.*
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lastwave.app.data.model.AuthState
@@ -101,10 +103,10 @@ class LaunchGateViewModel @Inject constructor(
 
 @Composable
 fun LastWaveNavHost(
-    backStack: MutableList<Any>,
+    backStack: NavBackStack<NavKey>,
     modifier: Modifier = Modifier,
 ) {
-    fun navigateTo(key: Any) {
+    fun navigateTo(key: NavKey) {
         if (backStack.lastOrNull() != key) {
             backStack.add(key)
         }
@@ -116,7 +118,7 @@ fun LastWaveNavHost(
         }
     }
 
-    fun replaceRoot(key: Any) {
+    fun replaceRoot(key: NavKey) {
         backStack.clear()
         backStack.add(key)
     }
@@ -131,14 +133,15 @@ fun LastWaveNavHost(
 
     val appRouteBridge: AppRouteNavBridge = hiltViewModel()
     val pendingAppRoute by appRouteBridge.routeNavigator.pendingRoute.collectAsStateWithLifecycle()
-    val currentRoute = backStack.lastOrNull()
-    LaunchedEffect(pendingAppRoute, currentRoute) {
-        val route = pendingAppRoute
-        if (route != null && currentRoute != null &&
-            currentRoute != Screen.Splash && currentRoute != Screen.Login
+    val currentKey = backStack.lastOrNull()
+    LaunchedEffect(pendingAppRoute, currentKey) {
+        val routeStr = pendingAppRoute
+        if (routeStr != null && currentKey != null &&
+            currentKey != Screen.Splash && currentKey != Screen.Login
         ) {
-            if (currentRoute != route) {
-                navigateTo(route)
+            val parsedKey = Screen.fromRouteString(routeStr)
+            if (parsedKey != null && currentKey != parsedKey) {
+                navigateTo(parsedKey)
             }
             appRouteBridge.routeNavigator.consumeRoute()
         }
@@ -157,10 +160,10 @@ fun LastWaveNavHost(
         navBridge.navigator.events.collect { target ->
             when (target) {
                 is ArtistAlbumNavTarget.Artist -> {
-                    navigateTo(Screen.ArtistDetail.createRoute(target.name, target.browseId))
+                    navigateTo(Screen.ArtistDetailKey(target.name, target.browseId))
                 }
                 is ArtistAlbumNavTarget.Album -> {
-                    navigateTo(Screen.AlbumDetail.createRoute(target.title, target.artist, target.browseId))
+                    navigateTo(Screen.AlbumDetailKey(target.title, target.artist, target.browseId))
                 }
             }
         }
@@ -171,6 +174,7 @@ fun LastWaveNavHost(
         modifier = modifier,
         onBack = { popBackStack() },
         entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
     ) { key ->
@@ -221,10 +225,10 @@ fun LastWaveNavHost(
                     onOpenDiscover = { navigateTo(Screen.Discover) },
                     onOpenFriends = { navigateTo(Screen.Friends) },
                     onOpenFriendProfile = { username, displayName, avatarUrl ->
-                        navigateTo(Screen.FriendProfile.createRoute(username, displayName, avatarUrl))
+                        navigateTo(Screen.FriendProfileKey(username, displayName, avatarUrl))
                     },
-                    onOpenPlaylist = { playlistId -> navigateTo(Screen.PlaylistDetail.createRoute(playlistId)) },
-                    onOpenFeedPlaylist = { playlistId -> navigateTo(Screen.FeedPlaylistDetail.createRoute(playlistId)) },
+                    onOpenPlaylist = { playlistId -> navigateTo(Screen.PlaylistDetailKey(playlistId)) },
+                    onOpenFeedPlaylist = { playlistId -> navigateTo(Screen.FeedPlaylistDetailKey(playlistId)) },
                     onOpenNewReleases = { navigateTo(Screen.NewReleases) },
                 )
             }
@@ -235,7 +239,7 @@ fun LastWaveNavHost(
                         onBack = { popBackStack() },
                         onNavigateToPlaylist = { playlistId ->
                             if (playlistId != null) {
-                                navigateTo(Screen.PlaylistDetail.createRoute(playlistId))
+                                navigateTo(Screen.PlaylistDetailKey(playlistId))
                             }
                         },
                     )
@@ -249,7 +253,7 @@ fun LastWaveNavHost(
                         viewModel = homeViewModel,
                         onBack = { popBackStack() },
                         onOpenFriendProfile = { username, displayName, avatarUrl ->
-                            navigateTo(Screen.FriendProfile.createRoute(username, displayName, avatarUrl))
+                            navigateTo(Screen.FriendProfileKey(username, displayName, avatarUrl))
                         },
                     )
                 }
@@ -345,9 +349,9 @@ fun LastWaveNavHost(
                 PredictiveBackScreen(onBack = { popBackStack() }) {
                     SearchScreen(
                         onBack = { popBackStack() },
-                        onOpenArtist = { name, browseId -> navigateTo(Screen.ArtistDetail.createRoute(name, browseId)) },
-                        onOpenAlbum = { title, artist, browseId -> navigateTo(Screen.AlbumDetail.createRoute(title, artist, browseId)) },
-                        onOpenPlaylist = { playlistId -> navigateTo(Screen.FeedPlaylistDetail.createRoute(playlistId)) },
+                        onOpenArtist = { name, browseId -> navigateTo(Screen.ArtistDetailKey(name, browseId)) },
+                        onOpenAlbum = { title, artist, browseId -> navigateTo(Screen.AlbumDetailKey(title, artist, browseId)) },
+                        onOpenPlaylist = { playlistId -> navigateTo(Screen.FeedPlaylistDetailKey(playlistId)) },
                     )
                 }
             }
@@ -366,50 +370,60 @@ fun LastWaveNavHost(
                 }
             }
 
-            is String -> {
-                val route = key
+            is Screen.ArtistDetailKey -> {
                 PredictiveBackScreen(onBack = { popBackStack() }) {
-                    when {
-                        route.startsWith("artist_detail/") -> {
-                            val name = route.substringAfter("artist_detail/").substringBefore("?")
-                            com.lastwave.app.ui.artist.ArtistDetailScreen(
-                                artistName = android.net.Uri.decode(name),
-                                browseId = null,
-                                onBack = { popBackStack() },
-                                onOpenAlbum = { title, artist, id -> navigateTo(Screen.AlbumDetail.createRoute(title, artist, id)) },
-                                onOpenArtist = { aName, id -> navigateTo(Screen.ArtistDetail.createRoute(aName, id)) },
-                            )
-                        }
-                        route.startsWith("album_detail/") -> {
-                            val title = route.substringAfter("album_detail/").substringBefore("?")
-                            com.lastwave.app.ui.album.AlbumDetailScreen(
-                                albumTitle = android.net.Uri.decode(title),
-                                artistName = "",
-                                browseId = null,
-                                onBack = { popBackStack() },
-                                onOpenArtist = { name, id -> navigateTo(Screen.ArtistDetail.createRoute(name, id)) },
-                                onOpenAlbum = { aTitle, artist, id -> navigateTo(Screen.AlbumDetail.createRoute(aTitle, artist, id)) },
-                            )
-                        }
-                        route.startsWith("playlist_detail/") -> {
-                            val id = route.substringAfter("playlist_detail/").toLongOrNull() ?: 0L
-                            com.lastwave.app.ui.playlist.PlaylistDetailScreen(
-                                playlistId = id,
-                                onBack = { popBackStack() },
-                                onOpenPlaylist = { newId -> navigateTo(Screen.PlaylistDetail.createRoute(newId)) },
-                            )
-                        }
-                        route.startsWith("feed_playlist/") -> {
-                            val id = route.substringAfter("feed_playlist/")
-                            com.lastwave.app.ui.feed.FeedPlaylistDetailScreen(
-                                playlistId = id,
-                                onBack = { popBackStack() },
-                            )
-                        }
-                        else -> {
-                            com.lastwave.app.ui.splash.SplashScreen()
-                        }
-                    }
+                    com.lastwave.app.ui.artist.ArtistDetailScreen(
+                        artistName = key.artistName,
+                        browseId = key.browseId,
+                        onBack = { popBackStack() },
+                        onOpenAlbum = { title, artist, id -> navigateTo(Screen.AlbumDetailKey(title, artist, id)) },
+                        onOpenArtist = { aName, id -> navigateTo(Screen.ArtistDetailKey(aName, id)) },
+                    )
+                }
+            }
+
+            is Screen.AlbumDetailKey -> {
+                PredictiveBackScreen(onBack = { popBackStack() }) {
+                    com.lastwave.app.ui.album.AlbumDetailScreen(
+                        albumTitle = key.albumTitle,
+                        artistName = key.artistName,
+                        browseId = key.browseId,
+                        onBack = { popBackStack() },
+                        onOpenArtist = { name, id -> navigateTo(Screen.ArtistDetailKey(name, id)) },
+                        onOpenAlbum = { aTitle, artist, id -> navigateTo(Screen.AlbumDetailKey(aTitle, artist, id)) },
+                    )
+                }
+            }
+
+            is Screen.PlaylistDetailKey -> {
+                PredictiveBackScreen(onBack = { popBackStack() }) {
+                    com.lastwave.app.ui.playlist.PlaylistDetailScreen(
+                        playlistId = key.playlistId,
+                        onBack = { popBackStack() },
+                        onOpenPlaylist = { newId -> navigateTo(Screen.PlaylistDetailKey(newId)) },
+                    )
+                }
+            }
+
+            is Screen.FeedPlaylistDetailKey -> {
+                PredictiveBackScreen(onBack = { popBackStack() }) {
+                    com.lastwave.app.ui.feed.FeedPlaylistDetailScreen(
+                        playlistId = key.playlistId,
+                        onBack = { popBackStack() },
+                    )
+                }
+            }
+
+            is Screen.FriendProfileKey -> {
+                PredictiveBackScreen(onBack = { popBackStack() }) {
+                    com.lastwave.app.ui.home.FriendProfileScreen(
+                        username = key.username,
+                        initialDisplayName = key.displayName,
+                        initialAvatarUrl = key.avatarUrl,
+                        onBack = { popBackStack() },
+                        onOpenArtist = { artistName -> navigateTo(Screen.ArtistDetailKey(artistName)) },
+                        onOpenAlbum = { albumTitle, artistName -> navigateTo(Screen.AlbumDetailKey(albumTitle, artistName)) },
+                    )
                 }
             }
 

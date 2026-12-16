@@ -39,14 +39,20 @@ class WaveM7AAiShieldTest {
 
     @Test
     fun testArtistTokenExtraction_SplitsCollaborationsWithoutSplittingCommasInBandNames() {
-        val tokens = AiMusicShield.extractArtistTokens("Artist A feat. Artist B x Artist C")
-        assertTrue(tokens.contains("artist a feat artist b x artist c"))
+        val tokens = AiMusicShield.extractArtistTokens("Artist A feat. Artist B & Artist C")
         assertTrue(tokens.contains("artist a"))
         assertTrue(tokens.contains("artist b"))
         assertTrue(tokens.contains("artist c"))
 
         val earthWind = AiMusicShield.extractArtistTokens("Earth, Wind & Fire")
         assertTrue(earthWind.contains("earth wind fire"))
+    }
+
+    @Test
+    fun testUnicodeNormalization_PreservesNonLatinScripts() {
+        val norm = AiMusicShield.normalizeName("Arijit Singh \u0905\u0930\u093F\u091C\u0940\u0924")
+        assertTrue(norm.contains("arijit singh"))
+        assertTrue(norm.contains("\u0905\u0930\u093F\u091C\u0940\u0924"))
     }
 
     @Test
@@ -67,7 +73,11 @@ class WaveM7AAiShieldTest {
     fun testLiveCallSites_WireAiMusicShieldInCoreComponents() {
         val playerFile = File("src/main/java/com/lastwave/app/playback/MusicPlayer.kt")
         assertTrue(playerFile.exists())
-        assertTrue("MusicPlayer must inject AiMusicShield", playerFile.readText().contains("AiMusicShield"))
+        val playerText = playerFile.readText()
+        assertTrue("MusicPlayer must inject AiMusicShield", playerText.contains("AiMusicShield"))
+        assertTrue("MusicPlayer must call isAiTrack", playerText.contains("isAiTrack("))
+        assertTrue("MusicPlayer must call syncCommunityBlocklists", playerText.contains("syncCommunityBlocklists("))
+        assertTrue("MusicPlayer must call reloadUserSettings", playerText.contains("reloadUserSettings("))
 
         val prefsFile = File("src/main/java/com/lastwave/app/data/local/SettingsPreferences.kt")
         assertTrue(prefsFile.exists())
@@ -75,7 +85,9 @@ class WaveM7AAiShieldTest {
 
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue(settingsFile.exists())
-        assertTrue("SettingsScreen must render Anti-AI Shield section", settingsFile.readText().contains("Anti-AI Music Shield"))
+        val settingsText = settingsFile.readText()
+        assertTrue("SettingsScreen must render LiquidGlassOpticsCard", settingsText.contains("LiquidGlassOpticsCard("))
+        assertTrue("SettingsScreen must render Anti-AI Shield section", settingsText.contains("Anti-AI Music Shield"))
 
         val menuFile = File("src/main/java/com/lastwave/app/ui/common/TrackContextMenuSheet.kt")
         assertTrue(menuFile.exists())

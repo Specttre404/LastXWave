@@ -1025,6 +1025,13 @@ class MusicPlayer @Inject constructor(
         get() = activePlayer ?: playerDelegate.value
 
     init {
+        applicationScope.launch(Dispatchers.IO) {
+            runCatching {
+                val shield = aiMusicShield.get()
+                shield.reloadUserSettings()
+                shield.syncCommunityBlocklists(force = false)
+            }
+        }
         runCatching { restorePlaybackSession() }.getOrElse { error ->
             // A corrupt session or OEM media-stack failure must not become a
             // permanent launch-crash loop. Discard only the resumable session.
@@ -2076,6 +2083,15 @@ class MusicPlayer @Inject constructor(
         unavailableSkipJob?.cancel()
         unavailableSkipJob = null
         val mediaItem = player.getMediaItemAt(index)
+        val checkTrack = mediaItem.toPlayableTrack()
+        if (aiMusicShield.get().isAiTrack(checkTrack.title, checkTrack.artist, checkTrack.album)) {
+            android.util.Log.i("MusicPlayer", "Anti-AI Shield blocked & skipped: ${checkTrack.artist} - ${checkTrack.title}")
+            val nextIndex = index + 1
+            if (nextIndex < player.mediaItemCount) {
+                resolveAndPlayQueueItem(nextIndex)
+                return
+            }
+        }
         val prepared = mediaItem.localConfiguration?.customCacheKey?.let(preparedStreams::get)
         if (mediaItem.localConfiguration?.uri?.scheme != "lastwave" && prepared?.isExpired() != true) {
             player.seekToDefaultPosition(index)
@@ -2908,7 +2924,7 @@ class MusicPlayer @Inject constructor(
             val known = (0 until player.mediaItemCount).map {
                 player.getMediaItemAt(it).toPlayableTrack().queueKey()
             }.toSet()
-            val fresh = tracks.filterNot { it.queueKey() in known }
+            val fresh = tracks.filterNot { it.queueKey() in known || aiMusicShield.get().isAiTrack(it.title, it.artist, it.album) }
             if (fresh.isNotEmpty()) {
                 player.addMediaItems(fresh.map(PlayableTrack::toMediaItem))
             }
@@ -3002,8 +3018,9 @@ class MusicPlayer @Inject constructor(
                         (titleLower == seedTitleLower && artistLower == seedArtistLower) ||
                         isSameCoreSong(titleLower, seedTitleLower)
                     val isJunk = isDisallowedRadioTitle(titleLower)
+                    val isAi = aiMusicShield.get().isAiTrack(title, artist, yt.album)
 
-                    if (isSameTrack || isJunk || title.isBlank() || artist.isBlank()) {
+                    if (isSameTrack || isJunk || isAi || title.isBlank() || artist.isBlank()) {
                         null
                     } else {
                         PlayableTrack(
@@ -3114,8 +3131,9 @@ class MusicPlayer @Inject constructor(
                         "$titleLower|$artistLower" in knownTitleArtists ||
                         (currentSeedTitle.isNotBlank() && isSameCoreSong(titleLower, currentSeedTitle))
                     val isJunk = isDisallowedRadioTitle(titleLower)
+                    val isAi = aiMusicShield.get().isAiTrack(title, artist, yt.album)
 
-                    if (isSameTrack || isJunk || title.isBlank() || artist.isBlank()) {
+                    if (isSameTrack || isJunk || isAi || title.isBlank() || artist.isBlank()) {
                         null
                     } else {
                         PlayableTrack(

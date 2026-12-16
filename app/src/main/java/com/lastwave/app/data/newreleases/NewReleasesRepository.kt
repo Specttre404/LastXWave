@@ -13,6 +13,7 @@ import javax.inject.Singleton
 @Singleton
 class NewReleasesRepository @Inject constructor(
     private val innerTube: InnerTubeMusicApi,
+    private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) {
     private val mutex = Mutex()
     private val albumQueue = ArrayDeque<YouTubePlaylistSummary>()
@@ -116,7 +117,9 @@ class NewReleasesRepository @Inject constructor(
     }
 
     private fun unique(tracks: List<YouTubeMusicTrack>) =
-        tracks.filter { it.videoId.isNotBlank() && seenVideoIds.add(it.videoId) }
+        tracks.filter {
+            it.videoId.isNotBlank() && seenVideoIds.add(it.videoId) && !aiMusicShield.isAiTrack(it.title, it.artist, it.album)
+        }
 
     private fun PlayableTrack.toYouTubeMusicTrack(): YouTubeMusicTrack? {
         val id = videoId?.takeIf(String::isNotBlank) ?: return null

@@ -48,6 +48,7 @@ class DiscoverRepository @Inject constructor(
     private val tasteProfileProvider: TasteProfileProvider,
     private val innerTube: InnerTubeMusicApi,
     private val ytAuth: YtMusicAuthManager,
+    private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) {
     private fun YouTubeMusicTrack.toGeneratedTrack() = GeneratedTrack(
         name = title,
@@ -282,10 +283,10 @@ class DiscoverRepository @Inject constructor(
         }
 
         val batch = generateRepository.preferPlaylistFreshness(
-            tracks = queue,
+            tracks = queue.filterNot { aiMusicShield.isAiTrack(it.name, it.artist, it.album) },
             limit = count,
             savedKeys = generateRepository.savedPlaylistTrackKeys(),
-        )
+        ).filterNot { aiMusicShield.isAiTrack(it.name, it.artist, it.album) }
         val batchKeys = batch.mapTo(mutableSetOf(), GeneratedTrack::key)
         queue = queue.filterNot { it.key in batchKeys }.toMutableList()
         shownKeys.addAll(batch.map { it.key })

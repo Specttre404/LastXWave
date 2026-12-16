@@ -285,19 +285,19 @@ class AiMusicShield @Inject constructor(
 
         fun normalizeName(raw: String): String {
             return raw.lowercase(Locale.ROOT)
-                .replace(Regex("[^a-z0-9\\s]"), "")
+                .replace(Regex("[^\\p{L}\\p{M}\\p{N}\\s]"), "")
                 .replace(Regex("\\s+"), " ")
                 .trim()
         }
 
         fun extractArtistTokens(raw: String): List<String> {
-            val normalized = normalizeName(raw)
-            if (normalized.isBlank()) return emptyList()
-            // Split credits on feat., ft., &, x, •, ; — never blind commas
-            val splitTokens = normalized.split(Regex("\\s*(feat\\.?|ft\\.?|\\&|\\bx\\b|•|\\;)\\s*"))
-                .map { it.trim() }
+            if (raw.isBlank()) return emptyList()
+            val fullNormalized = normalizeName(raw)
+            // Split raw artist credits on feat., ft., &, •, ;, x BEFORE stripping punctuation
+            val splitSegments = raw.split(Regex("\\s*(?:feat\\.?|ft\\.?|&|•|;|\\bx\\b)\\s*", RegexOption.IGNORE_CASE))
+                .map { normalizeName(it) }
                 .filter { it.isNotBlank() }
-            return (listOf(normalized) + splitTokens).distinct()
+            return (listOf(fullNormalized) + splitSegments).distinct().filter { it.isNotBlank() }
         }
 
         fun parseCennoxCsv(csvText: String): Set<String> {

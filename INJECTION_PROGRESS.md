@@ -33,19 +33,23 @@
 | **Wave M6** | 100% Dec 2026 Canary Stack on compileSdk 37.2 (minorApiLevel = 2), Room 3.1-alpha04 + SQLite 2.8-alpha03, TagLib 2.3.2 & Nav 2 Purge | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M7A** | 100% Free Live Dev-Feed Anti-AI Music Shield, Strict AI Content Blocking & Zero-AI Codebase Guardrail | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M7A-Hotfix** | Restored LiquidGlassOpticsCard in SettingsScreen | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M7A-Hotfix-2** | AiMusicShield Unicode & & Tokenizer Fix, Live MusicPlayer Playback/Queue/Sync & Discover/NewReleases Repo Filtering | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M7A-HOTFIX LEDGER
+## MIGRATION WAVE M7A-HOTFIX-2 LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **Restored `LiquidGlassOpticsCard`** | Restored `LiquidGlassOpticsCard` item block immediately above the Anti-AI Music Shield section in `SettingsScreen.kt`. |
+| **Unicode & Tokenizer Fix** | Updated `normalizeName` with `[^\\p{L}\\p{M}\\p{N}\\s]` regex in `AiMusicShield.kt` preserving Indic, CJK, and non-Latin scripts. Updated `extractArtistTokens` to split credits (`feat.`, `ft.`, `&`, `•`, `;`, `x`) before normalization. |
+| **Live MusicPlayer Integration** | Added startup blocklist hydration & rolling dev-feed sync in `MusicPlayer` `init`, filtered incoming auto-queue/radio/discover additions, and added pre-playback AI track auto-skip guard with bounded loop limits. |
+| **Discovery & Repositories Filtering** | Injected `AiMusicShield` into `DiscoverRepository` and `NewReleasesRepository` to filter out AI tracks and artists. |
+| **Unit Tests & Verification** | Updated `WaveM7AAiShieldTest.kt` verifying Unicode script preservation, token credit splitting, and live call-site presence (95/95 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (94 passed)**
+- `app:test`: **SUCCESS (95 passed — 94 existing + 1 new test)**
 - `app:assembleRelease`: **SUCCESS (1 Single Retail Release APK)**
 - **Single Release APK Size**: **21.47 MB** (`app/build/outputs/apk/release/app-release.apk`)

@@ -43,6 +43,11 @@ object ExpressiveMotion {
     const val Standard = 300
     const val Emphasized = 440
 
+    fun <T> snappy() = spring<T>(dampingRatio = 0.72f, stiffness = 520f)
+    fun <T> spatial() = spring<T>(dampingRatio = 0.78f, stiffness = 340f)
+    fun <T> liquidGlide() = spring<T>(dampingRatio = 0.90f, stiffness = 240f)
+    fun <T> playfulSettle() = spring<T>(dampingRatio = 0.60f, stiffness = 420f)
+
     // Spatial springs: overshoot and bounce for layout and scale transitions
     fun <T> spatialFast() = spring<T>(
         dampingRatio = 0.5f,

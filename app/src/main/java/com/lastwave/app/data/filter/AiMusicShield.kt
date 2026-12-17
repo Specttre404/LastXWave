@@ -199,10 +199,11 @@ class AiMusicShield @Inject constructor(
     ): AiFilterVerdict {
         if (!_isEnabled.value) return AiFilterVerdict.ALLOWED
 
-        val normArtist = normalizeName(artist.orEmpty())
+        val rawArtist = artist.orEmpty()
+        val normArtist = normalizeName(rawArtist)
 
         // Whitelist Check (Overrides all block layers)
-        if (normArtist.isNotBlank() && isWhitelisted(normArtist)) {
+        if (isWhitelisted(rawArtist, normArtist)) {
             return AiFilterVerdict.ALLOWED
         }
 
@@ -213,13 +214,13 @@ class AiMusicShield @Inject constructor(
         }
 
         // Layer 2: User Blocklist
-        if (normArtist.isNotBlank() && userBlockedArtists.contains(normArtist)) {
+        if (isUserBlockedArtist(rawArtist, normArtist)) {
             incrementBlockedCounter()
             return AiFilterVerdict.BLOCKED_USER_RULE
         }
 
         // Layer 1: Community AI Database
-        if (normArtist.isNotBlank() && isCommunityAiArtist(normArtist)) {
+        if (isCommunityAiArtist(rawArtist, normArtist)) {
             incrementBlockedCounter()
             return AiFilterVerdict.BLOCKED_CONFIRMED_AI_ARTIST
         }
@@ -240,9 +241,9 @@ class AiMusicShield @Inject constructor(
     fun isAiArtist(artist: String?, channelId: String? = null): Boolean {
         if (!_isEnabled.value || artist.isNullOrBlank()) return false
         val norm = normalizeName(artist)
-        if (isWhitelisted(norm)) return false
+        if (isWhitelisted(artist, norm)) return false
         if (!channelId.isNullOrBlank() && communityAiChannels.contains(channelId)) return true
-        return isCommunityAiArtist(norm) || userBlockedArtists.contains(norm)
+        return isCommunityAiArtist(artist, norm) || isUserBlockedArtist(artist, norm)
     }
 
     suspend fun blockArtistAsAi(artistName: String) = withContext(Dispatchers.IO) {
@@ -261,15 +262,24 @@ class AiMusicShield @Inject constructor(
         }
     }
 
-    private fun isWhitelisted(normArtist: String): Boolean {
-        if (whitelistedArtists.contains(normArtist)) return true
-        val tokens = extractArtistTokens(normArtist)
+    private fun isUserBlockedArtist(rawArtist: String, normArtist: String): Boolean {
+        if (normArtist.isNotBlank() && userBlockedArtists.contains(normArtist)) return true
+        if (rawArtist.isBlank()) return false
+        val tokens = extractArtistTokens(rawArtist)
+        return tokens.any { userBlockedArtists.contains(it) }
+    }
+
+    private fun isWhitelisted(rawArtist: String, normArtist: String): Boolean {
+        if (normArtist.isNotBlank() && whitelistedArtists.contains(normArtist)) return true
+        if (rawArtist.isBlank()) return false
+        val tokens = extractArtistTokens(rawArtist)
         return tokens.any { whitelistedArtists.contains(it) }
     }
 
-    private fun isCommunityAiArtist(normArtist: String): Boolean {
-        if (communityAiArtists.contains(normArtist)) return true
-        val tokens = extractArtistTokens(normArtist)
+    private fun isCommunityAiArtist(rawArtist: String, normArtist: String): Boolean {
+        if (normArtist.isNotBlank() && communityAiArtists.contains(normArtist)) return true
+        if (rawArtist.isBlank()) return false
+        val tokens = extractArtistTokens(rawArtist)
         return tokens.any { communityAiArtists.contains(it) }
     }
 

@@ -189,4 +189,25 @@ class ArchitectureGuardrailTest {
             )
         }
     }
+
+    @Test
+    fun `project stays strictly locked on Canary Alpha RC Developer stack`() {
+        val rootFile = File("gradle/libs.versions.toml")
+        val altFile = File("../gradle/libs.versions.toml")
+        val file = if (rootFile.exists()) rootFile else altFile
+        assertTrue("libs.versions.toml must exist", file.exists())
+        val text = file.readText()
+
+        assertTrue("coreKtx 1.20.0-rc01 expected", text.contains("1.20.0-rc01"))
+        assertTrue("lifecycle 2.12.0-alpha07 expected", text.contains("2.12.0-alpha07"))
+        assertTrue("activityCompose 1.14.0-alpha03 expected", text.contains("1.14.0-alpha03"))
+        assertTrue("compose-m3-expressive 1.6.0-alpha02 expected", text.contains("1.6.0-alpha02"))
+        assertTrue("compose-animation 1.14.0-alpha02 expected", text.contains("1.14.0-alpha02"))
+        assertTrue("glance 1.3.0-alpha02 expected", text.contains("1.3.0-alpha02"))
+        assertTrue("navigation3 1.3.0-alpha06 expected", text.contains("1.3.0-alpha06"))
+        assertTrue("room 3.1.0-alpha04 expected", text.contains("3.1.0-alpha04"))
+        assertTrue("sqlite 2.8.0-alpha03 expected", text.contains("2.8.0-alpha03"))
+        assertTrue("media3 1.12.0-rc01 expected", text.contains("1.12.0-rc01"))
+        assertTrue("coil3 3.7.0 expected", text.contains("3.7.0"))
+    }
 }

@@ -34,22 +34,27 @@
 | **Wave M7A** | 100% Free Live Dev-Feed Anti-AI Music Shield, Strict AI Content Blocking & Zero-AI Codebase Guardrail | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M7A-Hotfix** | Restored LiquidGlassOpticsCard in SettingsScreen | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M7A-Hotfix-2** | AiMusicShield Unicode & & Tokenizer Fix, Live MusicPlayer Playback/Queue/Sync & Discover/NewReleases Repo Filtering | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M7B** | Canary Compose 1.14 / M3 1.6 Expressive Motion Springs, Rolling Metric Badges, Magnetic Segments & Canary Stack Lock | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M7A-HOTFIX-2 LEDGER
+## MIGRATION WAVE M7B LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **Unicode & Tokenizer Fix** | Updated `normalizeName` with `[^\\p{L}\\p{M}\\p{N}\\s]` regex in `AiMusicShield.kt` preserving Indic, CJK, and non-Latin scripts. Updated `extractArtistTokens` to split credits (`feat.`, `ft.`, `&`, `•`, `;`, `x`) before normalization. |
-| **Live MusicPlayer Integration** | Added startup blocklist hydration & rolling dev-feed sync in `MusicPlayer` `init`, filtered incoming auto-queue/radio/discover additions, and added pre-playback AI track auto-skip guard with bounded loop limits. |
-| **Discovery & Repositories Filtering** | Injected `AiMusicShield` into `DiscoverRepository` and `NewReleasesRepository` to filter out AI tracks and artists. |
-| **Unit Tests & Verification** | Updated `WaveM7AAiShieldTest.kt` verifying Unicode script preservation, token credit splitting, and live call-site presence (95/95 tests passing). |
+| **Anti-AI Edge Fixes** | Passed raw artist string to `isWhitelisted`, `isUserBlockedArtist`, and `isCommunityAiArtist` in `AiMusicShield.kt`. Handled single-track queue stop cleanly when blocked in `MusicPlayer.kt`. |
+| **Expressive Motion Springs** | Merged `snappy()`, `spatial()`, `liquidGlide()`, and `playfulSettle()` spring functions into `ExpressiveMotion.kt`. Created `ExpressivePrimitives.kt` providing `RollingMetricBadge` (tabular numerals + `LocalReducedMotion`) and `rememberMagneticSegmentShape` (`20.dp` / `6.dp` corners). |
+| **Live UI Telemetry Wiring** | Wired `RollingMetricBadge` into `PlayerHost.kt` audio quality badge pill and `SettingsScreen.kt` Anti-AI Shield header. Wired `rememberMagneticSegmentShape` into `ConnectedButtonGroup.kt`. |
+| **API 37.2 / Canary Polish** | Verified `MemorySnapshot.capture()` (zero args) in `LastWaveApplication.kt` and `WindowCompat.setDecorFitsSystemWindows` in `MainActivity.kt`. |
+| **Unit Tests & Guardrail Lock** | Created `WaveM7BExpressiveMotionTest.kt` and added permanent Canary Stack Version Lock guardrail test in `ArchitectureGuardrailTest.kt` (100/100 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (95 passed — 94 existing + 1 new test)**
+- `app:test`: **SUCCESS (100 passed — 95 existing + 5 Wave M7B tests)**
 - `app:assembleRelease`: **SUCCESS (1 Single Retail Release APK)**
+- `aapt2 dump badging`: **VERIFIED (`minSdkVersion:'29'`, `targetSdkVersion:'37'`, zero `'CANARY'`, zero `testOnly`)**
+- `apksigner verify`: **VERIFIED (`v3 scheme: true`, `Verification successful`)**
+- `zipalign -c`: **VERIFIED (`Verification successful`)**
 - **Single Release APK Size**: **21.47 MB** (`app/build/outputs/apk/release/app-release.apk`)

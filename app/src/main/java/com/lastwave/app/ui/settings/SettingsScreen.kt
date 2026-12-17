@@ -955,7 +955,18 @@ fun SettingsScreen(
                 val sessionBlockedCount by viewModel.aiMusicShield.sessionBlockedCount.collectAsStateWithLifecycle()
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel("Anti-AI Music Shield (100% Free, Local)", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SectionLabel("Anti-AI Music Shield (100% Free, Local)", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
+                        com.lastwave.app.ui.common.RollingMetricBadge(
+                            value = "$knownAiCount AI artists • $sessionBlockedCount blocked",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     SettingsGroup(rowCount = 3) { index, position ->
                         when (index) {
                             0 -> SettingsToggleCard(

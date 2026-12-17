@@ -2090,6 +2090,18 @@ class MusicPlayer @Inject constructor(
             if (nextIndex < player.mediaItemCount) {
                 resolveAndPlayQueueItem(nextIndex)
                 return
+            } else {
+                player.pause()
+                _state.update {
+                    it.copy(
+                        current = checkTrack,
+                        currentIndex = index,
+                        isPlaying = false,
+                        isBuffering = false,
+                        error = "Blocked AI-generated track",
+                    )
+                }
+                return
             }
         }
         val prepared = mediaItem.localConfiguration?.customCacheKey?.let(preparedStreams::get)

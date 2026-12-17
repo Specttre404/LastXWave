@@ -31,7 +31,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.lastwave.app.ui.theme.M3ExpressiveShape
 
 data class ConnectedButtonItem(
     val label: String,
@@ -57,12 +56,13 @@ fun ConnectedButtonGroup(
     ) {
         items.forEachIndexed { index, item ->
             val isSelected = index == selectedIndex
-            val shape = when {
-                items.size == 1 -> M3ExpressiveShape.GroupSingle
-                index == 0 -> M3ExpressiveShape.GroupLeft
-                index == items.lastIndex -> M3ExpressiveShape.GroupRight
-                else -> M3ExpressiveShape.GroupMiddle
+            val segPos = when {
+                items.size == 1 -> SegmentPosition.Single
+                index == 0 -> SegmentPosition.Start
+                index == items.lastIndex -> SegmentPosition.End
+                else -> SegmentPosition.Middle
             }
+            val shape = rememberMagneticSegmentShape(selected = isSelected, position = segPos)
 
             val interactionSource = remember { MutableInteractionSource() }
             val isPressed by interactionSource.collectIsPressedAsState()

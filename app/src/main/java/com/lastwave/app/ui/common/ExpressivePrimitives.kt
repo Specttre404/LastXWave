@@ -1,0 +1,90 @@
+package com.lastwave.app.ui.common
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import com.lastwave.app.ui.theme.LocalReducedMotion
+
+enum class SegmentPosition {
+    Start,
+    Middle,
+    End,
+    Single,
+}
+
+@Composable
+fun RollingMetricBadge(
+    value: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.labelSmall,
+    color: Color = Color.Unspecified,
+    maxLines: Int = 1,
+) {
+    val reducedMotion = LocalReducedMotion.current
+    AnimatedContent(
+        targetState = value,
+        transitionSpec = {
+            if (reducedMotion) {
+                fadeIn(animationSpec = tween(120)) togetherWith fadeOut(animationSpec = tween(120))
+            } else {
+                (slideInVertically(animationSpec = ExpressiveMotion.snappy()) { it / 2 } + fadeIn()) togetherWith
+                    (slideOutVertically(animationSpec = ExpressiveMotion.snappy()) { -it / 2 } + fadeOut())
+            }
+        },
+        label = "RollingMetricBadge",
+        modifier = modifier,
+    ) { targetText ->
+        Text(
+            text = targetText,
+            style = style.copy(fontFeatureSettings = "tnum"),
+            color = color,
+            maxLines = maxLines,
+        )
+    }
+}
+
+@Composable
+fun rememberMagneticSegmentShape(
+    selected: Boolean,
+    position: SegmentPosition,
+): RoundedCornerShape {
+    val reducedMotion = LocalReducedMotion.current
+    val innerCorner by animateDpAsState(
+        targetValue = if (selected) 20.dp else 6.dp,
+        animationSpec = if (reducedMotion) snap() else ExpressiveMotion.snappy(),
+        label = "MagneticSegmentCorner",
+    )
+    val outerCorner = 20.dp
+
+    return when (position) {
+        SegmentPosition.Start -> RoundedCornerShape(
+            topStart = outerCorner,
+            bottomStart = outerCorner,
+            topEnd = innerCorner,
+            bottomEnd = innerCorner,
+        )
+        SegmentPosition.End -> RoundedCornerShape(
+            topStart = innerCorner,
+            bottomStart = innerCorner,
+            topEnd = outerCorner,
+            bottomEnd = outerCorner,
+        )
+        SegmentPosition.Middle -> RoundedCornerShape(innerCorner)
+        SegmentPosition.Single -> RoundedCornerShape(outerCorner)
+    }
+}

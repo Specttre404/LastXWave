@@ -49,6 +49,7 @@ class GenerateRepository @Inject constructor(
     private val playlistRepository: PlaylistRepository,
     private val viewingProfileState: com.lastwave.app.data.repository.ViewingProfileState,
     private val innerTube: com.lastwave.app.data.music.InnerTubeMusicApi,
+    private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val requestScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -497,7 +498,7 @@ class GenerateRepository @Inject constructor(
     suspend fun filterRecommendationExclusions(tracks: List<GeneratedTrack>): List<GeneratedTrack> {
         if (tracks.isEmpty()) return emptyList()
         val exclusions = recommendationExclusionKeys()
-        return tracks.filterNot { it.key in exclusions }
+        return tracks.filterNot { it.key in exclusions || aiMusicShield.isAiTrack(it.name, it.artist, it.album) }
     }
 
     suspend fun clearRecommendationExclusions() = exclusionMutex.withLock {

@@ -426,13 +426,13 @@ fun TrackContextMenuSheet(
                             if (musicPlayer.state.value.current?.artist.equals(playable.artist, ignoreCase = true)) {
                                 musicPlayer.next()
                             }
-                            android.widget.Toast.makeText(context, "Blocked ${playable.artist} — skipping artist", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, "Blocked ${playable.artist} as AI artist — skipping", android.widget.Toast.LENGTH_SHORT).show()
                             showBlacklistDialog = false
                             onDismiss()
                         },
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Block artist from recommendations")
+                        Text("Block as AI Artist (Skip & Hide)")
                     }
                 }
             },

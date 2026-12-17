@@ -218,6 +218,11 @@ class MusicPlayer @Inject constructor(
         statusBarLyricsBridge.broadcastLyricLine(track, lineText, enabled = true)
     }
 
+    fun isAiTrack(track: PlayableTrack?): Boolean {
+        if (track == null) return false
+        return aiMusicShield.get().isAiTrack(track.title, track.artist, track.album)
+    }
+
     private val _keyLockEnabled = MutableStateFlow(false)
     val keyLockEnabled: StateFlow<Boolean> = _keyLockEnabled.asStateFlow()
 
@@ -246,63 +251,6 @@ class MusicPlayer @Inject constructor(
             PowerManager.PARTIAL_WAKE_LOCK,
             "LastWave:StreamResolutionWakeLock",
         )?.apply { setReferenceCounted(false) }
-    }
-    private val isCasting: Boolean get() = false
-
-    fun initializeCast(): Boolean = false
-
-    internal fun prepareForCast(): MusicPlayerState {
-        val snapshot = _state.value
-        pendingRestoredSession = null
-        cancelPendingPlaybackResolution()
-        queueEnrichmentJob?.cancel()
-        discoverQueueLoadJob?.cancel()
-        radioQueueLoadJob?.cancel()
-        cancelCrossfade()
-        if (playerDelegate.isInitialized()) {
-            player.stop()
-            player.clearMediaItems()
-        }
-        if (snapshot.current != null) ensureForegroundService()
-        return snapshot
-    }
-
-    internal suspend fun resolveCastStream(track: PlayableTrack): ResolvedStream =
-        track.playbackUrl?.let { url ->
-            val mime = track.playbackMimeType ?: withContext(Dispatchers.IO) {
-                if (url.startsWith("content://")) appContext.contentResolver.getType(Uri.parse(url)) else null
-            } ?: android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(
-                url.substringBefore('?').substringAfterLast('.').lowercase(),
-            ) ?: "audio/mpeg"
-            ResolvedStream(url, mime, null, null, url)
-        } ?: resolveTrackAudioStreamWithRetry(track, track.videoId, allowLossless = true)
-
-    internal fun castBuffering(playing: Boolean) {
-        _state.update { it.copy(isPlaying = playing, isBuffering = true, error = null) }
-    }
-
-    internal fun castError(message: String) {
-        _state.update { it.copy(isPlaying = false, isBuffering = false, error = message) }
-    }
-
-    internal fun updateCastState(playing: Boolean, buffering: Boolean, position: Long, duration: Long, speed: Float) {
-        _state.update { it.copy(isPlaying = playing, isBuffering = buffering,
-            positionMs = position.coerceAtLeast(0), durationMs = duration.coerceAtLeast(0),
-            speed = speed.takeIf { rate -> rate in 0.5f..2f } ?: it.speed) }
-        persistPlaybackSession()
-    }
-
-    internal fun castTrackEnded() {
-        if (_state.value.repeatMode == Player.REPEAT_MODE_ONE) {
-            seekTo(0)
-        } else {
-            next()
-        }
-    }
-
-    internal fun finishCasting() {
-        _state.update { it.copy(isPlaying = false, isBuffering = false) }
-        persistPlaybackSession()
     }
     private val playbackPreferences = appContext.getSharedPreferences(
         PLAYBACK_PREFERENCES_NAME,
@@ -518,7 +466,7 @@ class MusicPlayer @Inject constructor(
             }
         }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            if (isCasting) return
+            
             startTransitionWatchdog()
             recordLocalListenSignal(reason)
             if (mediaItem != null) {
@@ -644,7 +592,7 @@ class MusicPlayer @Inject constructor(
             }
         }
         override fun onPlayerError(error: PlaybackException) {
-            if (isCasting) return
+            
             android.util.Log.e("MusicPlayer", "Playback error code: ${error.errorCodeName}, message: ${error.message}", error)
             cancelCrossfade()
             resolutionRequests.clear()
@@ -1028,7 +976,6 @@ class MusicPlayer @Inject constructor(
         applicationScope.launch(Dispatchers.IO) {
             runCatching {
                 val shield = aiMusicShield.get()
-                shield.reloadUserSettings()
                 shield.syncCommunityBlocklists(force = false)
             }
         }
@@ -1043,7 +990,7 @@ class MusicPlayer @Inject constructor(
         ticker = applicationScope.launch(Dispatchers.Main.immediate) {
             var lastTickerPersistMs = 0L
             while (true) {
-                if (isCasting) {
+                if (false) {
                     val remaining = sleepTimerDeadlineMs?.minus(SystemClock.elapsedRealtime())
                     if (remaining != null && remaining <= 0) {
                         sleepTimerDeadlineMs = null
@@ -1294,7 +1241,7 @@ class MusicPlayer @Inject constructor(
         startShuffled: Boolean = false,
     ) {
         val selectedTrack = tracks[selectedIndex].withYoutubeArtwork()
-        if (isCasting) {
+        if (false) {
             onMain {
                 cancelPendingPlaybackResolution()
                 ensureForegroundService()
@@ -1473,7 +1420,7 @@ class MusicPlayer @Inject constructor(
         applicationScope.launch {
             val enriched = runCatching { matchMetadata(track) }.getOrDefault(track)
             withContext(Dispatchers.Main.immediate) {
-                if (isCasting) {
+                if (false) {
                     _state.update { snapshot ->
                         val queue = snapshot.queue.toMutableList()
                         queue.add((snapshot.currentIndex + 1).coerceIn(0, queue.size), enriched)
@@ -1499,7 +1446,7 @@ class MusicPlayer @Inject constructor(
         applicationScope.launch {
             val enriched = runCatching { matchMetadata(track) }.getOrDefault(track)
             withContext(Dispatchers.Main.immediate) {
-                if (isCasting) {
+                if (false) {
                     _state.update { it.copy(queue = it.queue + enriched) }
                     persistPlaybackSession()
                 } else {
@@ -1550,7 +1497,7 @@ class MusicPlayer @Inject constructor(
     }
 
     fun resume() = onMain {
-        if (isCasting) return@onMain
+        
         ensureForegroundService()
         if (retryInterruptedPlayback()) return@onMain
         val pendingCurrent = _state.value.current
@@ -1597,7 +1544,7 @@ class MusicPlayer @Inject constructor(
     }
 
     fun togglePlayPause() = onMain {
-        if (isCasting) {
+        if (false) {
             if (_state.value.isPlaying || _state.value.isBuffering) pause() else resume()
             return@onMain
         }
@@ -1999,7 +1946,7 @@ class MusicPlayer @Inject constructor(
         }
     }
     fun previous() = onMain {
-        if (isCasting) {
+        if (false) {
             if (_state.value.positionMs > 5_000) seekTo(0)
             else seekToQueueItem(previousQueueIndex(_state.value))
             return@onMain
@@ -2018,7 +1965,7 @@ class MusicPlayer @Inject constructor(
         }
     }
     fun next() = onMain {
-        if (isCasting) {
+        if (false) {
             seekToQueueItem(nextQueueIndex(_state.value))
             return@onMain
         }
@@ -2194,7 +2141,7 @@ class MusicPlayer @Inject constructor(
     fun toggleShuffle() = setShuffleEnabled(!state.value.shuffleEnabled)
 
     fun setShuffleEnabled(enabled: Boolean) = onMain {
-        if (isCasting) {
+        if (false) {
             _state.update { it.copy(shuffleEnabled = enabled) }
             persistPlaybackSession()
             return@onMain
@@ -2223,7 +2170,7 @@ class MusicPlayer @Inject constructor(
         if (rememberRepeatMode) {
             applicationScope.launch { settingsPreferences.setPermanentRepeatMode(supportedMode) }
         }
-        if (isCasting) {
+        if (false) {
             _state.update { it.copy(repeatMode = supportedMode) }
             persistPlaybackSession()
             return@onMain
@@ -2488,7 +2435,7 @@ class MusicPlayer @Inject constructor(
     }
 
     fun cycleSpeed() = onMain {
-        val current = if (isCasting) _state.value.speed else if (playerDelegate.isInitialized()) player.playbackParameters.speed else 1f
+        val current = if (false) _state.value.speed else if (playerDelegate.isInitialized()) player.playbackParameters.speed else 1f
         val next = when {
             current < 1f -> 1f
             current < 1.25f -> 1.25f
@@ -2550,7 +2497,7 @@ class MusicPlayer @Inject constructor(
     }
 
     fun clearUpcoming() = onMain {
-        if (isCasting) {
+        if (false) {
             _state.update { it.copy(queue = it.queue.take(it.currentIndex + 1), isEndlessQueue = false) }
             persistPlaybackSession()
             return@onMain
@@ -2594,7 +2541,7 @@ class MusicPlayer @Inject constructor(
         appContext.stopService(Intent(appContext, MusicPlaybackService::class.java))
     }
     fun removeQueueItem(index: Int) = onMain {
-        if (isCasting) {
+        if (false) {
             val snapshot = _state.value
             if (index !in snapshot.queue.indices) return@onMain
             val queue = snapshot.queue.toMutableList().apply { removeAt(index) }
@@ -2614,7 +2561,7 @@ class MusicPlayer @Inject constructor(
     }
     fun moveQueueItem(fromIndex: Int, toIndex: Int) = onMain {
         if (fromIndex == toIndex) return@onMain
-        if (isCasting) {
+        if (false) {
             val snapshot = _state.value
             if (fromIndex !in snapshot.queue.indices || toIndex !in snapshot.queue.indices) return@onMain
             val queue = snapshot.queue.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
@@ -4192,7 +4139,7 @@ class MusicPlayer @Inject constructor(
 
     @MainThread
     private fun refresh(player: Player) {
-        if (isCasting) return
+        
         val previous = _state.value
         val selectedMediaId = previous.current?.mediaIdKey()
         val selectionIsResolving = selectedMediaId != null &&

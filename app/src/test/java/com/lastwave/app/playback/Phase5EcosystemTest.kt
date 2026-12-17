@@ -1,7 +1,7 @@
 package com.lastwave.app.playback
 
 import com.google.common.truth.Truth.assertThat
-import com.lastwave.app.data.integrity.AiMusicDetector
+import com.lastwave.app.data.filter.AiMusicShield
 import com.lastwave.app.data.lyrics.TtmlLyricsParser
 import com.lastwave.app.data.playlist.PlaylistM3uCsvCodec
 import org.junit.Test
@@ -55,12 +55,11 @@ class Phase5EcosystemTest {
     @Test
     fun testAiMusicDetector() {
         val track1 = PlayableTrack(title = "Suno AI Song", artist = "AI Generator")
-        val result1 = AiMusicDetector.evaluate(track1)
-        assertThat(result1.isAiGenerated).isTrue()
-        assertThat(result1.confidenceScore).isGreaterThan(0.9f)
+        val isAi1 = AiMusicShield.matchesAiHeuristic(track1.title, track1.artist, track1.album, null)
+        assertThat(isAi1).isTrue()
 
         val track2 = PlayableTrack(title = "Bohemian Rhapsody", artist = "Queen")
-        val result2 = AiMusicDetector.evaluate(track2)
-        assertThat(result2.isAiGenerated).isFalse()
+        val isAi2 = AiMusicShield.matchesAiHeuristic(track2.title, track2.artist, track2.album, null)
+        assertThat(isAi2).isFalse()
     }
 }

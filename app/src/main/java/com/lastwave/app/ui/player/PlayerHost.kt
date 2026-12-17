@@ -2678,10 +2678,10 @@ private fun PlayerUtilityControls(
                     tint = if (isTranslucent) Color.White.copy(alpha = 0.92f) else MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(17.dp),
                 )
-                val aiCheck = remember(state.current?.videoId, state.current?.title) {
-                    com.lastwave.app.data.integrity.AiMusicDetector.evaluate(state.current)
+                val isAi = remember(state.current?.videoId, state.current?.title) {
+                    player.isAiTrack(state.current)
                 }
-                val qualityText = (if (aiCheck.isAiGenerated) "AI AUDIO • " else "") + qualityLabel(state) + if (signalPath.bitPerfect) " • " + stringResource(com.lastwave.app.R.string.signal_bit_perfect) else ""
+                val qualityText = (if (isAi) "AI AUDIO • " else "") + qualityLabel(state) + if (signalPath.bitPerfect) " • " + stringResource(com.lastwave.app.R.string.signal_bit_perfect) else ""
                 com.lastwave.app.ui.common.RollingMetricBadge(
                     value = qualityText,
                     style = if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp) else MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),

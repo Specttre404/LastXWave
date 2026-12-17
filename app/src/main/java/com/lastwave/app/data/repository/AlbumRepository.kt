@@ -24,6 +24,7 @@ class AlbumRepository @Inject constructor(
     private val innerTube: InnerTubeMusicApi,
     private val lastFmApi: LastFmApiService,
     private val sessionPreferences: SessionPreferences,
+    private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -127,7 +128,7 @@ class AlbumRepository @Inject constructor(
                     trackCountText = if (tracks == ytData?.tracks) ytData?.trackCountText else null,
                     durationText = ytData?.durationText,
                     description = description,
-                    tracks = tracks,
+                    tracks = tracks.filterNot { aiMusicShield.isAiTrack(it.title, it.artist, it.album) },
                     otherAlbums = ytData?.otherAlbums.orEmpty(),
                 )
                 if (tracks.isNotEmpty()) onLoaded(pageData)

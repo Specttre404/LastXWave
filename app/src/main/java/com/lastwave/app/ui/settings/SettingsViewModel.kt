@@ -112,14 +112,12 @@ class SettingsViewModel @Inject constructor(
     fun setAiMusicShieldEnabled(enabled: Boolean) {
         viewModelScope.launch {
             settingsPreferences.setAiMusicShieldEnabled(enabled)
-            aiMusicShield.reloadUserSettings()
         }
     }
 
     fun setAiShieldStrictSearch(enabled: Boolean) {
         viewModelScope.launch {
             settingsPreferences.setAiShieldStrictSearch(enabled)
-            aiMusicShield.reloadUserSettings()
         }
     }
 
@@ -131,6 +129,27 @@ class SettingsViewModel @Inject constructor(
             } else {
                 _uiState.update { it.copy(toastMessage = "Sync failed — using offline cache") }
             }
+        }
+    }
+
+    fun unblockAiArtist(artist: String) {
+        viewModelScope.launch {
+            aiMusicShield.unblockAiArtist(artist)
+            _uiState.update { it.copy(toastMessage = "Unblocked $artist") }
+        }
+    }
+
+    fun addWhitelistedHumanArtist(artist: String) {
+        viewModelScope.launch {
+            aiMusicShield.whitelistHumanArtist(artist)
+            _uiState.update { it.copy(toastMessage = "Whitelisted $artist") }
+        }
+    }
+
+    fun removeWhitelistedHumanArtist(artist: String) {
+        viewModelScope.launch {
+            aiMusicShield.removeWhitelistedHumanArtist(artist)
+            _uiState.update { it.copy(toastMessage = "Removed $artist from whitelist") }
         }
     }
 

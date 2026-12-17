@@ -67,6 +67,7 @@ import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ChevronRight
@@ -76,6 +77,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Link
 import com.lastwave.app.util.BatteryOptimizationHelper
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Add
@@ -349,6 +351,7 @@ fun SettingsScreen(
     var showSyncPlaylistsSheet by remember { mutableStateOf(false) }
     var showYtLibraryVisibilitySheet by remember { mutableStateOf(false) }
     var showYtDisconnectConfirm by remember { mutableStateOf(false) }
+    var showAiShieldManagerSheet by remember { mutableStateOf(false) }
 
     val exportM3u8Launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("audio/x-mpegurl"),
@@ -952,6 +955,7 @@ fun SettingsScreen(
 
             item {
                 val knownAiCount by viewModel.aiMusicShield.knownAiArtistCount.collectAsStateWithLifecycle()
+                val knownChannelCount by viewModel.aiMusicShield.knownAiChannelCount.collectAsStateWithLifecycle()
                 val sessionBlockedCount by viewModel.aiMusicShield.sessionBlockedCount.collectAsStateWithLifecycle()
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -962,12 +966,12 @@ fun SettingsScreen(
                     ) {
                         SectionLabel("Anti-AI Music Shield (100% Free, Local)", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
                         com.lastwave.app.ui.common.RollingMetricBadge(
-                            value = "$knownAiCount AI artists • $sessionBlockedCount blocked",
+                            value = "$knownAiCount artists • $knownChannelCount channels • $sessionBlockedCount blocked",
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    SettingsGroup(rowCount = 3) { index, position ->
+                    SettingsGroup(rowCount = 4) { index, position ->
                         when (index) {
                             0 -> SettingsToggleCard(
                                 icon = Icons.Filled.Shield,
@@ -996,6 +1000,15 @@ fun SettingsScreen(
                                 title = "Sync Live Community AI Blocklists",
                                 subtitle = "Fetch latest HEAD lists from CennoxX, AiSList & flow-tube without login",
                                 onClick = viewModel::syncCommunityAiBlocklists,
+                                position = position,
+                            )
+                            3 -> SettingsActionCard(
+                                icon = Icons.Filled.Tune,
+                                iconContainer = MaterialTheme.colorScheme.surfaceVariant,
+                                iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                title = "Manage Blocked AI & Whitelisted Artists",
+                                subtitle = "${misc.aiBlockedArtists.size} custom blocked • ${misc.aiWhitelistedArtists.size} whitelisted human artists",
+                                onClick = { showAiShieldManagerSheet = true },
                                 position = position,
                             )
                         }
@@ -2322,6 +2335,17 @@ fun SettingsScreen(
             onSetVisible = viewModel::setYtLibraryPlaylistVisible,
             onSetAllVisible = viewModel::setAllYtLibraryPlaylistsVisible,
             onDismiss = { showYtLibraryVisibilitySheet = false },
+        )
+    }
+
+    if (showAiShieldManagerSheet) {
+        AiShieldManagerSheet(
+            blockedArtists = misc.aiBlockedArtists,
+            whitelistedArtists = misc.aiWhitelistedArtists,
+            onUnblock = viewModel::unblockAiArtist,
+            onWhitelist = viewModel::addWhitelistedHumanArtist,
+            onRemoveWhitelist = viewModel::removeWhitelistedHumanArtist,
+            onDismiss = { showAiShieldManagerSheet = false },
         )
     }
 
@@ -4775,7 +4799,7 @@ private fun AboutCard(versionName: String) {
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "Engineered with Gemini • Built upon the foundational roots of LastWave",
+                        text = "LastXWave • 100% Free, Open-Source & Local-First",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -5756,6 +5780,100 @@ private fun YouTubeLibraryVisibilitySheet(
             Spacer(Modifier.height(16.dp))
             Button(onClick = onDismiss, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                 Text("Done", fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AiShieldManagerSheet(
+    blockedArtists: Set<String>,
+    whitelistedArtists: Set<String>,
+    onUnblock: (String) -> Unit,
+    onWhitelist: (String) -> Unit,
+    onRemoveWhitelist: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var newHumanArtist by remember { mutableStateOf("") }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .adaptiveContentWidth(maxWidth = 640.dp)
+                .align(Alignment.CenterHorizontally)
+                .statusBarsPadding()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 32.dp + safeDrawingBottomPadding()),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text("Anti-AI Blocklist & Whitelist Manager", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+            Text("Custom Blocked AI Artists (${blockedArtists.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            if (blockedArtists.isEmpty()) {
+                Text("No custom blocked artists.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 140.dp)) {
+                    items(blockedArtists.toList()) { artist ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(artist, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { onUnblock(artist) }) {
+                                Icon(Icons.Filled.Close, contentDescription = "Remove")
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text("Whitelisted Human Artists (${whitelistedArtists.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = newHumanArtist,
+                    onValueChange = { newHumanArtist = it },
+                    label = { Text("Human Artist Name") },
+                    modifier = Modifier.weight(1f),
+                )
+                Button(
+                    onClick = {
+                        if (newHumanArtist.isNotBlank()) {
+                            onWhitelist(newHumanArtist)
+                            newHumanArtist = ""
+                        }
+                    },
+                ) {
+                    Text("Add")
+                }
+            }
+            if (whitelistedArtists.isNotEmpty()) {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 140.dp)) {
+                    items(whitelistedArtists.toList()) { artist ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(artist, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            IconButton(onClick = { onRemoveWhitelist(artist) }) {
+                                Icon(Icons.Filled.Close, contentDescription = "Remove")
+                            }
+                        }
+                    }
+                }
             }
         }
     }

@@ -26,6 +26,7 @@ class ArtistRepository @Inject constructor(
     private val innerTube: InnerTubeMusicApi,
     private val lastFmApi: LastFmApiService,
     private val sessionPreferences: SessionPreferences,
+    private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -118,10 +119,10 @@ class ArtistRepository @Inject constructor(
                 monthlyListeners = ytData?.monthlyListeners ?: listeners,
                 subscribers = ytData?.subscribers ?: listeners,
                 bio = bio,
-                topSongs = topSongs,
+                topSongs = topSongs.filterNot { aiMusicShield.isAiTrack(it.title, it.artist, it.album) },
                 albums = ytData?.albums.orEmpty(),
                 singles = ytData?.singles.orEmpty(),
-                similarArtists = ytData?.similarArtists.orEmpty(),
+                similarArtists = ytData?.similarArtists.orEmpty().filterNot { aiMusicShield.isAiArtist(it.name, it.browseId) },
             )
             if (topSongs.isNotEmpty()) onLoaded(pageData)
             val lfmData = lastFmDeferred.await()

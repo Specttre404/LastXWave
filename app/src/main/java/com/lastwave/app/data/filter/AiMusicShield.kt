@@ -4,12 +4,17 @@ import android.content.Context
 import com.lastwave.app.data.local.SettingsPreferences
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -32,6 +37,7 @@ class AiMusicShield @Inject constructor(
     @ApplicationContext private val context: Context,
     private val okHttpClient: Lazy<OkHttpClient>,
     private val settingsPreferences: SettingsPreferences,
+    private val applicationScope: CoroutineScope,
 ) {
     private val _isEnabled = MutableStateFlow(true)
     val isEnabled: StateFlow<Boolean> = _isEnabled.asStateFlow()
@@ -41,6 +47,9 @@ class AiMusicShield @Inject constructor(
 
     private val _knownAiArtistCount = MutableStateFlow(0)
     val knownAiArtistCount: StateFlow<Int> = _knownAiArtistCount.asStateFlow()
+
+    private val _knownAiChannelCount = MutableStateFlow(0)
+    val knownAiChannelCount: StateFlow<Int> = _knownAiChannelCount.asStateFlow()
 
     private val sessionBlockedCounter = AtomicInteger(0)
     private val _sessionBlockedCount = MutableStateFlow(0)
@@ -60,7 +69,28 @@ class AiMusicShield @Inject constructor(
 
     init {
         loadEmbeddedSeeds()
-        loadLocalCaches()
+        applicationScope.launch(Dispatchers.IO) {
+            loadLocalCaches()
+        }
+        applicationScope.launch(Dispatchers.IO) {
+            settingsPreferences.settings.collect { misc ->
+                _isEnabled.value = misc.aiMusicShieldEnabled
+                _filterSearchResults.value = misc.aiShieldStrictSearch
+
+                userBlockedArtists.clear()
+                misc.aiBlockedArtists.forEach { raw ->
+                    val norm = normalizeName(raw)
+                    if (norm.isNotBlank()) userBlockedArtists.add(norm)
+                    if (raw.startsWith("UC") && raw.length >= 20) userBlockedArtists.add(raw.trim())
+                }
+
+                whitelistedArtists.clear()
+                misc.aiWhitelistedArtists.forEach { raw ->
+                    val norm = normalizeName(raw)
+                    if (norm.isNotBlank()) whitelistedArtists.add(norm)
+                }
+            }
+        }
     }
 
     private fun loadEmbeddedSeeds() {
@@ -93,6 +123,7 @@ class AiMusicShield @Inject constructor(
                 _lastSyncEpochMs.value = lastSyncFile.readText().trim().toLongOrNull() ?: 0L
             }
             _knownAiArtistCount.value = communityAiArtists.size
+            _knownAiChannelCount.value = communityAiChannels.size
         }
     }
 
@@ -121,30 +152,35 @@ class AiMusicShield @Inject constructor(
                 }
             }
 
-            // Feed 2: Override92/AiSList (raw README / list)
+            // Feed 2: flow-tube CDN manifest + snapshot
             runCatching {
-                val req = Request.Builder()
-                    .url("https://raw.githubusercontent.com/Override92/AiSList/refs/heads/main/README.md")
+                val manifestReq = Request.Builder()
+                    .url("https://ailist.flow-tube.org/v1/aislist/manifest.json")
                     .header("User-Agent", "LastXWave/Android")
                     .build()
-                okHttpClient.get().newCall(req).execute().use { res ->
+                val snapshotUrl = okHttpClient.get().newCall(manifestReq).execute().use { res ->
                     if (res.isSuccessful) {
-                        val text = res.body?.string().orEmpty()
-                        fetchedChannels.addAll(extractChannelIds(text))
-                    }
+                        parseFlowTubeManifestSnapshotUrl(res.body?.string().orEmpty())
+                    } else null
                 }
-            }
 
-            // Feed 3: flow-tube API list
-            runCatching {
-                val req = Request.Builder()
-                    .url("https://ailist.flow-tube.org/api/list")
-                    .header("User-Agent", "LastXWave/Android")
-                    .build()
-                okHttpClient.get().newCall(req).execute().use { res ->
-                    if (res.isSuccessful) {
-                        val text = res.body?.string().orEmpty()
-                        fetchedChannels.addAll(extractChannelIds(text))
+                if (!snapshotUrl.isNullOrBlank()) {
+                    val targetUrl = if (snapshotUrl.startsWith("http")) {
+                        snapshotUrl
+                    } else {
+                        "https://ailist.flow-tube.org/v1/aislist/${snapshotUrl.removePrefix("/")}"
+                    }
+                    val snapshotReq = Request.Builder()
+                        .url(targetUrl)
+                        .header("User-Agent", "LastXWave/Android")
+                        .build()
+                    okHttpClient.get().newCall(snapshotReq).execute().use { res ->
+                        if (res.isSuccessful) {
+                            val snapshotJson = res.body?.string().orEmpty()
+                            val (parsedArtists, parsedChannels) = parseFlowTubeSnapshot(snapshotJson)
+                            fetchedArtists.addAll(parsedArtists)
+                            fetchedChannels.addAll(parsedChannels)
+                        }
                     }
                 }
             }
@@ -164,29 +200,12 @@ class AiMusicShield @Inject constructor(
                 _lastSyncEpochMs.value = now
                 runCatching { lastSyncFile.writeText(now.toString()) }
                 _knownAiArtistCount.value = communityAiArtists.size
+                _knownAiChannelCount.value = communityAiChannels.size
             }
 
             Result.success(communityAiArtists.size)
         } catch (e: Exception) {
             Result.failure(e)
-        }
-    }
-
-    suspend fun reloadUserSettings() = withContext(Dispatchers.IO) {
-        val misc = settingsPreferences.settings.first()
-        _isEnabled.value = misc.aiMusicShieldEnabled
-        _filterSearchResults.value = misc.aiShieldStrictSearch
-
-        userBlockedArtists.clear()
-        misc.aiBlockedArtists.forEach { raw ->
-            val norm = normalizeName(raw)
-            if (norm.isNotBlank()) userBlockedArtists.add(norm)
-        }
-
-        whitelistedArtists.clear()
-        misc.aiWhitelistedArtists.forEach { raw ->
-            val norm = normalizeName(raw)
-            if (norm.isNotBlank()) whitelistedArtists.add(norm)
         }
     }
 
@@ -197,41 +216,22 @@ class AiMusicShield @Inject constructor(
         channelId: String? = null,
         description: String? = null,
     ): AiFilterVerdict {
-        if (!_isEnabled.value) return AiFilterVerdict.ALLOWED
-
-        val rawArtist = artist.orEmpty()
-        val normArtist = normalizeName(rawArtist)
-
-        // Whitelist Check (Overrides all block layers)
-        if (isWhitelisted(rawArtist, normArtist)) {
-            return AiFilterVerdict.ALLOWED
+        val verdict = evaluateRules(
+            enabled = _isEnabled.value,
+            title = title,
+            artist = artist,
+            album = album,
+            channelId = channelId,
+            description = description,
+            communityArtists = communityAiArtists,
+            communityChannels = communityAiChannels,
+            userBlocked = userBlockedArtists,
+            whitelisted = whitelistedArtists,
+        )
+        if (verdict != AiFilterVerdict.ALLOWED) {
+            _sessionBlockedCount.value = sessionBlockedCounter.incrementAndGet()
         }
-
-        // Channel ID Check
-        if (!channelId.isNullOrBlank() && (communityAiChannels.contains(channelId) || userBlockedArtists.contains(channelId))) {
-            incrementBlockedCounter()
-            return AiFilterVerdict.BLOCKED_AI_CHANNEL_ID
-        }
-
-        // Layer 2: User Blocklist
-        if (isUserBlockedArtist(rawArtist, normArtist)) {
-            incrementBlockedCounter()
-            return AiFilterVerdict.BLOCKED_USER_RULE
-        }
-
-        // Layer 1: Community AI Database
-        if (isCommunityAiArtist(rawArtist, normArtist)) {
-            incrementBlockedCounter()
-            return AiFilterVerdict.BLOCKED_CONFIRMED_AI_ARTIST
-        }
-
-        // Layer 3: Metadata & Disclosure Heuristics
-        if (matchesAiHeuristic(title, artist, album, description)) {
-            incrementBlockedCounter()
-            return AiFilterVerdict.BLOCKED_AI_METADATA_HEURISTIC
-        }
-
-        return AiFilterVerdict.ALLOWED
+        return verdict
     }
 
     fun isAiTrack(title: String?, artist: String?, album: String? = null, channelId: String? = null, description: String? = null): Boolean {
@@ -239,18 +239,39 @@ class AiMusicShield @Inject constructor(
     }
 
     fun isAiArtist(artist: String?, channelId: String? = null): Boolean {
-        if (!_isEnabled.value || artist.isNullOrBlank()) return false
-        val norm = normalizeName(artist)
-        if (isWhitelisted(artist, norm)) return false
-        if (!channelId.isNullOrBlank() && communityAiChannels.contains(channelId)) return true
-        return isCommunityAiArtist(artist, norm) || isUserBlockedArtist(artist, norm)
+        if (!_isEnabled.value) return false
+        val verdict = evaluateRules(
+            enabled = true,
+            title = null,
+            artist = artist,
+            album = null,
+            channelId = channelId,
+            description = null,
+            communityArtists = communityAiArtists,
+            communityChannels = communityAiChannels,
+            userBlocked = userBlockedArtists,
+            whitelisted = whitelistedArtists,
+        )
+        return verdict != AiFilterVerdict.ALLOWED
     }
 
     suspend fun blockArtistAsAi(artistName: String) = withContext(Dispatchers.IO) {
         val norm = normalizeName(artistName)
         if (norm.isNotBlank()) {
             userBlockedArtists.add(norm)
+            if (artistName.startsWith("UC") && artistName.length >= 20) {
+                userBlockedArtists.add(artistName.trim())
+            }
             settingsPreferences.addBlockedAiArtist(artistName)
+        }
+    }
+
+    suspend fun unblockAiArtist(artistName: String) = withContext(Dispatchers.IO) {
+        val norm = normalizeName(artistName)
+        if (norm.isNotBlank()) {
+            userBlockedArtists.remove(norm)
+            userBlockedArtists.remove(artistName.trim())
+            settingsPreferences.removeBlockedAiArtist(artistName)
         }
     }
 
@@ -262,29 +283,12 @@ class AiMusicShield @Inject constructor(
         }
     }
 
-    private fun isUserBlockedArtist(rawArtist: String, normArtist: String): Boolean {
-        if (normArtist.isNotBlank() && userBlockedArtists.contains(normArtist)) return true
-        if (rawArtist.isBlank()) return false
-        val tokens = extractArtistTokens(rawArtist)
-        return tokens.any { userBlockedArtists.contains(it) }
-    }
-
-    private fun isWhitelisted(rawArtist: String, normArtist: String): Boolean {
-        if (normArtist.isNotBlank() && whitelistedArtists.contains(normArtist)) return true
-        if (rawArtist.isBlank()) return false
-        val tokens = extractArtistTokens(rawArtist)
-        return tokens.any { whitelistedArtists.contains(it) }
-    }
-
-    private fun isCommunityAiArtist(rawArtist: String, normArtist: String): Boolean {
-        if (normArtist.isNotBlank() && communityAiArtists.contains(normArtist)) return true
-        if (rawArtist.isBlank()) return false
-        val tokens = extractArtistTokens(rawArtist)
-        return tokens.any { communityAiArtists.contains(it) }
-    }
-
-    private fun incrementBlockedCounter() {
-        _sessionBlockedCount.value = sessionBlockedCounter.incrementAndGet()
+    suspend fun removeWhitelistedHumanArtist(artistName: String) = withContext(Dispatchers.IO) {
+        val norm = normalizeName(artistName)
+        if (norm.isNotBlank()) {
+            whitelistedArtists.remove(norm)
+            settingsPreferences.removeWhitelistedHumanArtist(artistName)
+        }
     }
 
     companion object {
@@ -303,11 +307,61 @@ class AiMusicShield @Inject constructor(
         fun extractArtistTokens(raw: String): List<String> {
             if (raw.isBlank()) return emptyList()
             val fullNormalized = normalizeName(raw)
-            // Split raw artist credits on feat., ft., &, •, ;, x BEFORE stripping punctuation
             val splitSegments = raw.split(Regex("\\s*(?:feat\\.?|ft\\.?|&|•|;|\\bx\\b)\\s*", RegexOption.IGNORE_CASE))
                 .map { normalizeName(it) }
                 .filter { it.isNotBlank() }
             return (listOf(fullNormalized) + splitSegments).distinct().filter { it.isNotBlank() }
+        }
+
+        fun evaluateRules(
+            enabled: Boolean,
+            title: String?,
+            artist: String?,
+            album: String? = null,
+            channelId: String? = null,
+            description: String? = null,
+            communityArtists: Set<String>,
+            communityChannels: Set<String>,
+            userBlocked: Set<String>,
+            whitelisted: Set<String>,
+        ): AiFilterVerdict {
+            if (!enabled) return AiFilterVerdict.ALLOWED
+
+            val rawArtist = artist.orEmpty()
+            val normArtist = normalizeName(rawArtist)
+
+            // Whitelist Check (Overrides all block layers)
+            if (normArtist.isNotBlank() && (whitelisted.contains(normArtist) || extractArtistTokens(rawArtist).any { whitelisted.contains(it) })) {
+                return AiFilterVerdict.ALLOWED
+            }
+
+            // Channel ID Check
+            if (!channelId.isNullOrBlank() && (communityChannels.contains(channelId) || userBlocked.contains(channelId))) {
+                return AiFilterVerdict.BLOCKED_AI_CHANNEL_ID
+            }
+
+            // Layer 2: User Blocklist
+            if (normArtist.isNotBlank()) {
+                val tokens = extractArtistTokens(rawArtist)
+                if (userBlocked.contains(normArtist) || tokens.any { userBlocked.contains(it) }) {
+                    return AiFilterVerdict.BLOCKED_USER_RULE
+                }
+            }
+
+            // Layer 1: Community AI Database
+            if (normArtist.isNotBlank()) {
+                val tokens = extractArtistTokens(rawArtist)
+                if (communityArtists.contains(normArtist) || tokens.any { communityArtists.contains(it) }) {
+                    return AiFilterVerdict.BLOCKED_CONFIRMED_AI_ARTIST
+                }
+            }
+
+            // Layer 3: Metadata & Disclosure Heuristics
+            if (matchesAiHeuristic(title, artist, album, description)) {
+                return AiFilterVerdict.BLOCKED_AI_METADATA_HEURISTIC
+            }
+
+            return AiFilterVerdict.ALLOWED
         }
 
         fun parseCennoxCsv(csvText: String): Set<String> {
@@ -327,6 +381,54 @@ class AiMusicShield @Inject constructor(
                 }
             }
             return result
+        }
+
+        fun parseFlowTubeManifestSnapshotUrl(manifestJson: String): String? {
+            if (manifestJson.isBlank()) return null
+            return runCatching {
+                val root = Json.parseToJsonElement(manifestJson).jsonObject
+                root["snapshotUrl"]?.jsonPrimitive?.content
+                    ?: root["snapshot_url"]?.jsonPrimitive?.content
+                    ?: root["url"]?.jsonPrimitive?.content
+                    ?: root["snapshot"]?.jsonPrimitive?.content
+                    ?: root["file"]?.jsonPrimitive?.content
+                    ?: root["path"]?.jsonPrimitive?.content
+            }.getOrNull()
+        }
+
+        fun parseFlowTubeSnapshot(snapshotJson: String): Pair<Set<String>, Set<String>> {
+            if (snapshotJson.isBlank()) return Pair(emptySet(), emptySet())
+            val artists = mutableSetOf<String>()
+            val channels = mutableSetOf<String>()
+
+            runCatching {
+                val root = Json.parseToJsonElement(snapshotJson)
+                if (root is kotlinx.serialization.json.JsonObject) {
+                    root["ids"]?.jsonArray?.forEach {
+                        val str = it.jsonPrimitive.content.trim()
+                        if (str.startsWith("UC") && str.length >= 20) channels.add(str)
+                    }
+                    root["channels"]?.jsonArray?.forEach {
+                        val str = it.jsonPrimitive.content.trim()
+                        if (str.startsWith("UC") && str.length >= 20) channels.add(str)
+                    }
+                    root["handles"]?.jsonArray?.forEach {
+                        val norm = normalizeName(it.jsonPrimitive.content.removePrefix("@"))
+                        if (norm.isNotBlank()) artists.add(norm)
+                    }
+                    root["names"]?.jsonArray?.forEach {
+                        val norm = normalizeName(it.jsonPrimitive.content)
+                        if (norm.isNotBlank()) artists.add(norm)
+                    }
+                    root["artists"]?.jsonArray?.forEach {
+                        val norm = normalizeName(it.jsonPrimitive.content)
+                        if (norm.isNotBlank()) artists.add(norm)
+                    }
+                }
+            }
+
+            extractChannelIds(snapshotJson).forEach { channels.add(it) }
+            return Pair(artists, channels)
         }
 
         fun extractChannelIds(rawText: String): Set<String> {

@@ -1,5 +1,6 @@
 package com.lastwave.app
 
+import com.lastwave.app.data.filter.AiFilterVerdict
 import com.lastwave.app.data.filter.AiMusicShield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -22,6 +23,67 @@ class WaveM7AAiShieldTest {
         assertTrue(parsed.contains("the velvet sundown"))
         assertTrue(parsed.contains("ghostwriter"))
         assertTrue(parsed.contains("band with comma"))
+    }
+
+    @Test
+    fun testParseFlowTubeManifestAndSnapshot() {
+        val manifestJson = """{"snapshotUrl": "snapshot_latest.json"}"""
+        val snapshotUrl = AiMusicShield.parseFlowTubeManifestSnapshotUrl(manifestJson)
+        assertEquals("snapshot_latest.json", snapshotUrl)
+
+        val snapshotJson = """
+            {
+                "ids": ["UC1234567890123456789012"],
+                "handles": ["@aibotartist"],
+                "names": ["Neural Band"]
+            }
+        """.trimIndent()
+        val res = AiMusicShield.parseFlowTubeSnapshot(snapshotJson)
+        val artists = res.first
+        val channels = res.second
+        assertTrue(channels.contains("UC1234567890123456789012"))
+        assertTrue(artists.contains("aibotartist"))
+        assertTrue(artists.contains("neural band"))
+    }
+
+    @Test
+    fun testEvaluateRules_PrecedenceAndCollaborationMatching() {
+        val communityArtists = setOf("ghostwriter", "boomy ai")
+        val communityChannels = setOf("UC1234567890123456789012")
+        val userBlocked = setOf("blocked bot")
+        val whitelisted = setOf("ghostwriter")
+
+        // Whitelist overrides community blocklist
+        val verdict1 = AiMusicShield.evaluateRules(
+            enabled = true, title = "Track A", artist = "Ghostwriter", album = null,
+            channelId = null, description = null, communityArtists = communityArtists,
+            communityChannels = communityChannels, userBlocked = userBlocked, whitelisted = whitelisted
+        )
+        assertEquals(AiFilterVerdict.ALLOWED, verdict1)
+
+        // Channel ID match
+        val verdict2 = AiMusicShield.evaluateRules(
+            enabled = true, title = "Track B", artist = "Unknown", album = null,
+            channelId = "UC1234567890123456789012", description = null, communityArtists = communityArtists,
+            communityChannels = communityChannels, userBlocked = userBlocked, whitelisted = emptySet()
+        )
+        assertEquals(AiFilterVerdict.BLOCKED_AI_CHANNEL_ID, verdict2)
+
+        // Collaboration user blocklist match
+        val verdict3 = AiMusicShield.evaluateRules(
+            enabled = true, title = "Track C", artist = "Human Artist & Blocked Bot", album = null,
+            channelId = null, description = null, communityArtists = communityArtists,
+            communityChannels = communityChannels, userBlocked = userBlocked, whitelisted = emptySet()
+        )
+        assertEquals(AiFilterVerdict.BLOCKED_USER_RULE, verdict3)
+
+        // Disabled shield allows all
+        val verdictDisabled = AiMusicShield.evaluateRules(
+            enabled = false, title = "AI Cover", artist = "Boomy AI", album = null,
+            channelId = null, description = null, communityArtists = communityArtists,
+            communityChannels = communityChannels, userBlocked = userBlocked, whitelisted = emptySet()
+        )
+        assertEquals(AiFilterVerdict.ALLOWED, verdictDisabled)
     }
 
     @Test
@@ -77,7 +139,6 @@ class WaveM7AAiShieldTest {
         assertTrue("MusicPlayer must inject AiMusicShield", playerText.contains("AiMusicShield"))
         assertTrue("MusicPlayer must call isAiTrack", playerText.contains("isAiTrack("))
         assertTrue("MusicPlayer must call syncCommunityBlocklists", playerText.contains("syncCommunityBlocklists("))
-        assertTrue("MusicPlayer must call reloadUserSettings", playerText.contains("reloadUserSettings("))
 
         val prefsFile = File("src/main/java/com/lastwave/app/data/local/SettingsPreferences.kt")
         assertTrue(prefsFile.exists())

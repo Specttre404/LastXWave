@@ -36,24 +36,26 @@
 | **Wave M7A-Hotfix-2** | AiMusicShield Unicode & & Tokenizer Fix, Live MusicPlayer Playback/Queue/Sync & Discover/NewReleases Repo Filtering | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M7B** | Canary Compose 1.14 / M3 1.6 Expressive Motion Springs, Rolling Metric Badges, Magnetic Segments & Canary Stack Lock | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M7B-Polish** | Pinned compose-ui 1.14.0-alpha02, LineHeightStyle.Mode.PerLine, Coil 3.7 Background Cache Cap, WindowCompat.enableEdgeToEdge & Magnetic Buttons | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M8A** | Real flow-tube Manifest Sync, Off-Main-Thread I/O, 8-Repo Wiring, AiMusicDetector & Cast Purge, Settings Manager & Tests | **VERIFIED & SEALED** | 2026-12-17 |
 
 ---
 
-## MIGRATION WAVE M7B-POLISH LEDGER
+## MIGRATION WAVE M8A LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **Pinned `compose-ui 1.14.0-alpha02`** | Pinned `androidx-ui`, `androidx-ui-graphics`, `androidx-ui-tooling`, `androidx-ui-tooling-preview` to `compose-ui = "1.14.0-alpha02"` in `libs.versions.toml`. |
-| **`LineHeightStyle.Mode.PerLine`** | Upgraded `expressiveLineHeightStyle` in `Type.kt` to `LineHeightStyle.Mode.PerLine`. |
-| **Coil 3.7.0 Background Cache Cap** | Wired `.memoryCacheMaxSizePercentWhileInBackground(0.25)` on `ImageLoader.Builder` in `LastWaveApplication.kt`. |
-| **`WindowCompat.enableEdgeToEdge`** | Upgraded edge-to-edge configuration in `MainActivity.kt` to `WindowCompat.enableEdgeToEdge(window)`. |
-| **Magnetic Morph Connected Buttons** | Wired `rememberMagneticSegmentShape(selected = isSelected, position = segPos)` into `ExpressiveConnectedButtonGroup` in `ExpressiveMotionAndShapes.kt`. |
-| **Unit Tests & Canary Lock** | Tightened `WaveM7BExpressiveMotionTest.kt` and `ArchitectureGuardrailTest.kt` asserting `compose-ui = "1.14.0-alpha02"` lock (100/100 tests passing). |
+| **Flow-Tube CDN Manifest Sync** | Wired real `https://ailist.flow-tube.org/v1/aislist/manifest.json` parsing snapshot JSON for `UC...` channel IDs & handles via `kotlinx.serialization.json.Json`. Added `knownAiChannelCount: StateFlow<Int>`. |
+| **Off-Main-Thread I/O & Reactive Hydration** | Injected `@Singleton applicationScope: CoroutineScope` into `AiMusicShield.kt`. Loaded local cache files off main thread and continuously collected `settingsPreferences.settings`. |
+| **Pure-JVM Behavioral Core** | Extracted `evaluateRules` companion helper logic. Delegated `evaluate(...)` to `evaluateRules(...)`. Added `unblockAiArtist` and `removeWhitelistedHumanArtist`. |
+| **Full Repository & Channel ID Wiring** | Injected `AiMusicShield` into `FeedRepository`, `GenerateRepository`, `GenresRepository`, `HomeRepository`, `ArtistRepository`, `AlbumRepository`. Threaded `channelId` (`UC...`) in `SearchViewModel`. |
+| **Purged Duplicate & Dead Code** | Deleted duplicate `AiMusicDetector.kt`. Purged all dead Google Cast stubs (`isCasting`, `initializeCast`, `prepareForCast`, `resolveCastStream`) from `MusicPlayer.kt`. Hardened AI track skip to iterative `while` loop. |
+| **Settings Footer & Blocklist Manager** | Replaced `"Engineered with Gemini \u0007 ..."` footer with `"LastXWave • 100% Free, Open-Source & Local-First"`. Added 4th Anti-AI row opening `AiShieldManagerSheet` to manage custom blocked & whitelisted artists. |
+| **Behavioral Tests & Guardrails** | Expanded `WaveM7AAiShieldTest.kt` with `evaluateRules` & manifest tests. Added guardrails for zero AI SDKs in build scripts, zero `AiMusicDetector`, zero dead Cast stubs, and zero Gemini footer strings (104/104 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (100 passed)**
+- `app:test`: **SUCCESS (104 passed — 100 existing + 4 Wave M8A tests)**
 - `app:assembleRelease`: **SUCCESS (1 Single Retail Release APK)**
-- **Single Release APK Size**: **21.47 MB** (`app/build/outputs/apk/release/app-release.apk`)
+- **Single Release APK Size**: **21.48 MB** (`app/build/outputs/apk/release/app-release.apk`)

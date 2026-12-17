@@ -188,6 +188,47 @@ class ArchitectureGuardrailTest {
                     content.contains("import ai.onnxruntime"),
             )
         }
+
+        val buildFiles = listOf(File("app/build.gradle.kts"), File("gradle/libs.versions.toml"))
+        for (f in buildFiles) {
+            if (f.exists()) {
+                val content = f.readText()
+                assertFalse("AI SDK dependency found in ${f.path}", content.contains("generativeai") || content.contains("vertexai") || content.contains("mlkit"))
+            }
+        }
+    }
+
+    @Test
+    fun `zero duplicate AiMusicDetector or dead Cast stubs exist`() {
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Duplicate AiMusicDetector reference found in ${file.path}",
+                content.contains("AiMusicDetector"),
+            )
+            assertFalse(
+                "Dead Cast stub reference found in ${file.path}",
+                content.contains("initializeCast") || content.contains("prepareForCast") || content.contains("resolveCastStream"),
+            )
+        }
+    }
+
+    @Test
+    fun `zero Engineered with Gemini or BEL character strings in UI`() {
+        val uiDir = File("src/main/java/com/lastwave/app/ui")
+        val files = uiDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Forbidden Gemini footer string found in ${file.path}",
+                content.contains("Engineered with Gemini"),
+            )
+            assertFalse(
+                "ASCII BEL character found in ${file.path}",
+                content.contains("\u0007"),
+            )
+        }
     }
 
     @Test
@@ -198,19 +239,19 @@ class ArchitectureGuardrailTest {
         assertTrue("libs.versions.toml must exist", file.exists())
         val text = file.readText()
 
-        assertTrue("agp 9.6.0-alpha09 expected", text.contains("9.6.0-alpha09"))
-        assertTrue("ksp 2.3.15 expected", text.contains("2.3.15"))
-        assertTrue("coreKtx 1.20.0-rc01 expected", text.contains("1.20.0-rc01"))
-        assertTrue("lifecycle 2.12.0-alpha07 expected", text.contains("2.12.0-alpha07"))
-        assertTrue("activityCompose 1.14.0-alpha03 expected", text.contains("1.14.0-alpha03"))
-        assertTrue("compose-m3-expressive 1.6.0-alpha02 expected", text.contains("1.6.0-alpha02"))
-        assertTrue("compose-animation 1.14.0-alpha02 expected", text.contains("1.14.0-alpha02"))
+        assertTrue("agp 9.6.0-alpha09 expected", text.contains("agp = \"9.6.0-alpha09\""))
+        assertTrue("ksp 2.3.15 expected", text.contains("ksp = \"2.3.15\""))
+        assertTrue("coreKtx 1.20.0-rc01 expected", text.contains("coreKtx = \"1.20.0-rc01\""))
+        assertTrue("lifecycle 2.12.0-alpha07 expected", text.contains("lifecycle = \"2.12.0-alpha07\""))
+        assertTrue("activityCompose 1.14.0-alpha03 expected", text.contains("activityCompose = \"1.14.0-alpha03\""))
+        assertTrue("compose-m3-expressive 1.6.0-alpha02 expected", text.contains("compose-m3-expressive = \"1.6.0-alpha02\""))
+        assertTrue("compose-animation 1.14.0-alpha02 expected", text.contains("compose-animation = \"1.14.0-alpha02\""))
         assertTrue("compose-ui 1.14.0-alpha02 expected", text.contains("compose-ui = \"1.14.0-alpha02\""))
-        assertTrue("glance 1.3.0-alpha02 expected", text.contains("1.3.0-alpha02"))
-        assertTrue("navigation3 1.3.0-alpha06 expected", text.contains("1.3.0-alpha06"))
-        assertTrue("room 3.1.0-alpha04 expected", text.contains("3.1.0-alpha04"))
-        assertTrue("sqlite 2.8.0-alpha03 expected", text.contains("2.8.0-alpha03"))
-        assertTrue("media3 1.12.0-rc01 expected", text.contains("1.12.0-rc01"))
-        assertTrue("coil3 3.7.0 expected", text.contains("3.7.0"))
+        assertTrue("glance 1.3.0-alpha02 expected", text.contains("glance = \"1.3.0-alpha02\""))
+        assertTrue("navigation3 1.3.0-alpha06 expected", text.contains("navigation3 = \"1.3.0-alpha06\""))
+        assertTrue("room 3.1.0-alpha04 expected", text.contains("room = \"3.1.0-alpha04\""))
+        assertTrue("sqlite 2.8.0-alpha03 expected", text.contains("sqlite = \"2.8.0-alpha03\""))
+        assertTrue("media3 1.12.0-rc01 expected", text.contains("media3 = \"1.12.0-rc01\""))
+        assertTrue("coil3 3.7.0 expected", text.contains("coil3 = \"3.7.0\""))
     }
 }

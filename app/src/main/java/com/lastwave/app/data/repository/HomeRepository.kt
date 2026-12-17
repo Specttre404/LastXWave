@@ -73,6 +73,7 @@ class HomeRepository @Inject constructor(
     private val api: LastFmApiService,
     private val sessionPreferences: SessionPreferences,
     private val innerTube: InnerTubeMusicApi,
+    private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val inFlightScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -89,6 +90,7 @@ class HomeRepository @Inject constructor(
         if (tracks.isEmpty()) return@coroutineScope emptyList()
         val checks = tracks.map { track ->
             async(Dispatchers.IO) {
+                if (aiMusicShield.isAiTrack(track.name, track.artist)) return@async null
                 playableCheckSemaphore.withPermit {
                     if (innerTube.isPlayable(track.name, track.artist)) track else null
                 }

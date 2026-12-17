@@ -85,7 +85,7 @@ android {
             } else {
                 initWith(getByName("debug"))
             }
-            enableV1Signing = true
+            enableV1Signing = false
             enableV2Signing = true
             enableV3Signing = true
         }
@@ -95,8 +95,8 @@ android {
         applicationId = "com.specttre404.lastwavex"
         minSdk = 29
         targetSdk = 37
-        versionCode = 20
-        versionName = "1.7.0-HDR"
+        versionCode = 21
+        versionName = "1.8.0-HDR"
         resourceConfigurations += listOf("en")
 
         ndk {

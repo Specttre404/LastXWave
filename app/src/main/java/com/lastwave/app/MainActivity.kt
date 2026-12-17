@@ -152,6 +152,19 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             val themeViewModel: ThemeViewModel = hiltViewModel()
             val themeState by themeViewModel.uiState.collectAsStateWithLifecycle()
 
+            val systemInDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val isDarkTheme = when (themeState.themeMode) {
+                com.lastwave.app.data.local.ThemeMode.SYSTEM -> systemInDark
+                com.lastwave.app.data.local.ThemeMode.DARK -> true
+                com.lastwave.app.data.local.ThemeMode.LIGHT -> false
+            }
+            androidx.compose.runtime.SideEffect {
+                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !isDarkTheme
+                    isAppearanceLightNavigationBars = !isDarkTheme
+                }
+            }
+
             LastWaveTheme(themeState = themeState) {
                 val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
                 val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell

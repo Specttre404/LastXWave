@@ -223,7 +223,10 @@ class SearchViewModel @Inject constructor(
             val rawResults = repository.search(tab, query)
             val results = if (aiMusicShield.isEnabled.value && aiMusicShield.filterSearchResults.value) {
                 rawResults.filter { item ->
-                    !aiMusicShield.isAiTrack(item.name, item.artist)
+                    val ucChannelId = item.entityId?.takeIf { id -> id.startsWith("UC") }
+                    val title = if (tab == SearchTab.ARTISTS) null else item.name
+                    val artist = if (tab == SearchTab.ARTISTS) item.name else item.artist
+                    !aiMusicShield.isAiTrack(title = title, artist = artist, album = item.subtitle, channelId = ucChannelId)
                 }
             } else rawResults
             // Stale-response guard: discard if the user has typed something

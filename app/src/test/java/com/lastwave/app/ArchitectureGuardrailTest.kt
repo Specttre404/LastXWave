@@ -241,17 +241,25 @@ class ArchitectureGuardrailTest {
 
         assertTrue("agp 9.6.0-alpha09 expected", text.contains("agp = \"9.6.0-alpha09\""))
         assertTrue("ksp 2.3.15 expected", text.contains("ksp = \"2.3.15\""))
-        assertTrue("coreKtx 1.20.0-rc01 expected", text.contains("coreKtx = \"1.20.0-rc01\""))
-        assertTrue("lifecycle 2.12.0-alpha07 expected", text.contains("lifecycle = \"2.12.0-alpha07\""))
+        assertTrue("coreKtx 1.20.0 expected", text.contains("coreKtx = \"1.20.0\""))
+        assertTrue("lifecycle 2.12.0-rc01 expected", text.contains("lifecycle = \"2.12.0-rc01\""))
         assertTrue("activityCompose 1.14.0-alpha03 expected", text.contains("activityCompose = \"1.14.0-alpha03\""))
-        assertTrue("compose-m3-expressive 1.6.0-alpha02 expected", text.contains("compose-m3-expressive = \"1.6.0-alpha02\""))
-        assertTrue("compose-animation 1.14.0-alpha02 expected", text.contains("compose-animation = \"1.14.0-alpha02\""))
-        assertTrue("compose-ui 1.14.0-alpha02 expected", text.contains("compose-ui = \"1.14.0-alpha02\""))
+        assertTrue("compose-m3-expressive 1.6.0-alpha03 expected", text.contains("compose-m3-expressive = \"1.6.0-alpha03\""))
+        assertTrue("compose-animation 1.14.0-alpha03 expected", text.contains("compose-animation = \"1.14.0-alpha03\""))
+        assertTrue("compose-ui 1.14.0-alpha03 expected", text.contains("compose-ui = \"1.14.0-alpha03\""))
         assertTrue("glance 1.3.0-alpha02 expected", text.contains("glance = \"1.3.0-alpha02\""))
-        assertTrue("navigation3 1.3.0-alpha06 expected", text.contains("navigation3 = \"1.3.0-alpha06\""))
+        assertTrue("navigation3 1.3.0-alpha07 expected", text.contains("navigation3 = \"1.3.0-alpha07\""))
         assertTrue("room 3.1.0-alpha04 expected", text.contains("room = \"3.1.0-alpha04\""))
-        assertTrue("sqlite 2.8.0-alpha03 expected", text.contains("sqlite = \"2.8.0-alpha03\""))
+        assertTrue("sqlite 2.8.0-alpha04 expected", text.contains("sqlite = \"2.8.0-alpha04\""))
         assertTrue("media3 1.12.0-rc01 expected", text.contains("media3 = \"1.12.0-rc01\""))
         assertTrue("coil3 3.7.0 expected", text.contains("coil3 = \"3.7.0\""))
+        assertFalse("jakewharton converter must be purged", text.contains("com.jakewharton.retrofit"))
+
+        val appBuildFile = File("app/build.gradle.kts")
+        val altBuildFile = File("../app/build.gradle.kts")
+        val bFile = if (appBuildFile.exists()) appBuildFile else altBuildFile
+        assertTrue("app/build.gradle.kts must exist", bFile.exists())
+        val bText = bFile.readText()
+        assertTrue("enableV1Signing = false expected", bText.contains("enableV1Signing = false"))
     }
 }

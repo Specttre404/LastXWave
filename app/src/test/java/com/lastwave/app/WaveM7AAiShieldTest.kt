@@ -47,6 +47,13 @@ class WaveM7AAiShieldTest {
     }
 
     @Test
+    fun testResolveFlowTubeSnapshotUrl_ResolvesOriginRelativeAndAbsoluteUrls() {
+        assertEquals("https://cdn.example.com/snap.json", AiMusicShield.resolveFlowTubeSnapshotUrl("https://cdn.example.com/snap.json"))
+        assertEquals("https://ailist.flow-tube.org/v1/aislist/snap.json", AiMusicShield.resolveFlowTubeSnapshotUrl("/v1/aislist/snap.json"))
+        assertEquals("https://ailist.flow-tube.org/v1/aislist/snap.json", AiMusicShield.resolveFlowTubeSnapshotUrl("snap.json"))
+    }
+
+    @Test
     fun testEvaluateRules_PrecedenceAndCollaborationMatching() {
         val communityArtists = setOf("ghostwriter", "boomy ai")
         val communityChannels = setOf("UC1234567890123456789012")

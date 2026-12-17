@@ -34,6 +34,7 @@ class GenresRepository @Inject constructor(
     private val generateRepository: GenerateRepository,
     private val tasteProfileProvider: TasteProfileProvider,
     private val viewingProfileState: com.lastwave.app.data.repository.ViewingProfileState,
+    private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -241,7 +242,7 @@ class GenresRepository @Inject constructor(
             .sortedByDescending { it.key }
             .flatMap { it.value.shuffled() }
             .map { it.first }
-        val allowed = generateRepository.filterRecommendationExclusions(sorted)
+        val allowed = generateRepository.filterRecommendationExclusions(sorted).filterNot { aiMusicShield.isAiTrack(it.name, it.artist, it.album) }
         return generateRepository.filterPlayable(allowed).take(30)
     }
 

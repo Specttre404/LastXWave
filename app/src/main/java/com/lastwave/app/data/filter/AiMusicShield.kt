@@ -165,11 +165,7 @@ class AiMusicShield @Inject constructor(
                 }
 
                 if (!snapshotUrl.isNullOrBlank()) {
-                    val targetUrl = if (snapshotUrl.startsWith("http")) {
-                        snapshotUrl
-                    } else {
-                        "https://ailist.flow-tube.org/v1/aislist/${snapshotUrl.removePrefix("/")}"
-                    }
+                    val targetUrl = resolveFlowTubeSnapshotUrl(snapshotUrl)
                     val snapshotReq = Request.Builder()
                         .url(targetUrl)
                         .header("User-Agent", "LastXWave/Android")
@@ -394,6 +390,17 @@ class AiMusicShield @Inject constructor(
                     ?: root["file"]?.jsonPrimitive?.content
                     ?: root["path"]?.jsonPrimitive?.content
             }.getOrNull()
+        }
+
+        fun resolveFlowTubeSnapshotUrl(snapshotUrl: String): String {
+            val trimmed = snapshotUrl.trim()
+            if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+                return trimmed
+            }
+            if (trimmed.startsWith("/")) {
+                return "https://ailist.flow-tube.org$trimmed"
+            }
+            return "https://ailist.flow-tube.org/v1/aislist/$trimmed"
         }
 
         fun parseFlowTubeSnapshot(snapshotJson: String): Pair<Set<String>, Set<String>> {

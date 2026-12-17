@@ -990,17 +990,7 @@ class MusicPlayer @Inject constructor(
         ticker = applicationScope.launch(Dispatchers.Main.immediate) {
             var lastTickerPersistMs = 0L
             while (true) {
-                if (false) {
-                    val remaining = sleepTimerDeadlineMs?.minus(SystemClock.elapsedRealtime())
-                    if (remaining != null && remaining <= 0) {
-                        sleepTimerDeadlineMs = null
-                        sleepTimerStep = 0
-                        pause()
-                    }
-                    _state.update { it.copy(sleepTimerRemainingMs = remaining?.coerceAtLeast(0), sleepTimerRemainingTracks = sleepTimerRemainingTracks) }
-                    delay(500)
-                    continue
-                }
+
                 if (_state.value.current != null && playerDelegate.isInitialized()) {
                     val remaining = sleepTimerDeadlineMs?.minus(SystemClock.elapsedRealtime())
                     if (remaining != null && remaining <= 0) {
@@ -1241,17 +1231,7 @@ class MusicPlayer @Inject constructor(
         startShuffled: Boolean = false,
     ) {
         val selectedTrack = tracks[selectedIndex].withYoutubeArtwork()
-        if (false) {
-            onMain {
-                cancelPendingPlaybackResolution()
-                ensureForegroundService()
-                _state.value = _state.value.copy(current = selectedTrack, queue = tracks,
-                    currentIndex = selectedIndex, positionMs = startPositionMs, durationMs = 0,
-                    sourceLabel = sourceLabel, isEndlessQueue = endlessDiscover,
-                    shuffleEnabled = startShuffled, error = null)
-            }
-            return
-        }
+
         warmArtwork(selectedTrack)
         val generation = playRequestGeneration.incrementAndGet()
         playRequest?.cancel()
@@ -1420,15 +1400,7 @@ class MusicPlayer @Inject constructor(
         applicationScope.launch {
             val enriched = runCatching { matchMetadata(track) }.getOrDefault(track)
             withContext(Dispatchers.Main.immediate) {
-                if (false) {
-                    _state.update { snapshot ->
-                        val queue = snapshot.queue.toMutableList()
-                        queue.add((snapshot.currentIndex + 1).coerceIn(0, queue.size), enriched)
-                        snapshot.copy(queue = queue)
-                    }
-                    persistPlaybackSession()
-                    return@withContext
-                }
+
                 val index = (player.currentMediaItemIndex + 1).coerceAtMost(player.mediaItemCount)
                 player.addMediaItem(index, enriched.toMediaItem())
                 _state.update { snapshot ->
@@ -1446,14 +1418,9 @@ class MusicPlayer @Inject constructor(
         applicationScope.launch {
             val enriched = runCatching { matchMetadata(track) }.getOrDefault(track)
             withContext(Dispatchers.Main.immediate) {
-                if (false) {
-                    _state.update { it.copy(queue = it.queue + enriched) }
-                    persistPlaybackSession()
-                } else {
-                    player.addMediaItem(enriched.toMediaItem())
-                    _state.update { it.copy(queue = it.queue + enriched) }
-                    persistPlaybackSession()
-                }
+                player.addMediaItem(enriched.toMediaItem())
+                _state.update { it.copy(queue = it.queue + enriched) }
+                persistPlaybackSession()
             }
         }
     }
@@ -1544,10 +1511,6 @@ class MusicPlayer @Inject constructor(
     }
 
     fun togglePlayPause() = onMain {
-        if (false) {
-            if (_state.value.isPlaying || _state.value.isBuffering) pause() else resume()
-            return@onMain
-        }
         if (playRequest?.isActive == true && _state.value.isBuffering) {
             pause()
             return@onMain
@@ -1946,11 +1909,6 @@ class MusicPlayer @Inject constructor(
         }
     }
     fun previous() = onMain {
-        if (false) {
-            if (_state.value.positionMs > 5_000) seekTo(0)
-            else seekToQueueItem(previousQueueIndex(_state.value))
-            return@onMain
-        }
         cancelCrossfade()
         val pendingState = _state.value
         if (player.currentPosition > 5_000) {
@@ -1965,10 +1923,6 @@ class MusicPlayer @Inject constructor(
         }
     }
     fun next() = onMain {
-        if (false) {
-            seekToQueueItem(nextQueueIndex(_state.value))
-            return@onMain
-        }
         val pendingState = _state.value
         val index = player.nextMediaItemIndex.takeIf { it != C.INDEX_UNSET }
             ?: nextQueueIndex(pendingState)
@@ -2022,6 +1976,28 @@ class MusicPlayer @Inject constructor(
             playPendingQueueItem(index, _state.value)
             return
         }
+        var targetIndex = index
+        while (targetIndex < player.mediaItemCount) {
+            val candidateTrack = player.getMediaItemAt(targetIndex).toPlayableTrack()
+            if (aiMusicShield.get().isAiTrack(candidateTrack.title, candidateTrack.artist, candidateTrack.album)) {
+                android.util.Log.i("MusicPlayer", "Anti-AI Shield blocked & skipped: ${candidateTrack.artist} - ${candidateTrack.title}")
+                targetIndex++
+            } else {
+                break
+            }
+        }
+        if (targetIndex >= player.mediaItemCount) {
+            player.pause()
+            _state.update {
+                it.copy(
+                    isPlaying = false,
+                    isBuffering = false,
+                    error = "Blocked AI-generated track",
+                )
+            }
+            return
+        }
+
         cancelCrossfade()
         ensureForegroundService()
         val generation = playRequestGeneration.incrementAndGet()
@@ -2029,34 +2005,13 @@ class MusicPlayer @Inject constructor(
         preloadJob?.cancel()
         unavailableSkipJob?.cancel()
         unavailableSkipJob = null
-        val mediaItem = player.getMediaItemAt(index)
-        val checkTrack = mediaItem.toPlayableTrack()
-        if (aiMusicShield.get().isAiTrack(checkTrack.title, checkTrack.artist, checkTrack.album)) {
-            android.util.Log.i("MusicPlayer", "Anti-AI Shield blocked & skipped: ${checkTrack.artist} - ${checkTrack.title}")
-            val nextIndex = index + 1
-            if (nextIndex < player.mediaItemCount) {
-                resolveAndPlayQueueItem(nextIndex)
-                return
-            } else {
-                player.pause()
-                _state.update {
-                    it.copy(
-                        current = checkTrack,
-                        currentIndex = index,
-                        isPlaying = false,
-                        isBuffering = false,
-                        error = "Blocked AI-generated track",
-                    )
-                }
-                return
-            }
-        }
+        val mediaItem = player.getMediaItemAt(targetIndex)
         val prepared = mediaItem.localConfiguration?.customCacheKey?.let(preparedStreams::get)
         if (mediaItem.localConfiguration?.uri?.scheme != "lastwave" && prepared?.isExpired() != true) {
-            player.seekToDefaultPosition(index)
+            player.seekToDefaultPosition(targetIndex)
             if (player.playbackState == Player.STATE_IDLE) player.prepare()
             player.play()
-            preloadNextQueueItem(index)
+            preloadNextQueueItem(targetIndex)
             return
         }
 
@@ -2067,7 +2022,7 @@ class MusicPlayer @Inject constructor(
         _state.update {
             it.copy(
                 current = track,
-                currentIndex = index,
+                currentIndex = targetIndex,
                 positionMs = 0L,
                 bufferedPositionMs = 0L,
                 durationMs = 0L,
@@ -2141,11 +2096,6 @@ class MusicPlayer @Inject constructor(
     fun toggleShuffle() = setShuffleEnabled(!state.value.shuffleEnabled)
 
     fun setShuffleEnabled(enabled: Boolean) = onMain {
-        if (false) {
-            _state.update { it.copy(shuffleEnabled = enabled) }
-            persistPlaybackSession()
-            return@onMain
-        }
         if (player.shuffleModeEnabled == enabled) return@onMain
         cancelCrossfade()
         player.shuffleModeEnabled = enabled
@@ -2169,11 +2119,6 @@ class MusicPlayer @Inject constructor(
         }
         if (rememberRepeatMode) {
             applicationScope.launch { settingsPreferences.setPermanentRepeatMode(supportedMode) }
-        }
-        if (false) {
-            _state.update { it.copy(repeatMode = supportedMode) }
-            persistPlaybackSession()
-            return@onMain
         }
         if (player.repeatMode == supportedMode) return@onMain
         player.repeatMode = supportedMode
@@ -2435,7 +2380,7 @@ class MusicPlayer @Inject constructor(
     }
 
     fun cycleSpeed() = onMain {
-        val current = if (false) _state.value.speed else if (playerDelegate.isInitialized()) player.playbackParameters.speed else 1f
+        val current = if (playerDelegate.isInitialized()) player.playbackParameters.speed else 1f
         val next = when {
             current < 1f -> 1f
             current < 1.25f -> 1.25f
@@ -2497,11 +2442,6 @@ class MusicPlayer @Inject constructor(
     }
 
     fun clearUpcoming() = onMain {
-        if (false) {
-            _state.update { it.copy(queue = it.queue.take(it.currentIndex + 1), isEndlessQueue = false) }
-            persistPlaybackSession()
-            return@onMain
-        }
         cancelCrossfade()
         disableDiscoverQueue()
         disableRadioQueue()
@@ -2541,40 +2481,11 @@ class MusicPlayer @Inject constructor(
         appContext.stopService(Intent(appContext, MusicPlaybackService::class.java))
     }
     fun removeQueueItem(index: Int) = onMain {
-        if (false) {
-            val snapshot = _state.value
-            if (index !in snapshot.queue.indices) return@onMain
-            val queue = snapshot.queue.toMutableList().apply { removeAt(index) }
-            if (queue.isEmpty()) {
-                stopAndClear()
-                return@onMain
-            }
-            val currentIndex = (snapshot.currentIndex - if (index < snapshot.currentIndex) 1 else 0)
-                .coerceIn(queue.indices)
-            _state.value = snapshot.copy(queue = queue, currentIndex = currentIndex, current = queue[currentIndex])
-            if (index == snapshot.currentIndex) seekToQueueItem(currentIndex)
-            persistPlaybackSession()
-            return@onMain
-        }
         cancelCrossfade()
         if (index in 0 until player.mediaItemCount) player.removeMediaItem(index)
     }
     fun moveQueueItem(fromIndex: Int, toIndex: Int) = onMain {
         if (fromIndex == toIndex) return@onMain
-        if (false) {
-            val snapshot = _state.value
-            if (fromIndex !in snapshot.queue.indices || toIndex !in snapshot.queue.indices) return@onMain
-            val queue = snapshot.queue.toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
-            val currentIndex = when (snapshot.currentIndex) {
-                fromIndex -> toIndex
-                in minOf(fromIndex, toIndex)..maxOf(fromIndex, toIndex) ->
-                    if (fromIndex < toIndex) snapshot.currentIndex - 1 else snapshot.currentIndex + 1
-                else -> snapshot.currentIndex
-            }.coerceIn(queue.indices)
-            _state.value = snapshot.copy(queue = queue, currentIndex = currentIndex, current = queue[currentIndex])
-            persistPlaybackSession()
-            return@onMain
-        }
         if (fromIndex in 0 until player.mediaItemCount && toIndex in 0 until player.mediaItemCount) {
             player.moveMediaItem(fromIndex, toIndex)
         }

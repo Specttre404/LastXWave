@@ -8,6 +8,7 @@ import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.memoryCacheMaxSizePercentWhileInBackground
 import coil3.request.allowHardware
 import coil3.request.crossfade
 import okio.Path.Companion.toOkioPath
@@ -161,6 +162,7 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
             }
             .allowHardware(true)
             .crossfade(150)
+            .memoryCacheMaxSizePercentWhileInBackground(0.25)
             .build()
     }
 

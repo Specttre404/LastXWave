@@ -165,18 +165,20 @@ fun ExpressiveConnectedButtonGroup(
                 animationSpec = if (isReducedMotion) snap() else ExpressiveGlassMotion.SpatialSpring,
                 label = "buttonWeight",
             )
-            val cornerRadius by animateDpAsState(
-                targetValue = if (isSelected) 18.dp else 12.dp,
-                animationSpec = if (isReducedMotion) snap() else ExpressiveGlassMotion.SpatialSpringDp,
-                label = "buttonCorner",
-            )
+            val segPos = when {
+                items.size == 1 -> com.lastwave.app.ui.common.SegmentPosition.Single
+                index == 0 -> com.lastwave.app.ui.common.SegmentPosition.Start
+                index == items.lastIndex -> com.lastwave.app.ui.common.SegmentPosition.End
+                else -> com.lastwave.app.ui.common.SegmentPosition.Middle
+            }
+            val shape = com.lastwave.app.ui.common.rememberMagneticSegmentShape(selected = isSelected, position = segPos)
 
             Box(
                 modifier = Modifier
                     .weight(weight)
                     .heightIn(min = 40.dp)
                     .padding(vertical = 4.dp, horizontal = 6.dp)
-                    .clip(RoundedCornerShape(cornerRadius))
+                    .clip(shape)
                     .background(
                         if (isSelected) {
                             MaterialTheme.colorScheme.primaryContainer

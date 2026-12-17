@@ -17,6 +17,11 @@ class WaveM7BExpressiveMotionTest {
         assertTrue("ExpressiveMotion must define spatial()", text.contains("fun <T> spatial()"))
         assertTrue("ExpressiveMotion must define liquidGlide()", text.contains("fun <T> liquidGlide()"))
         assertTrue("ExpressiveMotion must define playfulSettle()", text.contains("fun <T> playfulSettle()"))
+
+        assertTrue("snappy damping 0.72f stiffness 520f", text.contains("0.72f") && text.contains("520f"))
+        assertTrue("spatial damping 0.78f stiffness 340f", text.contains("0.78f") && text.contains("340f"))
+        assertTrue("liquidGlide damping 0.90f stiffness 240f", text.contains("0.90f") && text.contains("240f"))
+        assertTrue("playfulSettle damping 0.60f stiffness 420f", text.contains("0.60f") && text.contains("420f"))
     }
 
     @Test
@@ -26,8 +31,10 @@ class WaveM7BExpressiveMotionTest {
         val text = primitivesFile.readText()
 
         assertTrue("ExpressivePrimitives must define RollingMetricBadge", text.contains("fun RollingMetricBadge"))
+        assertTrue("ExpressivePrimitives must check LocalReducedMotion.current", text.contains("LocalReducedMotion.current"))
         assertTrue("ExpressivePrimitives must use tabular numerals fontFeatureSettings", text.contains("fontFeatureSettings = \"tnum\""))
         assertTrue("ExpressivePrimitives must define rememberMagneticSegmentShape", text.contains("fun rememberMagneticSegmentShape"))
+        assertTrue("ExpressivePrimitives must animate corners 20.dp / 6.dp", text.contains("20.dp") && text.contains("6.dp"))
     }
 
     @Test
@@ -39,6 +46,10 @@ class WaveM7BExpressiveMotionTest {
         val connectedBtnGroupFile = File("src/main/java/com/lastwave/app/ui/common/ConnectedButtonGroup.kt")
         assertTrue(connectedBtnGroupFile.exists())
         assertTrue("ConnectedButtonGroup must call rememberMagneticSegmentShape", connectedBtnGroupFile.readText().contains("rememberMagneticSegmentShape("))
+
+        val expressiveShapesFile = File("src/main/java/com/lastwave/app/ui/theme/fusion/ExpressiveMotionAndShapes.kt")
+        assertTrue(expressiveShapesFile.exists())
+        assertTrue("ExpressiveMotionAndShapes must call rememberMagneticSegmentShape", expressiveShapesFile.readText().contains("rememberMagneticSegmentShape("))
     }
 
     @Test
@@ -48,11 +59,16 @@ class WaveM7BExpressiveMotionTest {
         val appText = appFile.readText()
         assertTrue("LastWaveApplication must call MemorySnapshot.capture()", appText.contains("MemorySnapshot.capture()"))
         assertFalse("LastWaveApplication must not pass level to capture", appText.contains("MemorySnapshot.capture(level)"))
+        assertTrue("LastWaveApplication must call memoryCacheMaxSizePercentWhileInBackground(0.25)", appText.contains("memoryCacheMaxSizePercentWhileInBackground(0.25)"))
+
+        val typeFile = File("src/main/java/com/lastwave/app/ui/theme/Type.kt")
+        assertTrue(typeFile.exists())
+        assertTrue("Type.kt must use LineHeightStyle.Mode.PerLine", typeFile.readText().contains("LineHeightStyle.Mode.PerLine"))
 
         val mainActivityFile = File("src/main/java/com/lastwave/app/MainActivity.kt")
         assertTrue(mainActivityFile.exists())
         val mainText = mainActivityFile.readText()
-        assertTrue("MainActivity must use WindowCompat", mainText.contains("WindowCompat"))
+        assertTrue("MainActivity must use WindowCompat.enableEdgeToEdge", mainText.contains("WindowCompat.enableEdgeToEdge("))
         assertFalse("MainActivity must not import activity.enableEdgeToEdge", mainText.contains("import androidx.activity.enableEdgeToEdge"))
     }
 }

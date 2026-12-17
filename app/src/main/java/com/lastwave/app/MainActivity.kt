@@ -139,7 +139,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             }
         }
         runCatching {
-            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+            androidx.core.view.WindowCompat.enableEdgeToEdge(window)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

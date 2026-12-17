@@ -35,26 +35,25 @@
 | **Wave M7A-Hotfix** | Restored LiquidGlassOpticsCard in SettingsScreen | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M7A-Hotfix-2** | AiMusicShield Unicode & & Tokenizer Fix, Live MusicPlayer Playback/Queue/Sync & Discover/NewReleases Repo Filtering | **VERIFIED & SEALED** | 2026-03-31 |
 | **Wave M7B** | Canary Compose 1.14 / M3 1.6 Expressive Motion Springs, Rolling Metric Badges, Magnetic Segments & Canary Stack Lock | **VERIFIED & SEALED** | 2026-03-31 |
+| **Wave M7B-Polish** | Pinned compose-ui 1.14.0-alpha02, LineHeightStyle.Mode.PerLine, Coil 3.7 Background Cache Cap, WindowCompat.enableEdgeToEdge & Magnetic Buttons | **VERIFIED & SEALED** | 2026-03-31 |
 
 ---
 
-## MIGRATION WAVE M7B LEDGER
+## MIGRATION WAVE M7B-POLISH LEDGER
 
 | Component / File | Implementation Details |
 | :--- | :--- |
-| **Anti-AI Edge Fixes** | Passed raw artist string to `isWhitelisted`, `isUserBlockedArtist`, and `isCommunityAiArtist` in `AiMusicShield.kt`. Handled single-track queue stop cleanly when blocked in `MusicPlayer.kt`. |
-| **Expressive Motion Springs** | Merged `snappy()`, `spatial()`, `liquidGlide()`, and `playfulSettle()` spring functions into `ExpressiveMotion.kt`. Created `ExpressivePrimitives.kt` providing `RollingMetricBadge` (tabular numerals + `LocalReducedMotion`) and `rememberMagneticSegmentShape` (`20.dp` / `6.dp` corners). |
-| **Live UI Telemetry Wiring** | Wired `RollingMetricBadge` into `PlayerHost.kt` audio quality badge pill and `SettingsScreen.kt` Anti-AI Shield header. Wired `rememberMagneticSegmentShape` into `ConnectedButtonGroup.kt`. |
-| **API 37.2 / Canary Polish** | Verified `MemorySnapshot.capture()` (zero args) in `LastWaveApplication.kt` and `WindowCompat.setDecorFitsSystemWindows` in `MainActivity.kt`. |
-| **Unit Tests & Guardrail Lock** | Created `WaveM7BExpressiveMotionTest.kt` and added permanent Canary Stack Version Lock guardrail test in `ArchitectureGuardrailTest.kt` (100/100 tests passing). |
+| **Pinned `compose-ui 1.14.0-alpha02`** | Pinned `androidx-ui`, `androidx-ui-graphics`, `androidx-ui-tooling`, `androidx-ui-tooling-preview` to `compose-ui = "1.14.0-alpha02"` in `libs.versions.toml`. |
+| **`LineHeightStyle.Mode.PerLine`** | Upgraded `expressiveLineHeightStyle` in `Type.kt` to `LineHeightStyle.Mode.PerLine`. |
+| **Coil 3.7.0 Background Cache Cap** | Wired `.memoryCacheMaxSizePercentWhileInBackground(0.25)` on `ImageLoader.Builder` in `LastWaveApplication.kt`. |
+| **`WindowCompat.enableEdgeToEdge`** | Upgraded edge-to-edge configuration in `MainActivity.kt` to `WindowCompat.enableEdgeToEdge(window)`. |
+| **Magnetic Morph Connected Buttons** | Wired `rememberMagneticSegmentShape(selected = isSelected, position = segPos)` into `ExpressiveConnectedButtonGroup` in `ExpressiveMotionAndShapes.kt`. |
+| **Unit Tests & Canary Lock** | Tightened `WaveM7BExpressiveMotionTest.kt` and `ArchitectureGuardrailTest.kt` asserting `compose-ui = "1.14.0-alpha02"` lock (100/100 tests passing). |
 
 ---
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS**
-- `app:test`: **SUCCESS (100 passed — 95 existing + 5 Wave M7B tests)**
+- `app:test`: **SUCCESS (100 passed)**
 - `app:assembleRelease`: **SUCCESS (1 Single Retail Release APK)**
-- `aapt2 dump badging`: **VERIFIED (`minSdkVersion:'29'`, `targetSdkVersion:'37'`, zero `'CANARY'`, zero `testOnly`)**
-- `apksigner verify`: **VERIFIED (`v3 scheme: true`, `Verification successful`)**
-- `zipalign -c`: **VERIFIED (`Verification successful`)**
 - **Single Release APK Size**: **21.47 MB** (`app/build/outputs/apk/release/app-release.apk`)

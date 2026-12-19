@@ -189,12 +189,14 @@ class ArchitectureGuardrailTest {
             )
         }
 
-        val buildFiles = listOf(File("app/build.gradle.kts"), File("gradle/libs.versions.toml"))
+        val buildFiles = listOf(
+            if (File("app/build.gradle.kts").exists()) File("app/build.gradle.kts") else File("build.gradle.kts"),
+            if (File("gradle/libs.versions.toml").exists()) File("gradle/libs.versions.toml") else File("../gradle/libs.versions.toml"),
+        )
         for (f in buildFiles) {
-            if (f.exists()) {
-                val content = f.readText()
-                assertFalse("AI SDK dependency found in ${f.path}", content.contains("generativeai") || content.contains("vertexai") || content.contains("mlkit"))
-            }
+            assertTrue("${f.path} must exist", f.exists())
+            val content = f.readText()
+            assertFalse("AI SDK dependency found in ${f.path}", content.contains("generativeai") || content.contains("vertexai") || content.contains("mlkit"))
         }
     }
 
@@ -212,6 +214,15 @@ class ArchitectureGuardrailTest {
                 content.contains("initializeCast") || content.contains("prepareForCast") || content.contains("resolveCastStream"),
             )
         }
+        val playerFile = if (File("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").exists()) {
+            File("src/main/java/com/lastwave/app/playback/MusicPlayer.kt")
+        } else {
+            File("app/src/main/java/com/lastwave/app/playback/MusicPlayer.kt")
+        }
+        assertTrue("MusicPlayer.kt must exist", playerFile.exists())
+        val playerContent = playerFile.readText()
+        assertFalse("MusicPlayer must contain zero if (false) dead blocks", playerContent.contains("if (false)"))
+        assertTrue("MusicPlayer must contain while (targetIndex iterative loop", playerContent.contains("while (targetIndex"))
     }
 
     @Test
@@ -247,6 +258,7 @@ class ArchitectureGuardrailTest {
         assertTrue("compose-m3-expressive 1.6.0-alpha03 expected", text.contains("compose-m3-expressive = \"1.6.0-alpha03\""))
         assertTrue("compose-animation 1.14.0-alpha03 expected", text.contains("compose-animation = \"1.14.0-alpha03\""))
         assertTrue("compose-ui 1.14.0-alpha03 expected", text.contains("compose-ui = \"1.14.0-alpha03\""))
+        assertTrue("datastore 1.4.0-alpha01 expected", text.contains("datastore = \"1.4.0-alpha01\""))
         assertTrue("glance 1.3.0-alpha02 expected", text.contains("glance = \"1.3.0-alpha02\""))
         assertTrue("navigation3 1.3.0-alpha07 expected", text.contains("navigation3 = \"1.3.0-alpha07\""))
         assertTrue("room 3.1.0-alpha04 expected", text.contains("room = \"3.1.0-alpha04\""))
@@ -261,5 +273,6 @@ class ArchitectureGuardrailTest {
         assertTrue("app/build.gradle.kts must exist", bFile.exists())
         val bText = bFile.readText()
         assertTrue("enableV1Signing = false expected", bText.contains("enableV1Signing = false"))
+        assertTrue("cmake 4.1.2 expected", bText.contains("version = \"4.1.2\""))
     }
 }

@@ -37,7 +37,7 @@
 | **Wave M7B** | Canary Compose 1.14 / M3 1.6 Expressive Motion Springs, Rolling Metric Badges, Magnetic Segments & Canary Stack Lock | **VERIFIED & SEALED** | 2026-12-16 |
 | **Wave M7B-Polish** | Pinned compose-ui 1.14.0-alpha02, LineHeightStyle.Mode.PerLine, Coil 3.7 Background Cache Cap, WindowCompat.enableEdgeToEdge & Magnetic Buttons | **VERIFIED & SEALED** | 2026-12-16 |
 | **Wave M8A** | Real flow-tube Manifest Sync, Off-Main-Thread I/O, 8-Repo Wiring, AiMusicDetector & Cast Purge, Settings Manager & Tests | **VERIFIED & SEALED** | 2026-12-17 |
-| **Wave M8A-Fix + M8B** | Purged Dead Cast Blocks & Iterative AI Skip, Flow-Tube Snapshot URL Fix, Dec 17 Canary Stack, First-Party Retrofit 3 Converter, V2/V3-Only Signing, CMake 3.31.6 & v1.8.0-HDR | **VERIFIED & SEALED** | 2026-12-17 |
+| **Wave M8A-Fix + M8B** | Purged Dead Cast Blocks & Iterative AI Skip, Flow-Tube Snapshot URL Fix, Dec 17 Canary Stack, First-Party Retrofit 3 Converter, V2/V3-Only Signing, CMake 4.1.2 & v1.8.0-HDR | **VERIFIED & SEALED** | 2026-12-17 |
 
 ---
 
@@ -50,7 +50,7 @@
 | **Dec 17, 2026 Canary Stack Bumps** | Upgraded `coreKtx` → `1.20.0`, `lifecycle` → `2.12.0-rc01`, `activityCompose` → `1.14.0-alpha03`, `compose-ui` → `1.14.0-alpha03`, `compose-m3-expressive` → `1.6.0-alpha03`, `compose-animation` → `1.14.0-alpha03`, `compose-foundation` → `1.14.0-alpha03`, `navigation3` → `1.3.0-alpha07`, `datastore` → `1.4.0-alpha01`, `sqlite` → `2.8.0-alpha04`. |
 | **First-Party Retrofit 3 Converter** | Replaced `com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0` with `com.squareup.retrofit2:converter-kotlinx-serialization:3.0.0`. |
 | **V2/V3-Only Signing & Version Bump** | Set `enableV1Signing = false` (`v2`+`v3` enabled) in `app/build.gradle.kts` (eliminating obsolete JAR v1 signatures). Bumped `versionCode = 21` and `versionName = "1.8.0-HDR"`. |
-| **CI CMake 3.31.6 & Bar Contrast** | Updated CI workflows (`beta.yml`, `build.yml`, `release.yml`) to `"cmake;3.31.6"`. Wired `isAppearanceLightStatusBars` & `isAppearanceLightNavigationBars` in `MainActivity.kt` `SideEffect`. Logged `MemorySnapshot.capture()` in `LastWaveApplication.kt`. |
+| **CI CMake 4.1.2 & Bar Contrast** | Updated `app/build.gradle.kts` & CI workflows (`beta.yml`, `build.yml`, `release.yml`) to `"cmake;4.1.2"`. Wired `isAppearanceLightStatusBars` & `isAppearanceLightNavigationBars` in `MainActivity.kt` `SideEffect`. Logged `MemorySnapshot.capture()` in `LastWaveApplication.kt`. |
 | **Behavioral Tests & Guardrails** | Added `testResolveFlowTubeSnapshotUrl` in `WaveM7AAiShieldTest.kt`. Tightened `ArchitectureGuardrailTest.kt` asserting zero `if (false)` blocks, zero recursive AI skips, zero Jakewharton converter references, and exact Dec 17 Canary version lock lines (105/105 tests passing). |
 
 ---

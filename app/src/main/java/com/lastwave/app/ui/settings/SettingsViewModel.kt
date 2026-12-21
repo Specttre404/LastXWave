@@ -1397,4 +1397,14 @@ class SettingsViewModel @Inject constructor(
         launchSettingsAction("update listening brief") {
             settingsPreferences.setAmbientBriefEnabled(enabled)
         }
+
+    fun setUserDisplayName(name: String) =
+        launchSettingsAction("update user display name") {
+            settingsPreferences.setUserDisplayName(name)
+        }
+
+    fun setFestiveGreetingsEnabled(enabled: Boolean) =
+        launchSettingsAction("update festive greetings") {
+            settingsPreferences.setFestiveGreetingsEnabled(enabled)
+        }
 }

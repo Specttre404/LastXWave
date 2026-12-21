@@ -1,5 +1,6 @@
 package com.lastwave.app.ui.common
 
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -18,17 +19,25 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lastwave.app.ui.visualizer.VisualizerStateHolder
+import kotlinx.coroutines.delay
 
 object ExpressiveMotionTokens {
     // Bouncy spring physics for interactive surfaces
@@ -107,6 +116,15 @@ object ExpressiveMotion {
         fadeOut(effectsFast()) +
             slideOutHorizontally(spatialDefault()) { it / 12 } +
             scaleOut(effectsDefault(), targetScale = 0.985f)
+
+    fun fluidContentTransform(reducedMotion: Boolean = false): ContentTransform {
+        return if (reducedMotion) {
+            fadeIn(animationSpec = tween(120)) togetherWith fadeOut(animationSpec = tween(120))
+        } else {
+            (slideInHorizontally(animationSpec = snappy()) { it / 8 } + fadeIn(tween(180))) togetherWith
+                (slideOutHorizontally(animationSpec = effectsFast()) { -it / 8 } + fadeOut(tween(140)))
+        }
+    }
 }
 
 /**
@@ -174,4 +192,77 @@ fun Modifier.expressiveWiggle(enabled: Boolean = true): Modifier {
         label = "wiggleRotation",
     )
     return this.graphicsLayer { rotationZ = rotation }
+}
+
+/**
+ * GPU-composited 240Hz staggered entrance modifier (zero-cost snap under LocalReducedMotion).
+ */
+@Composable
+fun Modifier.expressiveStaggeredEntrance(
+    index: Int,
+    enabled: Boolean = true,
+): Modifier {
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    if (!enabled || isReducedMotion) return this
+
+    val cappedIndex = index.coerceIn(0, 7)
+    val delayMs = cappedIndex * 28
+
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(delayMs.toLong())
+        visible = true
+    }
+
+    val alpha by animateFloatAsState(
+        targetValue = if (visible) 1.0f else 0.0f,
+        animationSpec = tween(180, easing = FastOutSlowInEasing),
+        label = "staggerAlpha",
+    )
+    val offsetY by animateFloatAsState(
+        targetValue = if (visible) 0.0f else 18.0f,
+        animationSpec = ExpressiveMotion.snappy(),
+        label = "staggerOffset",
+    )
+
+    return this.graphicsLayer {
+        this.alpha = alpha
+        this.translationY = offsetY
+    }
+}
+
+/**
+ * Soft festive glow breathe animation (gated on screen state, reduced motion, and pitch-black monochrome).
+ */
+@Composable
+fun Modifier.vividFestiveGlow(
+    color: Color,
+    enabled: Boolean = true,
+    pitchBlackMonochrome: Boolean = false,
+): Modifier {
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    val isScreenOn = rememberIsScreenOn()
+    if (!enabled || isReducedMotion || pitchBlackMonochrome || !isScreenOn) return this
+
+    val transition = rememberInfiniteTransition(label = "vividFestiveGlow")
+    val alpha by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 0.65f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "festiveGlowAlpha",
+    )
+
+    return this.drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(color.copy(alpha = alpha), Color.Transparent),
+                center = center,
+                radius = size.maxDimension * 0.85f,
+            ),
+        )
+    }
 }

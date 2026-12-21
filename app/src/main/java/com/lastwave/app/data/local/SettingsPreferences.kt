@@ -343,6 +343,8 @@ data class MiscSettings(
     val pitchBlackMonochrome: Boolean = false,
     val compactFourColumnGrid: Boolean = false,
     val ambientBriefEnabled: Boolean = true,
+    val userDisplayName: String = "",
+    val festiveGreetingsEnabled: Boolean = true,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -527,6 +529,8 @@ class SettingsPreferences @Inject constructor(
         val PITCH_BLACK_MONOCHROME = booleanPreferencesKey("lw_pitch_black_monochrome")
         val COMPACT_FOUR_COLUMN_GRID = booleanPreferencesKey("lw_compact_four_column_grid")
         val AMBIENT_BRIEF_ENABLED = booleanPreferencesKey("lw_ambient_brief_enabled")
+        val USER_DISPLAY_NAME = stringPreferencesKey("lw_user_display_name")
+        val FESTIVE_GREETINGS_ENABLED = booleanPreferencesKey("lw_festive_greetings_enabled")
     }
 
     val settings: Flow<MiscSettings> = dataStore.data
@@ -647,8 +651,18 @@ class SettingsPreferences @Inject constructor(
                 pitchBlackMonochrome = p.readSafely(Keys.PITCH_BLACK_MONOCHROME) ?: false,
                 compactFourColumnGrid = p.readSafely(Keys.COMPACT_FOUR_COLUMN_GRID) ?: false,
                 ambientBriefEnabled = p.readSafely(Keys.AMBIENT_BRIEF_ENABLED) ?: true,
+                userDisplayName = p.readSafely(Keys.USER_DISPLAY_NAME).orEmpty(),
+                festiveGreetingsEnabled = p.readSafely(Keys.FESTIVE_GREETINGS_ENABLED) ?: true,
             )
         }
+
+    suspend fun setUserDisplayName(name: String) {
+        dataStore.edit { it[Keys.USER_DISPLAY_NAME] = name.trim() }
+    }
+
+    suspend fun setFestiveGreetingsEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.FESTIVE_GREETINGS_ENABLED] = enabled }
+    }
 
     suspend fun setTranslucentMaterialStyle(style: com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle) {
         dataStore.edit { it[Keys.TRANSLUCENT_MATERIAL_STYLE] = style.id }

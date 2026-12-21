@@ -551,6 +551,53 @@ fun SettingsScreen(
 
             item {
                 com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CleanSectionHeader(
+                            title = "Personalization & Festival Greetings",
+                            subtitle = "Customize your home greeting name and seasonal wishes",
+                            domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL,
+                        )
+
+                        var nameInput by remember(misc.userDisplayName) { mutableStateOf(misc.userDisplayName) }
+                        val effectiveGreetingName = misc.userDisplayName.ifBlank {
+                            session.username.ifBlank { ytConnection.accountName.ifBlank { "Listener" } }
+                        }
+
+                        OutlinedTextField(
+                            value = nameInput,
+                            onValueChange = { nameInput = it },
+                            label = { Text("Display Name (Current: $effectiveGreetingName)") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            trailingIcon = {
+                                if (nameInput != misc.userDisplayName) {
+                                    TextButton(onClick = { viewModel.setUserDisplayName(nameInput) }) {
+                                        Text("Save", fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                            },
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Festival & Seasonal Wishes", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Show warm local greetings on Diwali, Christmas, Holi, New Year, etc.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.festiveGreetingsEnabled,
+                                onCheckedChange = viewModel::setFestiveGreetingsEnabled,
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         CleanSectionHeader(title = "Navigation & Privacy Tweaks", subtitle = "Inspired by Morphe 9.50.51, southstar21 & PatchLab", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS)
 

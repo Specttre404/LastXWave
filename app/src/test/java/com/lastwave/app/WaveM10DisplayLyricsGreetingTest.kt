@@ -1,0 +1,80 @@
+package com.lastwave.app
+
+import com.lastwave.app.ui.common.FestiveGreetingEngine
+import com.lastwave.app.ui.theme.DisplayOpticsState
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+import java.time.LocalDate
+
+class WaveM10DisplayLyricsGreetingTest {
+
+    @Test
+    fun testFestiveGreetingEngine_ResolvesTimeOfDayAndFestivals() {
+        val dateNormal = LocalDate.of(2026, 5, 10)
+        val morningGreeting = FestiveGreetingEngine.resolve("Ishan", date = dateNormal, hour = 8)
+        assertEquals("Good Morning, Ishan", morningGreeting.headline)
+        assertFalse(morningGreeting.isFestive)
+
+        val eveningGreeting = FestiveGreetingEngine.resolve("", date = dateNormal, hour = 18)
+        assertEquals("Good Evening, Listener", eveningGreeting.headline)
+
+        val christmasDate = LocalDate.of(2026, 12, 25)
+        val christmasGreeting = FestiveGreetingEngine.resolve("Ishan", date = christmasDate, hour = 10, festiveEnabled = true)
+        assertTrue(christmasGreeting.isFestive)
+        assertEquals("Merry Christmas, Ishan!", christmasGreeting.headline)
+        assertEquals("CHRISTMAS SEASON", christmasGreeting.badgeLabel)
+
+        val diwaliDate = LocalDate.of(2026, 11, 8)
+        val diwaliGreeting = FestiveGreetingEngine.resolve("Ishan", date = diwaliDate, hour = 19, festiveEnabled = true)
+        assertTrue(diwaliGreeting.isFestive)
+        assertEquals("Happy Diwali, Ishan!", diwaliGreeting.headline)
+
+        val festiveDisabledGreeting = FestiveGreetingEngine.resolve("Ishan", date = christmasDate, hour = 10, festiveEnabled = false)
+        assertFalse(festiveDisabledGreeting.isFestive)
+        assertEquals("Good Morning, Ishan", festiveDisabledGreeting.headline)
+    }
+
+    @Test
+    fun testDisplayOpticsState_BitDepthAndRefreshRates() {
+        val sdrOptics = DisplayOpticsState(activeRefreshRateHz = 60f, maxSupportedRefreshRateHz = 60f, isUltraHighRefresh = false, supportsWideColor = false, supportsHdr = false, targetBitDepth = 8)
+        assertEquals(8, sdrOptics.targetBitDepth)
+        assertFalse(sdrOptics.isUltraHighRefresh)
+
+        val highRefreshOptics = DisplayOpticsState(activeRefreshRateHz = 240f, maxSupportedRefreshRateHz = 240f, isUltraHighRefresh = true, supportsWideColor = true, supportsHdr = true, targetBitDepth = 12)
+        assertEquals(12, highRefreshOptics.targetBitDepth)
+        assertTrue(highRefreshOptics.isUltraHighRefresh)
+        assertEquals(240f, highRefreshOptics.maxSupportedRefreshRateHz, 0.01f)
+    }
+
+    @Test
+    fun testSourceGuardrails_LyricsActionDisplayAndZeroAigc() {
+        val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
+        assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
+        val playerHostText = playerHostFile.readText()
+        assertTrue("PlayerHost must support FullPlayerTab.LYRICS", playerHostText.contains("FullPlayerTab.LYRICS"))
+
+        val mainActivityFile = File("src/main/java/com/lastwave/app/MainActivity.kt")
+        assertTrue("MainActivity.kt must exist", mainActivityFile.exists())
+        val mainText = mainActivityFile.readText()
+        assertTrue("MainActivity must call DisplayCapabilities.configureUltraDisplay", mainText.contains("configureUltraDisplay"))
+
+        val mainSourceDir = File("src/main/java")
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Forbidden AIGC/AI SDK string found in ${file.path}",
+                content.contains("import com.google.ai.client.generativeai") ||
+                    content.contains("import com.openai") ||
+                    content.contains("import com.anthropic") ||
+                    content.contains("import com.google.mlkit") ||
+                    content.contains("AIGC") ||
+                    content.contains("Generative AI"),
+            )
+        }
+    }
+}

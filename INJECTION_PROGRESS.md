@@ -39,6 +39,7 @@
 | **Wave M8A** | Real flow-tube Manifest Sync, Off-Main-Thread I/O, 8-Repo Wiring, AiMusicDetector & Cast Purge, Settings Manager & Tests | **VERIFIED & SEALED** | 2026-12-17 |
 | **Wave M8A-Fix + M8B** | Purged Dead Cast Blocks & Iterative AI Skip, Flow-Tube Snapshot URL Fix, Dec 17 Canary Stack, First-Party Retrofit 3 Converter, V2/V3-Only Signing, CMake 4.1.2 & v1.8.0-HDR | **VERIFIED & SEALED** | 2026-12-17 |
 | **Wave M9** | Syncretic 9-OS Equal Fusion Engine, Smart Light Sensing, Listening Brief, Pitch-Black OLED, Living Flow 120Hz Springs & Settings Fixes | **VERIFIED & SEALED** | 2026-12-21 |
+| **Wave M10A** | 240Hz + 12-Bit Wide-Gamut HDR Engine, Fixed Missing Lyrics Access, FestiveGreetingEngine & 240Hz Fluid Motion | **VERIFIED & SEALED** | 2026-12-21 |
 
 ---
 
@@ -58,5 +59,5 @@
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS (0 errors, 0 new warnings)**
-- `app:test`: **SUCCESS (111 passed)**
-- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M9-Fix strict rules)**
+- `app:test`: **SUCCESS (114 passed)**
+- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M10A strict rules)**

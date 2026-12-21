@@ -165,12 +165,17 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 }
             }
 
-            LastWaveTheme(themeState = themeState) {
-                val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
-                val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
+            val displayOptics = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this)
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
+            ) {
+                LastWaveTheme(themeState = themeState) {
+                    val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
+                    val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
 
-                PlayerHost(hasBottomNavigation = hasBottomNavigation) {
-                    LastWaveNavHost(backStack = backStack)
+                    PlayerHost(hasBottomNavigation = hasBottomNavigation) {
+                        LastWaveNavHost(backStack = backStack)
+                    }
                 }
             }
         }

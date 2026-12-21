@@ -21,7 +21,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import com.lastwave.app.ui.common.expressivePressScale
+import com.lastwave.app.ui.common.expressiveStaggeredEntrance
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -129,6 +132,7 @@ fun PlaylistScreen(
     viewModel: PlaylistViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val misc by viewModel.misc.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val musicPlayer = com.lastwave.app.ui.player.LocalMusicPlayer.current
     val playbackState by musicPlayer.chromeState.collectAsStateWithLifecycle()
@@ -313,37 +317,60 @@ fun PlaylistScreen(
                             }
                         }
 
-                        itemsIndexed(visiblePlaylists, key = { index, playlist -> "${playlist.id}_$index" }) { index, playlist ->
-                            val isNewest = playlist.id == state.newestId
-                            Box(Modifier.animateItem()) {
-                                PlaylistCard(
-                                    playlist = playlist,
-                                    isNewest = isNewest,
-                                    position = com.lastwave.app.ui.common.groupPositionFor(index, visiblePlaylists.size),
-                                    isRegenerating = state.regeneratingId == playlist.id,
-                                    currentTrack = playbackState.current,
-                                    isPlaying = playbackState.isPlaying,
-                                    playbackSource = playbackState.sourceLabel,
-                                    onClick = { onOpenPlaylist(playlist.id) },
-                                    onExport = { viewModel.openExportSheet(playlist.id) },
-                                    onRename = { viewModel.requestRename(playlist.id) },
-                                    onEditCover = { coverEditorPlaylistId = playlist.id },
-                                    onTogglePin = { viewModel.togglePinned(playlist.id) },
-                                    onRegenerate = {
-                                        viewModel.regenerate(playlist.id) { newId ->
-                                            onOpenPlaylist(newId)
-                                        }
-                                    },
-                                    onDelete = { viewModel.requestDelete(playlist.id) },
-                                    onMakeLocal = { viewModel.makeLocal(playlist.id) },
-                                    onPlay = {
-                                        musicPlayer.playQueue(
-                                            playlist.tracks.map(GeneratedTrack::toPlayableTrack),
-                                            startIndex = 0,
-                                            sourceLabel = playlist.title,
+                        if (misc.compactFourColumnGrid) {
+                            items(visiblePlaylists.chunked(4), key = { chunk -> chunk.joinToString("_") { it.id.toString() } }) { chunk ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().animateItem(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    for (playlist in chunk) {
+                                        CompactPlaylistCard(
+                                            playlist = playlist,
+                                            isPlaying = playbackState.isPlaying && playbackState.sourceLabel == playlist.title,
+                                            pitchBlackMonochrome = misc.pitchBlackMonochrome,
+                                            onClick = { onOpenPlaylist(playlist.id) },
+                                            modifier = Modifier.weight(1f),
                                         )
-                                    },
-                                )
+                                    }
+                                    if (chunk.size < 4) {
+                                        Spacer(Modifier.weight((4 - chunk.size).toFloat()))
+                                    }
+                                }
+                            }
+                        } else {
+                            itemsIndexed(visiblePlaylists, key = { index, playlist -> "${playlist.id}_$index" }) { index, playlist ->
+                                val isNewest = playlist.id == state.newestId
+                                Box(Modifier.animateItem()) {
+                                    PlaylistCard(
+                                        playlist = playlist,
+                                        isNewest = isNewest,
+                                        position = com.lastwave.app.ui.common.groupPositionFor(index, visiblePlaylists.size),
+                                        isRegenerating = state.regeneratingId == playlist.id,
+                                        currentTrack = playbackState.current,
+                                        isPlaying = playbackState.isPlaying,
+                                        playbackSource = playbackState.sourceLabel,
+                                        pitchBlackMonochrome = misc.pitchBlackMonochrome,
+                                        onClick = { onOpenPlaylist(playlist.id) },
+                                        onExport = { viewModel.openExportSheet(playlist.id) },
+                                        onRename = { viewModel.requestRename(playlist.id) },
+                                        onEditCover = { coverEditorPlaylistId = playlist.id },
+                                        onTogglePin = { viewModel.togglePinned(playlist.id) },
+                                        onRegenerate = {
+                                            viewModel.regenerate(playlist.id) { newId ->
+                                                onOpenPlaylist(newId)
+                                            }
+                                        },
+                                        onDelete = { viewModel.requestDelete(playlist.id) },
+                                        onMakeLocal = { viewModel.makeLocal(playlist.id) },
+                                        onPlay = {
+                                            musicPlayer.playQueue(
+                                                playlist.tracks.map(GeneratedTrack::toPlayableTrack),
+                                                startIndex = 0,
+                                                sourceLabel = playlist.title,
+                                            )
+                                        },
+                                    )
+                                }
                             }
                         }
                     }
@@ -556,6 +583,76 @@ private fun EmptyState() {
     }
 }
 
+@Composable
+private fun CompactPlaylistCard(
+    playlist: SavedPlaylist,
+    isPlaying: Boolean,
+    pitchBlackMonochrome: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val interactionSource = remember { MutableInteractionSource() }
+
+    Surface(
+        onClick = {
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+            onClick()
+        },
+        interactionSource = interactionSource,
+        shape = RoundedCornerShape(16.dp),
+        color = if (pitchBlackMonochrome) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (playlist.isPinned) {
+                MaterialTheme.colorScheme.primary
+            } else if (pitchBlackMonochrome) {
+                Color.White.copy(alpha = 0.35f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.40f)
+            },
+        ),
+        modifier = modifier.expressivePressScale(interactionSource),
+    ) {
+        Column(
+            modifier = Modifier.padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(modifier = Modifier.aspectRatio(1f).fillMaxWidth()) {
+                PlaylistCover(playlist = playlist, modifier = Modifier.fillMaxSize(), cornerRadius = 12.dp)
+                if (playlist.isPinned) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(20.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Filled.PushPin,
+                                contentDescription = "Pinned",
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(12.dp),
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = playlist.title,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            com.lastwave.app.ui.common.RollingMetricBadge(
+                value = "${playlist.remoteTrackCount ?: playlist.tracks.size} trk",
+                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun PlaylistCard(
@@ -566,6 +663,7 @@ private fun PlaylistCard(
     currentTrack: com.lastwave.app.playback.PlayableTrack?,
     isPlaying: Boolean,
     playbackSource: String,
+    pitchBlackMonochrome: Boolean = false,
     onClick: () -> Unit,
     onExport: () -> Unit,
     onRename: () -> Unit,

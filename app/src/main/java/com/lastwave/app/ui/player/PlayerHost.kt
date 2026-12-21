@@ -1594,16 +1594,26 @@ private fun FullPlayer(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
+                        val lyricsSource = remember { MutableInteractionSource() }
                         IconButton(
                             onClick = {
                                 onTabChange(if (currentTab == FullPlayerTab.LYRICS) FullPlayerTab.NOW_PLAYING else FullPlayerTab.LYRICS)
                             },
+                            interactionSource = lyricsSource,
                             modifier = Modifier
                                 .size(38.dp)
-                                .expressivePressScale(remember { MutableInteractionSource() })
+                                .expressivePressScale(lyricsSource)
                                 .clip(CircleShape)
-                                .background(
-                                    if (currentTab == FullPlayerTab.LYRICS) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
+                                .then(
+                                    if (pitchBlackMonochrome) {
+                                        Modifier
+                                            .background(if (currentTab == FullPlayerTab.LYRICS) MaterialTheme.colorScheme.primaryContainer else Color.Black)
+                                            .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
+                                    } else {
+                                        Modifier.background(
+                                            if (currentTab == FullPlayerTab.LYRICS) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
+                                        )
+                                    }
                                 ),
                         ) {
                             Icon(
@@ -1614,16 +1624,26 @@ private fun FullPlayer(
                             )
                         }
 
+                        val queueSource = remember { MutableInteractionSource() }
                         IconButton(
                             onClick = {
                                 onTabChange(if (currentTab == FullPlayerTab.QUEUE) FullPlayerTab.NOW_PLAYING else FullPlayerTab.QUEUE)
                             },
+                            interactionSource = queueSource,
                             modifier = Modifier
                                 .size(38.dp)
-                                .expressivePressScale(remember { MutableInteractionSource() })
+                                .expressivePressScale(queueSource)
                                 .clip(CircleShape)
-                                .background(
-                                    if (currentTab == FullPlayerTab.QUEUE) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
+                                .then(
+                                    if (pitchBlackMonochrome) {
+                                        Modifier
+                                            .background(if (currentTab == FullPlayerTab.QUEUE) MaterialTheme.colorScheme.primaryContainer else Color.Black)
+                                            .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
+                                    } else {
+                                        Modifier.background(
+                                            if (currentTab == FullPlayerTab.QUEUE) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
+                                        )
+                                    }
                                 ),
                         ) {
                             Icon(
@@ -1634,15 +1654,26 @@ private fun FullPlayer(
                             )
                         }
 
+                        val menuSource = remember { MutableInteractionSource() }
                         IconButton(
                             onClick = { showTrackMenu = true },
+                            interactionSource = menuSource,
                             modifier = Modifier
                                 .size(38.dp)
-                                .expressivePressScale(remember { MutableInteractionSource() })
+                                .expressivePressScale(menuSource)
                                 .clip(CircleShape)
-                                .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls)
-                                .background(
-                                    liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
+                                .then(
+                                    if (pitchBlackMonochrome) {
+                                        Modifier
+                                            .background(Color.Black)
+                                            .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
+                                    } else {
+                                        Modifier
+                                            .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls)
+                                            .background(
+                                                liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
+                                            )
+                                    }
                                 ),
                         ) {
                             Icon(

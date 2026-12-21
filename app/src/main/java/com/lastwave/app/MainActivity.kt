@@ -49,6 +49,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val displayOpticsState = kotlinx.coroutines.flow.MutableStateFlow(com.lastwave.app.ui.theme.DisplayOpticsState())
+    private var currentPitchBlackMonochrome: Boolean = false
 
     override fun attachBaseContext(newBase: Context) {
         // FragmentActivity gets no AppCompat locale backport, so pin the
@@ -156,6 +157,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         .map { it.pitchBlackMonochrome }
                         .distinctUntilChanged()
                         .collect { pitchBlack ->
+                            currentPitchBlackMonochrome = pitchBlack
                             displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(
                                 this@MainActivity,
                                 pitchBlackMonochrome = pitchBlack,
@@ -194,7 +196,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this)
+        displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this, currentPitchBlackMonochrome)
         runCatching {
             val hasAccess = androidx.core.app.NotificationManagerCompat
                 .getEnabledListenerPackages(this)

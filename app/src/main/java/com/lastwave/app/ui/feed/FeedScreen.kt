@@ -5,6 +5,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.draw.clip
 import com.lastwave.app.ui.theme.*
+import com.lastwave.app.ui.common.vividFestiveGlow
+import com.lastwave.app.ui.common.expressiveStaggeredEntrance
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -191,15 +193,21 @@ fun FeedScreen(
             (becauseYouListenTo?.items?.isNotEmpty() == true) || freshFinds.isNotEmpty() ||
             spotlight != null || newReleases.isNotEmpty() || friends.isNotEmpty()
     }
-    val greeting = remember {
-        when (java.time.LocalTime.now().hour) {
-            in 5..11 -> "Good morning"
-            in 12..16 -> "Good afternoon"
-            in 17..21 -> "Good evening"
-            else -> "Good night"
+    val sessionState by viewModel.session.collectAsStateWithLifecycle()
+    val misc by viewModel.misc.collectAsStateWithLifecycle()
+    val effectiveName = remember(misc.userDisplayName, sessionState.username, state.feedData.ytAccountName) {
+        misc.userDisplayName.ifBlank {
+            sessionState.username.ifBlank {
+                (state.feedData.ytAccountName ?: "").ifBlank { "Listener" }
+            }
         }
     }
-    val misc by viewModel.misc.collectAsStateWithLifecycle()
+    val greetingState = remember(effectiveName, misc.festiveGreetingsEnabled) {
+        com.lastwave.app.ui.common.FestiveGreetingEngine.resolve(
+            userName = effectiveName,
+            festiveEnabled = misc.festiveGreetingsEnabled,
+        )
+    }
     val formattedDate = remember {
         try {
             java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d"))
@@ -383,41 +391,81 @@ fun FeedScreen(
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
                     if (isSectionVisible(HomeSection.HERO) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.RADIO)) {
-                    item(key = "hero") {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        item(key = "hero") {
                             Column(
                                 modifier = Modifier
+                                    .expressiveStaggeredEntrance(0)
                                     .fillMaxWidth()
-                                    .padding(horizontal = 18.dp)
-                                    .padding(top = 2.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    text = greeting,
-                                    style = MaterialTheme.typography.headlineMedium.copy(
-                                        fontSize = 24.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        letterSpacing = (-0.3).sp,
+                                    .padding(horizontal = 4.dp)
+                                    .then(
+                                        if (misc.pitchBlackMonochrome) {
+                                            Modifier
+                                                .clip(RoundedCornerShape(24.dp))
+                                                .background(Color.Black)
+                                                .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(24.dp))
+                                                .padding(16.dp)
+                                        } else {
+                                            Modifier
+                                                .clip(RoundedCornerShape(24.dp))
+                                                .vividFestiveGlow(
+                                                    color = Color(greetingState.accentHex),
+                                                    enabled = greetingState.isFestive,
+                                                    pitchBlackMonochrome = false,
+                                                )
+                                                .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f))
+                                                .padding(16.dp)
+                                        }
                                     ),
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                if (formattedDate.isNotBlank()) {
-                                    Text(
-                                        text = formattedDate,
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.Medium,
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                                    )
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = greetingState.headline,
+                                            style = MaterialTheme.typography.headlineMedium.copy(
+                                                fontSize = 22.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                letterSpacing = (-0.3).sp,
+                                            ),
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = greetingState.subtitle,
+                                            style = MaterialTheme.typography.bodySmall.copy(
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.Medium,
+                                            ),
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    if (greetingState.isFestive && !greetingState.badgeLabel.isNullOrBlank()) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = Color(greetingState.accentHex).copy(alpha = 0.20f),
+                                            border = BorderStroke(1.dp, Color(greetingState.accentHex).copy(alpha = 0.60f)),
+                                        ) {
+                                            Text(
+                                                text = greetingState.badgeLabel,
+                                                style = MaterialTheme.typography.labelSmall.copy(
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontFeatureSettings = "tnum",
+                                                ),
+                                                color = Color(greetingState.accentHex),
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                            )
+                                        }
+                                    }
                                 }
+                                InfiniteRadioHero(
+                                    quickPicks = state.feedData.quickPicks,
+                                    onPlay = viewModel::startFlowRadio,
+                                )
                             }
-                            InfiniteRadioHero(
-                                quickPicks = state.feedData.quickPicks,
-                                onPlay = viewModel::startFlowRadio,
-                            )
                         }
-                    }
                     }
 
 

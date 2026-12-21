@@ -1146,10 +1146,13 @@ private fun DownloadedSongsList(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(com.lastwave.app.R.string.dl_storage_used, totalSizeText),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
+                        com.lastwave.app.ui.common.RollingMetricBadge(
+                            value = "${tracks.size} tracks • $totalSizeText",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFeatureSettings = "tnum",
+                                fontWeight = FontWeight.Bold,
+                            ),
+                            color = MaterialTheme.colorScheme.primary,
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(

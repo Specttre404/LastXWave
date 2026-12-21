@@ -107,4 +107,29 @@ class WaveM10DisplayLyricsGreetingTest {
             )
         }
     }
+
+    @Test
+    fun testWaveM10B_ScreenPolishingGuardrails() {
+        val feedFile = File("src/main/java/com/lastwave/app/ui/feed/FeedScreen.kt")
+        assertTrue("FeedScreen.kt must exist", feedFile.exists())
+        val feedText = feedFile.readText()
+        assertTrue("FeedScreen must call FestiveGreetingEngine.resolve", feedText.contains("FestiveGreetingEngine.resolve("))
+        assertTrue("FeedScreen must use vividFestiveGlow", feedText.contains("vividFestiveGlow("))
+
+        val discoverFile = File("src/main/java/com/lastwave/app/ui/discover/DiscoverScreen.kt")
+        assertTrue("DiscoverScreen.kt must exist", discoverFile.exists())
+        val discoverText = discoverFile.readText()
+        assertTrue("DiscoverScreen must use expressiveStaggeredEntrance", discoverText.contains("expressiveStaggeredEntrance("))
+
+        val playlistFile = File("src/main/java/com/lastwave/app/ui/playlist/PlaylistScreen.kt")
+        assertTrue("PlaylistScreen.kt must exist", playlistFile.exists())
+        val playlistText = playlistFile.readText()
+        assertTrue("PlaylistScreen must read compactFourColumnGrid", playlistText.contains("compactFourColumnGrid"))
+        assertTrue("PlaylistScreen must render RollingMetricBadge", playlistText.contains("RollingMetricBadge("))
+
+        val downloadsFile = File("src/main/java/com/lastwave/app/ui/settings/DownloadsScreen.kt")
+        assertTrue("DownloadsScreen.kt must exist", downloadsFile.exists())
+        val downloadsText = downloadsFile.readText()
+        assertTrue("DownloadsScreen must render RollingMetricBadge", downloadsText.contains("RollingMetricBadge("))
+    }
 }

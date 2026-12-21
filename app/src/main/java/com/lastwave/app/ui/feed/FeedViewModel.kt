@@ -64,6 +64,7 @@ class FeedViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
     val misc: StateFlow<com.lastwave.app.data.local.MiscSettings> = settingsPreferences.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.lastwave.app.data.local.MiscSettings())
+    val session = sessionPreferences.session
 
     fun setLastFeedFilter(filter: String) {
         viewModelScope.launch { settingsPreferences.setLastFeedFilter(filter) }

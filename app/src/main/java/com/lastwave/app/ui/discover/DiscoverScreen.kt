@@ -74,6 +74,8 @@ import com.lastwave.app.ui.common.TrackContextMenuSheet
 import com.lastwave.app.ui.common.TrackMenuCapabilities
 import com.lastwave.app.ui.common.TrackMenuTarget
 import com.lastwave.app.ui.common.groupShape
+import com.lastwave.app.ui.common.expressiveStaggeredEntrance
+import com.lastwave.app.ui.common.expressivePressScale
 import com.lastwave.app.ui.player.LocalMiniPlayerScrollClearance
 import com.lastwave.app.ui.player.LocalMusicPlayer
 import com.lastwave.app.ui.theme.ExpressivePillShape
@@ -223,7 +225,7 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
                                 isPlaying = isPlayingThisSong,
                                 onPlay = { playFromDiscover(track) },
                                 onMenu = { menuTrack = track },
-                                modifier = Modifier,
+                                modifier = Modifier.expressiveStaggeredEntrance(index),
                             )
                         }
                         if (state.isLoadingMore) {

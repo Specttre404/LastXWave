@@ -337,6 +337,12 @@ data class MiscSettings(
     val screenPrivacyLock: Boolean = false,
     /** Chroma accent intensity scale (0.55f..1.35f, default 1.0f). */
     val accentIntensity: Float = 1.0f,
+    /** Wave M9: Unified Optics & Theme Tokens. */
+    val translucentMaterialStyle: com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.NATURAL,
+    val glassTintBalance: Float = 0.35f,
+    val pitchBlackMonochrome: Boolean = false,
+    val compactFourColumnGrid: Boolean = false,
+    val ambientBriefEnabled: Boolean = true,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -516,6 +522,11 @@ class SettingsPreferences @Inject constructor(
         val AI_SHIELD_STRICT_SEARCH = booleanPreferencesKey("lw_ai_shield_strict_search")
         val AI_BLOCKED_ARTISTS = stringSetPreferencesKey("lw_ai_blocked_artists")
         val AI_WHITELISTED_ARTISTS = stringSetPreferencesKey("lw_ai_whitelisted_artists")
+        val TRANSLUCENT_MATERIAL_STYLE = stringPreferencesKey("lw_translucent_material_style")
+        val GLASS_TINT_BALANCE = floatPreferencesKey("lw_glass_tint_balance")
+        val PITCH_BLACK_MONOCHROME = booleanPreferencesKey("lw_pitch_black_monochrome")
+        val COMPACT_FOUR_COLUMN_GRID = booleanPreferencesKey("lw_compact_four_column_grid")
+        val AMBIENT_BRIEF_ENABLED = booleanPreferencesKey("lw_ambient_brief_enabled")
     }
 
     val settings: Flow<MiscSettings> = dataStore.data
@@ -631,8 +642,33 @@ class SettingsPreferences @Inject constructor(
                 aiShieldStrictSearch = p.readSafely(Keys.AI_SHIELD_STRICT_SEARCH) ?: true,
                 aiBlockedArtists = p.readSafely(Keys.AI_BLOCKED_ARTISTS) ?: emptySet(),
                 aiWhitelistedArtists = p.readSafely(Keys.AI_WHITELISTED_ARTISTS) ?: emptySet(),
+                translucentMaterialStyle = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.fromId(p.readSafely(Keys.TRANSLUCENT_MATERIAL_STYLE)),
+                glassTintBalance = (p.readSafely(Keys.GLASS_TINT_BALANCE) ?: 0.35f).coerceIn(0.0f, 1.0f),
+                pitchBlackMonochrome = p.readSafely(Keys.PITCH_BLACK_MONOCHROME) ?: false,
+                compactFourColumnGrid = p.readSafely(Keys.COMPACT_FOUR_COLUMN_GRID) ?: false,
+                ambientBriefEnabled = p.readSafely(Keys.AMBIENT_BRIEF_ENABLED) ?: true,
             )
         }
+
+    suspend fun setTranslucentMaterialStyle(style: com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle) {
+        dataStore.edit { it[Keys.TRANSLUCENT_MATERIAL_STYLE] = style.id }
+    }
+
+    suspend fun setGlassTintBalance(balance: Float) {
+        dataStore.edit { it[Keys.GLASS_TINT_BALANCE] = balance.coerceIn(0.0f, 1.0f) }
+    }
+
+    suspend fun setPitchBlackMonochrome(enabled: Boolean) {
+        dataStore.edit { it[Keys.PITCH_BLACK_MONOCHROME] = enabled }
+    }
+
+    suspend fun setCompactFourColumnGrid(enabled: Boolean) {
+        dataStore.edit { it[Keys.COMPACT_FOUR_COLUMN_GRID] = enabled }
+    }
+
+    suspend fun setAmbientBriefEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.AMBIENT_BRIEF_ENABLED] = enabled }
+    }
 
     suspend fun setAccentIntensity(intensity: Float) {
         dataStore.edit { it[Keys.ACCENT_INTENSITY] = intensity.coerceIn(0.55f, 1.35f) }

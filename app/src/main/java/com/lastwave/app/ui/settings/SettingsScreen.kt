@@ -217,6 +217,8 @@ import com.lastwave.app.ui.theme.ExpressivePillShape
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.DarkMode
+import kotlin.math.abs
+import kotlin.math.round
 import kotlin.math.roundToInt
 
 private data class AccentPreset(val name: String, val hex: String)
@@ -659,7 +661,7 @@ fun SettingsScreen(
                             else if (ytSyncEnabled) "Selected playlists mirror to your account, 24/7" + lastSyncSuffix(ytLastSyncAt)
                             else "Keep your YT Music library in sync with LastWave"
                     }
-                    val ytRowCount = if (ytConnected) 6 else 2
+                    val ytRowCount = if (ytConnected) 6 else 3
                     SettingsGroup(rowCount = ytRowCount) { index, position ->
                         when (index) {
                             0 -> if (ytConnected) {
@@ -950,7 +952,51 @@ fun SettingsScreen(
                     onToggleHighContrast = viewModel::setHighContrastEnabled,
                     persistedAccentIntensity = misc.accentIntensity,
                     onCommitAccentIntensity = viewModel::setAccentIntensity,
+                    translucentMaterialStyle = misc.translucentMaterialStyle,
+                    onSelectMaterialStyle = viewModel::setTranslucentMaterialStyle,
+                    persistedGlassTintBalance = misc.glassTintBalance,
+                    onCommitGlassTintBalance = viewModel::setGlassTintBalance,
                 )
+            }
+
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SectionLabel("Syncretic 9-OS Optics & Ergonomics", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
+                    SettingsGroup(rowCount = 3) { index, position ->
+                        when (index) {
+                            0 -> SettingsToggleCard(
+                                icon = Icons.Filled.Contrast,
+                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                title = "Expanded Pitch-Black OLED / Monochrome",
+                                subtitle = "Nothing OS 5.0 true black background, 1dp hairline borders & zero blur overhead",
+                                checked = misc.pitchBlackMonochrome,
+                                onCheckedChange = viewModel::setPitchBlackMonochrome,
+                                position = position,
+                            )
+                            1 -> SettingsToggleCard(
+                                icon = Icons.Filled.Dashboard,
+                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                title = "Compact 4-Column Library Grid",
+                                subtitle = "MagicOS 11 dense 4x7 grid option for library & playlists",
+                                checked = misc.compactFourColumnGrid,
+                                onCheckedChange = viewModel::setCompactFourColumnGrid,
+                                position = position,
+                            )
+                            2 -> SettingsToggleCard(
+                                icon = Icons.Filled.Tune,
+                                iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                title = "Listening Brief Ambient Card",
+                                subtitle = "One UI 9.5 ambient status card showing signal path, codec & shield metrics",
+                                checked = misc.ambientBriefEnabled,
+                                onCheckedChange = viewModel::setAmbientBriefEnabled,
+                                position = position,
+                            )
+                        }
+                    }
+                }
             }
 
             item {
@@ -1196,11 +1242,15 @@ fun SettingsScreen(
                         misc.autoDataSaverEnabled -> {
                             val wifiLabel = when (misc.wifiStreamingQuality) {
                                 27 -> "Wi-Fi: Lossless 24/192"
+                                7 -> "Wi-Fi: Hi-Res 24/96"
+                                6 -> "Wi-Fi: CD Lossless 16/44.1"
                                 5 -> "Wi-Fi: 320k"
                                 else -> "Wi-Fi: Data Saver"
                             }
                             val cellLabel = when (misc.cellularStreamingQuality) {
                                 27 -> "Cellular: Lossless 24/192"
+                                7 -> "Cellular: Hi-Res 24/96"
+                                6 -> "Cellular: CD Lossless 16/44.1"
                                 5 -> "Cellular: 320k"
                                 else -> "Cellular: Data Saver 160k"
                             }
@@ -1406,7 +1456,6 @@ fun SettingsScreen(
                                     position = position,
                                 )
                             } else {
-                                val isIgnored = BatteryOptimizationHelper.isIgnoringBatteryOptimizations(context)
                                 SettingsToggleCard(
                                     icon = Icons.Filled.Vibration,
                                     iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
@@ -2442,7 +2491,7 @@ fun SettingsScreen(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     wifiTiers.forEach { (qualityId, title, meta) ->
-                        val (subtitle, badge) = meta
+                        val (subtitle, _) = meta
                         val isSelected = if (misc.autoDataSaverEnabled) misc.wifiStreamingQuality == qualityId else misc.losslessQuality == qualityId
                         Surface(
                             onClick = {
@@ -2490,7 +2539,7 @@ fun SettingsScreen(
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         cellTiers.forEach { (qualityId, title, meta) ->
-                            val (subtitle, badge) = meta
+                            val (subtitle, _) = meta
                             val isSelected = misc.cellularStreamingQuality == qualityId
                             Surface(
                                 onClick = {
@@ -3565,7 +3614,7 @@ private fun SilenceTrimmingCard(
                 onValueChange = { onChange(it, minDurationMs) },
                 valueRange = -60.0f..-25.0f,
             )
-            Text("Min Silence Duration: ${minDurationMs} ms", style = MaterialTheme.typography.labelSmall)
+            Text("Min Silence Duration: $minDurationMs ms", style = MaterialTheme.typography.labelSmall)
             Slider(
                 value = minDurationMs.toFloat(),
                 onValueChange = { onChange(thresholdDb, it.toLong()) },
@@ -5014,7 +5063,7 @@ private fun EqualizerCurveGraph(
             )
 
             for (p in points) {
-                val hasBoostOrCut = Math.abs(p.y - baselineY) > 2f && enabled
+                val hasBoostOrCut = abs(p.y - baselineY) > 2f && enabled
                 drawCircle(
                     color = if (hasBoostOrCut) primaryColor else if (enabled) primaryColor.copy(alpha = 0.7f) else onSurfaceVariant.copy(alpha = 0.3f),
                     radius = if (hasBoostOrCut) 4.5.dp.toPx() else 3.dp.toPx(),
@@ -5502,7 +5551,7 @@ private fun EqNativeSlider(
             },
         ) {
             Text(
-                text = if (gainDb > 0f) "+${"%.1f".format(gainDb)}" else "${"%.1f".format(gainDb)}",
+                text = if (gainDb > 0f) "+${"%.1f".format(gainDb)}" else "%.1f".format(gainDb),
                 fontSize = 11.sp,
                 fontWeight = if (gainDb != 0f) FontWeight.Bold else FontWeight.Medium,
                 color = when {
@@ -5547,7 +5596,7 @@ private fun EqNativeSlider(
                         val currentFraction = ((currentGain + EQ_MAX_DB) / (EQ_MAX_DB * 2f))
                         val newFraction = (currentFraction + deltaFraction).coerceIn(0f, 1f)
                         val newGain = (newFraction * EQ_MAX_DB * 2f - EQ_MAX_DB).let {
-                            if (it in -0.3f..0.3f) 0f else (Math.round(it * 2f) / 2f)
+                            if (it in -0.3f..0.3f) 0f else (round(it * 2f) / 2f)
                         }
                         if (newGain != currentGain) {
                             if (newGain == 0f && currentGain != 0f) {
@@ -5570,7 +5619,7 @@ private fun EqNativeSlider(
             // Active Level Fill (from baseline to thumb)
             val baselineFraction = 0.5f
             val topFraction = if (normalized >= baselineFraction) 1f - normalized else 1f - baselineFraction
-            val heightFraction = Math.abs(normalized - baselineFraction)
+            val heightFraction = abs(normalized - baselineFraction)
 
             if (heightFraction > 0.01f && enabled) {
                 Box(

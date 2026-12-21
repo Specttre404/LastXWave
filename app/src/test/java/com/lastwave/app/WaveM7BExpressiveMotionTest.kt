@@ -18,10 +18,10 @@ class WaveM7BExpressiveMotionTest {
         assertTrue("ExpressiveMotion must define liquidGlide()", text.contains("fun <T> liquidGlide()"))
         assertTrue("ExpressiveMotion must define playfulSettle()", text.contains("fun <T> playfulSettle()"))
 
-        assertTrue("snappy damping 0.72f stiffness 520f", text.contains("0.72f") && text.contains("520f"))
-        assertTrue("spatial damping 0.78f stiffness 340f", text.contains("0.78f") && text.contains("340f"))
-        assertTrue("liquidGlide damping 0.90f stiffness 240f", text.contains("0.90f") && text.contains("240f"))
-        assertTrue("playfulSettle damping 0.60f stiffness 420f", text.contains("0.60f") && text.contains("420f"))
+        assertTrue("snappy damping 0.78f stiffness 680f", text.contains("0.78f") && text.contains("680f"))
+        assertTrue("spatial damping 0.82f stiffness 480f", text.contains("0.82f") && text.contains("480f"))
+        assertTrue("liquidGlide damping 0.88f stiffness 320f", text.contains("0.88f") && text.contains("320f"))
+        assertTrue("playfulSettle damping 0.72f stiffness 540f", text.contains("0.72f") && text.contains("540f"))
     }
 
     @Test

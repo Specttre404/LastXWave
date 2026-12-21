@@ -3,10 +3,15 @@ package com.lastwave.app.ui.common
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -43,10 +48,10 @@ object ExpressiveMotion {
     const val Standard = 300
     const val Emphasized = 440
 
-    fun <T> snappy() = spring<T>(dampingRatio = 0.72f, stiffness = 520f)
-    fun <T> spatial() = spring<T>(dampingRatio = 0.78f, stiffness = 340f)
-    fun <T> liquidGlide() = spring<T>(dampingRatio = 0.90f, stiffness = 240f)
-    fun <T> playfulSettle() = spring<T>(dampingRatio = 0.60f, stiffness = 420f)
+    fun <T> snappy() = spring<T>(dampingRatio = 0.78f, stiffness = 680f)
+    fun <T> spatial() = spring<T>(dampingRatio = 0.82f, stiffness = 480f)
+    fun <T> liquidGlide() = spring<T>(dampingRatio = 0.88f, stiffness = 320f)
+    fun <T> playfulSettle() = spring<T>(dampingRatio = 0.72f, stiffness = 540f)
 
     // Spatial springs: overshoot and bounce for layout and scale transitions
     fun <T> spatialFast() = spring<T>(
@@ -148,4 +153,25 @@ fun Modifier.expressiveBounceClickable(
             enabled = enabled,
             onClick = onClick,
         )
+}
+
+/**
+ * Subtle Wiggle motion feedback modifier (OriginOS 7 / Living Flow - safe under LocalReducedMotion).
+ */
+@Composable
+fun Modifier.expressiveWiggle(enabled: Boolean = true): Modifier {
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    if (!enabled || isReducedMotion) return this
+
+    val transition = rememberInfiniteTransition(label = "expressiveWiggle")
+    val rotation by transition.animateFloat(
+        initialValue = -1.2f,
+        targetValue = 1.2f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(180, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "wiggleRotation",
+    )
+    return this.graphicsLayer { rotationZ = rotation }
 }

@@ -80,6 +80,7 @@ fun ExpressiveMiniPlayer(
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
+    pitchBlackMonochrome: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val track = playbackState.current ?: return
@@ -165,18 +166,66 @@ fun ExpressiveMiniPlayer(
 
         val playPauseShape = com.lastwave.app.ui.theme.fusion.rememberExpressiveMorphShape(playbackState.isPlaying)
 
+        val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+        val isShimmerActive = playbackState.isPlaying && !isReducedMotion && !pitchBlackMonochrome
+
+        val shimmerTransition = rememberInfiniteTransition(label = "miniplayer_shimmer")
+        val shimmerPhase by if (isShimmerActive) {
+            shimmerTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1000f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(2800, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart,
+                ),
+                label = "shimmerPhase",
+            )
+        } else {
+            remember { mutableFloatStateOf(0f) }
+        }
+
+        val containerColor = when {
+            pitchBlackMonochrome -> Color.Black
+            isDark -> Color(0xE6101522)
+            else -> Color(0xF2F4F7FC)
+        }
+
+        val borderStroke = if (pitchBlackMonochrome) {
+            androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.35f))
+        } else if (isShimmerActive) {
+            androidx.compose.foundation.BorderStroke(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        accentTone.copy(alpha = 0.6f),
+                        Color(0xFF00E5FF).copy(alpha = 0.8f),
+                        Color(0xFFFF2E93).copy(alpha = 0.6f),
+                    ),
+                    start = Offset(shimmerPhase, 0f),
+                    end = Offset(shimmerPhase + 200f, 200f),
+                ),
+            )
+        } else {
+            null
+        }
+
+        val chromeModifier = if (pitchBlackMonochrome) {
+            Modifier
+        } else {
+            Modifier.liquidGlassChrome(MiniPlayerPillShape, liquidGlass)
+        }
+
         // Frosted Specular Liquid Glass Surface
         Surface(
             shape = MiniPlayerPillShape,
-            color = liquidGlassContainerColor(
-                if (isDark) Color(0xE6101522) else Color(0xF2F4F7FC),
-            ),
-            tonalElevation = 6.dp,
-            shadowElevation = 8.dp,
+            color = liquidGlassContainerColor(containerColor),
+            border = borderStroke,
+            tonalElevation = if (pitchBlackMonochrome) 0.dp else 6.dp,
+            shadowElevation = if (pitchBlackMonochrome) 0.dp else 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(68.dp)
-                .liquidGlassChrome(MiniPlayerPillShape, liquidGlass)
+                .then(chromeModifier)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

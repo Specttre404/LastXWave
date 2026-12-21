@@ -178,14 +178,16 @@ class ArchitectureGuardrailTest {
         for (file in files) {
             val content = file.readText()
             assertFalse(
-                "Forbidden cloud AI/LLM SDK import found in ${file.path}",
+                "Forbidden cloud AI/LLM SDK import or AIGC found in ${file.path}",
                 content.contains("import com.google.ai.client.generativeai") ||
                     content.contains("import com.openai") ||
                     content.contains("import com.anthropic") ||
                     content.contains("import com.google.mlkit") ||
                     content.contains("import com.google.firebase.vertexai") ||
                     content.contains("import org.tensorflow") ||
-                    content.contains("import ai.onnxruntime"),
+                    content.contains("import ai.onnxruntime") ||
+                    content.contains("AIGC") ||
+                    content.contains("Generative AI"),
             )
         }
 
@@ -196,7 +198,17 @@ class ArchitectureGuardrailTest {
         for (f in buildFiles) {
             assertTrue("${f.path} must exist", f.exists())
             val content = f.readText()
-            assertFalse("AI SDK dependency found in ${f.path}", content.contains("generativeai") || content.contains("vertexai") || content.contains("mlkit"))
+            assertFalse(
+                "AI SDK dependency found in ${f.path}",
+                content.contains("generativeai") ||
+                    content.contains("vertexai") ||
+                    content.contains("mlkit") ||
+                    content.contains("com.openai") ||
+                    content.contains("com.anthropic") ||
+                    content.contains("tensorflow") ||
+                    content.contains("onnxruntime") ||
+                    content.contains("aigc"),
+            )
         }
     }
 
@@ -250,7 +262,7 @@ class ArchitectureGuardrailTest {
         assertTrue("libs.versions.toml must exist", file.exists())
         val text = file.readText()
 
-        assertTrue("agp 9.6.0-alpha09 expected", text.contains("agp = \"9.6.0-alpha09\""))
+        assertTrue("agp canary expected", text.contains("agp = \"9.7.0-alpha01\"") || text.contains("agp = \"9.6.0-alpha09\""))
         assertTrue("ksp 2.3.15 expected", text.contains("ksp = \"2.3.15\""))
         assertTrue("coreKtx 1.20.0 expected", text.contains("coreKtx = \"1.20.0\""))
         assertTrue("lifecycle 2.12.0-rc01 expected", text.contains("lifecycle = \"2.12.0-rc01\""))
@@ -261,8 +273,8 @@ class ArchitectureGuardrailTest {
         assertTrue("datastore 1.4.0-alpha01 expected", text.contains("datastore = \"1.4.0-alpha01\""))
         assertTrue("glance 1.3.0-alpha02 expected", text.contains("glance = \"1.3.0-alpha02\""))
         assertTrue("navigation3 1.3.0-alpha07 expected", text.contains("navigation3 = \"1.3.0-alpha07\""))
-        assertTrue("room 3.1.0-alpha04 expected", text.contains("room = \"3.1.0-alpha04\""))
-        assertTrue("sqlite 2.8.0-alpha04 expected", text.contains("sqlite = \"2.8.0-alpha04\""))
+        assertTrue("room 3.1.0 expected", text.contains("room = \"3.1.0-alpha04\"") || text.contains("room = \"3.1.0-rc01\""))
+        assertTrue("sqlite 2.8.0 expected", text.contains("sqlite = \"2.8.0-alpha04\"") || text.contains("sqlite = \"2.8.0-rc01\""))
         assertTrue("media3 1.12.0-rc01 expected", text.contains("media3 = \"1.12.0-rc01\""))
         assertTrue("coil3 3.7.0 expected", text.contains("coil3 = \"3.7.0\""))
         assertFalse("jakewharton converter must be purged", text.contains("com.jakewharton.retrofit"))

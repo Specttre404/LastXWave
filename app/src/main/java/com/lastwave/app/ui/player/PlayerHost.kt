@@ -301,6 +301,7 @@ class PlayerViewModel @Inject constructor(
     private val likedSongsManager: com.lastwave.app.data.playlist.LikedSongsManager,
     private val scrobbleRepository: com.lastwave.app.data.repository.ScrobbleRepository,
     private val trackAudioPresetDao: com.lastwave.app.data.local.db.TrackAudioPresetDao,
+    val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) : ViewModel() {
     val navEvents = navigator.events
     val state = player.state
@@ -715,6 +716,12 @@ private fun ExpandedPlayer(
         playerBackgroundStyle = settings.playerBackgroundStyle,
         showLyricsTranslation = settings.showLyricsTranslation,
         showLyricsPhonetic = settings.showLyricsPhonetic,
+        translucentMaterialStyle = settings.translucentMaterialStyle,
+        glassTintBalance = settings.glassTintBalance,
+        pitchBlackMonochrome = settings.pitchBlackMonochrome,
+        ambientBriefEnabled = settings.ambientBriefEnabled,
+        glassClarity = settings.glassClarity,
+        disableDynamicPlayerColor = settings.disableDynamicPlayerColor,
         onToggleTranslation = viewModel::toggleLyricsTranslation,
         onTogglePhonetic = viewModel::toggleLyricsPhonetic,
         currentTab = currentTab,
@@ -1299,6 +1306,12 @@ private fun FullPlayer(
     playerBackgroundStyle: com.lastwave.app.data.local.PlayerBackgroundStyle = com.lastwave.app.data.local.PlayerBackgroundStyle.BLURRED_GLASS,
     showLyricsTranslation: Boolean = true,
     showLyricsPhonetic: Boolean = true,
+    translucentMaterialStyle: com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.NATURAL,
+    glassTintBalance: Float = 0.35f,
+    pitchBlackMonochrome: Boolean = false,
+    ambientBriefEnabled: Boolean = true,
+    glassClarity: Float = 0.45f,
+    disableDynamicPlayerColor: Boolean = false,
     onToggleTranslation: (() -> Unit)? = null,
     onTogglePhonetic: (() -> Unit)? = null,
     currentTab: FullPlayerTab,
@@ -1311,6 +1324,8 @@ private fun FullPlayer(
     onDoubleTapLike: () -> Unit = {},
 ) {
     val track = state.current ?: return
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val sessionBlockedCount by viewModel.aiMusicShield.sessionBlockedCount.collectAsStateWithLifecycle()
     var lyricsFullscreen by remember(currentTab) { mutableStateOf(false) }
     BackHandler(enabled = lyricsFullscreen) { lyricsFullscreen = false }
     val view = LocalView.current
@@ -1397,6 +1412,13 @@ private fun FullPlayer(
         animationSpec = tween(700),
         label = "playerAmbientDeep",
     )
+    val effectiveAmbientColor = if (pitchBlackMonochrome) Color.Black else if (disableDynamicPlayerColor) Color(0xFF07090F) else ambientColor
+    val sensing = com.lastwave.app.ui.theme.fusion.SmartLightSensing.compute(
+        luminance = effectiveAmbientColor.luminance(),
+        isDark = isDark,
+        isPitchBlack = pitchBlackMonochrome,
+    )
+    val opticsProfile = translucentMaterialStyle.opticsProfile(glassClarity, glassTintBalance)
 
     fun Modifier.playerVerticalSwipe(enabled: Boolean): Modifier = if (!enabled) this else pointerInput(track.videoId, track.title, currentTab) {
         detectVerticalDragGestures(
@@ -1591,6 +1613,51 @@ private fun FullPlayer(
                 }
 
                 if (!lyricsFullscreen) Spacer(Modifier.height(6.dp))
+
+                if (ambientBriefEnabled && !lyricsFullscreen && currentTab == FullPlayerTab.NOW_PLAYING) {
+                    val signalPath by player.signalPath.collectAsStateWithLifecycle()
+                    val codecLabel = qualityLabel(state).ifBlank { "FLAC 24/192" }
+                    val signalPathLabel = if (signalPath.bitPerfect) "BIT-PERFECT DAC" else "C++20 DIRECT"
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = if (pitchBlackMonochrome) Color.Black else Color(0x33101727),
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = if (pitchBlackMonochrome) Color.White.copy(alpha = 0.35f) else Color(0xFF00E5FF).copy(alpha = sensing.borderContrastAlpha),
+                        ),
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF)),
+                            )
+                            Text(
+                                text = signalPathLabel,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
+                                color = if (pitchBlackMonochrome) Color.White else sensing.foregroundColor,
+                            )
+                            com.lastwave.app.ui.common.RollingMetricBadge(
+                                value = codecLabel,
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF),
+                            )
+                            if (sessionBlockedCount > 0) {
+                                com.lastwave.app.ui.common.RollingMetricBadge(
+                                    value = "Shield: $sessionBlockedCount",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                    color = MaterialTheme.colorScheme.secondary,
+                                )
+                            }
+                        }
+                    }
+                }
 
                 val configuration = LocalConfiguration.current
                 val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE

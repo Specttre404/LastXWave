@@ -230,6 +230,7 @@ fun MainShell(
                 onPlayPause = { musicPlayer.togglePlayPause() },
                 onNext = { musicPlayer.next() },
                 onPrevious = { musicPlayer.previous() },
+                pitchBlackMonochrome = misc.pitchBlackMonochrome,
                 modifier = Modifier
                     .fillMaxWidth(0.94f)
                     .padding(horizontal = 8.dp),

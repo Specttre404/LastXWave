@@ -1372,4 +1372,29 @@ class SettingsViewModel @Inject constructor(
     fun setAccentIntensity(intensity: Float) = launchSettingsAction("update accent intensity") {
         settingsPreferences.setAccentIntensity(intensity)
     }
+
+    fun setTranslucentMaterialStyle(style: com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle) =
+        launchSettingsAction("update translucent material style") {
+            settingsPreferences.setTranslucentMaterialStyle(style)
+        }
+
+    fun setGlassTintBalance(balance: Float) =
+        launchSettingsAction("update glass tint balance") {
+            settingsPreferences.setGlassTintBalance(balance)
+        }
+
+    fun setPitchBlackMonochrome(enabled: Boolean) =
+        launchSettingsAction("update pitch-black monochrome mode") {
+            settingsPreferences.setPitchBlackMonochrome(enabled)
+        }
+
+    fun setCompactFourColumnGrid(enabled: Boolean) =
+        launchSettingsAction("update compact four column grid") {
+            settingsPreferences.setCompactFourColumnGrid(enabled)
+        }
+
+    fun setAmbientBriefEnabled(enabled: Boolean) =
+        launchSettingsAction("update listening brief") {
+            settingsPreferences.setAmbientBriefEnabled(enabled)
+        }
 }

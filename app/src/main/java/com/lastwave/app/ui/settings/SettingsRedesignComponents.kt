@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.hazeGlassSurface
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.foundation.layout.fillMaxSize
@@ -150,12 +151,18 @@ fun LiquidGlassOpticsCard(
     onToggleHighContrast: (Boolean) -> Unit,
     persistedAccentIntensity: Float = 1.0f,
     onCommitAccentIntensity: (Float) -> Unit = {},
+    translucentMaterialStyle: com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.NATURAL,
+    onSelectMaterialStyle: (com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle) -> Unit = {},
+    persistedGlassTintBalance: Float = 0.35f,
+    onCommitGlassTintBalance: (Float) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var isDragging by remember { mutableStateOf(false) }
     var sliderClarity by remember(persistedClarity) { mutableFloatStateOf(persistedClarity) }
     var isIntensityDragging by remember { mutableStateOf(false) }
     var sliderIntensity by remember(persistedAccentIntensity) { mutableFloatStateOf(persistedAccentIntensity) }
+    var isTintDragging by remember { mutableStateOf(false) }
+    var sliderTintBalance by remember(persistedGlassTintBalance) { mutableFloatStateOf(persistedGlassTintBalance) }
 
     LaunchedEffect(persistedClarity) {
         if (!isDragging) {
@@ -165,6 +172,11 @@ fun LiquidGlassOpticsCard(
     LaunchedEffect(persistedAccentIntensity) {
         if (!isIntensityDragging) {
             sliderIntensity = persistedAccentIntensity
+        }
+    }
+    LaunchedEffect(persistedGlassTintBalance) {
+        if (!isTintDragging) {
+            sliderTintBalance = persistedGlassTintBalance
         }
     }
 
@@ -297,6 +309,74 @@ fun LiquidGlassOpticsCard(
                     },
                     valueRange = 0.55f..1.35f,
                 )
+            }
+
+            // Glass Tint Balance Slider (iOS 27.4 Ultra-Clear <-> Tinted)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Glass Tint Balance: ${(sliderTintBalance * 100).toInt()}% (${if (sliderTintBalance < 0.3f) "Ultra-Clear" else if (sliderTintBalance > 0.7f) "Tinted Mesh" else "Balanced Tint"})",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                )
+                Slider(
+                    value = sliderTintBalance,
+                    onValueChange = {
+                        isTintDragging = true
+                        sliderTintBalance = it
+                    },
+                    onValueChangeFinished = {
+                        isTintDragging = false
+                        onCommitGlassTintBalance(sliderTintBalance)
+                    },
+                    valueRange = 0.0f..1.0f,
+                )
+            }
+
+            // Translucent Material Style Selector (OriginOS 7 Realistic / Natural / Soft)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "Translucent Material Style: ${translucentMaterialStyle.title}",
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                )
+                val styles = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.entries
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.4f))
+                        .padding(3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    styles.forEachIndexed { index, styleItem ->
+                        val isSelected = styleItem == translucentMaterialStyle
+                        val position = when {
+                            styles.size == 1 -> com.lastwave.app.ui.common.SegmentPosition.Single
+                            index == 0 -> com.lastwave.app.ui.common.SegmentPosition.Start
+                            index == styles.lastIndex -> com.lastwave.app.ui.common.SegmentPosition.End
+                            else -> com.lastwave.app.ui.common.SegmentPosition.Middle
+                        }
+                        val segmentShape = com.lastwave.app.ui.common.rememberMagneticSegmentShape(
+                            selected = isSelected,
+                            position = position,
+                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(segmentShape)
+                                .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                                .clickable { onSelectMaterialStyle(styleItem) }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = styleItem.title,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                ),
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
             }
 
             // 3-Tier Comfort Engineering Preset Chips

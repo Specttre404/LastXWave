@@ -118,6 +118,7 @@ import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.HighQuality
+import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
@@ -1325,6 +1326,7 @@ private fun FullPlayer(
 ) {
     val track = state.current ?: return
     val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
     val sessionBlockedCount by viewModel.aiMusicShield.sessionBlockedCount.collectAsStateWithLifecycle()
     var lyricsFullscreen by remember(currentTab) { mutableStateOf(false) }
     BackHandler(enabled = lyricsFullscreen) { lyricsFullscreen = false }
@@ -1561,7 +1563,7 @@ private fun FullPlayer(
                         )
                     }
                     Column(
-                        Modifier.align(Alignment.Center).padding(horizontal = 96.dp),
+                        Modifier.align(Alignment.Center).padding(horizontal = 56.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
@@ -1590,12 +1592,53 @@ private fun FullPlayer(
                     Row(
                         modifier = Modifier.align(Alignment.CenterEnd),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
+                        IconButton(
+                            onClick = {
+                                onTabChange(if (currentTab == FullPlayerTab.LYRICS) FullPlayerTab.NOW_PLAYING else FullPlayerTab.LYRICS)
+                            },
+                            modifier = Modifier
+                                .size(38.dp)
+                                .expressivePressScale(remember { MutableInteractionSource() })
+                                .clip(CircleShape)
+                                .background(
+                                    if (currentTab == FullPlayerTab.LYRICS) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
+                                ),
+                        ) {
+                            Icon(
+                                Icons.Filled.Lyrics,
+                                contentDescription = "Lyrics",
+                                modifier = Modifier.size(20.dp),
+                                tint = if (currentTab == FullPlayerTab.LYRICS) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
+                            )
+                        }
+
+                        IconButton(
+                            onClick = {
+                                onTabChange(if (currentTab == FullPlayerTab.QUEUE) FullPlayerTab.NOW_PLAYING else FullPlayerTab.QUEUE)
+                            },
+                            modifier = Modifier
+                                .size(38.dp)
+                                .expressivePressScale(remember { MutableInteractionSource() })
+                                .clip(CircleShape)
+                                .background(
+                                    if (currentTab == FullPlayerTab.QUEUE) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
+                                ),
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.QueueMusic,
+                                contentDescription = "Queue",
+                                modifier = Modifier.size(20.dp),
+                                tint = if (currentTab == FullPlayerTab.QUEUE) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
+                            )
+                        }
+
                         IconButton(
                             onClick = { showTrackMenu = true },
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(38.dp)
+                                .expressivePressScale(remember { MutableInteractionSource() })
                                 .clip(CircleShape)
                                 .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls)
                                 .background(
@@ -1605,7 +1648,7 @@ private fun FullPlayer(
                             Icon(
                                 Icons.Filled.MoreVert,
                                 "Song options",
-                                modifier = Modifier.size(22.dp),
+                                modifier = Modifier.size(20.dp),
                                 tint = Color.White,
                             )
                         }
@@ -1615,6 +1658,7 @@ private fun FullPlayer(
                 if (!lyricsFullscreen) Spacer(Modifier.height(6.dp))
 
                 if (ambientBriefEnabled && !lyricsFullscreen && currentTab == FullPlayerTab.NOW_PLAYING) {
+                    val displayOptics = com.lastwave.app.ui.theme.LocalDisplayOptics.current
                     val signalPath by player.signalPath.collectAsStateWithLifecycle()
                     val codecLabel = qualityLabel(state).ifBlank { "FLAC 24/192" }
                     val signalPathLabel = if (signalPath.bitPerfect) "BIT-PERFECT DAC" else "C++20 DIRECT"
@@ -1647,6 +1691,11 @@ private fun FullPlayer(
                                 value = codecLabel,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF),
+                            )
+                            com.lastwave.app.ui.common.RollingMetricBadge(
+                                value = "${displayOptics.maxSupportedRefreshRateHz.toInt()}Hz · ${displayOptics.targetBitDepth}-bit",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = if (pitchBlackMonochrome) Color.White else MaterialTheme.colorScheme.primary,
                             )
                             if (sessionBlockedCount > 0) {
                                 com.lastwave.app.ui.common.RollingMetricBadge(
@@ -2018,13 +2067,21 @@ private fun FullPlayer(
                                                 },
                                         ) {
                                             Box(Modifier.fillMaxSize()) {
-                                                PlayerArtwork(
-                                                    track = track,
-                                                    modifier = Modifier.fillMaxSize(),
-                                                    corner = 32.dp,
-                                                    coverStyle = playerCoverStyle,
-                                                    isPlaying = state.isPlaying,
-                                                )
+                                                AnimatedContent(
+                                                    targetState = track.videoId ?: "${track.artist}|${track.title}",
+                                                    transitionSpec = { ExpressiveMotion.fluidContentTransform(isReducedMotion) },
+                                                    label = "playerArtworkTransition",
+                                                ) { targetTrackKey ->
+                                                    if (targetTrackKey.isNotEmpty()) {
+                                                        PlayerArtwork(
+                                                            track = track,
+                                                            modifier = Modifier.fillMaxSize(),
+                                                            corner = 32.dp,
+                                                            coverStyle = playerCoverStyle,
+                                                            isPlaying = state.isPlaying,
+                                                        )
+                                                    }
+                                                }
 
                                                 androidx.compose.animation.AnimatedVisibility(
                                                     visible = seekOverlayDirection == SeekDirection.REWIND,
@@ -2171,6 +2228,7 @@ private fun FullPlayer(
                                             iconOnly = settings.iconOnlyPlayerActions,
                                             onSavePreset = viewModel::saveTrackAudioPreset,
                                             onResetPreset = viewModel::resetTrackAudioPreset,
+                                            onOpenLyrics = { onTabChange(FullPlayerTab.LYRICS) },
                                         )
                                     }
                                 }
@@ -2683,6 +2741,7 @@ private fun PlayerUtilityControls(
     iconOnly: Boolean = false,
     onSavePreset: (key: String, speed: Float, pitch: Float, vol: Float) -> Unit = { _, _, _, _ -> },
     onResetPreset: (key: String) -> Unit = {},
+    onOpenLyrics: () -> Unit = {},
 ) {
     var showSignalPath by remember { mutableStateOf(false) }
     var showAudioControlsSheet by remember { mutableStateOf(false) }
@@ -2790,6 +2849,21 @@ private fun PlayerUtilityControls(
             borderColor = Color(0xFF26304A),
             selectedBorderColor = Color(0xFF00F0FF),
         )
+
+        FilterChip(
+            selected = false,
+            onClick = onOpenLyrics,
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.Lyrics, contentDescription = "Lyrics", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Lyrics", style = MaterialTheme.typography.labelSmall)
+                }
+            },
+        )
+
 
         FilterChip(
             selected = showAudioControlsSheet,

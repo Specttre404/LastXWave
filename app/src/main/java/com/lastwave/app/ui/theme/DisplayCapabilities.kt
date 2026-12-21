@@ -24,6 +24,18 @@ val LocalDisplayOptics = staticCompositionLocalOf {
 
 object DisplayCapabilities {
 
+    fun selectBestRefreshRate(supportedRates: List<Float>, fallbackRate: Float = 60f): Float {
+        return supportedRates.filter { it > 0f }.maxOrNull() ?: fallbackRate
+    }
+
+    fun resolveTargetBitDepth(supportsHdr: Boolean, supportsWideColor: Boolean, sdkInt: Int): Int {
+        return when {
+            supportsHdr && sdkInt >= 34 -> 12
+            supportsHdr || supportsWideColor -> 10
+            else -> 8
+        }
+    }
+
     @Suppress("DEPRECATION")
     fun configureUltraDisplay(activity: Activity, pitchBlackMonochrome: Boolean = false): DisplayOpticsState {
         var activeRate = 60f
@@ -44,7 +56,7 @@ object DisplayCapabilities {
                     it.physicalHeight == currentMode.physicalHeight
             }
             val bestMode = modes.maxByOrNull { it.refreshRate } ?: currentMode
-            maxRate = bestMode.refreshRate
+            maxRate = selectBestRefreshRate(modes.map { it.refreshRate }, currentMode.refreshRate)
             activeRate = currentMode.refreshRate
 
             val attrs = activity.window.attributes
@@ -78,11 +90,7 @@ object DisplayCapabilities {
             }
         }
 
-        val targetBitDepth = when {
-            isHdr && Build.VERSION.SDK_INT >= 34 -> 12
-            isHdr || isWideColor -> 10
-            else -> 8
-        }
+        val targetBitDepth = resolveTargetBitDepth(isHdr, isWideColor, Build.VERSION.SDK_INT)
 
         return DisplayOpticsState(
             activeRefreshRateHz = activeRate,

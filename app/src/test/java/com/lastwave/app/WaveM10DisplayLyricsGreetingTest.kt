@@ -1,6 +1,7 @@
 package com.lastwave.app
 
 import com.lastwave.app.ui.common.FestiveGreetingEngine
+import com.lastwave.app.ui.theme.DisplayCapabilities
 import com.lastwave.app.ui.theme.DisplayOpticsState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,9 +34,34 @@ class WaveM10DisplayLyricsGreetingTest {
         assertTrue(diwaliGreeting.isFestive)
         assertEquals("Happy Diwali, Ishan!", diwaliGreeting.headline)
 
+        val holiDate = LocalDate.of(2026, 3, 3)
+        val holiGreeting = FestiveGreetingEngine.resolve("Ishan", date = holiDate, hour = 12, festiveEnabled = true)
+        assertTrue(holiGreeting.isFestive)
+        assertEquals("Happy Holi, Ishan!", holiGreeting.headline)
+
+        val ganeshDate = LocalDate.of(2026, 9, 14)
+        val ganeshGreeting = FestiveGreetingEngine.resolve("Ishan", date = ganeshDate, hour = 11, festiveEnabled = true)
+        assertTrue(ganeshGreeting.isFestive)
+        assertEquals("Ganpati Bappa Morya, Ishan!", ganeshGreeting.headline)
+
         val festiveDisabledGreeting = FestiveGreetingEngine.resolve("Ishan", date = christmasDate, hour = 10, festiveEnabled = false)
         assertFalse(festiveDisabledGreeting.isFestive)
         assertEquals("Good Morning, Ishan", festiveDisabledGreeting.headline)
+    }
+
+    @Test
+    fun testDisplayCapabilities_PureHelpers() {
+        val bestRate = DisplayCapabilities.selectBestRefreshRate(listOf(60f, 120f, 144f, 240f))
+        assertEquals(240f, bestRate, 0.01f)
+
+        val sdrDepth = DisplayCapabilities.resolveTargetBitDepth(supportsHdr = false, supportsWideColor = false, sdkInt = 34)
+        assertEquals(8, sdrDepth)
+
+        val hdr10Depth = DisplayCapabilities.resolveTargetBitDepth(supportsHdr = true, supportsWideColor = true, sdkInt = 33)
+        assertEquals(10, hdr10Depth)
+
+        val hdr12Depth = DisplayCapabilities.resolveTargetBitDepth(supportsHdr = true, supportsWideColor = true, sdkInt = 34)
+        assertEquals(12, hdr12Depth)
     }
 
     @Test
@@ -56,11 +82,15 @@ class WaveM10DisplayLyricsGreetingTest {
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
         val playerHostText = playerHostFile.readText()
         assertTrue("PlayerHost must support FullPlayerTab.LYRICS", playerHostText.contains("FullPlayerTab.LYRICS"))
+        assertTrue("PlayerHost must contain onTabChange with FullPlayerTab.LYRICS", playerHostText.contains("onTabChange(") && playerHostText.contains("FullPlayerTab.LYRICS"))
+        assertTrue("PlayerHost must call fluidContentTransform", playerHostText.contains("fluidContentTransform("))
+        assertTrue("PlayerHost must read LocalDisplayOptics.current", playerHostText.contains("LocalDisplayOptics.current"))
 
         val mainActivityFile = File("src/main/java/com/lastwave/app/MainActivity.kt")
         assertTrue("MainActivity.kt must exist", mainActivityFile.exists())
         val mainText = mainActivityFile.readText()
         assertTrue("MainActivity must call DisplayCapabilities.configureUltraDisplay", mainText.contains("configureUltraDisplay"))
+        assertTrue("MainActivity must call WindowCompat.enableEdgeToEdge", mainText.contains("WindowCompat.enableEdgeToEdge("))
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }

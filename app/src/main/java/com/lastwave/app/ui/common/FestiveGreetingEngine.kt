@@ -51,6 +51,38 @@ object FestiveGreetingEngine {
             matchesDate = { it.monthValue == 1 && it.dayOfMonth == 26 },
         ),
         FestivalRule(
+            festivalName = "Basant Panchami",
+            greetingPrefix = "Happy Basant Panchami",
+            subtitle = "Welcoming spring with wisdom, art, and sweet melodies",
+            badgeLabel = "BASANT PANCHAMI",
+            accentHex = 0xFFFFD700,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 2 && date.dayOfMonth == 2
+                    2026 -> date.monthValue == 1 && date.dayOfMonth == 23
+                    2027 -> date.monthValue == 2 && date.dayOfMonth == 11
+                    2028 -> date.monthValue == 1 && date.dayOfMonth == 31
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
+            festivalName = "Maha Shivaratri",
+            greetingPrefix = "Happy Maha Shivaratri",
+            subtitle = "Awakening spiritual rhythm and peaceful vibrations",
+            badgeLabel = "MAHA SHIVARATRI",
+            accentHex = 0xFF7F52FF,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 2 && date.dayOfMonth == 26
+                    2026 -> date.monthValue == 2 && date.dayOfMonth == 15
+                    2027 -> date.monthValue == 3 && date.dayOfMonth == 6
+                    2028 -> date.monthValue == 2 && date.dayOfMonth == 24
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
             festivalName = "Holi",
             greetingPrefix = "Happy Holi",
             subtitle = "May your life be painted with colors of joy and rhythms",
@@ -83,12 +115,132 @@ object FestiveGreetingEngine {
             },
         ),
         FestivalRule(
+            festivalName = "Ram Navami",
+            greetingPrefix = "Happy Ram Navami",
+            subtitle = "May truth and harmony resonate through your music",
+            badgeLabel = "RAM NAVAMI",
+            accentHex = 0xFFFF7A00,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 4 && date.dayOfMonth == 6
+                    2026 -> date.monthValue == 3 && date.dayOfMonth == 27
+                    2027 -> date.monthValue == 4 && date.dayOfMonth == 15
+                    2028 -> date.monthValue == 4 && date.dayOfMonth == 3
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
+            festivalName = "Baisakhi",
+            greetingPrefix = "Happy Baisakhi",
+            subtitle = "Celebrating harvest rhythms, prosperity, and joy",
+            badgeLabel = "BAISAKHI CELEBRATION",
+            accentHex = 0xFFFFD700,
+            matchesDate = { it.monthValue == 4 && (it.dayOfMonth in 13..14) },
+        ),
+        FestivalRule(
+            festivalName = "Buddha Purnima",
+            greetingPrefix = "Happy Buddha Purnima",
+            subtitle = "May peace, enlightenment, and harmony guide your day",
+            badgeLabel = "BUDDHA PURNIMA",
+            accentHex = 0xFF00FF7F,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 5 && date.dayOfMonth == 12
+                    2026 -> date.monthValue == 5 && date.dayOfMonth == 31
+                    2027 -> date.monthValue == 5 && date.dayOfMonth == 20
+                    2028 -> date.monthValue == 5 && date.dayOfMonth == 8
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
+            festivalName = "Eid-ul-Adha",
+            greetingPrefix = "Eid-ul-Adha Mubarak",
+            subtitle = "Wishing you devotion, peace, and festive harmony",
+            badgeLabel = "EID UL-ADHA",
+            accentHex = 0xFF00E5FF,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 6 && (date.dayOfMonth in 6..7)
+                    2026 -> date.monthValue == 5 && (date.dayOfMonth in 26..27)
+                    2027 -> date.monthValue == 5 && (date.dayOfMonth in 16..17)
+                    2028 -> date.monthValue == 5 && (date.dayOfMonth in 4..5)
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
             festivalName = "Independence Day",
             greetingPrefix = "Happy Independence Day",
             subtitle = "Honoring freedom, unity, and timeless melodies",
             badgeLabel = "INDEPENDENCE DAY",
             accentHex = 0xFFFF9933,
             matchesDate = { it.monthValue == 8 && it.dayOfMonth == 15 },
+        ),
+        FestivalRule(
+            festivalName = "Raksha Bandhan",
+            greetingPrefix = "Happy Raksha Bandhan",
+            subtitle = "Celebrating eternal bonds of love, care, and melodies",
+            badgeLabel = "RAKSHA BANDHAN",
+            accentHex = 0xFFFF2E93,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 8 && date.dayOfMonth == 9
+                    2026 -> date.monthValue == 8 && date.dayOfMonth == 28
+                    2027 -> date.monthValue == 8 && date.dayOfMonth == 17
+                    2028 -> date.monthValue == 8 && date.dayOfMonth == 5
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
+            festivalName = "Janmashtami",
+            greetingPrefix = "Happy Janmashtami",
+            subtitle = "Celebrating divine music, joy, and playful rhythms",
+            badgeLabel = "JANMASHTAMI",
+            accentHex = 0xFF7F52FF,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 8 && date.dayOfMonth == 16
+                    2026 -> date.monthValue == 9 && date.dayOfMonth == 4
+                    2027 -> date.monthValue == 8 && date.dayOfMonth == 25
+                    2028 -> date.monthValue == 8 && date.dayOfMonth == 13
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
+            festivalName = "Ganesh Chaturthi",
+            greetingPrefix = "Ganpati Bappa Morya",
+            subtitle = "Wishing you wisdom, prosperity, and festive beats",
+            badgeLabel = "GANESH CHATURTHI",
+            accentHex = 0xFFFF7A00,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 8 && date.dayOfMonth == 27
+                    2026 -> date.monthValue == 9 && date.dayOfMonth == 14
+                    2027 -> date.monthValue == 9 && date.dayOfMonth == 4
+                    2028 -> date.monthValue == 8 && date.dayOfMonth == 23
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
+            festivalName = "Onam",
+            greetingPrefix = "Happy Onam",
+            subtitle = "Wishing you harvest joy, unity, and traditional melodies",
+            badgeLabel = "ONAM CELEBRATION",
+            accentHex = 0xFFFFD700,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 9 && date.dayOfMonth == 5
+                    2026 -> date.monthValue == 8 && date.dayOfMonth == 26
+                    2027 -> date.monthValue == 9 && date.dayOfMonth == 12
+                    2028 -> date.monthValue == 8 && date.dayOfMonth == 31
+                    else -> false
+                }
+            },
         ),
         FestivalRule(
             festivalName = "Navratri / Durga Puja",
@@ -107,6 +259,22 @@ object FestiveGreetingEngine {
             },
         ),
         FestivalRule(
+            festivalName = "Dussehra / Vijayadashami",
+            greetingPrefix = "Happy Dussehra",
+            subtitle = "Celebrating the victory of good, light, and harmony",
+            badgeLabel = "VIJAYADASHAMI",
+            accentHex = 0xFFFF9933,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 10 && date.dayOfMonth == 2
+                    2026 -> date.monthValue == 10 && date.dayOfMonth == 20
+                    2027 -> date.monthValue == 10 && date.dayOfMonth == 9
+                    2028 -> date.monthValue == 9 && date.dayOfMonth == 28
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
             festivalName = "Diwali / Deepavali",
             greetingPrefix = "Happy Diwali",
             subtitle = "May your life be illuminated with lights, peace, and music",
@@ -118,6 +286,38 @@ object FestiveGreetingEngine {
                     2026 -> date.monthValue == 11 && (date.dayOfMonth in 7..9)
                     2027 -> date.monthValue == 10 && (date.dayOfMonth in 28..30)
                     2028 -> date.monthValue == 10 && (date.dayOfMonth in 16..18)
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
+            festivalName = "Chhath Puja",
+            greetingPrefix = "Happy Chhath Puja",
+            subtitle = "Honoring nature, light, and devotional melodies",
+            badgeLabel = "CHHATH PUJA",
+            accentHex = 0xFFFF7A00,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 10 && date.dayOfMonth == 27
+                    2026 -> date.monthValue == 11 && date.dayOfMonth == 15
+                    2027 -> date.monthValue == 11 && date.dayOfMonth == 4
+                    2028 -> date.monthValue == 10 && date.dayOfMonth == 23
+                    else -> false
+                }
+            },
+        ),
+        FestivalRule(
+            festivalName = "Guru Nanak Jayanti",
+            greetingPrefix = "Happy Gurpurab",
+            subtitle = "May divine wisdom, peace, and kirtan enrich your day",
+            badgeLabel = "GURU NANAK JAYANTI",
+            accentHex = 0xFFFFD700,
+            matchesDate = { date ->
+                when (date.year) {
+                    2025 -> date.monthValue == 11 && date.dayOfMonth == 5
+                    2026 -> date.monthValue == 11 && date.dayOfMonth == 24
+                    2027 -> date.monthValue == 11 && date.dayOfMonth == 14
+                    2028 -> date.monthValue == 11 && date.dayOfMonth == 2
                     else -> false
                 }
             },

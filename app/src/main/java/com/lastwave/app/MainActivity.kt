@@ -48,6 +48,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     lateinit var appLocaleManager: AppLocaleManager
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val displayOpticsState = kotlinx.coroutines.flow.MutableStateFlow(com.lastwave.app.ui.theme.DisplayOpticsState())
 
     override fun attachBaseContext(newBase: Context) {
         // FragmentActivity gets no AppCompat locale backport, so pin the
@@ -61,11 +62,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             .onFailure { android.util.Log.e(STARTUP_TAG, "Splash compatibility layer unavailable", it) }
             .getOrNull()
         super.onCreate(savedInstanceState)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            window.colorMode = android.content.pm.ActivityInfo.COLOR_MODE_HDR
-        } else {
-            window.colorMode = android.content.pm.ActivityInfo.COLOR_MODE_WIDE_COLOR_GAMUT
-        }
+        displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this)
         if (intent?.getBooleanExtra("EXTRA_LAUNCH_RECOGNITION", false) == true) {
             com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.value = true
         }
@@ -151,6 +148,21 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         setContent {
             val themeViewModel: ThemeViewModel = hiltViewModel()
             val themeState by themeViewModel.uiState.collectAsStateWithLifecycle()
+            val displayOptics by displayOpticsState.collectAsStateWithLifecycle()
+
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                runCatching {
+                    settingsPreferences.settings
+                        .map { it.pitchBlackMonochrome }
+                        .distinctUntilChanged()
+                        .collect { pitchBlack ->
+                            displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(
+                                this@MainActivity,
+                                pitchBlackMonochrome = pitchBlack,
+                            )
+                        }
+                }
+            }
 
             val systemInDark = androidx.compose.foundation.isSystemInDarkTheme()
             val isDarkTheme = when (themeState.themeMode) {
@@ -165,7 +177,6 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 }
             }
 
-            val displayOptics = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this)
             androidx.compose.runtime.CompositionLocalProvider(
                 com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
             ) {
@@ -183,7 +194,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        requestHighestSupportedRefreshRate()
+        displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this)
         runCatching {
             val hasAccess = androidx.core.app.NotificationManagerCompat
                 .getEnabledListenerPackages(this)
@@ -196,40 +207,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         }
     }
 
-    /**
-     * Ask the window scheduler for the panel's fastest supported rate. This is
-     * a preference, not a forced mode: Android can still lower it for battery,
-     * thermals or a user's display setting, and 60 Hz panels remain at 60 Hz.
-     */
-    @Suppress("DEPRECATION")
-    private fun requestHighestSupportedRefreshRate() {
-        runCatching {
-            val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                display ?: windowManager.defaultDisplay
-            } else {
-                windowManager.defaultDisplay
-            }
-            val currentMode = display.mode
-            val matchingModes = display.supportedModes.filter {
-                it.physicalWidth == currentMode.physicalWidth &&
-                    it.physicalHeight == currentMode.physicalHeight
-            }
-            val highestMode = matchingModes.maxByOrNull { it.refreshRate } ?: currentMode
-            val attributes = window.attributes
-            var changed = false
-            if (attributes.preferredDisplayModeId != highestMode.modeId) {
-                attributes.preferredDisplayModeId = highestMode.modeId
-                changed = true
-            }
-            if (attributes.preferredRefreshRate != highestMode.refreshRate) {
-                attributes.preferredRefreshRate = highestMode.refreshRate
-                changed = true
-            }
-            if (changed) {
-                window.attributes = attributes
-            }
-        }
-    }
+
 
     private fun handlePlaybackIntent(intent: Intent?) {
         if (intent?.action == android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {

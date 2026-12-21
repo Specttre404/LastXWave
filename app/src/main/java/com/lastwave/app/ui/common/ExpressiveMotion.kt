@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lastwave.app.ui.visualizer.VisualizerStateHolder
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 object ExpressiveMotionTokens {
     // Bouncy spring physics for interactive surfaces
@@ -210,7 +211,7 @@ fun Modifier.expressiveStaggeredEntrance(
 
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        delay(delayMs.toLong())
+        delay(delayMs.milliseconds)
         visible = true
     }
 

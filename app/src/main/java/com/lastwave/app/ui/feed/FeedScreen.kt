@@ -434,7 +434,7 @@ fun FeedScreen(
                                             color = MaterialTheme.colorScheme.onSurface,
                                         )
                                         Text(
-                                            text = greetingState.subtitle,
+                                            text = if (formattedDate.isNotBlank()) "${greetingState.subtitle} \u2022 $formattedDate" else greetingState.subtitle,
                                             style = MaterialTheme.typography.bodySmall.copy(
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Medium,

@@ -900,9 +900,19 @@ private fun DownloadTabBar(
                     label = "tabText",
                 )
 
+                val segPosition = when {
+                    DownloadTab.entries.size <= 1 -> com.lastwave.app.ui.common.SegmentPosition.Single
+                    tab.ordinal == 0 -> com.lastwave.app.ui.common.SegmentPosition.Start
+                    tab.ordinal == DownloadTab.entries.size - 1 -> com.lastwave.app.ui.common.SegmentPosition.End
+                    else -> com.lastwave.app.ui.common.SegmentPosition.Middle
+                }
+                val tabShape = com.lastwave.app.ui.common.rememberMagneticSegmentShape(
+                    selected = isSelected,
+                    position = segPosition,
+                )
                 Surface(
                     onClick = { onTabSelected(tab) },
-                    shape = RoundedCornerShape(16.dp),
+                    shape = tabShape,
                     color = bgColor,
                     modifier = Modifier
                         .weight(1f)

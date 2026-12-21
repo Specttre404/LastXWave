@@ -11,6 +11,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,8 +83,14 @@ import com.lastwave.app.ui.theme.ExpressivePillShape
 
 @Composable
 private fun shimmerBrush(): Brush {
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
     val base = MaterialTheme.colorScheme.surfaceContainerHighest
     val highlight = androidx.compose.ui.graphics.lerp(base, MaterialTheme.colorScheme.primary, 0.22f)
+    if (isReducedMotion) {
+        return Brush.linearGradient(
+            colors = listOf(base.copy(alpha = 0.50f), highlight.copy(alpha = 0.50f)),
+        )
+    }
     val shimmerColors = listOf(
         base.copy(alpha = 0.35f),
         highlight.copy(alpha = 0.85f),
@@ -271,13 +278,14 @@ private fun DiscoverCard(
     onMenu: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     com.lastwave.app.ui.common.ExpressiveGroupTrackRow(
         title = track.name,
         subtitle = track.artist,
         position = position,
         isPlaying = isPlaying,
         onClick = onPlay,
-        modifier = modifier,
+        modifier = modifier.expressivePressScale(interactionSource),
         leading = {
             Box(modifier = Modifier.size(52.dp)) {
                 ArtworkImage(

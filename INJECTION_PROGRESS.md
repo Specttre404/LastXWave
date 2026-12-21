@@ -42,6 +42,7 @@
 | **Wave M10A** | 240Hz + 12-Bit Wide-Gamut HDR Engine, Fixed Missing Lyrics Access, FestiveGreetingEngine & 240Hz Fluid Motion | **VERIFIED & SEALED** | 2026-12-21 |
 | **Wave M10A-Fix** | Wired Lyrics & Queue buttons in PlayerHost header & dock, fluid artwork transition, MainActivity display lifecycle fix, 23-festival calendar & pure DisplayCapabilities helpers | **VERIFIED & SEALED** | 2026-12-21 |
 | **Wave M10B** | Polished Feed (Festive Hero), Discover, Playlists (4-Col Grid & StickIt) & Downloads with 240Hz Animations & M10A Polish Fixes | **VERIFIED & SEALED** | 2026-12-22 |
+| **Wave M10B-Polish** | Polished Discover reduced-motion shimmer, Downloads magnetic tab segments, PlaylistCard OLED/StickIt borders & zero unused warnings | **VERIFIED & SEALED** | 2026-12-22 |
 
 ---
 
@@ -62,4 +63,4 @@
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS (0 errors, 0 new warnings)**
 - `app:test`: **SUCCESS (116 passed)**
-- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M10B strict rules)**
+- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M10B-Polish strict rules)**

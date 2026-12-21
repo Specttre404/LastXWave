@@ -340,7 +340,7 @@ fun PlaylistScreen(
                         } else {
                             itemsIndexed(visiblePlaylists, key = { index, playlist -> "${playlist.id}_$index" }) { index, playlist ->
                                 val isNewest = playlist.id == state.newestId
-                                Box(Modifier.animateItem()) {
+                                Box(Modifier.animateItem().expressiveStaggeredEntrance(index)) {
                                     PlaylistCard(
                                         playlist = playlist,
                                         isNewest = isNewest,
@@ -620,6 +620,11 @@ private fun CompactPlaylistCard(
         ) {
             Box(modifier = Modifier.aspectRatio(1f).fillMaxWidth()) {
                 PlaylistCover(playlist = playlist, modifier = Modifier.fillMaxSize(), cornerRadius = 12.dp)
+                if (isPlaying) {
+                    com.lastwave.app.ui.player.PlayingWaveBars(
+                        modifier = Modifier.align(Alignment.BottomStart).padding(4.dp).size(20.dp, 14.dp),
+                    )
+                }
                 if (playlist.isPinned) {
                     Surface(
                         shape = CircleShape,
@@ -697,7 +702,11 @@ private fun PlaylistCard(
         label = "cardPress",
     )
     val cardBackground by animateColorAsState(
-        targetValue = if (isThisPlaylistPlaying) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+        targetValue = when {
+            pitchBlackMonochrome -> Color.Black
+            isThisPlaylistPlaying -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+            else -> MaterialTheme.colorScheme.surfaceContainerHigh
+        },
         animationSpec = tween(350),
         label = "cardBg",
     )
@@ -705,6 +714,14 @@ private fun PlaylistCard(
     Card(
         shape = com.lastwave.app.ui.common.groupShape(position),
         colors = CardDefaults.cardColors(containerColor = cardBackground),
+        border = BorderStroke(
+            width = 1.dp,
+            color = when {
+                playlist.isPinned -> MaterialTheme.colorScheme.primary
+                pitchBlackMonochrome -> Color.White.copy(alpha = 0.35f)
+                else -> Color.Transparent
+            },
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier
             .fillMaxWidth()

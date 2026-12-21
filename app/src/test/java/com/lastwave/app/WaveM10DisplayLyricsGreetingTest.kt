@@ -120,6 +120,7 @@ class WaveM10DisplayLyricsGreetingTest {
         assertTrue("DiscoverScreen.kt must exist", discoverFile.exists())
         val discoverText = discoverFile.readText()
         assertTrue("DiscoverScreen must use expressiveStaggeredEntrance", discoverText.contains("expressiveStaggeredEntrance("))
+        assertTrue("DiscoverScreen must read LocalReducedMotion.current", discoverText.contains("LocalReducedMotion.current"))
 
         val playlistFile = File("src/main/java/com/lastwave/app/ui/playlist/PlaylistScreen.kt")
         assertTrue("PlaylistScreen.kt must exist", playlistFile.exists())
@@ -131,5 +132,6 @@ class WaveM10DisplayLyricsGreetingTest {
         assertTrue("DownloadsScreen.kt must exist", downloadsFile.exists())
         val downloadsText = downloadsFile.readText()
         assertTrue("DownloadsScreen must render RollingMetricBadge", downloadsText.contains("RollingMetricBadge("))
+        assertTrue("DownloadsScreen must use rememberMagneticSegmentShape", downloadsText.contains("rememberMagneticSegmentShape("))
     }
 }

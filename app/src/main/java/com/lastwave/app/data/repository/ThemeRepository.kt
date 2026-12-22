@@ -54,6 +54,7 @@ data class ThemeUiState(
     val highContrastEnabled: Boolean = false,
     val translucentMaterialStyle: com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.NATURAL,
     val glassTintBalance: Float = 0.35f,
+    val pitchBlackMonochrome: Boolean = false,
 )
 
 @Singleton
@@ -251,13 +252,14 @@ class ThemeRepository @Inject constructor(
             amoled = isAmoled,
             mode = prefs.accentMode,
             accentColorHex = if (isGlass) "#00E5FF" else "#7F52FF",
-            useCustomFont = true,
+            useCustomFont = misc.useCustomFont,
             liquidGlass = isGlass,
             glassClarity = misc.glassClarity,
             reduceTransparency = misc.reduceTransparency,
             highContrastEnabled = misc.highContrastEnabled,
             translucentMaterialStyle = misc.translucentMaterialStyle,
             glassTintBalance = misc.glassTintBalance,
+            pitchBlackMonochrome = misc.pitchBlackMonochrome,
         )
     }.stateIn(
         applicationScope,
@@ -277,6 +279,7 @@ class ThemeRepository @Inject constructor(
             highContrastEnabled = false,
             translucentMaterialStyle = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.NATURAL,
             glassTintBalance = 0.35f,
+            pitchBlackMonochrome = false,
         ),
     )
 

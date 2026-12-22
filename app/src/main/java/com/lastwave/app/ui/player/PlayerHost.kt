@@ -1535,7 +1535,6 @@ private fun FullPlayer(
                 resolveLocalCanvasUrl(track)
             }
         }
-        val effectiveAmbientColor = if (settings.disableDynamicPlayerColor) Color(0xFF07090F) else ambientColor
         LastWaveXPlayerRoot(
             backgroundStyle = playerBackgroundStyle,
             dominantColor = effectiveAmbientColor,
@@ -1546,18 +1545,20 @@ private fun FullPlayer(
             pitchBlackMonochrome = pitchBlackMonochrome,
             modifier = Modifier.fillMaxSize(),
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.0f to Color.Transparent,
-                            0.40f to Color.Transparent,
-                            0.70f to Color(0x99050811),
-                            1.0f to Color(0xEE050811),
+            if (!pitchBlackMonochrome) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                0.0f to Color.Transparent,
+                                0.40f to Color.Transparent,
+                                0.70f to Color(0x99050811),
+                                1.0f to Color(0xEE050811),
+                            )
                         )
-                    )
-            )
+                )
+            }
             Column(
                 Modifier
                     .fillMaxSize()
@@ -1588,9 +1589,18 @@ private fun FullPlayer(
                             .size(44.dp)
                             .expressivePressScale(collapseSource)
                             .clip(CircleShape)
-                            .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls)
-                            .background(
-                                liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
+                            .then(
+                                if (pitchBlackMonochrome) {
+                                    Modifier
+                                        .background(Color.Black)
+                                        .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
+                                } else {
+                                    Modifier
+                                        .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls)
+                                        .background(
+                                            liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
+                                        )
+                                }
                             ),
                     ) {
                         Icon(

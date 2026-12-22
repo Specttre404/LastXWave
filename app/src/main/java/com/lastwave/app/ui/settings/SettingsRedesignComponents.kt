@@ -274,6 +274,11 @@ fun LiquidGlassOpticsCard(
                         modifier = Modifier
                             .fillMaxWidth(0.85f)
                             .height(44.dp)
+                            .border(
+                                width = if (highContrast) 1.5.dp else 1.dp,
+                                color = Color.White.copy(alpha = (opticsProfile.rimSpecularAlpha * sliderIntensity).coerceIn(0.15f, 1.0f)),
+                                shape = RoundedCornerShape(18.dp),
+                            )
                             .hazeGlassSurface(
                                 hazeState = hazeState,
                                 shape = RoundedCornerShape(18.dp),

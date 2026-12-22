@@ -96,9 +96,11 @@ fun WavySeekBar(
 
     val density = LocalDensity.current
     val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    val isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn()
+    val animateWave = isPlaying && !isReducedMotion && isScreenOn
 
     val infiniteTransition = rememberInfiniteTransition(label = "WaveAnimation")
-    val phase by if (isPlaying && !isReducedMotion) {
+    val phase by if (animateWave) {
         infiniteTransition.animateFloat(
             initialValue = 0f,
             targetValue = TAU.toFloat(),

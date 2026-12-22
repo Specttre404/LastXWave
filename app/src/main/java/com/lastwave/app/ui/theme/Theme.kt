@@ -41,8 +41,8 @@ fun LastWaveTheme(
     }
     val activeColorScheme = if (isDark) themeState.darkColorScheme else themeState.lightColorScheme
     val displayOptics = LocalDisplayOptics.current
-    val boostedColorScheme = remember(activeColorScheme, displayOptics.supportsWideColor) {
-        if (displayOptics.supportsWideColor) {
+    val boostedColorScheme = remember(activeColorScheme, displayOptics.supportsWideColor, themeState.pitchBlackMonochrome) {
+        if (displayOptics.supportsWideColor && !themeState.pitchBlackMonochrome) {
             activeColorScheme.copy(
                 primary = DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.primary, true),
                 secondary = DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.secondary, true),
@@ -77,7 +77,7 @@ fun LastWaveTheme(
 
     MaterialTheme(
         colorScheme = boostedColorScheme,
-        typography = LastWaveTypography,
+        typography = if (themeState.useCustomFont) LastWaveTypography else SystemTypography,
         shapes = LastWaveShapes,
     ) {
         Surface(

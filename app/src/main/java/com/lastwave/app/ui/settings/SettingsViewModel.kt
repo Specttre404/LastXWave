@@ -110,10 +110,6 @@ class SettingsViewModel @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
-    init {
-        refreshExternalApiKeyStatus()
-    }
-
     fun setAiMusicShieldEnabled(enabled: Boolean) {
         viewModelScope.launch {
             settingsPreferences.setAiMusicShieldEnabled(enabled)
@@ -1419,6 +1415,10 @@ class SettingsViewModel @Inject constructor(
 
     private val _hasExternalApiKey = MutableStateFlow(false)
     val hasExternalApiKey: StateFlow<Boolean> = _hasExternalApiKey.asStateFlow()
+
+    init {
+        refreshExternalApiKeyStatus()
+    }
 
     fun refreshExternalApiKeyStatus() {
         viewModelScope.launch(Dispatchers.IO) {

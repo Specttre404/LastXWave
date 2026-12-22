@@ -54,6 +54,7 @@
 | **Wave M12B-Fix** | Unfrozen animations root cause in rememberIsScreenOn, 9-OS ambient bokeh/HDR refraction engine, Display Optics telemetry & Queue/Lyrics/RadioHero polish | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M12B-Finish** | Audited isScreenOn writers, draw-phase 240Hz PlayingWaveBars & WavySeekBar, visible 9-OS ambient bokeh backdrop & ModernLyricsControls dark-stage tint | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M12C** | Unlocked System tab API & System / Diagnostics sub-tab switcher, live hasExternalApiKey reactivity, closed HTTP response & zero-SDK BYOK hub | **VERIFIED & SEALED** | 2026-12-22 |
+| **Wave M12C-Hotfix** | Fixed SettingsViewModel _hasExternalApiKey init order & unified SettingsScreen page==3 System/Diagnostics layout without Audio tab bleed | **VERIFIED & SEALED** | 2026-12-22 |
 
 ---
 

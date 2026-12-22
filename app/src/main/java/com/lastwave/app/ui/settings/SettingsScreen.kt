@@ -492,8 +492,8 @@ fun SettingsScreen(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
         ) { page ->
-            if (page == 3) {
-                Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                if (page == 3) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -531,125 +531,25 @@ fun SettingsScreen(
                             }
                         }
                     }
-
-                    if (systemSubTab == SystemSubTab.DIAGNOSTICS) {
-                        DiagnosticsScreen(
-                            player = playerViewModel.player,
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                        )
-                    } else {
-                        LazyColumn(
-                            contentPadding = PaddingValues(
-                                start = 16.dp,
-                                end = 16.dp,
-                                top = 12.dp,
-                                bottom = 32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding()
-                            ),
-                            verticalArrangement = Arrangement.spacedBy(28.dp),
-                            modifier = Modifier.weight(1f).fillMaxWidth().safeHorizontalContentPadding(),
-                        ) {
-                            item {
-                                ExternalApiProvidersCard(
-                                    currentProvider = misc.externalApiProvider,
-                                    modelId = misc.externalApiModelId,
-                                    baseUrl = misc.externalApiBaseUrl,
-                                    hasApiKey = hasExternalApiKey,
-                                    lyricsTranslationEnabled = misc.externalApiLyricsTranslation,
-                                    trackInsightsEnabled = misc.externalApiTrackInsights,
-                                    testStatus = apiTestStatus,
-                                    testInProgress = apiTestInProgress,
-                                    onSelectProvider = viewModel::setExternalApiProvider,
-                                    onUpdateModelId = viewModel::setExternalApiModelId,
-                                    onUpdateBaseUrl = viewModel::setExternalApiBaseUrl,
-                                    onSaveApiKey = viewModel::setExternalApiKey,
-                                    onClearApiKey = { viewModel.clearExternalApiKey() },
-                                    onToggleLyricsTranslation = viewModel::setExternalApiLyricsTranslation,
-                                    onToggleTrackInsights = viewModel::setExternalApiTrackInsights,
-                                    onTestConnection = viewModel::testExternalApiConnection,
-                                )
-                            }
-                            item {
-                                com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-                                            Spacer(Modifier.width(10.dp))
-                                            Column {
-                                                Text("M3U8 & CSV Playlist Transfer", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                                Text("Export local playlists or import Exportify CSV files", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            }
-                                        }
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                            OutlinedButton(
-                                                onClick = { exportM3u8Launcher.launch("LastXWave-Playlists.m3u8") },
-                                                modifier = Modifier.weight(1f),
-                                            ) {
-                                                Text("Export M3U8", style = MaterialTheme.typography.labelSmall)
-                                            }
-                                            OutlinedButton(
-                                                onClick = { exportCsvLauncher.launch("LastXWave-Playlists.csv") },
-                                                modifier = Modifier.weight(1f),
-                                            ) {
-                                                Text("Export CSV", style = MaterialTheme.typography.labelSmall)
-                                            }
-                                            Button(
-                                                onClick = { importCsvLauncher.launch("*/*") },
-                                                modifier = Modifier.weight(1f),
-                                            ) {
-                                                Text("Import CSV", style = MaterialTheme.typography.labelSmall)
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            item {
-                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    SectionLabel(stringResource(R.string.settings_section_imports))
-                                    SettingsGroup(rowCount = 2) { index, position ->
-                                        when (index) {
-                                            0 -> SettingsActionCard(
-                                                icon = Icons.AutoMirrored.Filled.QueueMusic,
-                                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                title = "Import from Spotify / Apple Music",
-                                                subtitle = "Import public playlist links from Spotify or Apple Music",
-                                                onClick = onOpenExternalImport,
-                                                position = position,
-                                            )
-                                            else -> SettingsActionCard(
-                                                icon = Icons.Filled.FileDownload,
-                                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
-                                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                title = stringResource(R.string.settings_import_file),
-                                                subtitle = stringResource(R.string.settings_import_file_sub),
-                                                onClick = {
-                                                    runCatching {
-                                                        csvPickerLauncher.launch(arrayOf("text/*", "text/csv", "application/csv", "audio/x-mpegurl", "application/x-mpegurl", "application/vnd.apple.mpegurl", "*/*"))
-                                                    }.onFailure { viewModel.showToast("No file picker is available") }
-                                                },
-                                                position = position,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                 }
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 16.dp,
-                        bottom = 32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding()
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(28.dp),
-                    modifier = Modifier.fillMaxSize().safeHorizontalContentPadding(),
-                ) {
 
-
-            if (page == 0) {
+                if (page == 3 && systemSubTab == SystemSubTab.DIAGNOSTICS) {
+                    DiagnosticsScreen(
+                        player = playerViewModel.player,
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                    )
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = if (page == 3) 12.dp else 16.dp,
+                            bottom = 32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(28.dp),
+                        modifier = Modifier.weight(1f).fillMaxWidth().safeHorizontalContentPadding(),
+                    ) {
+                        if (page == 0) {
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1732,6 +1632,47 @@ fun SettingsScreen(
             }
 
             item {
+                AudiophileDspLabCard(
+                    currentRoutingMode = misc.bitPerfectRoutingMode,
+                    onSelectRoutingMode = viewModel::setBitPerfectRoutingMode,
+                    persistedMbcPreset = misc.mbcPreset,
+                    onSelectMbcPreset = viewModel::setMbcPreset,
+                    persistedStereoBalance = misc.stereoBalance,
+                    onChangeBalance = viewModel::setStereoBalance,
+                    persistedMonoDownmix = misc.monoDownmix,
+                    onToggleMono = viewModel::setMonoDownmix,
+                    persistedHearingGuardLimitDb = misc.hearingGuardLimitDb,
+                    onChangeHearingGuard = viewModel::setHearingGuardLimitDb,
+                    pitchBlackMonochrome = misc.pitchBlackMonochrome,
+                    onApplyAutoEqText = { text ->
+                        if (text.isBlank()) {
+                            viewModel.showToast("Paste an AutoEQ curve first")
+                        } else {
+                            val result = com.lastwave.app.data.eq.AutoEqParser.parse(text)
+                            if (result.gainsDb.isEmpty()) {
+                                viewModel.showToast("Invalid AutoEQ text")
+                            } else {
+                                viewModel.setEqualizer(true, result.preampDb, result.gainsDb)
+                                viewModel.showToast("AutoEQ applied (${result.gainsDb.size} bands)")
+                            }
+                        }
+                    },
+                    onApplyLiveprogText = { text ->
+                        if (text.isBlank()) {
+                            viewModel.showToast("Paste a Liveprog script first")
+                        } else {
+                            val parsed = com.lastwave.app.data.dsp.LiveprogScriptEngine.parse(text)
+                            val gainDb = parsed.sliders.firstOrNull()?.defaultValue ?: 0f
+                            viewModel.setLiveprogGainDb(gainDb)
+                            viewModel.showToast("Loaded DSP Script: ${parsed.title} (${"%.1f".format(gainDb)} dB)")
+                        }
+                    },
+                )
+            }
+            }
+
+            if (page == 3) {
+            item {
                 com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1757,45 +1698,6 @@ fun SettingsScreen(
                     pitchBlackMonochrome = misc.pitchBlackMonochrome,
                     onSelectQuotaMb = viewModel::setCacheQuotaMb,
                     onClearCache = viewModel::clearCache,
-                )
-            }
-
-            item {
-                AudiophileDspLabCard(
-                    currentRoutingMode = misc.bitPerfectRoutingMode,
-                    onSelectRoutingMode = viewModel::setBitPerfectRoutingMode,
-                    persistedMbcPreset = misc.mbcPreset,
-                    onSelectMbcPreset = viewModel::setMbcPreset,
-                    persistedStereoBalance = misc.stereoBalance,
-                    onChangeBalance = viewModel::setStereoBalance,
-                    persistedMonoDownmix = misc.monoDownmix,
-                    onToggleMono = viewModel::setMonoDownmix,
-                    persistedHearingGuardLimitDb = misc.hearingGuardLimitDb,
-                    onChangeHearingGuard = viewModel::setHearingGuardLimitDb,
-                    pitchBlackMonochrome = misc.pitchBlackMonochrome,
-                    onApplyAutoEqText = { text ->
-                        if (text.isBlank()) {
-                            viewModel.showToast("Paste an AutoEQ curve first")
-                            return@AudiophileDspLabCard
-                        }
-                        val result = com.lastwave.app.data.eq.AutoEqParser.parse(text)
-                        if (result.gainsDb.isEmpty()) {
-                            viewModel.showToast("Invalid AutoEQ text")
-                            return@AudiophileDspLabCard
-                        }
-                        viewModel.setEqualizer(true, result.preampDb, result.gainsDb)
-                        viewModel.showToast("AutoEQ applied (${result.gainsDb.size} bands)")
-                    },
-                    onApplyLiveprogText = { text ->
-                        if (text.isBlank()) {
-                            viewModel.showToast("Paste a Liveprog script first")
-                            return@AudiophileDspLabCard
-                        }
-                        val parsed = com.lastwave.app.data.dsp.LiveprogScriptEngine.parse(text)
-                        val gainDb = parsed.sliders.firstOrNull()?.defaultValue ?: 0f
-                        viewModel.setLiveprogGainDb(gainDb)
-                        viewModel.showToast("Loaded DSP Script: ${parsed.title} (${"%.1f".format(gainDb)} dB)")
-                    },
                 )
             }
 
@@ -2150,10 +2052,9 @@ fun SettingsScreen(
                     AboutCard(versionName = appVersionName(context))
                 }
             }
-        }
+            }
         }
     }
-}
 }
 }
 
@@ -2984,6 +2885,8 @@ fun SettingsScreen(
             }
         }
     }
+}
+}
 }
 
 private fun appVersionName(context: android.content.Context): String = try {
@@ -5180,7 +5083,7 @@ private fun AboutCard(versionName: String) {
 
 /** OEM Settings/browser components are optional and occasionally broken on
  * custom ROMs. Never let an external activity failure escape a click event. */
-private fun startActivitySafely(context: android.content.Context, intent: Intent): Boolean {
+fun startActivitySafely(context: android.content.Context, intent: Intent): Boolean {
     val safeIntent = Intent(intent).apply {
         if (context !is android.app.Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }

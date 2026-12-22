@@ -1,0 +1,89 @@
+package com.lastwave.app
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class WaveM12OnDeviceFixesTest {
+
+    @Test
+    fun testWaveM12_OnDeviceFixesAndContrastGuardrails() {
+        val themeFile = File("src/main/java/com/lastwave/app/ui/theme/Theme.kt")
+        assertTrue("Theme.kt must exist", themeFile.exists())
+        val themeText = themeFile.readText()
+        assertTrue("Theme.kt must define LocalPitchBlackOled", themeText.contains("LocalPitchBlackOled"))
+
+        val feedFile = File("src/main/java/com/lastwave/app/ui/feed/FeedScreen.kt")
+        assertTrue("FeedScreen.kt must exist", feedFile.exists())
+        val feedText = feedFile.readText()
+        assertTrue("FeedScreen must read LocalPitchBlackOled.current", feedText.contains("LocalPitchBlackOled.current"))
+
+        val playlistFile = File("src/main/java/com/lastwave/app/ui/playlist/PlaylistScreen.kt")
+        assertTrue("PlaylistScreen.kt must exist", playlistFile.exists())
+        val playlistText = playlistFile.readText()
+        assertTrue("PlaylistScreen must compute effectivePitchBlack = pitchBlackMonochrome && isDark", playlistText.contains("pitchBlackMonochrome && isDark"))
+
+        val shellFile = File("src/main/java/com/lastwave/app/ui/shell/MainShell.kt")
+        assertTrue("MainShell.kt must exist", shellFile.exists())
+        val shellText = shellFile.readText()
+        assertTrue("MainShell must compute effectivePitchBlack = pitchBlackMonochrome && isDark", shellText.contains("pitchBlackMonochrome && isDark"))
+
+        val miniPlayerFile = File("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt")
+        assertTrue("ExpressiveMiniPlayer.kt must exist", miniPlayerFile.exists())
+        val miniText = miniPlayerFile.readText()
+        assertTrue("ExpressiveMiniPlayer must compute effectivePitchBlack = pitchBlackMonochrome && isDark", miniText.contains("pitchBlackMonochrome && isDark"))
+
+        val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
+        assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
+        val playerHostText = playerHostFile.readText()
+        assertTrue("PlayerHost must use Icons.Rounded.SurroundSound", playerHostText.contains("Icons.Rounded.SurroundSound"))
+        val spatialTextOccurrences = Regex("""Text\("3D Spatial"""").findAll(playerHostText).count()
+        assertEquals("PlayerHost must contain exactly ONE Text(\"3D Spatial\") (proving duplicate chip removed)", 1, spatialTextOccurrences)
+        assertTrue("PlayerHost QueuePanel must set white color on Up next title", playerHostText.contains("""Text("Up next", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)"""))
+
+        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt")
+        assertTrue("ModernLyricsView.kt must exist", modernLyricsFile.exists())
+        val modernText = modernLyricsFile.readText()
+        assertTrue("ModernLyricsView must use horizontalScroll on top toolbar", modernText.contains(".horizontalScroll(rememberScrollState())"))
+
+        val settingsComponentsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsRedesignComponents.kt")
+        assertTrue("SettingsRedesignComponents.kt must exist", settingsComponentsFile.exists())
+        val settingsComponentsText = settingsComponentsFile.readText()
+        assertTrue("SettingsRedesignComponents must gate OLED preview on pitchBlackMonochrome && isDark", settingsComponentsText.contains("pitchBlackMonochrome && isDark"))
+
+        val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
+        assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
+        val settingsText = settingsFile.readText()
+        assertTrue("SettingsScreen must use OLED Black bento title", settingsText.contains("OLED Black"))
+        assertTrue("SettingsScreen must compute effectivePitchBlack in CacheQuotaCard", settingsText.contains("effectivePitchBlack"))
+
+        val searchFile = File("src/main/java/com/lastwave/app/ui/search/SearchScreen.kt")
+        assertTrue("SearchScreen.kt must exist", searchFile.exists())
+        val searchText = searchFile.readText()
+        assertTrue("SearchScreen must contain local search placeholder", searchText.contains("Search local audio files"))
+        assertTrue("SearchScreen must hide GenreMoodSection on LOCAL and USERS tabs", searchText.contains("state.tab != SearchTab.LOCAL && state.tab != SearchTab.USERS"))
+
+        val genreSectionFile = File("src/main/java/com/lastwave/app/ui/search/GenreMoodSection.kt")
+        assertTrue("GenreMoodSection.kt must exist", genreSectionFile.exists())
+        val genreSectionText = genreSectionFile.readText()
+        assertTrue("GenreMoodSection must use Icons.Rounded", genreSectionText.contains("Icons.Rounded."))
+        assertFalse("GenreMoodSection must contain zero raw emoji microphone strings", genreSectionText.contains("🎤") || genreSectionText.contains("🎸"))
+
+        val mainSourceDir = File("src/main/java")
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "Forbidden AIGC/AI SDK string found in ${file.path}",
+                content.contains("import com.google.ai.client.generativeai") ||
+                    content.contains("import com.openai") ||
+                    content.contains("import com.anthropic") ||
+                    content.contains("import com.google.mlkit") ||
+                    content.contains("AIGC") ||
+                    content.contains("Generative AI"),
+            )
+        }
+    }
+}

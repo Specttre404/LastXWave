@@ -29,6 +29,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Nightlight
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.foundation.LocalIndication
@@ -37,6 +38,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -511,22 +513,25 @@ fun SettingsScreen(
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.setShowDownloadsNavTab(!misc.showDownloadsNavTab) },
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
-                                icon = Icons.AutoMirrored.Filled.QueueMusic,
-                                domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL,
-                            )
-                            Column(Modifier.weight(1f)) {
-                                Text("Downloads Tab", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
+                                    icon = Icons.AutoMirrored.Filled.QueueMusic,
+                                    domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL,
+                                )
+                                Switch(
+                                    checked = misc.showDownloadsNavTab,
+                                    onCheckedChange = { viewModel.setShowDownloadsNavTab(it) },
+                                )
+                            }
+                            Column {
+                                Text("Downloads Tab", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(if (misc.showDownloadsNavTab) "Visible" else "Hidden", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Switch(
-                                checked = misc.showDownloadsNavTab,
-                                onCheckedChange = { viewModel.setShowDownloadsNavTab(it) },
-                            )
                         }
                     }
 
@@ -534,22 +539,25 @@ fun SettingsScreen(
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.setSanitizeSharedLinks(!misc.sanitizeSharedLinks) },
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
-                                icon = Icons.Filled.Link,
-                                domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS,
-                            )
-                            Column(Modifier.weight(1f)) {
-                                Text("Sanitize Links", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
+                                    icon = Icons.Filled.Link,
+                                    domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS,
+                                )
+                                Switch(
+                                    checked = misc.sanitizeSharedLinks,
+                                    onCheckedChange = { viewModel.setSanitizeSharedLinks(it) },
+                                )
+                            }
+                            Column {
+                                Text("Sanitize Links", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(if (misc.sanitizeSharedLinks) "Active" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Switch(
-                                checked = misc.sanitizeSharedLinks,
-                                onCheckedChange = { viewModel.setSanitizeSharedLinks(it) },
-                            )
                         }
                     }
                 }
@@ -926,23 +934,23 @@ fun SettingsScreen(
 
                     com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
                         modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setDisableDynamicPlayerColor(!misc.disableDynamicPlayerColor) },
+                        onClick = { viewModel.setPitchBlackMonochrome(!misc.pitchBlackMonochrome) },
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
-                                icon = Icons.Filled.Album,
+                                icon = Icons.Filled.Nightlight,
                                 domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
                             )
                             Column(Modifier.weight(1f)) {
-                                Text("Dynamic", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
-                                Text(if (!misc.disableDynamicPlayerColor) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("OLED Black", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(if (misc.pitchBlackMonochrome) "Pure #000" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Switch(
-                                checked = !misc.disableDynamicPlayerColor,
-                                onCheckedChange = { viewModel.setDisableDynamicPlayerColor(!it) },
+                                checked = misc.pitchBlackMonochrome,
+                                onCheckedChange = { viewModel.setPitchBlackMonochrome(it) },
                             )
                         }
                     }
@@ -3578,16 +3586,19 @@ private fun CacheQuotaCard(
 ) {
     val liquidGlass = LocalLiquidGlass.current
     val shape = CardOuterShape
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val effectivePitchBlack = pitchBlackMonochrome && isDark
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = if (pitchBlackMonochrome) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            containerColor = if (effectivePitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (effectivePitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
         ),
         border = BorderStroke(
             width = 1.dp,
-            color = if (pitchBlackMonochrome) Color.White.copy(alpha = 0.35f) else Color.Transparent,
+            color = if (effectivePitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent,
         ),
-        modifier = Modifier.fillMaxWidth().then(if (pitchBlackMonochrome) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+        modifier = Modifier.fillMaxWidth().then(if (effectivePitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3760,16 +3771,20 @@ private fun AudiophileDspLabCard(
     var monoEnabled by remember(persistedMonoDownmix) { mutableStateOf(persistedMonoDownmix) }
     var hearingGuardLimitDb by remember(persistedHearingGuardLimitDb) { mutableFloatStateOf(persistedHearingGuardLimitDb) }
 
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val effectivePitchBlack = pitchBlackMonochrome && isDark
+
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = if (pitchBlackMonochrome) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            containerColor = if (effectivePitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (effectivePitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
         ),
         border = BorderStroke(
             width = 1.dp,
-            color = if (pitchBlackMonochrome) Color.White.copy(alpha = 0.35f) else Color.Transparent,
+            color = if (effectivePitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent,
         ),
-        modifier = Modifier.fillMaxWidth().then(if (pitchBlackMonochrome) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+        modifier = Modifier.fillMaxWidth().then(if (effectivePitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

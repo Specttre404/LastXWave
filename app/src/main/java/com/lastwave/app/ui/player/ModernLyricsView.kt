@@ -348,12 +348,12 @@ fun ModernLyricsPanel(
                                     Surface(
                                         onClick = { manualOffsetMs = if (manualOffsetMs >= 1000L) -1000L else manualOffsetMs + 250L },
                                         shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
-                                        contentColor = MaterialTheme.colorScheme.primary,
+                                        color = Color.White.copy(alpha = 0.14f),
+                                        contentColor = Color(0xFF00E5FF),
                                     ) {
                                         Text(
                                             text = if (manualOffsetMs == 0L) "SYNC \u2022 0ms" else "SYNC \u2022 ${if (manualOffsetMs > 0) "+" else ""}${manualOffsetMs}ms",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                         )
                                     }
@@ -378,8 +378,8 @@ fun ModernLyricsPanel(
                                         Surface(
                                             onClick = onToggleTranslation,
                                             shape = CircleShape,
-                                            color = if (showTranslation) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            contentColor = if (showTranslation) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            color = if (showTranslation) MaterialTheme.colorScheme.primaryContainer else Color.White.copy(alpha = 0.14f),
+                                            contentColor = if (showTranslation) MaterialTheme.colorScheme.onPrimaryContainer else Color(0xFFCBD5E1),
                                         ) {
                                             Text(
                                                 text = "Translate",
@@ -396,8 +396,8 @@ fun ModernLyricsPanel(
                                     Surface(
                                         onClick = { showFurigana = !showFurigana },
                                         shape = CircleShape,
-                                        color = if (showFurigana) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                        contentColor = if (showFurigana) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = if (showFurigana) MaterialTheme.colorScheme.primaryContainer else Color.White.copy(alpha = 0.14f),
+                                        contentColor = if (showFurigana) MaterialTheme.colorScheme.onPrimaryContainer else Color(0xFFCBD5E1),
                                     ) {
                                         Text(
                                             text = "Furigana",

@@ -269,8 +269,11 @@ fun SearchScreen(
                                 ) {
                                     if (state.query.isEmpty()) {
                                         Text(
-                                            text = if (state.tab == SearchTab.USERS) "Search Last.fm users\u2026"
-                                            else "Search YouTube Music\u2026",
+                                            text = when (state.tab) {
+                                                SearchTab.LOCAL -> "Search local audio files\u2026"
+                                                SearchTab.USERS -> "Search Last.fm users\u2026"
+                                                else -> "Search YouTube Music\u2026"
+                                            },
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.74f),
                                             maxLines = 1,
@@ -439,18 +442,20 @@ fun SearchScreen(
                             }
                         }
 
-                        item(key = "explore_section") {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                            ) {
-                                GenreMoodSection(
-                                    onGenreSelect = { genre ->
-                                        focusManager.clearFocus()
-                                        viewModel.executeSearch(genre)
-                                    }
-                                )
+                        if (state.tab != SearchTab.LOCAL && state.tab != SearchTab.USERS) {
+                            item(key = "explore_section") {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                                ) {
+                                    GenreMoodSection(
+                                        onGenreSelect = { genre ->
+                                            focusManager.clearFocus()
+                                            viewModel.executeSearch(genre)
+                                        }
+                                    )
+                                }
                             }
                         }
                     }

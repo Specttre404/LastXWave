@@ -249,7 +249,7 @@ fun LiquidGlassOpticsCard(
                     else -> Color(0xFF0F172A)
                 }
                 val previewTint = if (isDark) Color(0xFF0F172A) else Color(0xFFFFFFFF)
-                if (pitchBlackMonochrome) {
+                if (pitchBlackMonochrome && isDark) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(0.85f)

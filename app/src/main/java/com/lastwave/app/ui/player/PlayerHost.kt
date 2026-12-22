@@ -2946,24 +2946,6 @@ private fun PlayerUtilityControls(
             },
         )
 
-        var spatial3dEnabled by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = spatial3dEnabled,
-            onClick = {
-                spatial3dEnabled = !spatial3dEnabled
-                player.setSpatialAudio(spatial3dEnabled, 0.6f, 0.5f, 18.0f, 1.3f)
-            },
-            colors = chipColors,
-            border = chipBorder,
-            label = {
-                if (iconOnly) {
-                    Icon(Icons.Rounded.SurroundSound, contentDescription = "3D Spatial", tint = Color.White, modifier = Modifier.size(16.dp))
-                } else {
-                    Text("3D Spatial", style = MaterialTheme.typography.labelSmall)
-                }
-            },
-        )
-
         if (showAudioControlsSheet) {
             PlayerAudioControlsSheet(
                 state = state,
@@ -3047,7 +3029,13 @@ private fun PlayerUtilityControls(
             },
             colors = chipColors,
             border = chipBorder,
-            label = { Text("3D Spatial", style = MaterialTheme.typography.labelSmall) },
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Rounded.SurroundSound, contentDescription = "3D Spatial", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("3D Spatial", style = MaterialTheme.typography.labelSmall)
+                }
+            },
         )
 
         if (showSpatialPuckDialog) {

@@ -50,6 +50,7 @@
 | **Wave M11D** | Pure-Black OLED backdrop short-circuit, PlayerStyle corners, 100% PlayingWaveBars isPlaying unification, Rounded icons & audit closure | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M11D-Finish** | Removed OLED scrim bleed, gated WavySeekBar motion, wired includeFontPadding/SystemTypography, Theme OLED guard & live glass rim preview | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M12A** | LocalPitchBlackOled contrast guard across Feed/Playlists/MiniPlayer/NavDock, QueuePanel & ModernLyrics contrast fix + toolbar scroll & 3D Spatial chip | **VERIFIED & SEALED** | 2026-12-22 |
+| **Wave M12B** | Removed duplicate 3D Spatial chip, fixed Settings Appearance OLED Black bento, General bento card layout, Light-Mode card guards, Search Local/Users states & Rounded genre icons | **VERIFIED & SEALED** | 2026-12-22 |
 
 ---
 
@@ -70,4 +71,4 @@
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS (0 errors, 0 new warnings)**
 - `app:test`: **SUCCESS (123 passed)**
-- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M12A strict rules)**
+- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M12B strict rules)**

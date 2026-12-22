@@ -281,6 +281,7 @@ fun NewReleasesScreen(
                                                 )
                                                 if (isPlayingThis) {
                                                     PlayingWaveBars(
+                                                        isPlaying = playbackState.isPlaying,
                                                         modifier = Modifier
                                                             .align(Alignment.BottomEnd)
                                                             .padding(2.dp)

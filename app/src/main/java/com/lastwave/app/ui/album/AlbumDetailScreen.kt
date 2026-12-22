@@ -240,6 +240,7 @@ fun AlbumDetailScreen(
                                         ),
                                     ) {
                                         PlayingWaveBars(
+                                            isPlaying = playbackState.isPlaying,
                                             modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
                                             containerColor = Color.Transparent,
                                             waveColor = MaterialTheme.colorScheme.primary,
@@ -444,6 +445,7 @@ fun AlbumDetailScreen(
                                     )
                                     if (isPlayingThis) {
                                         PlayingWaveBars(
+                                            isPlaying = playbackState.isPlaying,
                                             modifier = Modifier
                                                 .align(Alignment.BottomEnd)
                                                 .padding(2.dp)

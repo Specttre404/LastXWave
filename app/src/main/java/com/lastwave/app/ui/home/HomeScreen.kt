@@ -1325,6 +1325,7 @@ private fun TrackRow(
                 )
                 if (isNowPlaying) {
                     com.lastwave.app.ui.player.PlayingWaveBars(
+                        isPlaying = isNowPlaying,
                         modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(24.dp, 18.dp),
                     )
                 }

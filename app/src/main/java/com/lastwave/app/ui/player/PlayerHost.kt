@@ -2032,8 +2032,16 @@ private fun FullPlayer(
                                                 }
                                             }
                                         } else {
+                                        val artworkCorner = when (playerStyle) {
+                                            com.lastwave.app.data.local.PlayerStyle.CLASSIC -> 16.dp
+                                            com.lastwave.app.data.local.PlayerStyle.MINIMALIST -> 24.dp
+                                            com.lastwave.app.data.local.PlayerStyle.COMPACT_DOCK -> 22.dp
+                                            com.lastwave.app.data.local.PlayerStyle.IMMERSIVE_FULLSCREEN -> 36.dp
+                                            com.lastwave.app.data.local.PlayerStyle.CIDER_PANORAMIC -> 20.dp
+                                            else -> 32.dp
+                                        }
                                         Surface(
-                                            shape = RoundedCornerShape(32.dp),
+                                            shape = RoundedCornerShape(artworkCorner),
                                             color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f),
                                             tonalElevation = 6.dp,
                                             shadowElevation = if (state.isPlaying) 28.dp else 12.dp,
@@ -2152,7 +2160,7 @@ private fun FullPlayer(
                                                         PlayerArtwork(
                                                             track = track,
                                                             modifier = Modifier.fillMaxSize(),
-                                                            corner = 32.dp,
+                                                            corner = artworkCorner,
                                                             coverStyle = playerCoverStyle,
                                                             isPlaying = state.isPlaying,
                                                         )
@@ -3374,7 +3382,15 @@ private fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: M
                         Modifier.fillMaxWidth().padding(9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        PlayerArtwork(item, Modifier.size(50.dp), 13.dp)
+                        Box(modifier = Modifier.size(50.dp)) {
+                            PlayerArtwork(item, Modifier.fillMaxSize(), 13.dp)
+                            if (isCurrent) {
+                                PlayingWaveBars(
+                                    isPlaying = state.isPlaying,
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(22.dp, 16.dp),
+                                )
+                            }
+                        }
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                             Text(
                                 item.title,
@@ -3390,14 +3406,6 @@ private fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: M
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        if (isCurrent) {
-                            Icon(
-                                Icons.Filled.GraphicEq,
-                                "Currently playing",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp),
                             )
                         }
                         Icon(

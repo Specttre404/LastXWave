@@ -70,9 +70,14 @@ fun PlayerBackgroundBackdrop(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
+    if (pitchBlackMonochrome) {
+        Box(modifier = modifier.fillMaxSize().background(Color.Black))
+        return
+    }
+
     val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
     val isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn()
-    val shouldAnimate = isPlaying && isScreenOn && !isReducedMotion && !pitchBlackMonochrome
+    val shouldAnimate = isPlaying && isScreenOn && !isReducedMotion
 
     val infiniteTransition = rememberInfiniteTransition(label = "BackgroundAnimation")
     val phaseAnim by infiniteTransition.animateFloat(
@@ -134,6 +139,9 @@ fun PlayerBackgroundBackdrop(
             }
 
             PlayerBackgroundStyle.BLURRED_GLASS -> {
+                val materialStyle = com.lastwave.app.ui.theme.fusion.LocalTranslucentMaterialStyle.current
+                val tintBalance = com.lastwave.app.ui.theme.fusion.LocalGlassTintBalance.current
+                val optics = materialStyle.opticsProfile(0.45f, tintBalance)
                 Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
                     if (track != null) {
                         ArtworkImage(
@@ -143,7 +151,7 @@ fun PlayerBackgroundBackdrop(
                             fallbackIcon = Icons.Filled.MusicNote,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .blur(60.dp)
+                                .blur(optics.blurRadiusDp)
                                 .graphicsLayer {
                                     scaleX = 1.35f
                                     scaleY = 1.35f
@@ -153,7 +161,7 @@ fun PlayerBackgroundBackdrop(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color.Black.copy(alpha = 0.50f)),
+                                .background(Color.Black.copy(alpha = (1.0f - optics.tintAlpha).coerceIn(0.20f, 0.80f))),
                         )
                     } else {
                         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh))

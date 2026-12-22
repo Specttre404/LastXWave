@@ -511,6 +511,7 @@ private fun FriendNowPlayingBanner(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         PlayingWaveBars(
+                            isPlaying = true,
                             modifier = Modifier.size(14.dp, 12.dp),
                             waveColor = MaterialTheme.colorScheme.onPrimary,
                         )

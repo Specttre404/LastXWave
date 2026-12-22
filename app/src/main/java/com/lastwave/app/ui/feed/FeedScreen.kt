@@ -880,9 +880,9 @@ private fun InfiniteRadioHero(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
-                                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.55f),
-                                MaterialTheme.colorScheme.surfaceContainer,
+                                Color(0xB8070A14),
+                                Color(0xE0070A14),
+                                Color(0xFE070A14),
                             ),
                         ),
                     ),
@@ -900,7 +900,7 @@ private fun InfiniteRadioHero(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                        color = Color(0xFF00E5FF).copy(alpha = 0.16f),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -910,14 +910,14 @@ private fun InfiniteRadioHero(
                             Icon(
                                 Icons.Filled.AutoAwesome,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = Color(0xFF00E5FF),
                                 modifier = Modifier.size(12.dp),
                             )
                             Text(
                                 "LastXWave Instant Radio",
                                 style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.1.sp, fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = Color(0xFF00E5FF),
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
@@ -930,7 +930,7 @@ private fun InfiniteRadioHero(
                     text = "Infinite Radio",
                     style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp, letterSpacing = (-0.4).sp),
                     fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { heading() },
@@ -938,7 +938,7 @@ private fun InfiniteRadioHero(
                 Text(
                     text = "An endless station shaped by your listening",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = Color(0xFFCBD5E1),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

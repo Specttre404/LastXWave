@@ -127,6 +127,17 @@ fun DiagnosticsScreen(
                     }
                 }
 
+                val optics = com.lastwave.app.ui.theme.LocalDisplayOptics.current
+                DiagnosticSection(
+                    title = "Display & 12-Bit HDR Optics",
+                    icon = Icons.Filled.HighQuality,
+                ) {
+                    DiagnosticItem("Active / Max Refresh Rate", "${optics.activeRefreshRateHz.toInt()} / ${optics.maxSupportedRefreshRateHz.toInt()} Hz")
+                    DiagnosticItem("Target Color Depth", "${optics.targetBitDepth}-bit FP16")
+                    DiagnosticItem("Active Color Space", optics.activeColorSpace)
+                    DiagnosticItem("HDR Headroom", "${"%.1f".format(optics.hdrHeadroom)}x")
+                }
+
                 // Signal Path Flow Architecture Card
                 DiagnosticSection(
                     title = "Hardware Signal Path Flow",

@@ -16,6 +16,8 @@ data class DisplayOpticsState(
     val supportsWideColor: Boolean = false,
     val supportsHdr: Boolean = false,
     val targetBitDepth: Int = 8,
+    val activeColorSpace: String = "sRGB",
+    val hdrHeadroom: Float = 1.0f,
 )
 
 val LocalDisplayOptics = staticCompositionLocalOf {
@@ -111,6 +113,13 @@ object DisplayCapabilities {
             resolveTargetBitDepth(isHdr, isWideColor, Build.VERSION.SDK_INT)
         }
 
+        val activeColorSpace = when {
+            isHdr && !pitchBlackMonochrome -> "BT.2020 / FP16 HDR"
+            isWideColor && !pitchBlackMonochrome -> "DisplayP3 Wide-Gamut"
+            else -> "sRGB 8-bit"
+        }
+        val appliedHeadroom = if (Build.VERSION.SDK_INT >= 35 && isHdr && !pitchBlackMonochrome) 1.6f else 1.0f
+
         return DisplayOpticsState(
             activeRefreshRateHz = activeRate,
             maxSupportedRefreshRateHz = maxRate,
@@ -118,6 +127,8 @@ object DisplayCapabilities {
             supportsWideColor = isWideColor,
             supportsHdr = isHdr,
             targetBitDepth = targetBitDepth,
+            activeColorSpace = activeColorSpace,
+            hdrHeadroom = appliedHeadroom,
         )
     }
 

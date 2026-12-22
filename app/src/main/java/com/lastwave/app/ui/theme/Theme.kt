@@ -98,7 +98,41 @@ fun LastWaveTheme(
             ) {
                 if (isLiquidGlassBackdropSupported()) {
                     val backgroundColor = MaterialTheme.colorScheme.background
-                    val backgroundBackdrop = rememberCanvasBackdrop { drawRect(backgroundColor) }
+                    val primaryColor = boostedColorScheme.primary
+                    val secondaryColor = boostedColorScheme.secondary
+                    val tertiaryColor = boostedColorScheme.tertiary
+                    val isPitchBlack = themeState.pitchBlackMonochrome && isDark
+                    val reduceTransparency = themeState.reduceTransparency
+
+                    val backgroundBackdrop = rememberCanvasBackdrop {
+                        val w = size.width
+                        val h = size.height
+                        drawRect(backgroundColor)
+                        if (!isPitchBlack && !reduceTransparency && w > 0f && h > 0f) {
+                            val alpha = if (isDark) 0.22f else 0.14f
+                            drawCircle(
+                                brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                    colors = listOf(primaryColor.copy(alpha = alpha), androidx.compose.ui.graphics.Color.Transparent),
+                                    center = androidx.compose.ui.geometry.Offset(w * 0.25f, h * 0.20f),
+                                    radius = w * 0.65f,
+                                ),
+                            )
+                            drawCircle(
+                                brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                    colors = listOf(secondaryColor.copy(alpha = alpha * 0.85f), androidx.compose.ui.graphics.Color.Transparent),
+                                    center = androidx.compose.ui.geometry.Offset(w * 0.80f, h * 0.55f),
+                                    radius = w * 0.55f,
+                                ),
+                            )
+                            drawCircle(
+                                brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                    colors = listOf(tertiaryColor.copy(alpha = alpha * 0.70f), androidx.compose.ui.graphics.Color.Transparent),
+                                    center = androidx.compose.ui.geometry.Offset(w * 0.35f, h * 0.85f),
+                                    radius = w * 0.60f,
+                                ),
+                            )
+                        }
+                    }
                     CompositionLocalProvider(
                         LocalLiquidGlassBackdrop provides backgroundBackdrop,
                         LocalLiquidGlassOverlayBackdrop provides backgroundBackdrop,

@@ -1784,7 +1784,7 @@ private fun FullPlayer(
                                 com.lastwave.app.ui.common.RollingMetricBadge(
                                     value = "Shield: $sessionBlockedCount",
                                     style = MicroBadgeStyle,
-                                    color = MaterialTheme.colorScheme.secondary,
+                                    color = if (pitchBlackMonochrome) Color.White else Color(0xFF93C5FD),
                                     maxLines = 1,
                                 )
                             }
@@ -3329,7 +3329,9 @@ private fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: M
         }
     }
 
-    Column(modifier) {
+    Column(
+        modifier = modifier.background(Color(0xE6080B14)),
+    ) {
         Row(
             Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -3428,14 +3430,14 @@ private fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: M
                         Icon(
                             Icons.Filled.DragHandle,
                             stringResource(com.lastwave.app.R.string.queue_drag_hint),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (isDragging) 1f else 0.6f),
+                            tint = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else Color.White.copy(alpha = if (isDragging) 1f else 0.78f),
                             modifier = Modifier
                                 .padding(start = 4.dp)
                                 .size(40.dp)
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(
-                                    if (isDragging) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-                                    else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.6f),
+                                    if (isDragging) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                                    else Color.White.copy(alpha = 0.12f),
                                 )
                                 .padding(8.dp)
                                 .pointerInput(stableKey) {

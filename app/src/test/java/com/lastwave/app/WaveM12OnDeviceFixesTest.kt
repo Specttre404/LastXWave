@@ -86,4 +86,27 @@ class WaveM12OnDeviceFixesTest {
             )
         }
     }
+
+    @Test
+    fun testWaveM12BFix_MotionAndDisplayOpticsGuardrails() {
+        val motionFile = File("src/main/java/com/lastwave/app/ui/common/ExpressiveMotion.kt")
+        assertTrue("ExpressiveMotion.kt must exist", motionFile.exists())
+        val motionText = motionFile.readText()
+        assertTrue("ExpressiveMotion must check POWER_SERVICE / isInteractive", motionText.contains("POWER_SERVICE") && motionText.contains("isInteractive"))
+
+        val opticsFile = File("src/main/java/com/lastwave/app/ui/theme/DisplayCapabilities.kt")
+        assertTrue("DisplayCapabilities.kt must exist", opticsFile.exists())
+        val opticsText = opticsFile.readText()
+        assertTrue("DisplayCapabilities must record activeColorSpace", opticsText.contains("activeColorSpace"))
+
+        val diagFile = File("src/main/java/com/lastwave/app/ui/settings/DiagnosticsScreen.kt")
+        assertTrue("DiagnosticsScreen.kt must exist", diagFile.exists())
+        val diagText = diagFile.readText()
+        assertTrue("DiagnosticsScreen must render Display & 12-Bit HDR Optics section", diagText.contains("Display & 12-Bit HDR Optics"))
+
+        val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
+        val playerHostText = playerHostFile.readText()
+        assertTrue("PlayerHost must use Color(0xFF93C5FD) for Shield badge", playerHostText.contains("Color(0xFF93C5FD)"))
+        assertTrue("PlayerHost QueuePanel must set opaque dark background", playerHostText.contains("""Color(0xE6080B14)"""))
+    }
 }

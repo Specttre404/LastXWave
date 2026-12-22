@@ -51,6 +51,7 @@
 | **Wave M11D-Finish** | Removed OLED scrim bleed, gated WavySeekBar motion, wired includeFontPadding/SystemTypography, Theme OLED guard & live glass rim preview | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M12A** | LocalPitchBlackOled contrast guard across Feed/Playlists/MiniPlayer/NavDock, QueuePanel & ModernLyrics contrast fix + toolbar scroll & 3D Spatial chip | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M12B** | Removed duplicate 3D Spatial chip, fixed Settings Appearance OLED Black bento, General bento card layout, Light-Mode card guards, Search Local/Users states & Rounded genre icons | **VERIFIED & SEALED** | 2026-12-22 |
+| **Wave M12B-Fix** | Unfrozen animations root cause in rememberIsScreenOn, 9-OS ambient bokeh/HDR refraction engine, Display Optics telemetry & Queue/Lyrics/RadioHero polish | **VERIFIED & SEALED** | 2026-12-22 |
 
 ---
 
@@ -70,5 +71,5 @@
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS (0 errors, 0 new warnings)**
-- `app:test`: **SUCCESS (123 passed)**
-- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M12B strict rules)**
+- `app:test`: **SUCCESS (124 passed)**
+- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M12B-Fix strict rules)**

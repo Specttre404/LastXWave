@@ -265,6 +265,8 @@ private fun FloatingNavBar(
 ) {
     val dockShape = RoundedCornerShape(32.dp)
     val dockHeight = if (hideLabels) 52.dp else 60.dp
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val effectivePitchBlack = pitchBlackMonochrome && isDark
 
     Box(
         modifier = modifier
@@ -274,7 +276,7 @@ private fun FloatingNavBar(
             )
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .then(
-                if (pitchBlackMonochrome) {
+                if (effectivePitchBlack) {
                     Modifier
                         .clip(dockShape)
                         .background(Color.Black)
@@ -300,6 +302,7 @@ private fun FloatingNavBar(
                     selected = selectedIndex == index,
                     isPlaying = selectedIndex == index && isPlaying,
                     hideLabels = hideLabels,
+                    pitchBlackMonochrome = effectivePitchBlack,
                     onClick = onClick,
                 )
             }
@@ -314,6 +317,7 @@ private fun FloatingNavItem(
     selected: Boolean,
     isPlaying: Boolean,
     hideLabels: Boolean = false,
+    pitchBlackMonochrome: Boolean = false,
     onClick: () -> Unit,
 ) {
     val liquidGlass = LocalLiquidGlass.current
@@ -327,7 +331,11 @@ private fun FloatingNavItem(
         label = "navItemBackground",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.76f),
+        targetValue = when {
+            selected -> MaterialTheme.colorScheme.onPrimaryContainer
+            pitchBlackMonochrome -> Color.White.copy(alpha = 0.76f)
+            else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.76f)
+        },
         animationSpec = navSpring(),
         label = "navItemContent",
     )

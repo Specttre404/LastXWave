@@ -392,13 +392,14 @@ fun FeedScreen(
                 ) {
                     if (isSectionVisible(HomeSection.HERO) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.RADIO)) {
                         item(key = "hero") {
+                            val effectivePitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
                             Column(
                                 modifier = Modifier
                                     .expressiveStaggeredEntrance(0)
                                     .fillMaxWidth()
                                     .padding(horizontal = 4.dp)
                                     .then(
-                                        if (misc.pitchBlackMonochrome) {
+                                        if (effectivePitchBlack) {
                                             Modifier
                                                 .clip(RoundedCornerShape(24.dp))
                                                 .background(Color.Black)
@@ -431,7 +432,7 @@ fun FeedScreen(
                                                 fontWeight = FontWeight.ExtraBold,
                                                 letterSpacing = (-0.3).sp,
                                             ),
-                                            color = MaterialTheme.colorScheme.onSurface,
+                                            color = if (effectivePitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                                         )
                                         Text(
                                             text = if (formattedDate.isNotBlank()) "${greetingState.subtitle} \u2022 $formattedDate" else greetingState.subtitle,
@@ -439,7 +440,7 @@ fun FeedScreen(
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Medium,
                                             ),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            color = if (effectivePitchBlack) Color.White.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                     if (greetingState.isFestive && !greetingState.badgeLabel.isNullOrBlank()) {

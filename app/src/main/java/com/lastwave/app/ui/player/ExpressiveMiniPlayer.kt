@@ -185,16 +185,17 @@ fun ExpressiveMiniPlayer(
             remember { mutableFloatStateOf(0f) }
         }
 
+        val effectivePitchBlack = pitchBlackMonochrome && isDark
+
         val containerColor = when {
-            pitchBlackMonochrome -> Color.Black
-            isDark -> Color(0xE6101522)
-            else -> Color(0xF2F4F7FC)
+            effectivePitchBlack -> Color.Black
+            isDark -> Color(0xF2101522)
+            else -> Color(0xF7F4F7FC)
         }
 
-        val borderStroke = if (pitchBlackMonochrome) {
-            androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.35f))
-        } else if (isShimmerActive) {
-            androidx.compose.foundation.BorderStroke(
+        val borderStroke = when {
+            effectivePitchBlack -> androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.35f))
+            isShimmerActive -> androidx.compose.foundation.BorderStroke(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     colors = listOf(
@@ -206,23 +207,25 @@ fun ExpressiveMiniPlayer(
                     end = Offset(shimmerPhase + 200f, 200f),
                 ),
             )
-        } else {
-            null
+            !isDark -> androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+            else -> null
         }
 
-        val chromeModifier = if (pitchBlackMonochrome) {
+        val chromeModifier = if (effectivePitchBlack) {
             Modifier
         } else {
             Modifier.liquidGlassChrome(MiniPlayerPillShape, liquidGlass)
         }
 
+        val surfaceColor = if (effectivePitchBlack) Color.Black else liquidGlassContainerColor(containerColor)
+
         // Frosted Specular Liquid Glass Surface
         Surface(
             shape = MiniPlayerPillShape,
-            color = liquidGlassContainerColor(containerColor),
+            color = surfaceColor,
             border = borderStroke,
-            tonalElevation = if (pitchBlackMonochrome) 0.dp else 6.dp,
-            shadowElevation = if (pitchBlackMonochrome) 0.dp else 8.dp,
+            tonalElevation = if (effectivePitchBlack) 0.dp else 6.dp,
+            shadowElevation = if (effectivePitchBlack) 0.dp else 8.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(68.dp)
@@ -268,9 +271,10 @@ fun ExpressiveMiniPlayer(
                     Spacer(Modifier.width(12.dp))
 
                     // Title & Artist
-                    val titleColor = if (isDark) Color(0xFFF8FAFC) else Color(0xFF0F172A)
-                    val artistColor = if (isDark) Color(0xFF94A3B8) else Color(0xFF475569)
-                    val iconTint = if (isDark) Color(0xFFF8FAFC).copy(alpha = 0.88f) else Color(0xFF0F172A).copy(alpha = 0.88f)
+                    val useLightInk = isDark
+                    val titleColor = if (useLightInk) Color(0xFFF8FAFC) else Color(0xFF0F172A)
+                    val artistColor = if (useLightInk) Color(0xFF94A3B8) else Color(0xFF475569)
+                    val iconTint = if (useLightInk) Color(0xFFF8FAFC).copy(alpha = 0.88f) else Color(0xFF0F172A).copy(alpha = 0.88f)
 
                     Column(
                         modifier = Modifier.weight(1f),

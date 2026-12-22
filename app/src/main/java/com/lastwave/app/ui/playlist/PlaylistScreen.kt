@@ -593,6 +593,8 @@ private fun CompactPlaylistCard(
 ) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val effectivePitchBlack = pitchBlackMonochrome && isDark
 
     Surface(
         onClick = {
@@ -601,12 +603,13 @@ private fun CompactPlaylistCard(
         },
         interactionSource = interactionSource,
         shape = RoundedCornerShape(16.dp),
-        color = if (pitchBlackMonochrome) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = if (effectivePitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = if (effectivePitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(
             width = 1.dp,
             color = if (playlist.isPinned) {
                 MaterialTheme.colorScheme.primary
-            } else if (pitchBlackMonochrome) {
+            } else if (effectivePitchBlack) {
                 Color.White.copy(alpha = 0.35f)
             } else {
                 MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.40f)
@@ -702,9 +705,11 @@ private fun PlaylistCard(
         animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
         label = "cardPress",
     )
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val effectivePitchBlack = pitchBlackMonochrome && isDark
     val cardBackground by animateColorAsState(
         targetValue = when {
-            pitchBlackMonochrome -> Color.Black
+            effectivePitchBlack -> Color.Black
             isThisPlaylistPlaying -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
             else -> MaterialTheme.colorScheme.surfaceContainerHigh
         },
@@ -714,12 +719,15 @@ private fun PlaylistCard(
 
     Card(
         shape = com.lastwave.app.ui.common.groupShape(position),
-        colors = CardDefaults.cardColors(containerColor = cardBackground),
+        colors = CardDefaults.cardColors(
+            containerColor = cardBackground,
+            contentColor = if (effectivePitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
         border = BorderStroke(
             width = 1.dp,
             color = when {
                 playlist.isPinned -> MaterialTheme.colorScheme.primary
-                pitchBlackMonochrome -> Color.White.copy(alpha = 0.35f)
+                effectivePitchBlack -> Color.White.copy(alpha = 0.35f)
                 else -> Color.Transparent
             },
         ),

@@ -23,6 +23,7 @@ val LocalIsDarkTheme = staticCompositionLocalOf { true }
 val LocalReduceTransparency = staticCompositionLocalOf { false }
 val LocalHighContrast = staticCompositionLocalOf { false }
 val LocalReducedMotion = staticCompositionLocalOf { false }
+val LocalPitchBlackOled = staticCompositionLocalOf { false }
 
 /**
  * Wraps the whole app. Supports System Default, Light, and Dark modes.
@@ -87,6 +88,7 @@ fun LastWaveTheme(
             CompositionLocalProvider(
                 LocalLiquidGlass provides themeState.liquidGlass,
                 LocalIsDarkTheme provides isDark,
+                LocalPitchBlackOled provides (themeState.pitchBlackMonochrome && isDark),
                 LocalReduceTransparency provides themeState.reduceTransparency,
                 LocalHighContrast provides themeState.highContrastEnabled,
                 LocalReducedMotion provides isReducedMotion,

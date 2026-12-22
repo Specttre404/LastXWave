@@ -122,6 +122,7 @@ import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.SurroundSound
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import com.lastwave.app.ui.common.SegmentPosition
@@ -2945,6 +2946,24 @@ private fun PlayerUtilityControls(
             },
         )
 
+        var spatial3dEnabled by remember { mutableStateOf(false) }
+        FilterChip(
+            selected = spatial3dEnabled,
+            onClick = {
+                spatial3dEnabled = !spatial3dEnabled
+                player.setSpatialAudio(spatial3dEnabled, 0.6f, 0.5f, 18.0f, 1.3f)
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Rounded.SurroundSound, contentDescription = "3D Spatial", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("3D Spatial", style = MaterialTheme.typography.labelSmall)
+                }
+            },
+        )
+
         if (showAudioControlsSheet) {
             PlayerAudioControlsSheet(
                 state = state,
@@ -3328,7 +3347,7 @@ private fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: M
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Up next", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text("Up next", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
                 Text(
                     if (state.isEndlessQueue) {
                         "Unlimited songs · ${state.currentIndex.coerceAtLeast(0) + 1} playing"
@@ -3336,13 +3355,13 @@ private fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: M
                         "${state.queue.size} songs · ${state.currentIndex.coerceAtLeast(0) + 1} playing"
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = Color(0xFFCBD5E1),
                 )
                 if (state.queue.size > 1) {
                     Text(
                         stringResource(com.lastwave.app.R.string.queue_rearrange_hint),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        color = Color(0xFF94A3B8),
                     )
                 }
             }
@@ -3352,9 +3371,9 @@ private fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: M
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                    .background(Color.White.copy(alpha = 0.14f)),
             ) {
-                Icon(Icons.Filled.ClearAll, "Clear upcoming songs")
+                Icon(Icons.Filled.ClearAll, "Clear upcoming songs", tint = Color.White)
             }
         }
         LazyColumn(
@@ -3372,10 +3391,9 @@ private fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: M
                     shape = RoundedCornerShape(20.dp),
                     color = liquidGlassContainerColor(
                         if (isCurrent) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.86f),
+                        else Color(0xD9121726),
                     ),
-                    contentColor = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer
-                    else MaterialTheme.colorScheme.onSurface,
+                    contentColor = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
                     modifier = Modifier
                         .animateItem()
                         .zIndex(if (isDragging) 1f else 0f)
@@ -3408,12 +3426,13 @@ private fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: M
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
+                                color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
                             )
                             Text(
                                 item.artist,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.76f)
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                else Color(0xFFCBD5E1),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )

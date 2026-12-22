@@ -71,4 +71,35 @@ class WaveM11PlayerOpticsTest {
             )
         }
     }
+
+    @Test
+    fun testWaveM11AFix_TightenedSourceGuardrails() {
+        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt")
+        assertTrue("ModernLyricsView.kt must exist", modernLyricsFile.exists())
+        val modernText = modernLyricsFile.readText()
+        assertTrue("ModernLyricsView must declare lyricsAnimation: LyricsAnimation", modernText.contains("lyricsAnimation: com.lastwave.app.data.local.LyricsAnimation"))
+
+        val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
+        assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
+        val playerHostText = playerHostFile.readText()
+        assertTrue("PlayerHost must pass lyricsAnimation = lyricsAnimation", playerHostText.contains("lyricsAnimation = lyricsAnimation"))
+        assertTrue("PlayerHost must use horizontalScroll on Listening Brief pill", playerHostText.contains(".horizontalScroll(rememberScrollState())"))
+        assertTrue("PlayerHost must render rememberMagneticSegmentShape for tab switcher", playerHostText.contains("rememberMagneticSegmentShape("))
+
+        val settingsComponentsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsRedesignComponents.kt")
+        assertTrue("SettingsRedesignComponents.kt must exist", settingsComponentsFile.exists())
+        val settingsText = settingsComponentsFile.readText()
+        assertTrue("SettingsRedesignComponents must call opticsProfile in LiquidGlassOpticsCard", settingsText.contains("opticsProfile("))
+
+        val mainShellFile = File("src/main/java/com/lastwave/app/ui/shell/MainShell.kt")
+        assertTrue("MainShell.kt must exist", mainShellFile.exists())
+        val shellText = mainShellFile.readText()
+        assertTrue("MainShell must use Icons.Rounded.Home", shellText.contains("Icons.Rounded.Home"))
+        assertTrue("MainShell must use Icons.Rounded.FileDownload", shellText.contains("Icons.Rounded.FileDownload"))
+
+        val primitivesFile = File("src/main/java/com/lastwave/app/ui/common/ExpressivePrimitives.kt")
+        assertTrue("ExpressivePrimitives.kt must exist", primitivesFile.exists())
+        val primitivesText = primitivesFile.readText()
+        assertTrue("ExpressivePrimitives must define nowPlayingPulseRing", primitivesText.contains("nowPlayingPulseRing("))
+    }
 }

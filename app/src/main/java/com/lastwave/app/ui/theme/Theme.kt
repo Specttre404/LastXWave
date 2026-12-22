@@ -91,6 +91,8 @@ fun LastWaveTheme(
                 LocalHighContrast provides themeState.highContrastEnabled,
                 LocalReducedMotion provides isReducedMotion,
                 com.lastwave.app.ui.theme.fusion.LocalGlassClarity provides themeState.glassClarity,
+                com.lastwave.app.ui.theme.fusion.LocalTranslucentMaterialStyle provides themeState.translucentMaterialStyle,
+                com.lastwave.app.ui.theme.fusion.LocalGlassTintBalance provides themeState.glassTintBalance,
             ) {
                 if (isLiquidGlassBackdropSupported()) {
                     val backgroundColor = MaterialTheme.colorScheme.background

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.hazeGlassSurface
 import dev.chrisbanes.haze.hazeSource
@@ -155,6 +156,7 @@ fun LiquidGlassOpticsCard(
     onSelectMaterialStyle: (com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle) -> Unit = {},
     persistedGlassTintBalance: Float = 0.35f,
     onCommitGlassTintBalance: (Float) -> Unit = {},
+    pitchBlackMonochrome: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     var isDragging by remember { mutableStateOf(false) }
@@ -240,29 +242,59 @@ fun LiquidGlassOpticsCard(
                     }
                 }
 
+                val opticsProfile = translucentMaterialStyle.opticsProfile(sliderClarity, sliderTintBalance)
                 val previewTextColor = when {
                     reduceTransparency -> MaterialTheme.colorScheme.onSurface
                     isDark || sliderClarity < 0.35f -> Color.White
                     else -> Color(0xFF0F172A)
                 }
                 val previewTint = if (isDark) Color(0xFF0F172A) else Color(0xFFFFFFFF)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.85f)
-                        .height(44.dp)
-                        .hazeGlassSurface(hazeState = hazeState, shape = RoundedCornerShape(18.dp))
-                        .liquidGlassSurface(shape = RoundedCornerShape(18.dp), clarity = sliderClarity, tint = previewTint)
-                        .padding(horizontal = 14.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        "Now Playing · Glass Preview (${(sliderClarity * 100).toInt()}%)",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontFeatureSettings = "tnum",
-                        ),
-                        color = previewTextColor,
-                    )
+                if (pitchBlackMonochrome) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.85f)
+                            .height(44.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color.Black)
+                            .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                            .padding(horizontal = 14.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "OLED Pure Black · Zero Emission",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontFeatureSettings = "tnum",
+                            ),
+                            color = Color.White,
+                        )
+                    }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.85f)
+                            .height(44.dp)
+                            .hazeGlassSurface(
+                                hazeState = hazeState,
+                                shape = RoundedCornerShape(18.dp),
+                            )
+                            .liquidGlassSurface(
+                                shape = RoundedCornerShape(18.dp),
+                                clarity = sliderClarity,
+                                tint = previewTint.copy(alpha = opticsProfile.tintAlpha),
+                            )
+                            .padding(horizontal = 14.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            "${translucentMaterialStyle.title} · Glass (${(sliderClarity * 100).toInt()}%)",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontFeatureSettings = "tnum",
+                            ),
+                            color = previewTextColor,
+                        )
+                    }
                 }
             }
 

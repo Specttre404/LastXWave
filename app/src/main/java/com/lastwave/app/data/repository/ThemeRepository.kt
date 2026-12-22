@@ -52,6 +52,8 @@ data class ThemeUiState(
     val glassClarity: Float = 0.45f,
     val reduceTransparency: Boolean = false,
     val highContrastEnabled: Boolean = false,
+    val translucentMaterialStyle: com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.NATURAL,
+    val glassTintBalance: Float = 0.35f,
 )
 
 @Singleton
@@ -254,6 +256,8 @@ class ThemeRepository @Inject constructor(
             glassClarity = misc.glassClarity,
             reduceTransparency = misc.reduceTransparency,
             highContrastEnabled = misc.highContrastEnabled,
+            translucentMaterialStyle = misc.translucentMaterialStyle,
+            glassTintBalance = misc.glassTintBalance,
         )
     }.stateIn(
         applicationScope,
@@ -271,6 +275,8 @@ class ThemeRepository @Inject constructor(
             glassClarity = 0.45f,
             reduceTransparency = false,
             highContrastEnabled = false,
+            translucentMaterialStyle = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.NATURAL,
+            glassTintBalance = 0.35f,
         ),
     )
 

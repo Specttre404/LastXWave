@@ -172,6 +172,7 @@ fun ModernLyricsPanel(
     player: MusicPlayer,
     lyricsState: LyricsUiState,
     progressState: StateFlow<PlaybackProgressState>? = null,
+    lyricsAnimation: com.lastwave.app.data.local.LyricsAnimation = com.lastwave.app.data.local.LyricsAnimation.APPLE_FLUID,
     wavySeekbarEnabled: Boolean = true,
     showTranslation: Boolean = true,
     showPhonetic: Boolean = true,

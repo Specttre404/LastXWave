@@ -38,9 +38,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material3.Icon
@@ -425,8 +425,8 @@ private fun FloatingNavItem(
 }
 
 private fun MainTab.icon(): ImageVector = when (this) {
-    MainTab.FEED -> Icons.Filled.Home
+    MainTab.FEED -> Icons.Rounded.Home
     MainTab.DISCOVER -> Icons.Rounded.Explore
-    MainTab.PLAYLISTS -> Icons.AutoMirrored.Filled.QueueMusic
-    MainTab.DOWNLOADS -> Icons.Filled.FileDownload
+    MainTab.PLAYLISTS -> Icons.AutoMirrored.Rounded.QueueMusic
+    MainTab.DOWNLOADS -> Icons.Rounded.FileDownload
 }

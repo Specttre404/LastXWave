@@ -141,11 +141,7 @@ fun PlayerTrackMetadataRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = track?.title ?: "No Track Selected",
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.3).sp,
-                ),
+                style = com.lastwave.app.ui.theme.PlayerTitleStyle,
                 color = Color.White,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -153,7 +149,7 @@ fun PlayerTrackMetadataRow(
             Spacer(Modifier.height(2.dp))
             Text(
                 text = track?.artist ?: "Unknown Artist",
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                style = com.lastwave.app.ui.theme.PlayerArtistStyle,
                 color = Color.White.copy(alpha = 0.75f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

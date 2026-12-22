@@ -35,6 +35,8 @@ import com.lastwave.app.ui.theme.LocalReduceTransparency
 import com.lastwave.app.ui.theme.LocalReducedMotion
 
 val LocalGlassClarity = compositionLocalOf { 0.45f }
+val LocalTranslucentMaterialStyle = compositionLocalOf { TranslucentMaterialStyle.NATURAL }
+val LocalGlassTintBalance = compositionLocalOf { 0.35f }
 
 object LiquidGlassEngine {
 

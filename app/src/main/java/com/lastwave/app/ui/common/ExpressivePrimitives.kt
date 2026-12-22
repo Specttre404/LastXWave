@@ -20,6 +20,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
@@ -120,8 +122,8 @@ fun Modifier.nowPlayingPulseRing(
         label = "pulseRingScale",
     )
     val alpha by transition.animateFloat(
-        initialValue = 0.25f,
-        targetValue = 0.60f,
+        initialValue = 0.15f,
+        targetValue = 0.45f,
         animationSpec = infiniteRepeatable(
             animation = tween(1200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
@@ -129,9 +131,18 @@ fun Modifier.nowPlayingPulseRing(
         label = "pulseRingAlpha",
     )
 
-    return this.graphicsLayer {
-        scaleX = scale
-        scaleY = scale
-        this.alpha = alpha
-    }
+    return this
+        .drawBehind {
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(color.copy(alpha = alpha), Color.Transparent),
+                    center = center,
+                    radius = size.maxDimension * 0.75f,
+                ),
+            )
+        }
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
 }

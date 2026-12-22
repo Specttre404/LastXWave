@@ -119,6 +119,19 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Lyrics
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Lyrics
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import com.lastwave.app.ui.common.SegmentPosition
+import com.lastwave.app.ui.common.rememberMagneticSegmentShape
+import com.lastwave.app.ui.common.ExpressiveIconSizes
+import com.lastwave.app.ui.common.nowPlayingPulseRing
+import com.lastwave.app.ui.theme.MicroBadgeStyle
+import com.lastwave.app.ui.theme.SectionKickerStyle
+import com.lastwave.app.ui.theme.TabularNumericStyle
+import com.lastwave.app.ui.theme.PlayerTitleStyle
+import com.lastwave.app.ui.theme.PlayerArtistStyle
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
@@ -1581,10 +1594,8 @@ private fun FullPlayer(
                                 FullPlayerTab.LYRICS -> "LYRICS"
                                 FullPlayerTab.QUEUE -> "PLAYING QUEUE"
                             },
-                            style = MaterialTheme.typography.labelMedium,
+                            style = SectionKickerStyle,
                             color = Color(0xFF00F0FF),
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.9.sp,
                         )
                         Text(
                             if (currentTab == FullPlayerTab.LYRICS) {
@@ -1598,104 +1609,94 @@ private fun FullPlayer(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Row(
-                        modifier = Modifier.align(Alignment.CenterEnd),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    val menuSource = remember { MutableInteractionSource() }
+                    IconButton(
+                        onClick = { showTrackMenu = true },
+                        interactionSource = menuSource,
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .size(38.dp)
+                            .expressivePressScale(menuSource)
+                            .clip(CircleShape)
+                            .then(
+                                if (pitchBlackMonochrome) {
+                                    Modifier
+                                        .background(Color.Black)
+                                        .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
+                                } else {
+                                    Modifier
+                                        .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls)
+                                        .background(
+                                            liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
+                                        )
+                                }
+                            ),
                     ) {
-                        val lyricsSource = remember { MutableInteractionSource() }
-                        IconButton(
-                            onClick = {
-                                onTabChange(if (currentTab == FullPlayerTab.LYRICS) FullPlayerTab.NOW_PLAYING else FullPlayerTab.LYRICS)
-                            },
-                            interactionSource = lyricsSource,
-                            modifier = Modifier
-                                .size(38.dp)
-                                .expressivePressScale(lyricsSource)
-                                .clip(CircleShape)
-                                .then(
-                                    if (pitchBlackMonochrome) {
-                                        Modifier
-                                            .background(if (currentTab == FullPlayerTab.LYRICS) MaterialTheme.colorScheme.primaryContainer else Color.Black)
-                                            .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
-                                    } else {
-                                        Modifier.background(
-                                            if (currentTab == FullPlayerTab.LYRICS) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
-                                        )
-                                    }
-                                ),
-                        ) {
-                            Icon(
-                                Icons.Filled.Lyrics,
-                                contentDescription = "Lyrics",
-                                modifier = Modifier.size(20.dp),
-                                tint = if (currentTab == FullPlayerTab.LYRICS) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
-                            )
-                        }
+                        Icon(
+                            Icons.Filled.MoreVert,
+                            "Song options",
+                            modifier = Modifier.size(20.dp),
+                            tint = Color.White,
+                        )
+                    }
+                }
 
-                        val queueSource = remember { MutableInteractionSource() }
-                        IconButton(
-                            onClick = {
-                                onTabChange(if (currentTab == FullPlayerTab.QUEUE) FullPlayerTab.NOW_PLAYING else FullPlayerTab.QUEUE)
-                            },
-                            interactionSource = queueSource,
-                            modifier = Modifier
-                                .size(38.dp)
-                                .expressivePressScale(queueSource)
-                                .clip(CircleShape)
-                                .then(
-                                    if (pitchBlackMonochrome) {
-                                        Modifier
-                                            .background(if (currentTab == FullPlayerTab.QUEUE) MaterialTheme.colorScheme.primaryContainer else Color.Black)
-                                            .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
-                                    } else {
-                                        Modifier.background(
-                                            if (currentTab == FullPlayerTab.QUEUE) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
-                                        )
-                                    }
-                                ),
+                if (!lyricsFullscreen) {
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = if (pitchBlackMonochrome) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f),
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = if (pitchBlackMonochrome) Color.White.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.15f),
+                        ),
+                        modifier = Modifier
+                            .padding(vertical = 4.dp)
+                            .height(38.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(3.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.QueueMusic,
-                                contentDescription = "Queue",
-                                modifier = Modifier.size(20.dp),
-                                tint = if (currentTab == FullPlayerTab.QUEUE) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
+                            val playerTabs = listOf(
+                                Triple(FullPlayerTab.NOW_PLAYING, "Now Playing", Icons.Rounded.MusicNote),
+                                Triple(FullPlayerTab.LYRICS, "Lyrics", Icons.Rounded.Lyrics),
+                                Triple(FullPlayerTab.QUEUE, "Queue", Icons.AutoMirrored.Rounded.QueueMusic),
                             )
-                        }
-
-                        val menuSource = remember { MutableInteractionSource() }
-                        IconButton(
-                            onClick = { showTrackMenu = true },
-                            interactionSource = menuSource,
-                            modifier = Modifier
-                                .size(38.dp)
-                                .expressivePressScale(menuSource)
-                                .clip(CircleShape)
-                                .then(
-                                    if (pitchBlackMonochrome) {
-                                        Modifier
-                                            .background(Color.Black)
-                                            .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
-                                    } else {
-                                        Modifier
-                                            .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls)
-                                            .background(
-                                                liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
-                                            )
+                            playerTabs.forEachIndexed { index, (tab, label, icon) ->
+                                val selected = currentTab == tab
+                                val segPos = when (index) {
+                                    0 -> SegmentPosition.Start
+                                    playerTabs.lastIndex -> SegmentPosition.End
+                                    else -> SegmentPosition.Middle
+                                }
+                                val shape = rememberMagneticSegmentShape(selected = selected, position = segPos)
+                                val interactionSource = remember { MutableInteractionSource() }
+                                Surface(
+                                    onClick = { onTabChange(tab) },
+                                    interactionSource = interactionSource,
+                                    shape = shape,
+                                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                                    contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else Color.White.copy(alpha = 0.80f),
+                                    modifier = Modifier
+                                        .expressivePressScale(interactionSource)
+                                        .height(32.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        Icon(icon, contentDescription = label, modifier = Modifier.size(ExpressiveIconSizes.Small))
+                                        Text(label, style = MicroBadgeStyle)
                                     }
-                                ),
-                        ) {
-                            Icon(
-                                Icons.Filled.MoreVert,
-                                "Song options",
-                                modifier = Modifier.size(20.dp),
-                                tint = Color.White,
-                            )
+                                }
+                            }
                         }
                     }
                 }
 
-                if (!lyricsFullscreen) Spacer(Modifier.height(6.dp))
+                if (!lyricsFullscreen) Spacer(Modifier.height(4.dp))
 
                 if (ambientBriefEnabled && !lyricsFullscreen && currentTab == FullPlayerTab.NOW_PLAYING) {
                     val displayOptics = com.lastwave.app.ui.theme.LocalDisplayOptics.current
@@ -1712,36 +1713,52 @@ private fun FullPlayer(
                         modifier = Modifier.padding(vertical = 4.dp),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
+                            modifier = Modifier
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = 14.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF)),
-                            )
+                            if (state.isPlaying) {
+                                PlayingWaveBars(
+                                    isPlaying = true,
+                                    waveColor = if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF),
+                                    containerColor = Color.Transparent,
+                                    modifier = Modifier.size(18.dp, 14.dp),
+                                )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF)),
+                                )
+                            }
                             Text(
                                 text = signalPathLabel,
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
+                                style = MicroBadgeStyle,
                                 color = if (pitchBlackMonochrome) Color.White else sensing.foregroundColor,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                             com.lastwave.app.ui.common.RollingMetricBadge(
                                 value = codecLabel,
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                style = MicroBadgeStyle,
                                 color = if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF),
+                                maxLines = 1,
                             )
                             com.lastwave.app.ui.common.RollingMetricBadge(
                                 value = "${displayOptics.maxSupportedRefreshRateHz.toInt()}Hz · ${displayOptics.targetBitDepth}-bit",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                style = MicroBadgeStyle,
                                 color = if (pitchBlackMonochrome) Color.White else MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
                             )
                             if (sessionBlockedCount > 0) {
                                 com.lastwave.app.ui.common.RollingMetricBadge(
                                     value = "Shield: $sessionBlockedCount",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                    style = MicroBadgeStyle,
                                     color = MaterialTheme.colorScheme.secondary,
+                                    maxLines = 1,
                                 )
                             }
                         }
@@ -1819,6 +1836,7 @@ private fun FullPlayer(
                                 player = player,
                                 lyricsState = lyricsState,
                                 progressState = progressState,
+                                lyricsAnimation = lyricsAnimation,
                                 wavySeekbarEnabled = wavySeekbarEnabled,
                                 showTranslation = showLyricsTranslation,
                                 showPhonetic = showLyricsPhonetic,
@@ -1856,6 +1874,7 @@ private fun FullPlayer(
                                     player = player,
                                     lyricsState = lyricsState,
                                     progressState = progressState,
+                                    lyricsAnimation = lyricsAnimation,
                                     wavySeekbarEnabled = wavySeekbarEnabled,
                                     showTranslation = showLyricsTranslation,
                                     showPhonetic = showLyricsPhonetic,

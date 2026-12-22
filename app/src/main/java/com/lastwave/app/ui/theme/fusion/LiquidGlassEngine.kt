@@ -61,6 +61,9 @@ object LiquidGlassEngine {
         val reduceTransparency = LocalReduceTransparency.current
         val highContrast = LocalHighContrast.current
         val borderWidth = if (highContrast) 1.5.dp else 1.dp
+        val materialStyle = LocalTranslucentMaterialStyle.current
+        val tintBalance = LocalGlassTintBalance.current
+        val optics = materialStyle.opticsProfile(clarity, tintBalance)
 
         if (reduceTransparency) {
             val opaqueBorderColor = if (highContrast) {
@@ -74,7 +77,8 @@ object LiquidGlassEngine {
                 .border(width = borderWidth, color = opaqueBorderColor, shape = shape)
         }
 
-        val bodyAlpha = computeGlassBodyAlpha(clarity, reduceTransparency, highContrast)
+        val baseAlpha = computeGlassBodyAlpha(clarity, reduceTransparency, highContrast)
+        val bodyAlpha = (baseAlpha * optics.tintAlpha).coerceIn(0.08f, 0.95f)
         val defaultTint = if (isDark) Color(0xFF0C1220) else Color(0xFFFFFFFF)
         val bodyColor = (tint ?: defaultTint).copy(alpha = bodyAlpha)
 

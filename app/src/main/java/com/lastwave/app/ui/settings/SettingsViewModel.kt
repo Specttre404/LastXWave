@@ -666,18 +666,22 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setMbcPreset(presetId: Int) = launchSettingsAction("update MBC preset") {
+        settingsPreferences.setMbcPreset(presetId)
         musicPlayer.setMbcPreset(presetId)
     }
 
     fun setStereoBalance(balance: Float) = launchSettingsAction("update stereo balance") {
+        settingsPreferences.setStereoBalance(balance)
         musicPlayer.setStereoBalance(balance)
     }
 
     fun setMonoDownmix(enabled: Boolean) = launchSettingsAction("update mono downmix") {
+        settingsPreferences.setMonoDownmix(enabled)
         musicPlayer.setMonoDownmix(enabled)
     }
 
     fun setHearingGuardLimitDb(limitDb: Float) = launchSettingsAction("update hearing guard") {
+        settingsPreferences.setHearingGuardLimitDb(limitDb)
         musicPlayer.setHearingGuardLimitDb(limitDb)
     }
 

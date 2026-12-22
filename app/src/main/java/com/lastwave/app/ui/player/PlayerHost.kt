@@ -835,10 +835,20 @@ fun PlayingWaveBars(
         ),
         label = "miniWaveThird",
     )
+    val fourthAnim = transition.animateFloat(
+        initialValue = 0.40f,
+        targetValue = 0.85f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 590, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "miniWaveFourth",
+    )
 
     val firstVal = if (shouldAnimate) firstAnim.value else 0.60f
     val secondVal = if (shouldAnimate) secondAnim.value else 0.85f
     val thirdVal = if (shouldAnimate) thirdAnim.value else 0.45f
+    val fourthVal = if (shouldAnimate) fourthAnim.value else 0.70f
 
     val content: @Composable () -> Unit = {
         // Fixed small badge content so it can never expand to fill the cover.
@@ -853,9 +863,9 @@ fun PlayingWaveBars(
                 Modifier.fillMaxSize(),
             ) {
             if (size.width <= 0f || size.height <= 0f) return@Canvas
-            val barCount = 3
-            val barWidth = (size.width / 5.2f).coerceAtLeast(1.5f)
-            val barGap = barWidth * 0.9f
+            val barCount = 4
+            val barWidth = (size.width / 6.8f).coerceAtLeast(1.2f)
+            val barGap = barWidth * 0.7f
             val totalContentWidth = barCount * barWidth + (barCount - 1) * barGap
             val startX = ((size.width - totalContentWidth) / 2f).coerceAtLeast(0f)
 
@@ -863,7 +873,8 @@ fun PlayingWaveBars(
                 val fraction = when (index) {
                     0 -> firstVal
                     1 -> secondVal
-                    else -> thirdVal
+                    2 -> thirdVal
+                    else -> fourthVal
                 }
                 val barHeight = (size.height * fraction).coerceIn(minOf(barWidth, size.height), size.height)
                 drawRoundRect(
@@ -2023,6 +2034,7 @@ private fun FullPlayer(
                                             shadowElevation = if (state.isPlaying) 28.dp else 12.dp,
                                             modifier = Modifier
                                                 .size(artworkSize)
+                                                .nowPlayingPulseRing(isPlaying = state.isPlaying, color = MaterialTheme.colorScheme.primary, pitchBlackMonochrome = pitchBlackMonochrome)
                                                 .graphicsLayer {
                                                     scaleX = artworkPlayingScale
                                                     scaleY = artworkPlayingScale

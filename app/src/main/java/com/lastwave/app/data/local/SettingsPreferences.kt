@@ -345,6 +345,10 @@ data class MiscSettings(
     val ambientBriefEnabled: Boolean = true,
     val userDisplayName: String = "",
     val festiveGreetingsEnabled: Boolean = true,
+    val mbcPreset: Int = 0,
+    val stereoBalance: Float = 0f,
+    val monoDownmix: Boolean = false,
+    val hearingGuardLimitDb: Float = 0f,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -531,6 +535,10 @@ class SettingsPreferences @Inject constructor(
         val AMBIENT_BRIEF_ENABLED = booleanPreferencesKey("lw_ambient_brief_enabled")
         val USER_DISPLAY_NAME = stringPreferencesKey("lw_user_display_name")
         val FESTIVE_GREETINGS_ENABLED = booleanPreferencesKey("lw_festive_greetings_enabled")
+        val MBC_PRESET = intPreferencesKey("lw_mbc_preset")
+        val STEREO_BALANCE = floatPreferencesKey("lw_stereo_balance")
+        val MONO_DOWNMIX = booleanPreferencesKey("lw_mono_downmix")
+        val HEARING_GUARD_LIMIT_DB = floatPreferencesKey("lw_hearing_guard_limit_db")
     }
 
     val settings: Flow<MiscSettings> = dataStore.data
@@ -653,8 +661,28 @@ class SettingsPreferences @Inject constructor(
                 ambientBriefEnabled = p.readSafely(Keys.AMBIENT_BRIEF_ENABLED) ?: true,
                 userDisplayName = p.readSafely(Keys.USER_DISPLAY_NAME).orEmpty(),
                 festiveGreetingsEnabled = p.readSafely(Keys.FESTIVE_GREETINGS_ENABLED) ?: true,
+                mbcPreset = p.readSafely(Keys.MBC_PRESET) ?: 0,
+                stereoBalance = p.readSafely(Keys.STEREO_BALANCE) ?: 0f,
+                monoDownmix = p.readSafely(Keys.MONO_DOWNMIX) ?: false,
+                hearingGuardLimitDb = p.readSafely(Keys.HEARING_GUARD_LIMIT_DB) ?: 0f,
             )
         }
+
+    suspend fun setMbcPreset(preset: Int) {
+        dataStore.edit { it[Keys.MBC_PRESET] = preset }
+    }
+
+    suspend fun setStereoBalance(balance: Float) {
+        dataStore.edit { it[Keys.STEREO_BALANCE] = balance }
+    }
+
+    suspend fun setMonoDownmix(enabled: Boolean) {
+        dataStore.edit { it[Keys.MONO_DOWNMIX] = enabled }
+    }
+
+    suspend fun setHearingGuardLimitDb(limitDb: Float) {
+        dataStore.edit { it[Keys.HEARING_GUARD_LIMIT_DB] = limitDb }
+    }
 
     suspend fun setUserDisplayName(name: String) {
         dataStore.edit { it[Keys.USER_DISPLAY_NAME] = name.trim() }

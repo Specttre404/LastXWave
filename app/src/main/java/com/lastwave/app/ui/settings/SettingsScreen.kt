@@ -994,6 +994,7 @@ fun SettingsScreen(
                     persistedClarity = misc.glassClarity,
                     reduceTransparency = misc.reduceTransparency,
                     highContrast = misc.highContrastEnabled,
+                    pitchBlackMonochrome = misc.pitchBlackMonochrome,
                     onCommitClarity = viewModel::setGlassClarity,
                     onToggleReduceTransparency = viewModel::setReduceTransparency,
                     onToggleHighContrast = viewModel::setHighContrastEnabled,
@@ -1602,18 +1603,37 @@ fun SettingsScreen(
                 AudiophileDspLabCard(
                     currentRoutingMode = misc.bitPerfectRoutingMode,
                     onSelectRoutingMode = viewModel::setBitPerfectRoutingMode,
+                    persistedMbcPreset = misc.mbcPreset,
                     onSelectMbcPreset = viewModel::setMbcPreset,
+                    persistedStereoBalance = misc.stereoBalance,
                     onChangeBalance = viewModel::setStereoBalance,
+                    persistedMonoDownmix = misc.monoDownmix,
                     onToggleMono = viewModel::setMonoDownmix,
+                    persistedHearingGuardLimitDb = misc.hearingGuardLimitDb,
                     onChangeHearingGuard = viewModel::setHearingGuardLimitDb,
+                    pitchBlackMonochrome = misc.pitchBlackMonochrome,
                     onApplyAutoEqText = { text ->
+                        if (text.isBlank()) {
+                            viewModel.showToast("Paste an AutoEQ curve first")
+                            return@AudiophileDspLabCard
+                        }
                         val result = com.lastwave.app.data.eq.AutoEqParser.parse(text)
+                        if (result.gainsDb.isEmpty()) {
+                            viewModel.showToast("Invalid AutoEQ text")
+                            return@AudiophileDspLabCard
+                        }
                         viewModel.setEqualizer(true, result.preampDb, result.gainsDb)
+                        viewModel.showToast("AutoEQ applied (${result.gainsDb.size} bands)")
                     },
                     onApplyLiveprogText = { text ->
+                        if (text.isBlank()) {
+                            viewModel.showToast("Paste a Liveprog script first")
+                            return@AudiophileDspLabCard
+                        }
                         val parsed = com.lastwave.app.data.dsp.LiveprogScriptEngine.parse(text)
-                        viewModel.setLiveprogGainDb(0f)
-                        viewModel.showToast("Loaded DSP Script: ${parsed.title}")
+                        val gainDb = parsed.sliders.firstOrNull()?.defaultValue ?: 0f
+                        viewModel.setLiveprogGainDb(gainDb)
+                        viewModel.showToast("Loaded DSP Script: ${parsed.title} (${"%.1f".format(gainDb)} dB)")
                     },
                 )
             }
@@ -3675,10 +3695,15 @@ private fun SilenceTrimmingCard(
 private fun AudiophileDspLabCard(
     currentRoutingMode: BitPerfectRoutingMode,
     onSelectRoutingMode: (BitPerfectRoutingMode) -> Unit,
+    persistedMbcPreset: Int = 0,
     onSelectMbcPreset: (Int) -> Unit,
+    persistedStereoBalance: Float = 0f,
     onChangeBalance: (Float) -> Unit,
+    persistedMonoDownmix: Boolean = false,
     onToggleMono: (Boolean) -> Unit,
+    persistedHearingGuardLimitDb: Float = 0f,
     onChangeHearingGuard: (Float) -> Unit,
+    pitchBlackMonochrome: Boolean = false,
     onApplyAutoEqText: (String) -> Unit,
     onApplyLiveprogText: (String) -> Unit,
 ) {
@@ -3686,10 +3711,10 @@ private fun AudiophileDspLabCard(
     val shape = CardOuterShape
     var autoEqText by remember { mutableStateOf("") }
     var liveprogText by remember { mutableStateOf("") }
-    var selectedMbcPreset by remember { mutableIntStateOf(0) }
-    var balance by remember { mutableFloatStateOf(0f) }
-    var monoEnabled by remember { mutableStateOf(false) }
-    var hearingGuardLimitDb by remember { mutableFloatStateOf(0f) }
+    var selectedMbcPreset by remember(persistedMbcPreset) { mutableIntStateOf(persistedMbcPreset) }
+    var balance by remember(persistedStereoBalance) { mutableFloatStateOf(persistedStereoBalance) }
+    var monoEnabled by remember(persistedMonoDownmix) { mutableStateOf(persistedMonoDownmix) }
+    var hearingGuardLimitDb by remember(persistedHearingGuardLimitDb) { mutableFloatStateOf(persistedHearingGuardLimitDb) }
 
     Card(
         shape = shape,

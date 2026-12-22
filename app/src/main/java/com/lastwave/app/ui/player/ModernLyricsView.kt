@@ -436,6 +436,50 @@ fun ModernLyricsPanel(
                                         }
                                     }
                                 }
+                                val activeLineStyle = when (lyricsAnimation) {
+                                    com.lastwave.app.data.local.LyricsAnimation.APPLE_FLUID -> LocalTextStyle.current.copy(
+                                        fontSize = if (isWordSynced) 34.sp else 27.sp,
+                                        fontWeight = FontWeight.Black,
+                                        textMotion = TextMotion.Animated,
+                                    )
+                                    com.lastwave.app.data.local.LyricsAnimation.KARAOKE_PULSE -> LocalTextStyle.current.copy(
+                                        fontSize = if (isWordSynced) 36.sp else 29.sp,
+                                        fontWeight = FontWeight.Black,
+                                        letterSpacing = 0.5.sp,
+                                        textMotion = TextMotion.Animated,
+                                    )
+                                    com.lastwave.app.data.local.LyricsAnimation.KINETIC_SLIDE -> LocalTextStyle.current.copy(
+                                        fontSize = if (isWordSynced) 32.sp else 26.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        textMotion = TextMotion.Animated,
+                                    )
+                                    com.lastwave.app.data.local.LyricsAnimation.CINEMATIC_BLUR -> LocalTextStyle.current.copy(
+                                        fontSize = if (isWordSynced) 33.sp else 27.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        textMotion = TextMotion.Animated,
+                                    )
+                                    com.lastwave.app.data.local.LyricsAnimation.LOSSLESS_GLOW -> LocalTextStyle.current.copy(
+                                        fontSize = if (isWordSynced) 35.sp else 28.sp,
+                                        fontWeight = FontWeight.Black,
+                                        fontFeatureSettings = "ss02",
+                                        textMotion = TextMotion.Animated,
+                                    )
+                                    com.lastwave.app.data.local.LyricsAnimation.CARD_POP -> LocalTextStyle.current.copy(
+                                        fontSize = if (isWordSynced) 34.sp else 27.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        textMotion = TextMotion.Animated,
+                                    )
+                                    com.lastwave.app.data.local.LyricsAnimation.APPLE_ZOOM -> LocalTextStyle.current.copy(
+                                        fontSize = if (isWordSynced) 38.sp else 30.sp,
+                                        fontWeight = FontWeight.Black,
+                                        textMotion = TextMotion.Animated,
+                                    )
+                                    com.lastwave.app.data.local.LyricsAnimation.MINIMAL_WAVE -> LocalTextStyle.current.copy(
+                                        fontSize = if (isWordSynced) 28.sp else 22.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        textMotion = TextMotion.Static,
+                                    )
+                                }
                                 KaraokeLyricsView(
                                     listState = listState,
                                     lyrics = syncedLyrics,
@@ -452,11 +496,7 @@ fun ModernLyricsPanel(
                                         .weight(1f)
                                         .fillMaxWidth(),
                                     offset = 84.dp,
-                                    normalLineTextStyle = LocalTextStyle.current.copy(
-                                        fontSize = if (isWordSynced) 34.sp else 27.sp,
-                                        fontWeight = FontWeight.Black,
-                                        textMotion = TextMotion.Animated,
-                                    ),
+                                    normalLineTextStyle = activeLineStyle,
                                     accompanimentLineTextStyle = LocalTextStyle.current.copy(
                                         fontSize = if (isWordSynced) 22.sp else 19.sp,
                                         fontWeight = FontWeight.ExtraBold,

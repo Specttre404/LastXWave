@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -51,8 +52,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lastwave.app.data.generate.GeneratedTrack
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.lastwave.app.ui.common.ArtworkImage
 import com.lastwave.app.ui.common.ExpressiveHeader
+import com.lastwave.app.ui.common.expressiveStaggeredEntrance
+import com.lastwave.app.ui.common.expressivePressScale
 import com.lastwave.app.ui.common.TrackContextMenuSheet
 import com.lastwave.app.ui.common.TrackMenuCapabilities
 import com.lastwave.app.ui.common.TrackMenuTarget
@@ -111,7 +115,10 @@ fun GenresScreen(
                     Modifier.fillMaxSize().safeHorizontalContentPadding(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("No genre data yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("No genre data found for this period", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = { viewModel.setPeriod(state.period) }) { Text("Refresh") }
+                    }
                 }
                 else -> LazyColumn(
                     contentPadding = PaddingValues(
@@ -123,12 +130,12 @@ fun GenresScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     modifier = Modifier.fillMaxSize().safeHorizontalContentPadding(),
                 ) {
-                    items(state.stats, key = { it.name }) { stat ->
+                    itemsIndexed(state.stats, key = { _, stat -> stat.name }) { index, stat ->
                         GenreBarRow(
                             name = stat.name,
                             percent = stat.percentOfTop,
                             onClick = { viewModel.openDetail(stat.name) },
-                            modifier = Modifier.animateItem(),
+                            modifier = Modifier.animateItem().expressiveStaggeredEntrance(index),
                         )
                     }
                 }

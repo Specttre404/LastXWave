@@ -123,6 +123,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import com.lastwave.app.ui.common.SegmentPosition
 import com.lastwave.app.ui.common.rememberMagneticSegmentShape
 import com.lastwave.app.ui.common.ExpressiveIconSizes
@@ -1542,6 +1543,7 @@ private fun FullPlayer(
             track = track,
             isPlaying = state.isPlaying,
             canvasUrl = localCanvasUrl,
+            pitchBlackMonochrome = pitchBlackMonochrome,
             modifier = Modifier.fillMaxSize(),
         ) {
             Box(
@@ -1571,6 +1573,7 @@ private fun FullPlayer(
                         .padding(horizontal = 20.dp)
                         .playerVerticalSwipe(enabled = currentTab != FullPlayerTab.NOW_PLAYING),
                 ) {
+                    val collapseSource = remember { MutableInteractionSource() }
                     IconButton(
                         onClick = {
                             if (currentTab != FullPlayerTab.NOW_PLAYING) {
@@ -1579,9 +1582,11 @@ private fun FullPlayer(
                                 onCollapse()
                             }
                         },
+                        interactionSource = collapseSource,
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .size(44.dp)
+                            .expressivePressScale(collapseSource)
                             .clip(CircleShape)
                             .liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls)
                             .background(
@@ -1589,9 +1594,9 @@ private fun FullPlayer(
                             ),
                     ) {
                         Icon(
-                            if (currentTab != FullPlayerTab.NOW_PLAYING) Icons.Filled.ArrowBack else Icons.Filled.ExpandMore,
-                            if (currentTab != FullPlayerTab.NOW_PLAYING) "Back to player" else "Minimize player",
-                            modifier = Modifier.size(26.dp),
+                            imageVector = if (currentTab != FullPlayerTab.NOW_PLAYING) Icons.AutoMirrored.Rounded.ArrowBack else Icons.Rounded.KeyboardArrowDown,
+                            contentDescription = if (currentTab != FullPlayerTab.NOW_PLAYING) "Back to player" else "Minimize player",
+                            modifier = Modifier.size(ExpressiveIconSizes.Hero),
                             tint = Color.White,
                         )
                     }

@@ -466,13 +466,13 @@ fun WavySeekBar(
                 ) {
                     Text(
                         formatMs(shownMs),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = com.lastwave.app.ui.theme.TabularNumericStyle,
                         fontWeight = FontWeight.Bold,
                         color = textColor,
                     )
                     Text(
                         formatMs(boundedDurationMs),
-                        style = MaterialTheme.typography.labelSmall,
+                        style = com.lastwave.app.ui.theme.TabularNumericStyle,
                         fontWeight = FontWeight.Bold,
                         color = textColor,
                     )

@@ -69,6 +69,8 @@ class GenresViewModel @Inject constructor(
         loadGenres()
     }
 
+    fun refresh() = loadGenres()
+
     private fun loadGenres() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }

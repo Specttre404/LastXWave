@@ -117,7 +117,7 @@ fun GenresScreen(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("No genre data found for this period", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = { viewModel.setPeriod(state.period) }) { Text("Refresh") }
+                        TextButton(onClick = viewModel::refresh) { Text("Refresh") }
                     }
                 }
                 else -> LazyColumn(
@@ -207,23 +207,28 @@ private fun GenreBarRow(
     val animated by animateFloatAsState(targetValue = percent.coerceIn(0.03f, 1f), animationSpec = tween(600), label = "genreBar")
     val gradient = getGenreGradient(name)
     val isLiquidGlass = LocalLiquidGlass.current
+    val interactionSource = remember { MutableInteractionSource() }
 
     if (isLiquidGlass) {
         com.lastwave.app.ui.common.LiquidGlassCard(
             onClick = onClick,
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth().expressivePressScale(interactionSource),
         ) {
             GenreBarContent(name = name, percent = percent, animated = animated, gradient = gradient)
         }
     } else {
         com.lastwave.app.ui.common.ExpressiveGroup(
             rowCount = 1,
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier.fillMaxWidth().expressivePressScale(interactionSource),
         ) { _, _ ->
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onClick)
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        onClick = onClick,
+                    )
                     .padding(16.dp),
             ) {
                 GenreBarContent(name = name, percent = percent, animated = animated, gradient = gradient)

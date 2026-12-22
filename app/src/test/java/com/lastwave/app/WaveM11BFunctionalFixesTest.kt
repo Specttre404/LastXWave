@@ -55,4 +55,29 @@ class WaveM11BFunctionalFixesTest {
             )
         }
     }
+
+    @Test
+    fun testWaveM11C_PolishGuardrails() {
+        val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
+        val settingsText = settingsFile.readText()
+        assertTrue("SettingsScreen must pass pitchBlackMonochrome to CacheQuotaCard", settingsText.contains("pitchBlackMonochrome = misc.pitchBlackMonochrome"))
+        assertTrue("SettingsScreen must render Center (0.0) reset inside AudiophileDspLabCard", settingsText.contains("Center (0.0)"))
+
+        val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
+        val playerHostText = playerHostFile.readText()
+        assertTrue("PlayerHost must use Icons.Rounded.KeyboardArrowDown", playerHostText.contains("Icons.Rounded.KeyboardArrowDown"))
+        assertTrue("PlayerHost must pass pitchBlackMonochrome to LastWaveXPlayerRoot", playerHostText.contains("pitchBlackMonochrome = pitchBlackMonochrome"))
+
+        val miniPlayerFile = File("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt")
+        val miniText = miniPlayerFile.readText()
+        assertTrue("ExpressiveMiniPlayer must call expressivePressScale", miniText.contains(".expressivePressScale("))
+
+        val genresViewModelFile = File("src/main/java/com/lastwave/app/ui/genres/GenresViewModel.kt")
+        val genresVmText = genresViewModelFile.readText()
+        assertTrue("GenresViewModel must define fun refresh()", genresVmText.contains("fun refresh()"))
+
+        val genresScreenFile = File("src/main/java/com/lastwave/app/ui/genres/GenresScreen.kt")
+        val genresScreenText = genresScreenFile.readText()
+        assertTrue("GenresScreen must call expressivePressScale", genresScreenText.contains(".expressivePressScale("))
+    }
 }

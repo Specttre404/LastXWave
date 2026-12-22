@@ -622,6 +622,7 @@ private fun CompactPlaylistCard(
                 PlaylistCover(playlist = playlist, modifier = Modifier.fillMaxSize(), cornerRadius = 12.dp)
                 if (isPlaying) {
                     com.lastwave.app.ui.player.PlayingWaveBars(
+                        isPlaying = isPlaying,
                         modifier = Modifier.align(Alignment.BottomStart).padding(4.dp).size(20.dp, 14.dp),
                     )
                 }

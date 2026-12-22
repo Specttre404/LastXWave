@@ -46,6 +46,7 @@
 | **Wave M11A** | True 240Hz/12-bit FP16 HDR pipeline, typography & icon system foundation, global Liquid Glass optics, playing animations & Player/MiniPlayer/Pill revamp | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M11A-Fix** | Wired ModernLyricsAnimation, scrollable Listening Brief pill, magnetic Player switcher, PlayerStyle/Canvas/Seekbar fixes, live Liquid Glass optics & Rounded nav icons | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M11B** | Wired ModernLyricsAnimation, global Liquid Glass optics, PlayerStyle/Canvas/Seekbar, Disk Cache Quota, DSP Lab persistence & Explore Genres | **VERIFIED & SEALED** | 2026-12-22 |
+| **Wave M11C** | Polished CacheQuotaCard, DSP Lab OLED & Center-Reset, Genres Refresh, PlayerStyle/Backdrop/SeekBar Gating, MiniPlayer Press-Scale & Unified 4-Bar Waves | **VERIFIED & SEALED** | 2026-12-22 |
 
 ---
 
@@ -65,5 +66,5 @@
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS (0 errors, 0 new warnings)**
-- `app:test`: **SUCCESS (120 passed)**
-- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M11B strict rules)**
+- `app:test`: **SUCCESS (121 passed)**
+- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M11C strict rules)**

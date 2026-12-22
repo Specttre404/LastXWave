@@ -40,6 +40,7 @@ fun LastWaveXPlayerRoot(
     track: PlayableTrack? = null,
     isPlaying: Boolean = false,
     canvasUrl: String? = null,
+    pitchBlackMonochrome: Boolean = false,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -51,6 +52,7 @@ fun LastWaveXPlayerRoot(
             canvasUrl = canvasUrl,
             dominantColor = dominantColor,
             accentColor = accentColor,
+            pitchBlackMonochrome = pitchBlackMonochrome,
         )
         content()
     }
@@ -64,12 +66,16 @@ fun PlayerBackgroundBackdrop(
     canvasUrl: String? = null,
     dominantColor: Color = MaterialTheme.colorScheme.primary,
     accentColor: Color = MaterialTheme.colorScheme.tertiary,
+    pitchBlackMonochrome: Boolean = false,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
-    val infiniteTransition = rememberInfiniteTransition(label = "BackgroundAnimation")
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    val isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn()
+    val shouldAnimate = isPlaying && isScreenOn && !isReducedMotion && !pitchBlackMonochrome
 
-    val phase by infiniteTransition.animateFloat(
+    val infiniteTransition = rememberInfiniteTransition(label = "BackgroundAnimation")
+    val phaseAnim by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1000f,
         animationSpec = infiniteRepeatable(
@@ -78,6 +84,7 @@ fun PlayerBackgroundBackdrop(
         ),
         label = "phase",
     )
+    val phase = if (shouldAnimate) phaseAnim else 0f
 
     // Sub-bass reactive pulse scale (1.00f to 1.04f, 60ms spring)
     val pulseScale by animateFloatAsState(

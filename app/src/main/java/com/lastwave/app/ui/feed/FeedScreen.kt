@@ -1227,6 +1227,7 @@ private fun QuickPicksRows(
                                 )
                                 if (isCurrent && isPlaying) {
                                     PlayingWaveBars(
+                                        isPlaying = isPlaying,
                                         modifier = Modifier
                                             .align(Alignment.BottomEnd)
                                             .padding(2.dp)

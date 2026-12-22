@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.lastwave.app.ui.common.expressivePressScale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -277,9 +278,9 @@ fun ExpressiveMiniPlayer(
                     ) {
                         Text(
                             text = track.title,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = (-0.3).sp,
+                            style = com.lastwave.app.ui.theme.PlayerTitleStyle.copy(
+                                fontSize = 15.sp,
+                                lineHeight = 20.sp,
                             ),
                             color = titleColor,
                             maxLines = 1,
@@ -288,8 +289,9 @@ fun ExpressiveMiniPlayer(
                         Spacer(Modifier.height(2.dp))
                         Text(
                             text = track.artist,
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                fontWeight = FontWeight.Medium,
+                            style = com.lastwave.app.ui.theme.PlayerArtistStyle.copy(
+                                fontSize = 13.sp,
+                                lineHeight = 17.sp,
                             ),
                             color = artistColor,
                             maxLines = 1,
@@ -302,54 +304,60 @@ fun ExpressiveMiniPlayer(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
+                        val prevSource = remember { MutableInteractionSource() }
                         IconButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onPrevious()
                             },
-                            modifier = Modifier.size(36.dp),
+                            interactionSource = prevSource,
+                            modifier = Modifier.size(36.dp).expressivePressScale(prevSource),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.SkipPrevious,
                                 contentDescription = "Previous",
                                 tint = iconTint,
-                                modifier = Modifier.size(22.dp),
+                                modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Action),
                             )
                         }
 
                         // Luminance-Adaptive Play/Pause FAB
+                        val playSource = remember { MutableInteractionSource() }
                         Surface(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onPlayPause()
                             },
+                            interactionSource = playSource,
                             shape = playPauseShape,
                             color = accentTone,
                             shadowElevation = 4.dp,
-                            modifier = Modifier.size(42.dp),
+                            modifier = Modifier.size(42.dp).expressivePressScale(playSource),
                         ) {
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                                 Icon(
                                     imageVector = if (playbackState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                     contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
                                     tint = onAccentColor,
-                                    modifier = Modifier.size(24.dp),
+                                    modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Nav),
                                 )
                             }
                         }
 
+                        val nextSource = remember { MutableInteractionSource() }
                         IconButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 onNext()
                             },
-                            modifier = Modifier.size(36.dp),
+                            interactionSource = nextSource,
+                            modifier = Modifier.size(36.dp).expressivePressScale(nextSource),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.SkipNext,
                                 contentDescription = "Next",
                                 tint = iconTint,
-                                modifier = Modifier.size(22.dp),
+                                modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Action),
                             )
                         }
                     }

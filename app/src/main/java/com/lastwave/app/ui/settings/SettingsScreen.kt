@@ -6,6 +6,10 @@ import android.net.Uri
 import com.lastwave.app.data.local.MiscSettings
 import com.lastwave.app.data.local.BitPerfectRoutingMode
 import com.lastwave.app.ui.theme.LocalReduceTransparency
+import com.lastwave.app.ui.common.SegmentPosition
+import com.lastwave.app.ui.common.rememberMagneticSegmentShape
+import com.lastwave.app.ui.common.expressivePressScale
+import com.lastwave.app.ui.theme.TabularNumericStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -1594,6 +1598,7 @@ fun SettingsScreen(
                 CacheQuotaCard(
                     currentQuotaMb = misc.cacheQuotaMb,
                     cacheSizeText = cacheSizeText,
+                    pitchBlackMonochrome = misc.pitchBlackMonochrome,
                     onSelectQuotaMb = viewModel::setCacheQuotaMb,
                     onClearCache = viewModel::clearCache,
                 )
@@ -3565,6 +3570,7 @@ private fun StreamCodecCard(
 private fun CacheQuotaCard(
     currentQuotaMb: Long,
     cacheSizeText: String,
+    pitchBlackMonochrome: Boolean = false,
     onSelectQuotaMb: (Long) -> Unit,
     onClearCache: () -> Unit,
 ) {
@@ -3572,30 +3578,66 @@ private fun CacheQuotaCard(
     val shape = CardOuterShape
     Card(
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)),
-        modifier = Modifier.fillMaxWidth().liquidGlassChrome(shape, liquidGlass),
+        colors = CardDefaults.cardColors(
+            containerColor = if (pitchBlackMonochrome) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (pitchBlackMonochrome) Color.White.copy(alpha = 0.35f) else Color.Transparent,
+        ),
+        modifier = Modifier.fillMaxWidth().then(if (pitchBlackMonochrome) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Download, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Disk Cache Quota", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Used: $cacheSizeText", style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    com.lastwave.app.ui.common.RollingMetricBadge(
+                        value = "Used: $cacheSizeText",
+                        style = TabularNumericStyle,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
                 OutlinedButton(onClick = onClearCache) {
                     Text("Clear Cache", style = MaterialTheme.typography.labelSmall)
                 }
             }
             val quotas = listOf(256L to "256 MB", 512L to "512 MB", 1024L to "1 GB", 2048L to "2 GB", 4096L to "4 GB", -1L to "Unlimited")
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                quotas.forEach { (mb, label) ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+            ) {
+                quotas.forEachIndexed { index, (mb, label) ->
                     val isSelected = mb == currentQuotaMb
-                    FilterChip(
-                        selected = isSelected,
+                    val segPos = when (index) {
+                        0 -> SegmentPosition.Start
+                        quotas.lastIndex -> SegmentPosition.End
+                        else -> SegmentPosition.Middle
+                    }
+                    val itemShape = rememberMagneticSegmentShape(selected = isSelected, position = segPos)
+                    val interactionSource = remember { MutableInteractionSource() }
+                    Surface(
                         onClick = { onSelectQuotaMb(mb) },
-                        label = { Text(label, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) },
-                    )
+                        interactionSource = interactionSource,
+                        shape = itemShape,
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
+                        contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        ),
+                        modifier = Modifier
+                            .expressivePressScale(interactionSource)
+                            .height(36.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp)) {
+                            Text(label, style = TabularNumericStyle)
+                        }
+                    }
                 }
             }
         }
@@ -3718,8 +3760,14 @@ private fun AudiophileDspLabCard(
 
     Card(
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)),
-        modifier = Modifier.fillMaxWidth().liquidGlassChrome(shape, liquidGlass),
+        colors = CardDefaults.cardColors(
+            containerColor = if (pitchBlackMonochrome) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (pitchBlackMonochrome) Color.White.copy(alpha = 0.35f) else Color.Transparent,
+        ),
+        modifier = Modifier.fillMaxWidth().then(if (pitchBlackMonochrome) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -3771,7 +3819,24 @@ private fun AudiophileDspLabCard(
             // Stereo Balance & Mono Downmix
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("L/R Stereo Balance (${"%.2f".format(balance)})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(
+                        "L/R Stereo Balance (${"%.2f".format(balance)})",
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontFeatureSettings = "tnum",
+                            fontWeight = FontWeight.SemiBold,
+                        ),
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (kotlin.math.abs(balance) > 0.01f) {
+                        TextButton(
+                            onClick = {
+                                balance = 0f
+                                onChangeBalance(0f)
+                            },
+                        ) {
+                            Text("Center (0.0)", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Mono", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(end = 4.dp))
                         Switch(
@@ -3795,7 +3860,13 @@ private fun AudiophileDspLabCard(
 
             // Hearing Guard
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Hearing Guard Output Ceiling (${if (hearingGuardLimitDb == 0f) "Off" else "${"%.1f".format(hearingGuardLimitDb)} dBFS"})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Hearing Guard Output Ceiling (${if (hearingGuardLimitDb == 0f) "Off" else "${"%.1f".format(hearingGuardLimitDb)} dBFS"})",
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontFeatureSettings = "tnum",
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                )
                 Slider(
                     value = hearingGuardLimitDb,
                     onValueChange = {

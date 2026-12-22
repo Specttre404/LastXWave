@@ -109,4 +109,19 @@ class WaveM12OnDeviceFixesTest {
         assertTrue("PlayerHost must use Color(0xFF93C5FD) for Shield badge", playerHostText.contains("Color(0xFF93C5FD)"))
         assertTrue("PlayerHost QueuePanel must set opaque dark background", playerHostText.contains("""Color(0xE6080B14)"""))
     }
+
+    @Test
+    fun testWaveM12BFinish_DrawPhaseAndAmbientBokehGuardrails() {
+        val themeFile = File("src/main/java/com/lastwave/app/ui/theme/Theme.kt")
+        val themeText = themeFile.readText()
+        assertTrue("Theme.kt must draw visible ambient bokeh Canvas behind content", themeText.contains("Box(modifier = Modifier.fillMaxSize())"))
+
+        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt")
+        val modernText = modernLyricsFile.readText()
+        assertTrue("ModernLyricsView must style ModernLyricsControls with Color.White.copy(alpha = 0.16f)", modernText.contains("Color.White.copy(alpha = 0.16f)"))
+
+        val seekbarFile = File("src/main/java/com/lastwave/app/ui/player/WavySeekBar.kt")
+        val seekbarText = seekbarFile.readText()
+        assertTrue("WavySeekBar must read phaseState.value inside Canvas", seekbarText.contains("phaseState.value"))
+    }
 }

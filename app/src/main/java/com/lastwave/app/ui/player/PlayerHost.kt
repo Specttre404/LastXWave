@@ -847,10 +847,11 @@ fun PlayingWaveBars(
         label = "miniWaveFourth",
     )
 
-    val firstVal = if (shouldAnimate) firstAnim.value else 0.60f
-    val secondVal = if (shouldAnimate) secondAnim.value else 0.85f
-    val thirdVal = if (shouldAnimate) thirdAnim.value else 0.45f
-    val fourthVal = if (shouldAnimate) fourthAnim.value else 0.70f
+    val activeAmp by animateFloatAsState(
+        targetValue = if (shouldAnimate) 1f else 0f,
+        animationSpec = tween(220),
+        label = "waveActiveAmp",
+    )
 
     val content: @Composable () -> Unit = {
         // Fixed small badge content so it can never expand to fill the cover.
@@ -872,12 +873,19 @@ fun PlayingWaveBars(
             val startX = ((size.width - totalContentWidth) / 2f).coerceAtLeast(0f)
 
             repeat(barCount) { index ->
-                val fraction = when (index) {
-                    0 -> firstVal
-                    1 -> secondVal
-                    2 -> thirdVal
-                    else -> fourthVal
+                val baseRest = when (index) {
+                    0 -> 0.38f
+                    1 -> 0.62f
+                    2 -> 0.30f
+                    else -> 0.48f
                 }
+                val dynamicVal = when (index) {
+                    0 -> firstAnim.value
+                    1 -> secondAnim.value
+                    2 -> thirdAnim.value
+                    else -> fourthAnim.value
+                }
+                val fraction = (baseRest + (dynamicVal - baseRest) * activeAmp).coerceIn(0.12f, 1.0f)
                 val barHeight = (size.height * fraction).coerceIn(minOf(barWidth, size.height), size.height)
                 drawRoundRect(
                     color = waveColor,

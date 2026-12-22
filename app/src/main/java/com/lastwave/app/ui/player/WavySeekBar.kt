@@ -100,7 +100,7 @@ fun WavySeekBar(
     val animateWave = isPlaying && !isReducedMotion && isScreenOn
 
     val infiniteTransition = rememberInfiniteTransition(label = "WaveAnimation")
-    val phase by if (animateWave) {
+    val phaseState = if (animateWave) {
         infiniteTransition.animateFloat(
             initialValue = 0f,
             targetValue = TAU.toFloat(),
@@ -202,8 +202,9 @@ fun WavySeekBar(
                                 wavePath.moveTo(0f, centerY)
                                 var x = 0f
                                 val step = 2.dp.toPx()
+                                val currentPhase = phaseState.value
                                 while (x <= thumbX) {
-                                    val waveY = centerY + sin((x / wavePeriodPx) * 2 * PI + phase).toFloat() * waveAmpPx
+                                    val waveY = centerY + sin((x / wavePeriodPx) * 2 * PI + currentPhase).toFloat() * waveAmpPx
                                     wavePath.lineTo(x, waveY)
                                     x += step
                                 }
@@ -387,7 +388,7 @@ fun WavySeekBar(
                             for (i in 0 until barCount) {
                                 val barX = i * (barWidth + gap)
                                 val isPlayed = (barX + barWidth / 2f) <= thumbX
-                                val dynamicAmp = ((sin(i * 0.25 + phase) * 0.4 + 0.6).toFloat() * 0.85f).coerceIn(0.2f, 1f)
+                                val dynamicAmp = ((sin(i * 0.25 + phaseState.value) * 0.4 + 0.6).toFloat() * 0.85f).coerceIn(0.2f, 1f)
                                 val h = dynamicAmp * maxBarHeight
                                 val barBrush = if (isPlayed) {
                                     Brush.verticalGradient(listOf(primaryColor, secondaryColor))

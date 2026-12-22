@@ -96,51 +96,84 @@ fun LastWaveTheme(
                 com.lastwave.app.ui.theme.fusion.LocalTranslucentMaterialStyle provides themeState.translucentMaterialStyle,
                 com.lastwave.app.ui.theme.fusion.LocalGlassTintBalance provides themeState.glassTintBalance,
             ) {
-                if (isLiquidGlassBackdropSupported()) {
-                    val backgroundColor = MaterialTheme.colorScheme.background
-                    val primaryColor = boostedColorScheme.primary
-                    val secondaryColor = boostedColorScheme.secondary
-                    val tertiaryColor = boostedColorScheme.tertiary
-                    val isPitchBlack = themeState.pitchBlackMonochrome && isDark
-                    val reduceTransparency = themeState.reduceTransparency
+                val primaryColor = boostedColorScheme.primary
+                val secondaryColor = boostedColorScheme.secondary
+                val tertiaryColor = boostedColorScheme.tertiary
+                val isPitchBlack = themeState.pitchBlackMonochrome && isDark
+                val reduceTransparency = themeState.reduceTransparency
 
-                    val backgroundBackdrop = rememberCanvasBackdrop {
-                        val w = size.width
-                        val h = size.height
-                        drawRect(backgroundColor)
-                        if (!isPitchBlack && !reduceTransparency && w > 0f && h > 0f) {
-                            val alpha = if (isDark) 0.22f else 0.14f
-                            drawCircle(
-                                brush = androidx.compose.ui.graphics.Brush.radialGradient(
-                                    colors = listOf(primaryColor.copy(alpha = alpha), androidx.compose.ui.graphics.Color.Transparent),
-                                    center = androidx.compose.ui.geometry.Offset(w * 0.25f, h * 0.20f),
-                                    radius = w * 0.65f,
-                                ),
-                            )
-                            drawCircle(
-                                brush = androidx.compose.ui.graphics.Brush.radialGradient(
-                                    colors = listOf(secondaryColor.copy(alpha = alpha * 0.85f), androidx.compose.ui.graphics.Color.Transparent),
-                                    center = androidx.compose.ui.geometry.Offset(w * 0.80f, h * 0.55f),
-                                    radius = w * 0.55f,
-                                ),
-                            )
-                            drawCircle(
-                                brush = androidx.compose.ui.graphics.Brush.radialGradient(
-                                    colors = listOf(tertiaryColor.copy(alpha = alpha * 0.70f), androidx.compose.ui.graphics.Color.Transparent),
-                                    center = androidx.compose.ui.geometry.Offset(w * 0.35f, h * 0.85f),
-                                    radius = w * 0.60f,
-                                ),
-                            )
+                androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+                    if (!isPitchBlack && !reduceTransparency) {
+                        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                            val w = size.width
+                            val h = size.height
+                            if (w > 0f && h > 0f) {
+                                val alpha = if (isDark) 0.20f else 0.12f
+                                drawCircle(
+                                    brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                        colors = listOf(primaryColor.copy(alpha = alpha), androidx.compose.ui.graphics.Color.Transparent),
+                                        center = androidx.compose.ui.geometry.Offset(w * 0.25f, h * 0.20f),
+                                        radius = w * 0.65f,
+                                    ),
+                                )
+                                drawCircle(
+                                    brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                        colors = listOf(secondaryColor.copy(alpha = alpha * 0.85f), androidx.compose.ui.graphics.Color.Transparent),
+                                        center = androidx.compose.ui.geometry.Offset(w * 0.80f, h * 0.55f),
+                                        radius = w * 0.55f,
+                                    ),
+                                )
+                                drawCircle(
+                                    brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                        colors = listOf(tertiaryColor.copy(alpha = alpha * 0.70f), androidx.compose.ui.graphics.Color.Transparent),
+                                        center = androidx.compose.ui.geometry.Offset(w * 0.35f, h * 0.85f),
+                                        radius = w * 0.60f,
+                                    ),
+                                )
+                            }
                         }
                     }
-                    CompositionLocalProvider(
-                        LocalLiquidGlassBackdrop provides backgroundBackdrop,
-                        LocalLiquidGlassOverlayBackdrop provides backgroundBackdrop,
-                    ) {
+
+                    if (isLiquidGlassBackdropSupported()) {
+                        val backgroundColor = MaterialTheme.colorScheme.background
+                        val backgroundBackdrop = rememberCanvasBackdrop {
+                            val w = size.width
+                            val h = size.height
+                            drawRect(backgroundColor)
+                            if (!isPitchBlack && !reduceTransparency && w > 0f && h > 0f) {
+                                val alpha = if (isDark) 0.22f else 0.14f
+                                drawCircle(
+                                    brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                        colors = listOf(primaryColor.copy(alpha = alpha), androidx.compose.ui.graphics.Color.Transparent),
+                                        center = androidx.compose.ui.geometry.Offset(w * 0.25f, h * 0.20f),
+                                        radius = w * 0.65f,
+                                    ),
+                                )
+                                drawCircle(
+                                    brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                        colors = listOf(secondaryColor.copy(alpha = alpha * 0.85f), androidx.compose.ui.graphics.Color.Transparent),
+                                        center = androidx.compose.ui.geometry.Offset(w * 0.80f, h * 0.55f),
+                                        radius = w * 0.55f,
+                                    ),
+                                )
+                                drawCircle(
+                                    brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                                        colors = listOf(tertiaryColor.copy(alpha = alpha * 0.70f), androidx.compose.ui.graphics.Color.Transparent),
+                                        center = androidx.compose.ui.geometry.Offset(w * 0.35f, h * 0.85f),
+                                        radius = w * 0.60f,
+                                    ),
+                                )
+                            }
+                        }
+                        CompositionLocalProvider(
+                            LocalLiquidGlassBackdrop provides backgroundBackdrop,
+                            LocalLiquidGlassOverlayBackdrop provides backgroundBackdrop,
+                        ) {
+                            content()
+                        }
+                    } else {
                         content()
                     }
-                } else {
-                    content()
                 }
             }
         }

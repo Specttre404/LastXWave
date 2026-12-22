@@ -848,17 +848,16 @@ private fun ModernLyricsControls(
                     animationSpec = ExpressiveMotion.spatialSpring(),
                     label = "playerTabScale",
                 )
-                LiquidGlassSurface(
-                    glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current),
+                Surface(
                     onClick = onToggleFullscreen,
                     interactionSource = playerInteraction,
                     shape = CircleShape,
-                    color = liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    color = Color.White.copy(alpha = 0.16f),
+                    contentColor = Color.White,
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp,
                     modifier = Modifier
-                        .size(46.dp)
+                        .size(42.dp)
                         .graphicsLayer {
                             scaleX = playerScale
                             scaleY = playerScale
@@ -868,7 +867,7 @@ private fun ModernLyricsControls(
                         Icon(
                             if (isFullscreen) Icons.Filled.FullscreenExit else Icons.Filled.Fullscreen,
                             contentDescription = if (isFullscreen) "Exit fullscreen lyrics" else "Fullscreen lyrics",
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier.size(22.dp),
                         )
                     }
                 }
@@ -913,8 +912,8 @@ private fun ModernLyricsControls(
         ) {
             Text(
                 formatTime(shown.toLong()),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.94f),
+                style = com.lastwave.app.ui.theme.TabularNumericStyle,
+                color = Color(0xFFE2E8F0),
             )
 
             Row(
@@ -925,8 +924,8 @@ private fun ModernLyricsControls(
 
             Text(
                 "−${formatTime((totalDurationMs - shown.toLong()).coerceAtLeast(0))}",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.94f),
+                style = com.lastwave.app.ui.theme.TabularNumericStyle,
+                color = Color(0xFFE2E8F0),
             )
         }
     }

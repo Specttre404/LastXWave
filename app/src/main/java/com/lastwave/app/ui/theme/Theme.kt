@@ -40,6 +40,18 @@ fun LastWaveTheme(
         ThemeMode.LIGHT -> false
     }
     val activeColorScheme = if (isDark) themeState.darkColorScheme else themeState.lightColorScheme
+    val displayOptics = LocalDisplayOptics.current
+    val boostedColorScheme = remember(activeColorScheme, displayOptics.supportsWideColor) {
+        if (displayOptics.supportsWideColor) {
+            activeColorScheme.copy(
+                primary = DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.primary, true),
+                secondary = DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.secondary, true),
+                tertiary = DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.tertiary, true),
+            )
+        } else {
+            activeColorScheme
+        }
+    }
 
     val context = androidx.compose.ui.platform.LocalContext.current
     val isReducedMotion = remember(context) {
@@ -64,7 +76,7 @@ fun LastWaveTheme(
     }
 
     MaterialTheme(
-        colorScheme = activeColorScheme,
+        colorScheme = boostedColorScheme,
         typography = LastWaveTypography,
         shapes = LastWaveShapes,
     ) {

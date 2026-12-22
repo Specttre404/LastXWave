@@ -36,12 +36,25 @@ object DisplayCapabilities {
         }
     }
 
+    fun resolveTargetBitDepthFromHdrTypes(supportedHdrTypes: IntArray, supportsWideColor: Boolean, sdkInt: Int): Int {
+        val hasDolbyVision = supportedHdrTypes.contains(1) // HDR_TYPE_DOLBY_VISION
+        val hasHdr10Plus = supportedHdrTypes.contains(4) // HDR_TYPE_HDR10_PLUS
+        val hasHdr10OrHlg = supportedHdrTypes.contains(2) || supportedHdrTypes.contains(3) // HDR10 or HLG
+
+        return when {
+            hasDolbyVision || (hasHdr10Plus && sdkInt >= 34) -> 12
+            hasHdr10OrHlg || hasHdr10Plus || supportsWideColor -> 10
+            else -> 8
+        }
+    }
+
     @Suppress("DEPRECATION")
     fun configureUltraDisplay(activity: Activity, pitchBlackMonochrome: Boolean = false): DisplayOpticsState {
         var activeRate = 60f
         var maxRate = 60f
         var isWideColor = false
         var isHdr = false
+        var hdrTypes = intArrayOf()
 
         runCatching {
             val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -76,6 +89,8 @@ object DisplayCapabilities {
             isWideColor = display.isWideColorGamut
             isHdr = display.isHdr
 
+            hdrTypes = display.hdrCapabilities?.supportedHdrTypes ?: intArrayOf()
+
             if (isHdr && !pitchBlackMonochrome) {
                 activity.window.colorMode = ActivityInfo.COLOR_MODE_HDR
             } else if (isWideColor && !pitchBlackMonochrome) {
@@ -90,7 +105,11 @@ object DisplayCapabilities {
             }
         }
 
-        val targetBitDepth = resolveTargetBitDepth(isHdr, isWideColor, Build.VERSION.SDK_INT)
+        val targetBitDepth = if (hdrTypes.isNotEmpty()) {
+            resolveTargetBitDepthFromHdrTypes(hdrTypes, isWideColor, Build.VERSION.SDK_INT)
+        } else {
+            resolveTargetBitDepth(isHdr, isWideColor, Build.VERSION.SDK_INT)
+        }
 
         return DisplayOpticsState(
             activeRefreshRateHz = activeRate,

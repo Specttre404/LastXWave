@@ -50,6 +50,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val displayOpticsState = kotlinx.coroutines.flow.MutableStateFlow(com.lastwave.app.ui.theme.DisplayOpticsState())
     private var currentPitchBlackMonochrome: Boolean = false
+    private var displayListener: android.hardware.display.DisplayManager.DisplayListener? = null
 
     override fun attachBaseContext(newBase: Context) {
         // FragmentActivity gets no AppCompat locale backport, so pin the
@@ -64,6 +65,19 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             .getOrNull()
         super.onCreate(savedInstanceState)
         displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this)
+
+        val displayManager = getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager
+        displayListener = object : android.hardware.display.DisplayManager.DisplayListener {
+            override fun onDisplayAdded(displayId: Int) {}
+            override fun onDisplayRemoved(displayId: Int) {}
+            override fun onDisplayChanged(displayId: Int) {
+                displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(
+                    this@MainActivity,
+                    pitchBlackMonochrome = currentPitchBlackMonochrome,
+                )
+            }
+        }
+        displayManager?.registerDisplayListener(displayListener, null)
         if (intent?.getBooleanExtra("EXTRA_LAUNCH_RECOGNITION", false) == true) {
             com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.value = true
         }
@@ -206,6 +220,13 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     android.content.ComponentName(this, com.lastwave.app.service.MediaScrobbleListenerService::class.java),
                 )
             }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        displayListener?.let {
+            (getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)?.unregisterDisplayListener(it)
         }
     }
 

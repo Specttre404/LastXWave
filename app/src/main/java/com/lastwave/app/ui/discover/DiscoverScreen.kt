@@ -78,6 +78,7 @@ import com.lastwave.app.ui.common.groupShape
 import com.lastwave.app.ui.common.expressiveStaggeredEntrance
 import com.lastwave.app.ui.common.expressivePressScale
 import com.lastwave.app.ui.player.LocalMiniPlayerScrollClearance
+import com.lastwave.app.ui.shell.FloatingNavDefaults
 import com.lastwave.app.ui.player.LocalMusicPlayer
 import com.lastwave.app.ui.theme.ExpressivePillShape
 
@@ -162,6 +163,7 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
         )
 
         Box(Modifier.fillMaxSize().safeHorizontalContentPadding()) {
+            val bottomPadding = FloatingNavDefaults.contentBottomPadding() + 16.dp
             Crossfade(
                 targetState = state.isLoading && state.tracks.isEmpty(),
                 animationSpec = tween(ExpressiveMotion.Standard, easing = FastOutSlowInEasing),
@@ -174,9 +176,9 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
                             start = 16.dp,
                             end = 16.dp,
                             top = 16.dp,
-                            bottom = com.lastwave.app.ui.shell.FloatingNavDefaults.contentBottomPadding() + 16.dp,
+                            bottom = bottomPadding,
                         ),
-                        verticalArrangement = Arrangement.spacedBy(GroupGap),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         items(10) { index ->
                             SkeletonCard(
@@ -211,9 +213,9 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
                             start = 16.dp,
                             end = 16.dp,
                             top = 12.dp,
-                            bottom = com.lastwave.app.ui.shell.FloatingNavDefaults.contentBottomPadding() + 16.dp,
+                            bottom = bottomPadding,
                         ),
-                        verticalArrangement = Arrangement.spacedBy(GroupGap),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                         modifier = Modifier,
                     ) {
                         itemsIndexed(

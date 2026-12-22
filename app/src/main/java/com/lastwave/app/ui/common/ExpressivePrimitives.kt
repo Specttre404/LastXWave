@@ -1,7 +1,12 @@
 package com.lastwave.app.ui.common
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -16,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.lastwave.app.ui.theme.LocalReducedMotion
@@ -86,5 +92,46 @@ fun rememberMagneticSegmentShape(
         )
         SegmentPosition.Middle -> RoundedCornerShape(innerCorner)
         SegmentPosition.Single -> RoundedCornerShape(outerCorner)
+    }
+}
+
+/**
+ * GPU-composited pulsating glow halo for active playback targets (artwork, Play/Pause FAB).
+ * Zero per-frame relayout, auto-gated on isPlaying, screen state, and reduced motion.
+ */
+@Composable
+fun Modifier.nowPlayingPulseRing(
+    isPlaying: Boolean,
+    color: Color,
+    pitchBlackMonochrome: Boolean = false,
+): Modifier {
+    val isReducedMotion = LocalReducedMotion.current
+    val isScreenOn = rememberIsScreenOn()
+    if (!isPlaying || isReducedMotion || pitchBlackMonochrome || !isScreenOn) return this
+
+    val transition = rememberInfiniteTransition(label = "nowPlayingPulseRing")
+    val scale by transition.animateFloat(
+        initialValue = 0.98f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "pulseRingScale",
+    )
+    val alpha by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 0.60f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "pulseRingAlpha",
+    )
+
+    return this.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+        this.alpha = alpha
     }
 }

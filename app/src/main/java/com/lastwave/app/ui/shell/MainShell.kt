@@ -1,6 +1,8 @@
 package com.lastwave.app.ui.shell
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -243,6 +245,7 @@ fun MainShell(
             selectedIndex = pagerState.currentPage,
             isPlaying = chromeState.isPlaying,
             hideLabels = misc.hideNavLabels,
+            pitchBlackMonochrome = misc.pitchBlackMonochrome,
             onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
@@ -256,6 +259,7 @@ private fun FloatingNavBar(
     selectedIndex: Int,
     isPlaying: Boolean,
     hideLabels: Boolean = false,
+    pitchBlackMonochrome: Boolean = false,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -269,7 +273,16 @@ private fun FloatingNavBar(
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
             )
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .liquidGlassSurface(shape = dockShape),
+            .then(
+                if (pitchBlackMonochrome) {
+                    Modifier
+                        .clip(dockShape)
+                        .background(Color.Black)
+                        .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)), dockShape)
+                } else {
+                    Modifier.liquidGlassSurface(shape = dockShape)
+                }
+            ),
     ) {
         Row(
             modifier = Modifier

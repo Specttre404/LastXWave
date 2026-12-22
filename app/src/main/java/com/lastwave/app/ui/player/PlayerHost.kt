@@ -784,13 +784,18 @@ internal fun AnimatedPlayPauseIcon(isPlaying: Boolean, modifier: Modifier = Modi
 
 @Composable
 fun PlayingWaveBars(
+    isPlaying: Boolean = true,
     modifier: Modifier = Modifier,
     waveColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     shape: Shape = CircleShape,
 ) {
+    val isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn()
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    val shouldAnimate = isPlaying && isScreenOn && !isReducedMotion
+
     val transition = rememberInfiniteTransition(label = "miniArtworkWave")
-    val first = transition.animateFloat(
+    val firstAnim = transition.animateFloat(
         initialValue = 0.25f,
         targetValue = 0.95f,
         animationSpec = infiniteRepeatable(
@@ -799,7 +804,7 @@ fun PlayingWaveBars(
         ),
         label = "miniWaveFirst",
     )
-    val second = transition.animateFloat(
+    val secondAnim = transition.animateFloat(
         initialValue = 0.95f,
         targetValue = 0.30f,
         animationSpec = infiniteRepeatable(
@@ -808,7 +813,7 @@ fun PlayingWaveBars(
         ),
         label = "miniWaveSecond",
     )
-    val third = transition.animateFloat(
+    val thirdAnim = transition.animateFloat(
         initialValue = 0.35f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -817,6 +822,10 @@ fun PlayingWaveBars(
         ),
         label = "miniWaveThird",
     )
+
+    val firstVal = if (shouldAnimate) firstAnim.value else 0.60f
+    val secondVal = if (shouldAnimate) secondAnim.value else 0.85f
+    val thirdVal = if (shouldAnimate) thirdAnim.value else 0.45f
 
     val content: @Composable () -> Unit = {
         // Fixed small badge content so it can never expand to fill the cover.
@@ -839,9 +848,9 @@ fun PlayingWaveBars(
 
             repeat(barCount) { index ->
                 val fraction = when (index) {
-                    0 -> first.value
-                    1 -> second.value
-                    else -> third.value
+                    0 -> firstVal
+                    1 -> secondVal
+                    else -> thirdVal
                 }
                 val barHeight = (size.height * fraction).coerceIn(minOf(barWidth, size.height), size.height)
                 drawRoundRect(
@@ -2799,69 +2808,41 @@ private fun PlayerUtilityControls(
         MaterialTheme.colorScheme.onPrimaryContainer
     }
 
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(if (isTranslucent) 10.dp else 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = liquidGlassContainerColor(qualityButtonBackground),
+        contentColor = qualityButtonContent,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        onClick = { showSignalPath = true },
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(if (isTranslucent) 44.dp else 48.dp)
+            .liquidGlassChrome(RoundedCornerShape(24.dp), LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
     ) {
-        PlayerModeButton(
-            active = state.shuffleEnabled,
-            description = if (state.shuffleEnabled) "Shuffle on" else "Shuffle off",
-            icon = Icons.Filled.Shuffle,
-            onClick = player::toggleShuffle,
-            background = edgeButtonBackground,
-            foreground = edgeButtonContent,
-            iconSize = if (isTranslucent) 19.dp else 20.dp,
-            modifier = Modifier.weight(1f).height(if (isTranslucent) 44.dp else 48.dp),
-        )
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = liquidGlassContainerColor(qualityButtonBackground),
-            contentColor = qualityButtonContent,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            onClick = { showSignalPath = true },
-            modifier = Modifier.weight(1.3f).height(if (isTranslucent) 44.dp else 48.dp)
-                .liquidGlassChrome(RoundedCornerShape(24.dp), LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
+        Row(
+            Modifier.fillMaxSize().padding(horizontal = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                Modifier.fillMaxSize().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    Icons.Filled.HighQuality,
-                    null,
-                    tint = if (isTranslucent) Color.White.copy(alpha = 0.92f) else MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(17.dp),
-                )
-                val isAi = remember(state.current?.videoId, state.current?.title) {
-                    player.isAiTrack(state.current)
-                }
-                val qualityText = (if (isAi) "AI AUDIO • " else "") + qualityLabel(state) + if (signalPath.bitPerfect) " • " + stringResource(com.lastwave.app.R.string.signal_bit_perfect) else ""
-                com.lastwave.app.ui.common.RollingMetricBadge(
-                    value = qualityText,
-                    style = if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp) else MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = if (isTranslucent) Color.White.copy(alpha = 0.90f) else Color.Unspecified,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = 5.dp),
-                )
+            Icon(
+                Icons.Filled.HighQuality,
+                null,
+                tint = if (isTranslucent) Color.White.copy(alpha = 0.92f) else MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(18.dp),
+            )
+            val isAi = remember(state.current?.videoId, state.current?.title) {
+                player.isAiTrack(state.current)
             }
+            val qualityText = (if (isAi) "AI AUDIO • " else "") + qualityLabel(state) + if (signalPath.bitPerfect) " • " + stringResource(com.lastwave.app.R.string.signal_bit_perfect) else ""
+            com.lastwave.app.ui.common.RollingMetricBadge(
+                value = qualityText,
+                style = if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp) else MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = if (isTranslucent) Color.White.copy(alpha = 0.90f) else Color.Unspecified,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 6.dp),
+            )
         }
-        PlayerModeButton(
-            active = state.repeatMode != Player.REPEAT_MODE_OFF,
-            description = when (state.repeatMode) {
-                Player.REPEAT_MODE_ONE -> "Repeat one"
-                Player.REPEAT_MODE_ALL -> "Repeat all"
-                else -> "Repeat off"
-            },
-            icon = if (state.repeatMode == Player.REPEAT_MODE_ONE) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
-            onClick = player::cycleRepeatMode,
-            background = edgeButtonBackground,
-            foreground = edgeButtonContent,
-            iconSize = if (isTranslucent) 19.dp else 20.dp,
-            modifier = Modifier.weight(1f).height(if (isTranslucent) 44.dp else 48.dp),
-        )
     }
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp),

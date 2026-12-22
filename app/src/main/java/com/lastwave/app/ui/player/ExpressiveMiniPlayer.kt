@@ -120,7 +120,7 @@ fun ExpressiveMiniPlayer(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 14.dp, vertical = 6.dp)
-            .offset { IntOffset(offsetX.roundToInt(), 0) }
+            .offset { IntOffset((offsetX + animatedOffsetX.value).roundToInt(), 0) }
             .draggable(
                 orientation = Orientation.Horizontal,
                 state = rememberDraggableState { delta ->
@@ -136,11 +136,11 @@ fun ExpressiveMiniPlayer(
                             onPrevious()
                         }
                         animatedOffsetX.snapTo(offsetX)
+                        offsetX = 0f
                         animatedOffsetX.animateTo(
                             targetValue = 0f,
                             animationSpec = spring(stiffness = 500f, dampingRatio = 0.65f),
                         )
-                        offsetX = 0f
                     }
                 },
             ),
@@ -253,6 +253,15 @@ fun ExpressiveMiniPlayer(
                             fallbackIcon = Icons.Filled.MusicNote,
                             modifier = Modifier.fillMaxSize(),
                         )
+                        if (playbackState.isPlaying) {
+                            PlayingWaveBars(
+                                isPlaying = playbackState.isPlaying,
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(2.dp)
+                                    .size(20.dp, 14.dp),
+                            )
+                        }
                     }
 
                     Spacer(Modifier.width(12.dp))

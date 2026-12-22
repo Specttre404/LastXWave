@@ -2128,7 +2128,8 @@ private fun DownloadedTrackCard(
                 )
                 if (isPlaying) {
                     PlayingWaveBars(
-                        Modifier.align(Alignment.BottomEnd).padding(3.dp).size(22.dp, 16.dp),
+                        isPlaying = isPlaying,
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp).size(22.dp, 16.dp),
                     )
                 }
             }

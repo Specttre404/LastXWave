@@ -10,6 +10,7 @@ import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.memoryCacheMaxSizePercentWhileInBackground
 import coil3.request.allowHardware
+import coil3.request.bitmapConfig
 import coil3.request.crossfade
 import okio.Path.Companion.toOkioPath
 import com.lastwave.app.data.repository.ThemeRepository
@@ -146,7 +147,7 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
             okhttp3.OkHttpClient.Builder().build()
         }
 
-        return ImageLoader.Builder(context)
+        val builder = ImageLoader.Builder(context)
             .components {
                 add(OkHttpNetworkFetcherFactory(callFactory = { imageClient }))
             }
@@ -164,7 +165,12 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
             .allowHardware(true)
             .crossfade(150)
             .memoryCacheMaxSizePercentWhileInBackground(0.25)
-            .build()
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q && !lowRamDevice) {
+            builder.bitmapConfig(android.graphics.Bitmap.Config.RGBA_F16)
+        }
+
+        return builder.build()
     }
 
     private companion object {

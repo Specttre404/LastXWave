@@ -97,10 +97,59 @@ val SystemTypography = LastWaveTypography
 val TabularNumeralsTextStyle = TextStyle(
     fontFamily = interUi(FontWeight.SemiBold),
     fontFeatureSettings = "tnum",
+    lineHeightStyle = expressiveLineHeightStyle,
 )
 
 /** Plus Jakarta Sans SS02 OpenType Style for section headers, pills & chips */
 val PlusJakartaSansTextStyle = TextStyle(
     fontFamily = plusJakarta(FontWeight.Bold),
     fontFeatureSettings = "ss02, tnum",
+    lineHeightStyle = expressiveLineHeightStyle,
+)
+
+/** Tabular numeric style for seekbar timers, Hz/bit-depth readouts, EQ dB values, storage metrics */
+val TabularNumericStyle = TextStyle(
+    fontFamily = interUi(FontWeight.SemiBold),
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+    fontFeatureSettings = "tnum",
+    lineHeightStyle = expressiveLineHeightStyle,
+)
+
+/** Micro badge style for chips and status pills */
+val MicroBadgeStyle = TextStyle(
+    fontFamily = interUi(FontWeight.Bold),
+    fontSize = 10.sp,
+    lineHeight = 14.sp,
+    letterSpacing = 0.5.sp,
+    fontFeatureSettings = "tnum",
+    lineHeightStyle = expressiveLineHeightStyle,
+)
+
+/** Section kicker style for section titles */
+val SectionKickerStyle = TextStyle(
+    fontFamily = plusJakarta(FontWeight.Bold),
+    fontSize = 11.sp,
+    lineHeight = 15.sp,
+    letterSpacing = 0.8.sp,
+    fontFeatureSettings = "ss02, tnum",
+    lineHeightStyle = expressiveLineHeightStyle,
+)
+
+/** Player title typography */
+val PlayerTitleStyle = TextStyle(
+    fontFamily = plusJakarta(FontWeight.ExtraBold),
+    fontSize = 22.sp,
+    lineHeight = 28.sp,
+    letterSpacing = (-0.3).sp,
+    fontFeatureSettings = "ss02",
+    lineHeightStyle = expressiveLineHeightStyle,
+)
+
+/** Player artist typography */
+val PlayerArtistStyle = TextStyle(
+    fontFamily = interUi(FontWeight.Medium),
+    fontSize = 15.sp,
+    lineHeight = 20.sp,
+    lineHeightStyle = expressiveLineHeightStyle,
 )

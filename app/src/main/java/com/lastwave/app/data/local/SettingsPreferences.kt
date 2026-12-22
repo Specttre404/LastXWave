@@ -349,6 +349,11 @@ data class MiscSettings(
     val stereoBalance: Float = 0f,
     val monoDownmix: Boolean = false,
     val hearingGuardLimitDb: Float = 0f,
+    val externalApiProvider: com.lastwave.app.data.api.ExternalApiProvider = com.lastwave.app.data.api.ExternalApiProvider.NONE,
+    val externalApiModelId: String = "",
+    val externalApiBaseUrl: String = "",
+    val externalApiLyricsTranslation: Boolean = false,
+    val externalApiTrackInsights: Boolean = false,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -539,6 +544,11 @@ class SettingsPreferences @Inject constructor(
         val STEREO_BALANCE = floatPreferencesKey("lw_stereo_balance")
         val MONO_DOWNMIX = booleanPreferencesKey("lw_mono_downmix")
         val HEARING_GUARD_LIMIT_DB = floatPreferencesKey("lw_hearing_guard_limit_db")
+        val EXTERNAL_API_PROVIDER = stringPreferencesKey("lw_external_api_provider")
+        val EXTERNAL_API_MODEL_ID = stringPreferencesKey("lw_external_api_model_id")
+        val EXTERNAL_API_BASE_URL = stringPreferencesKey("lw_external_api_base_url")
+        val EXTERNAL_API_LYRICS_TRANSLATION = booleanPreferencesKey("lw_external_api_lyrics_translation")
+        val EXTERNAL_API_TRACK_INSIGHTS = booleanPreferencesKey("lw_external_api_track_insights")
     }
 
     val settings: Flow<MiscSettings> = dataStore.data
@@ -665,8 +675,33 @@ class SettingsPreferences @Inject constructor(
                 stereoBalance = p.readSafely(Keys.STEREO_BALANCE) ?: 0f,
                 monoDownmix = p.readSafely(Keys.MONO_DOWNMIX) ?: false,
                 hearingGuardLimitDb = p.readSafely(Keys.HEARING_GUARD_LIMIT_DB) ?: 0f,
+                externalApiProvider = com.lastwave.app.data.api.ExternalApiProvider.fromId(p.readSafely(Keys.EXTERNAL_API_PROVIDER)),
+                externalApiModelId = p.readSafely(Keys.EXTERNAL_API_MODEL_ID).orEmpty(),
+                externalApiBaseUrl = p.readSafely(Keys.EXTERNAL_API_BASE_URL).orEmpty(),
+                externalApiLyricsTranslation = p.readSafely(Keys.EXTERNAL_API_LYRICS_TRANSLATION) ?: false,
+                externalApiTrackInsights = p.readSafely(Keys.EXTERNAL_API_TRACK_INSIGHTS) ?: false,
             )
         }
+
+    suspend fun setExternalApiProvider(provider: com.lastwave.app.data.api.ExternalApiProvider) {
+        dataStore.edit { it[Keys.EXTERNAL_API_PROVIDER] = provider.id }
+    }
+
+    suspend fun setExternalApiModelId(modelId: String) {
+        dataStore.edit { it[Keys.EXTERNAL_API_MODEL_ID] = modelId.trim() }
+    }
+
+    suspend fun setExternalApiBaseUrl(baseUrl: String) {
+        dataStore.edit { it[Keys.EXTERNAL_API_BASE_URL] = baseUrl.trim() }
+    }
+
+    suspend fun setExternalApiLyricsTranslation(enabled: Boolean) {
+        dataStore.edit { it[Keys.EXTERNAL_API_LYRICS_TRANSLATION] = enabled }
+    }
+
+    suspend fun setExternalApiTrackInsights(enabled: Boolean) {
+        dataStore.edit { it[Keys.EXTERNAL_API_TRACK_INSIGHTS] = enabled }
+    }
 
     suspend fun setMbcPreset(preset: Int) {
         dataStore.edit { it[Keys.MBC_PRESET] = preset }

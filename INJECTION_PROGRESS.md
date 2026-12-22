@@ -53,6 +53,7 @@
 | **Wave M12B** | Removed duplicate 3D Spatial chip, fixed Settings Appearance OLED Black bento, General bento card layout, Light-Mode card guards, Search Local/Users states & Rounded genre icons | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M12B-Fix** | Unfrozen animations root cause in rememberIsScreenOn, 9-OS ambient bokeh/HDR refraction engine, Display Optics telemetry & Queue/Lyrics/RadioHero polish | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M12B-Finish** | Audited isScreenOn writers, draw-phase 240Hz PlayingWaveBars & WavySeekBar, visible 9-OS ambient bokeh backdrop & ModernLyricsControls dark-stage tint | **VERIFIED & SEALED** | 2026-12-22 |
+| **Wave M12C** | Unlocked System tab API & System / Diagnostics sub-tab switcher, live hasExternalApiKey reactivity, closed HTTP response & zero-SDK BYOK hub | **VERIFIED & SEALED** | 2026-12-22 |
 
 ---
 
@@ -72,5 +73,5 @@
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS (0 errors, 0 new warnings)**
-- `app:test`: **SUCCESS (125 passed)**
-- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M12B-Finish strict rules)**
+- `app:test`: **SUCCESS (128 passed)**
+- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M12C strict rules)**

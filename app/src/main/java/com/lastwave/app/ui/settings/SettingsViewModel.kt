@@ -106,8 +106,13 @@ class SettingsViewModel @Inject constructor(
     val musicPlayer: com.lastwave.app.playback.MusicPlayer,
     val providerStatusTester: dagger.Lazy<com.lastwave.app.data.music.providers.ProviderStatusTester>,
     val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
+    private val externalApiClient: com.lastwave.app.data.api.ExternalApiClient,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
+
+    init {
+        refreshExternalApiKeyStatus()
+    }
 
     fun setAiMusicShieldEnabled(enabled: Boolean) {
         viewModelScope.launch {
@@ -1411,4 +1416,95 @@ class SettingsViewModel @Inject constructor(
         launchSettingsAction("update festive greetings") {
             settingsPreferences.setFestiveGreetingsEnabled(enabled)
         }
+
+    private val _hasExternalApiKey = MutableStateFlow(false)
+    val hasExternalApiKey: StateFlow<Boolean> = _hasExternalApiKey.asStateFlow()
+
+    fun refreshExternalApiKeyStatus() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val prefs = context.getSharedPreferences("lastxwave_encrypted_keys", android.content.Context.MODE_PRIVATE)
+            val savedEncrypted = prefs.getString("lw_external_api_key", "").orEmpty()
+            val exists = if (savedEncrypted.isBlank()) false else com.lastwave.app.util.SecureVault.decrypt(context, savedEncrypted).isNotBlank()
+            _hasExternalApiKey.value = exists
+        }
+    }
+
+    private val _apiTestStatus = MutableStateFlow<String?>(null)
+    val apiTestStatus: StateFlow<String?> = _apiTestStatus.asStateFlow()
+
+    private val _apiTestInProgress = MutableStateFlow(false)
+    val apiTestInProgress: StateFlow<Boolean> = _apiTestInProgress.asStateFlow()
+
+    fun setExternalApiProvider(provider: com.lastwave.app.data.api.ExternalApiProvider) =
+        launchSettingsAction("update external API provider") {
+            settingsPreferences.setExternalApiProvider(provider)
+        }
+
+    fun setExternalApiModelId(modelId: String) =
+        launchSettingsAction("update external API model ID") {
+            settingsPreferences.setExternalApiModelId(modelId)
+        }
+
+    fun setExternalApiBaseUrl(baseUrl: String) =
+        launchSettingsAction("update external API base URL") {
+            settingsPreferences.setExternalApiBaseUrl(baseUrl)
+        }
+
+    fun setExternalApiKey(apiKey: String) =
+        launchSettingsAction("save encrypted external API key") {
+            val encrypted = com.lastwave.app.util.SecureVault.encrypt(context, apiKey.trim())
+            val prefs = context.getSharedPreferences("lastxwave_encrypted_keys", android.content.Context.MODE_PRIVATE)
+            prefs.edit().putString("lw_external_api_key", encrypted).apply()
+            refreshExternalApiKeyStatus()
+            showToast("API key encrypted & saved locally")
+        }
+
+    fun clearExternalApiKey() =
+        launchSettingsAction("clear external API key") {
+            val prefs = context.getSharedPreferences("lastxwave_encrypted_keys", android.content.Context.MODE_PRIVATE)
+            prefs.edit().remove("lw_external_api_key").apply()
+            _apiTestStatus.value = null
+            refreshExternalApiKeyStatus()
+            showToast("External API key cleared")
+        }
+
+    fun setExternalApiLyricsTranslation(enabled: Boolean) =
+        launchSettingsAction("update external API lyrics translation") {
+            settingsPreferences.setExternalApiLyricsTranslation(enabled)
+        }
+
+    fun setExternalApiTrackInsights(enabled: Boolean) =
+        launchSettingsAction("update external API track insights") {
+            settingsPreferences.setExternalApiTrackInsights(enabled)
+        }
+
+    fun testExternalApiConnection(apiKeyInput: String) {
+        viewModelScope.launch {
+            val currentMisc = misc.value
+            val provider = currentMisc.externalApiProvider
+            if (provider == com.lastwave.app.data.api.ExternalApiProvider.NONE) {
+                _apiTestStatus.value = "Select a provider first"
+                return@launch
+            }
+
+            val prefs = context.getSharedPreferences("lastxwave_encrypted_keys", android.content.Context.MODE_PRIVATE)
+            val savedEncrypted = prefs.getString("lw_external_api_key", "").orEmpty()
+            val effectiveKey = apiKeyInput.trim().ifBlank {
+                if (savedEncrypted.isNotBlank()) com.lastwave.app.util.SecureVault.decrypt(context, savedEncrypted) else ""
+            }
+
+            _apiTestInProgress.value = true
+            _apiTestStatus.value = "Testing connection to ${provider.displayName}..."
+
+            val result = externalApiClient.testConnection(
+                provider = provider,
+                baseUrl = currentMisc.externalApiBaseUrl,
+                modelId = currentMisc.externalApiModelId,
+                apiKey = effectiveKey,
+            )
+
+            _apiTestInProgress.value = false
+            _apiTestStatus.value = result.getOrElse { it.message ?: "Connection failed" }
+        }
+    }
 }

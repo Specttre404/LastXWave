@@ -148,7 +148,13 @@ fun rememberIsScreenOn(): Boolean {
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {
-                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> isResumed = true
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
+                    isResumed = true
+                    isInteractive = runCatching {
+                        (context.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager)?.isInteractive == true
+                    }.getOrDefault(true)
+                    VisualizerStateHolder.isScreenOn.value = true
+                }
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE,
                 androidx.lifecycle.Lifecycle.Event.ON_STOP -> isResumed = false
                 else -> {}

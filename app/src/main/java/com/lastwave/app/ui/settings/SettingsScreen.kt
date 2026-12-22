@@ -29,7 +29,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Nightlight
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.foundation.LocalIndication
@@ -228,6 +231,8 @@ import androidx.compose.material.icons.filled.DarkMode
 import kotlin.math.abs
 import kotlin.math.round
 import kotlin.math.roundToInt
+
+enum class SystemSubTab { API_SYSTEM, DIAGNOSTICS }
 
 private data class AccentPreset(val name: String, val hex: String)
 private val ACCENT_PRESETS = listOf(
@@ -449,6 +454,10 @@ fun SettingsScreen(
         val categoryTitles = remember { listOf("General", "Audio", "Appearance", "System") }
         val pagerState = rememberPagerState(pageCount = { categoryTitles.size })
         val scope = rememberCoroutineScope()
+        var systemSubTab by remember { mutableStateOf(SystemSubTab.API_SYSTEM) }
+        val hasExternalApiKey by viewModel.hasExternalApiKey.collectAsStateWithLifecycle()
+        val apiTestStatus by viewModel.apiTestStatus.collectAsStateWithLifecycle()
+        val apiTestInProgress by viewModel.apiTestInProgress.collectAsStateWithLifecycle()
 
         SettingsSegmentedTabBar(
             tabs = categoryTitles,
@@ -483,24 +492,161 @@ fun SettingsScreen(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
         ) { page ->
-            when (page) {
-                3 -> {
-                    DiagnosticsScreen(
-                        player = playerViewModel.player,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-                else -> {
-                    LazyColumn(
-                        contentPadding = PaddingValues(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp,
-                            bottom = 32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding()
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(28.dp),
-                        modifier = Modifier.fillMaxSize().safeHorizontalContentPadding(),
+            if (page == 3) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        val subTabs = listOf("API & System", "Diagnostics")
+                        subTabs.forEachIndexed { idx, label ->
+                            val isSelected = (idx == 0 && systemSubTab == SystemSubTab.API_SYSTEM) ||
+                                (idx == 1 && systemSubTab == SystemSubTab.DIAGNOSTICS)
+                            val segPos = if (idx == 0) SegmentPosition.Start else SegmentPosition.End
+                            val itemShape = rememberMagneticSegmentShape(selected = isSelected, position = segPos)
+                            val interactionSource = remember { MutableInteractionSource() }
+                            Surface(
+                                onClick = {
+                                    systemSubTab = if (idx == 0) SystemSubTab.API_SYSTEM else SystemSubTab.DIAGNOSTICS
+                                },
+                                interactionSource = interactionSource,
+                                shape = itemShape,
+                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
+                                contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                border = BorderStroke(
+                                    width = 1.dp,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                ),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .expressivePressScale(interactionSource)
+                                    .height(36.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp)) {
+                                    Text(label, style = TabularNumericStyle)
+                                }
+                            }
+                        }
+                    }
+
+                    if (systemSubTab == SystemSubTab.DIAGNOSTICS) {
+                        DiagnosticsScreen(
+                            player = playerViewModel.player,
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                        )
+                    } else {
+                        LazyColumn(
+                            contentPadding = PaddingValues(
+                                start = 16.dp,
+                                end = 16.dp,
+                                top = 12.dp,
+                                bottom = 32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding()
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(28.dp),
+                            modifier = Modifier.weight(1f).fillMaxWidth().safeHorizontalContentPadding(),
+                        ) {
+                            item {
+                                ExternalApiProvidersCard(
+                                    currentProvider = misc.externalApiProvider,
+                                    modelId = misc.externalApiModelId,
+                                    baseUrl = misc.externalApiBaseUrl,
+                                    hasApiKey = hasExternalApiKey,
+                                    lyricsTranslationEnabled = misc.externalApiLyricsTranslation,
+                                    trackInsightsEnabled = misc.externalApiTrackInsights,
+                                    testStatus = apiTestStatus,
+                                    testInProgress = apiTestInProgress,
+                                    onSelectProvider = viewModel::setExternalApiProvider,
+                                    onUpdateModelId = viewModel::setExternalApiModelId,
+                                    onUpdateBaseUrl = viewModel::setExternalApiBaseUrl,
+                                    onSaveApiKey = viewModel::setExternalApiKey,
+                                    onClearApiKey = { viewModel.clearExternalApiKey() },
+                                    onToggleLyricsTranslation = viewModel::setExternalApiLyricsTranslation,
+                                    onToggleTrackInsights = viewModel::setExternalApiTrackInsights,
+                                    onTestConnection = viewModel::testExternalApiConnection,
+                                )
+                            }
+                            item {
+                                com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
+                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                                            Spacer(Modifier.width(10.dp))
+                                            Column {
+                                                Text("M3U8 & CSV Playlist Transfer", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                                Text("Export local playlists or import Exportify CSV files", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                        }
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                                            OutlinedButton(
+                                                onClick = { exportM3u8Launcher.launch("LastXWave-Playlists.m3u8") },
+                                                modifier = Modifier.weight(1f),
+                                            ) {
+                                                Text("Export M3U8", style = MaterialTheme.typography.labelSmall)
+                                            }
+                                            OutlinedButton(
+                                                onClick = { exportCsvLauncher.launch("LastXWave-Playlists.csv") },
+                                                modifier = Modifier.weight(1f),
+                                            ) {
+                                                Text("Export CSV", style = MaterialTheme.typography.labelSmall)
+                                            }
+                                            Button(
+                                                onClick = { importCsvLauncher.launch("*/*") },
+                                                modifier = Modifier.weight(1f),
+                                            ) {
+                                                Text("Import CSV", style = MaterialTheme.typography.labelSmall)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            item {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    SectionLabel(stringResource(R.string.settings_section_imports))
+                                    SettingsGroup(rowCount = 2) { index, position ->
+                                        when (index) {
+                                            0 -> SettingsActionCard(
+                                                icon = Icons.AutoMirrored.Filled.QueueMusic,
+                                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                title = "Import from Spotify / Apple Music",
+                                                subtitle = "Import public playlist links from Spotify or Apple Music",
+                                                onClick = onOpenExternalImport,
+                                                position = position,
+                                            )
+                                            else -> SettingsActionCard(
+                                                icon = Icons.Filled.FileDownload,
+                                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                title = stringResource(R.string.settings_import_file),
+                                                subtitle = stringResource(R.string.settings_import_file_sub),
+                                                onClick = {
+                                                    runCatching {
+                                                        csvPickerLauncher.launch(arrayOf("text/*", "text/csv", "application/csv", "audio/x-mpegurl", "application/x-mpegurl", "application/vnd.apple.mpegurl", "*/*"))
+                                                    }.onFailure { viewModel.showToast("No file picker is available") }
+                                                },
+                                                position = position,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 16.dp,
+                        bottom = 32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding()
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(28.dp),
+                    modifier = Modifier.fillMaxSize().safeHorizontalContentPadding(),
+                ) {
 
 
             if (page == 0) {
@@ -1681,10 +1827,6 @@ fun SettingsScreen(
                     }
                 }
             }
-
-            }
-
-            if (page == 3) {
             item {
                 com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2842,7 +2984,6 @@ fun SettingsScreen(
             }
         }
     }
-}
 }
 
 private fun appVersionName(context: android.content.Context): String = try {
@@ -6418,6 +6559,239 @@ private fun LyricsAnimationSheet(
                                 )
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExternalApiProvidersCard(
+    currentProvider: com.lastwave.app.data.api.ExternalApiProvider,
+    modelId: String,
+    baseUrl: String,
+    hasApiKey: Boolean,
+    lyricsTranslationEnabled: Boolean,
+    trackInsightsEnabled: Boolean,
+    testStatus: String?,
+    testInProgress: Boolean,
+    onSelectProvider: (com.lastwave.app.data.api.ExternalApiProvider) -> Unit,
+    onUpdateModelId: (String) -> Unit,
+    onUpdateBaseUrl: (String) -> Unit,
+    onSaveApiKey: (String) -> Unit,
+    onClearApiKey: () -> Unit,
+    onToggleLyricsTranslation: (Boolean) -> Unit,
+    onToggleTrackInsights: (Boolean) -> Unit,
+    onTestConnection: (String) -> Unit,
+) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val liquidGlass = LocalLiquidGlass.current
+    val shape = CardOuterShape
+
+    var apiKeyInput by remember { mutableStateOf("") }
+    var showApiKey by remember { mutableStateOf(false) }
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isPitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isPitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent,
+        ),
+        modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.CloudSync, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("External API Providers (Zero-SDK BYOK Hub)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Optional opt-in endpoints for Gemini 4, OpenAI, Claude & Ollama", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            // Provider Segment Pills
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Select Provider", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                ) {
+                    com.lastwave.app.data.api.ExternalApiProvider.entries.forEachIndexed { index, provider ->
+                        val isSelected = provider == currentProvider
+                        val segPos = when (index) {
+                            0 -> com.lastwave.app.ui.common.SegmentPosition.Start
+                            com.lastwave.app.data.api.ExternalApiProvider.entries.lastIndex -> com.lastwave.app.ui.common.SegmentPosition.End
+                            else -> com.lastwave.app.ui.common.SegmentPosition.Middle
+                        }
+                        val itemShape = com.lastwave.app.ui.common.rememberMagneticSegmentShape(selected = isSelected, position = segPos)
+                        val interactionSource = remember { MutableInteractionSource() }
+                        Surface(
+                            onClick = { onSelectProvider(provider) },
+                            interactionSource = interactionSource,
+                            shape = itemShape,
+                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
+                            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                            ),
+                            modifier = Modifier
+                                .expressivePressScale(interactionSource)
+                                .height(36.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp)) {
+                                Text(provider.displayName, style = TabularNumericStyle)
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (currentProvider != com.lastwave.app.data.api.ExternalApiProvider.NONE) {
+                // Suggested Model Quick-Picks
+                if (currentProvider.suggestedModels.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Suggested Models", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                        ) {
+                            currentProvider.suggestedModels.forEach { model ->
+                                val isSelected = model == modelId
+                                FilterChip(
+                                    selected = isSelected,
+                                    onClick = { onUpdateModelId(model) },
+                                    label = { Text(model, style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum")) },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Custom Model ID Field
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Model ID", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                    androidx.compose.material3.OutlinedTextField(
+                        value = modelId,
+                        onValueChange = onUpdateModelId,
+                        placeholder = { Text(currentProvider.defaultModel.ifBlank { "e.g. gemini-4.0-pro" }, style = MaterialTheme.typography.bodySmall) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                // Custom Base URL Field
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Base Endpoint URL", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                    androidx.compose.material3.OutlinedTextField(
+                        value = baseUrl,
+                        onValueChange = onUpdateBaseUrl,
+                        placeholder = { Text(currentProvider.defaultBaseUrl.ifBlank { "http://127.0.0.1:11434/v1" }, style = MaterialTheme.typography.bodySmall) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                // API Key Field with Show/Hide Eye and Encrypted Status
+                if (currentProvider.requiresKey) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("API Key", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            if (hasApiKey) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                ) {
+                                    Text("Encrypted & Saved", style = com.lastwave.app.ui.theme.MicroBadgeStyle, color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+                                }
+                            }
+                        }
+                        androidx.compose.material3.OutlinedTextField(
+                            value = apiKeyInput,
+                            onValueChange = { apiKeyInput = it },
+                            placeholder = { Text(if (hasApiKey) "••••••••••••••••" else "Paste API key here...", style = MaterialTheme.typography.bodySmall) },
+                            singleLine = true,
+                            visualTransformation = if (showApiKey) androidx.compose.ui.text.input.VisualTransformation.None else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                            trailingIcon = {
+                                IconButton(onClick = { showApiKey = !showApiKey }) {
+                                    Icon(if (showApiKey) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, contentDescription = "Toggle key visibility")
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
+                            if (hasApiKey) {
+                                TextButton(onClick = onClearApiKey) {
+                                    Text("Clear Saved Key", style = MaterialTheme.typography.labelSmall)
+                                }
+                            }
+                            Button(
+                                onClick = {
+                                    if (apiKeyInput.isNotBlank()) {
+                                        onSaveApiKey(apiKeyInput)
+                                        apiKeyInput = ""
+                                    }
+                                },
+                                enabled = apiKeyInput.isNotBlank(),
+                            ) {
+                                Text("Save Encrypted Key", style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                }
+
+                // Opt-in Helper Toggles
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Lyrics Translation Helper", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                            Text("Opt-in external API translation for unsynced lyrics", style = MaterialTheme.typography.labelSmall, color = if (isPitchBlack) Color(0xFF94A3B8) else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = lyricsTranslationEnabled, onCheckedChange = onToggleLyricsTranslation)
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Track & Liner Notes Helper", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                            Text("Opt-in external API enrichment for album liner notes", style = MaterialTheme.typography.labelSmall, color = if (isPitchBlack) Color(0xFF94A3B8) else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = trackInsightsEnabled, onCheckedChange = onToggleTrackInsights)
+                    }
+                }
+
+                // Test Connection Button & Status Readout
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Button(
+                        onClick = { onTestConnection(apiKeyInput) },
+                        enabled = !testInProgress,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        if (testInProgress) {
+                            com.lastwave.app.ui.common.ExpressiveInlineLoadingIndicator(size = 18.dp, color = MaterialTheme.colorScheme.onPrimary)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Testing Connection...", style = MaterialTheme.typography.labelSmall)
+                        } else {
+                            Icon(Icons.Filled.CloudSync, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Test Connection", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    testStatus?.let { status ->
+                        Text(
+                            status,
+                            style = TabularNumericStyle,
+                            color = if (status.startsWith("Connected")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
                     }
                 }
             }

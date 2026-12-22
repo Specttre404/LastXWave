@@ -277,13 +277,18 @@ import com.lastwave.app.ui.theme.LiquidGlassPreset
 import com.lastwave.app.ui.theme.BackdropBlur
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import com.lastwave.app.util.runCatchingCancellable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.math.abs
 
+/** Tabs supported within the full-screen player view. */
 enum class FullPlayerTab {
+    /** Main Now Playing artwork, controls, and transport. */
     NOW_PLAYING,
+    /** Synchronized & static lyrics display. */
     LYRICS,
+    /** Up-next playing queue. */
     QUEUE
 }
 
@@ -304,6 +309,10 @@ val LocalExpandPlayer = staticCompositionLocalOf<() -> Unit> { {} }
  */
 val LocalMiniPlayerScrollClearance = staticCompositionLocalOf { 0.dp }
 
+/**
+ * ViewModel managing state for the persistent music player, lyrics fetching,
+ * playlist management, and audio presets.
+ */
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
     val player: MusicPlayer,
@@ -322,6 +331,7 @@ class PlayerViewModel @Inject constructor(
     val navEvents = navigator.events
     val state = player.state
 
+    /** Saves a custom speed, pitch, and volume trim preset for a track. */
     fun saveTrackAudioPreset(trackKey: String, speed: Float, pitchSemitones: Float, volumeTrim: Float) {
         viewModelScope.launch(Dispatchers.IO) {
             trackAudioPresetDao.insertOrUpdate(
@@ -336,6 +346,7 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    /** Resets and removes any custom audio preset for a track. */
     fun resetTrackAudioPreset(trackKey: String) {
         viewModelScope.launch(Dispatchers.IO) {
             trackAudioPresetDao.deleteByTrackKey(trackKey)
@@ -354,20 +365,24 @@ class PlayerViewModel @Inject constructor(
     private var customPlaylistsLoaded = false
     val likedTrackKeys = likedSongsManager.likedTrackKeys
 
+    /** Opens the artist details page. */
     fun openArtist(name: String, browseId: String? = null) {
         navigator.openArtist(name, browseId)
     }
 
+    /** Opens the album details page. */
     fun openAlbum(title: String, artist: String = "", browseId: String? = null) {
         navigator.openAlbum(title, artist, browseId)
     }
 
+    /** Toggles the display of translated lyrics. */
     fun toggleLyricsTranslation() {
         viewModelScope.launch {
             settingsPreferences.setShowLyricsTranslation(!settings.value.showLyricsTranslation)
         }
     }
 
+    /** Toggles the display of phonetic/romanized lyrics. */
     fun toggleLyricsPhonetic() {
         viewModelScope.launch {
             settingsPreferences.setShowLyricsPhonetic(!settings.value.showLyricsPhonetic)
@@ -424,12 +439,14 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    /** Prepares and loads custom playlists on demand. */
     fun prepareCustomPlaylists() {
         if (customPlaylistsLoaded) return
         customPlaylistsLoaded = true
         viewModelScope.launch { refreshCustomPlaylists() }
     }
 
+    /** Loads lyrics for the given [track], optionally forcing a cache refresh. */
     fun loadLyrics(track: PlayableTrack, forceRefresh: Boolean = false) {
         lyricsJob?.cancel()
         lyricsJob = viewModelScope.launch {
@@ -482,11 +499,13 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    /** Retries lyrics loading for the currently active track. */
     fun retryLyrics() {
         val track = player.state.value.current ?: return
         loadLyrics(track, forceRefresh = true)
     }
 
+    /** Adds [track] to the specified [playlistIds], respecting [duplicatePlaylistIds]. */
     fun addToPlaylists(
         playlistIds: Set<Long>,
         duplicatePlaylistIds: Set<Long>,
@@ -494,7 +513,7 @@ class PlayerViewModel @Inject constructor(
     ) {
         if (playlistIds.isEmpty()) return
         viewModelScope.launch {
-            runCatching {
+            runCatchingCancellable {
                 val generatedTrack = track.toGeneratedTrack()
                 var remoteChanged = false
                 playlistIds.forEach { playlistId ->
@@ -518,6 +537,7 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    /** Checks for duplicate track IDs across local and remote playlists. */
     suspend fun findDuplicatePlaylistIds(playlistIds: Set<Long>, track: PlayableTrack): Set<Long> {
         val generatedTrack = track.toGeneratedTrack()
         val localDuplicates = _customPlaylists.value
@@ -534,22 +554,25 @@ class PlayerViewModel @Inject constructor(
         return localDuplicates + ytMusicLibraryManager.findDuplicatePlaylistIds(remoteIds, generatedTrack)
     }
 
+    /** Checks for duplicate track IDs against cached playlist data. */
     suspend fun findCachedDuplicatePlaylistIds(playlistIds: Set<Long>, track: PlayableTrack): Set<Long> {
         val generatedTrack = track.toGeneratedTrack()
         val remoteIds = playlistIds.filterTo(mutableSetOf()) { it < 0L }
         return ytMusicLibraryManager.findCachedDuplicatePlaylistIds(remoteIds, generatedTrack)
     }
 
+    /** Creates a new custom playlist with [title] and inserts [track]. */
     fun createPlaylistAndAdd(title: String, track: PlayableTrack) {
         if (title.isBlank()) return
         viewModelScope.launch {
-            runCatching {
+            runCatchingCancellable {
                 val playlist = playlistRepository.createCustom(title)
                 playlistRepository.addTrack(playlist.id, track.toGeneratedTrack())
             }
         }
     }
 
+    /** Toggles the liked state of [track]. */
     fun toggleLiked(track: PlayableTrack) {
         viewModelScope.launch {
             val loved = likedSongsManager.toggle(track.toGeneratedTrack())
@@ -557,6 +580,7 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    /** Explicitly marks [track] as liked. */
     fun like(track: PlayableTrack) {
         viewModelScope.launch {
             likedSongsManager.like(track.toGeneratedTrack())
@@ -797,6 +821,7 @@ internal fun AnimatedPlayPauseIcon(isPlaying: Boolean, modifier: Modifier = Modi
 
 
 
+/** Animated equalizer-style wave bars indicating active audio playback. */
 @Composable
 fun PlayingWaveBars(
     isPlaying: Boolean = true,

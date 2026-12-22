@@ -1,6 +1,7 @@
 package com.lastwave.app.data.generate
 
 import android.util.Log
+import com.lastwave.app.util.runCatchingCancellable
 import com.lastwave.app.data.local.SessionPreferences
 import com.lastwave.app.data.local.db.RecommendationExclusionDao
 import com.lastwave.app.data.local.db.RecommendationExclusionEntity
@@ -222,9 +223,9 @@ class GenerateRepository @Inject constructor(
     private suspend fun publicChartsFallback(limit: Int): List<GeneratedTrack> {
         if (limit <= 0) return emptyList()
         return try {
-            val home = runCatching { innerTube.fetchHomeSongs() }.getOrDefault(emptyList())
+            val home = runCatchingCancellable { innerTube.fetchHomeSongs() }.getOrDefault(emptyList())
             val charts = if (home.size < limit) {
-                runCatching { innerTube.fetchCharts() }.getOrDefault(emptyList())
+                runCatchingCancellable { innerTube.fetchCharts() }.getOrDefault(emptyList())
             } else emptyList()
             (home + charts).map { it.toGeneratedTrack() }.distinctBy { it.key }.take(limit)
         } catch (_: Exception) { emptyList() }
@@ -286,7 +287,7 @@ class GenerateRepository @Inject constructor(
             pool += charts
         }
         // Last.fm is strictly supplementary and only when connected.
-        if (pool.size < target && runCatching { isLastFmAvailable() }.getOrDefault(false)) {
+        if (pool.size < target && runCatchingCancellable { isLastFmAvailable() }.getOrDefault(false)) {
             for (seed in cleanSeeds.take(2)) {
                 try {
                     val result = call(
@@ -295,6 +296,8 @@ class GenerateRepository @Inject constructor(
                     val extra = GenerateJson.normalise(result["similartracks"]?.jsonObject?.get("track"))
                     val known = pool.mapTo(mutableSetOf()) { it.key }
                     pool += extra.filter { it.key !in known }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (_: Exception) { }
                 if (pool.size >= target) break
             }
@@ -316,7 +319,7 @@ class GenerateRepository @Inject constructor(
         // 2. Direct search "$track $artist"
         val query1 = listOf(track, artist).filter { it.isNotBlank() }.joinToString(" ")
         if (query1.isNotBlank()) {
-            runCatching {
+            runCatchingCancellable {
                 innerTube.searchSongs(query1, limit = 5, prefetchStreams = false)
             }.getOrNull()?.firstOrNull()?.videoId?.let { return it }
         }
@@ -324,7 +327,7 @@ class GenerateRepository @Inject constructor(
         // 3. Direct search "$artist $track"
         val query2 = listOf(artist, track).filter { it.isNotBlank() }.joinToString(" ")
         if (query2.isNotBlank() && query2 != query1) {
-            runCatching {
+            runCatchingCancellable {
                 innerTube.searchSongs(query2, limit = 5, prefetchStreams = false)
             }.getOrNull()?.firstOrNull()?.videoId?.let { return it }
         }

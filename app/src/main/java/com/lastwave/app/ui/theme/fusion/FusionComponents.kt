@@ -128,12 +128,14 @@ fun ExpressiveTonalCard(
     content: @Composable () -> Unit,
 ) {
     val isDark = LocalIsDarkTheme.current
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val reduceTransparency = LocalReduceTransparency.current
     val highContrast = LocalHighContrast.current
     val gyroState = rememberGyroGlintOffset()
     val touchModifier = if (onClick != null) Modifier.expressiveGlassPress(onClick) else Modifier
 
     val containerColor = when {
+        isPitchBlack -> Color.Black
         reduceTransparency -> MaterialTheme.colorScheme.surfaceContainerHigh
         isDark -> Color(0xD9101727)
         else -> Color(0xE8F6F9FF)
@@ -147,6 +149,7 @@ fun ExpressiveTonalCard(
         val gyro = gyroState.value
         val shiftPx = gyro * 80f
         val borderBrush = when {
+            isPitchBlack -> Brush.linearGradient(listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.28f)))
             highContrast -> Brush.linearGradient(listOf(outlineColor, outlineColor))
             isDark -> Brush.linearGradient(
                 colors = listOf(
@@ -175,7 +178,10 @@ fun ExpressiveTonalCard(
 
     Card(
         shape = shape,
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor,
+            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
         modifier = modifier
             .fillMaxWidth()
             .then(glintModifier)

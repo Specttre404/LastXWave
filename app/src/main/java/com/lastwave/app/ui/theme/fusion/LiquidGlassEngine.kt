@@ -60,10 +60,18 @@ object LiquidGlassEngine {
     ): Modifier {
         val reduceTransparency = LocalReduceTransparency.current
         val highContrast = LocalHighContrast.current
+        val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
         val borderWidth = if (highContrast) 1.5.dp else 1.dp
         val materialStyle = LocalTranslucentMaterialStyle.current
         val tintBalance = LocalGlassTintBalance.current
         val optics = materialStyle.opticsProfile(clarity, tintBalance)
+
+        if (isPitchBlack) {
+            return this
+                .clip(shape)
+                .background(Color.Black)
+                .border(width = 1.dp, color = Color.White.copy(alpha = 0.28f), shape = shape)
+        }
 
         if (reduceTransparency) {
             val opaqueBorderColor = if (highContrast) {

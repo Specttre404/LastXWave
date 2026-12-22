@@ -1,11 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Transparent Background Fill -->
     <path
         android:pathData="M0,0h108v108h-108z"
-        android:fillColor="#00000000" />
+        android:fillColor="#070A12" />
+    <path
+        android:pathData="M14,14m-32,0a32,32 0 1,0 64,0a32,32 0 1,0 -64,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="14"
+                android:centerY="14"
+                android:gradientRadius="36"
+                android:type="radial">
+                <item android:offset="0.0" android:color="#4000E5FF" />
+                <item android:offset="1.0" android:color="#0000E5FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M84,48m-38,0a38,38 0 1,0 76,0a38,38 0 1,0 -76,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="84"
+                android:centerY="48"
+                android:gradientRadius="42"
+                android:type="radial">
+                <item android:offset="0.0" android:color="#487F52FF" />
+                <item android:offset="1.0" android:color="#007F52FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:pathData="M42,90m-34,0a34,34 0 1,0 68,0a34,34 0 1,0 -68,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="42"
+                android:centerY="90"
+                android:gradientRadius="38"
+                android:type="radial">
+                <item android:offset="0.0" android:color="#3BFF2E93" />
+                <item android:offset="1.0" android:color="#00FF2E93" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

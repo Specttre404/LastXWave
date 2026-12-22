@@ -13,6 +13,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lastwave.app.util.AppLocaleManager
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -200,8 +201,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
                     val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
 
-                    PlayerHost(hasBottomNavigation = hasBottomNavigation) {
-                        LastWaveNavHost(backStack = backStack)
+                    androidx.compose.foundation.layout.Box(modifier = androidx.compose.ui.Modifier.fillMaxSize()) {
+                        PlayerHost(hasBottomNavigation = hasBottomNavigation) {
+                            LastWaveNavHost(backStack = backStack)
+                        }
+                        com.lastwave.app.ui.common.LaunchBrandAnimationOverlay()
                     }
                 }
             }

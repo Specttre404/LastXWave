@@ -97,52 +97,6 @@ fun SettingsSegmentedTabBar(
 }
 
 @Composable
-fun SettingsNowBriefIsland(
-    activeDomain: com.lastwave.app.ui.theme.fusion.ExpressiveDomain,
-    materialTierLabel: String,
-    audioStatusLabel: String,
-    modifier: Modifier = Modifier,
-) {
-    val accentColor = com.lastwave.app.ui.theme.fusion.vividDomainColor(activeDomain)
-    ExpressiveTonalCard(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.weight(1f),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(accentColor),
-                )
-                Column {
-                    Text(
-                        text = "Now Brief · $materialTierLabel",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = audioStatusLabel,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            com.lastwave.app.ui.theme.fusion.DotMatrixDivider(accentColor = accentColor, dotCount = 4)
-        }
-    }
-}
-
-@Composable
 fun LiquidGlassOpticsCard(
     persistedClarity: Float,
     reduceTransparency: Boolean,

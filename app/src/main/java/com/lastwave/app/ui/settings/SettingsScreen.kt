@@ -466,28 +466,6 @@ fun SettingsScreen(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
         )
 
-        val activeDomain = when (pagerState.currentPage) {
-            0 -> com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL
-            1 -> com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO
-            2 -> com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE
-            else -> com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM
-        }
-        val materialTierLabel = if (LocalReduceTransparency.current) "Opaque M3 Tier" else "Frosted Glass 50/50"
-        val audioStatusLabel = if (misc.isBitPerfectEnabled) "Bit-Perfect USB DAC Active" else "Native C++ 31-Band Engine"
-
-        AnimatedContent(
-            targetState = activeDomain,
-            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(220)) },
-            label = "nowBriefDomain",
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        ) { domain ->
-            SettingsNowBriefIsland(
-                activeDomain = domain,
-                materialTierLabel = materialTierLabel,
-                audioStatusLabel = audioStatusLabel,
-            )
-        }
-
         HorizontalPager(
             state = pagerState,
             modifier = Modifier.fillMaxSize(),
@@ -1069,7 +1047,7 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel("Syncretic 9-OS Optics & Ergonomics", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
+                    SectionLabel("Optics", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
                     SettingsGroup(rowCount = 3) { index, position ->
                         when (index) {
                             0 -> SettingsToggleCard(
@@ -1118,7 +1096,7 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        SectionLabel("Anti-AI Music Shield (100% Free, Local)", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
+                        SectionLabel("Anti-AI Music Shield", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
                         com.lastwave.app.ui.common.RollingMetricBadge(
                             value = "$knownAiCount artists • $knownChannelCount channels • $sessionBlockedCount blocked",
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
@@ -1173,7 +1151,7 @@ fun SettingsScreen(
             item {
                 com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        CleanSectionHeader(title = "Player & Interface Tweaks", subtitle = "Southstar21 & Morphe appearance options", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS)
+                        CleanSectionHeader(title = "Interface", subtitle = "Display and control layout options", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS)
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1908,7 +1886,7 @@ fun SettingsScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_data), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)
-                    SettingsGroup(rowCount = 4) { index, position ->
+                    SettingsGroup(rowCount = 3) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(
                                 icon = Icons.Filled.RestartAlt,
@@ -1929,15 +1907,6 @@ fun SettingsScreen(
                                 position = position,
                             )
                             2 -> SettingsActionCard(
-                                icon = Icons.Filled.Delete,
-                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                title = "Clear Temporary Cache",
-                                subtitle = "Cached audio chunks & images: $cacheSizeText • Tap to clear",
-                                onClick = viewModel::clearCache,
-                                position = position,
-                            )
-                            3 -> SettingsActionCard(
                                 icon = Icons.Filled.Delete,
                                 iconContainer = MaterialTheme.colorScheme.errorContainer,
                                 iconTint = MaterialTheme.colorScheme.onErrorContainer,
@@ -6512,8 +6481,8 @@ private fun ExternalApiProvidersCard(
                 Icon(Icons.Filled.CloudSync, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("External API Providers (Zero-SDK BYOK Hub)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Optional opt-in endpoints for Gemini 4, OpenAI, Claude & Ollama", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("External APIs", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Opt-in endpoints for Gemini, OpenAI, Claude & Ollama", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 

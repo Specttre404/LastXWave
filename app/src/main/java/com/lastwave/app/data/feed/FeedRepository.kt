@@ -3,6 +3,7 @@ package com.lastwave.app.data.feed
 import androidx.compose.runtime.Immutable
 import com.lastwave.app.data.artwork.ArtworkNormalizer
 import com.lastwave.app.util.ArtistHelper
+import com.lastwave.app.util.runCatchingCancellable
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import com.lastwave.app.data.generate.GeneratedTrack
@@ -113,15 +114,15 @@ class FeedRepository @Inject constructor(
         val connection = connectionPre
         val isYtConnected = connection.isConnected
 
-        val newReleasesDef = async(Dispatchers.IO) { runCatching { innerTube.fetchNewReleases() }.getOrDefault(emptyList()) }
-        val homeMixesDef = async(Dispatchers.IO) { runCatching { innerTube.fetchHomeMixes() }.getOrDefault(emptyList()) }
+        val newReleasesDef = async(Dispatchers.IO) { runCatchingCancellable { innerTube.fetchNewReleases() }.getOrDefault(emptyList()) }
+        val homeMixesDef = async(Dispatchers.IO) { runCatchingCancellable { innerTube.fetchHomeMixes() }.getOrDefault(emptyList()) }
         val homeSongsDef = async(Dispatchers.IO) {
-            if (isYtConnected) emptyList() else runCatching { innerTube.fetchHomeSongs() }.getOrDefault(emptyList())
+            if (isYtConnected) emptyList() else runCatchingCancellable { innerTube.fetchHomeSongs() }.getOrDefault(emptyList())
         }
 
         val ytTasteDef = async(Dispatchers.IO) {
             if (isYtConnected) {
-                runCatching { innerTube.fetchTasteSignals(recentLimit = 40, likedLimit = 40, feedLimit = 60) }.getOrNull()
+                runCatchingCancellable { innerTube.fetchTasteSignals(recentLimit = 40, likedLimit = 40, feedLimit = 60) }.getOrNull()
             } else null
         }
 
@@ -136,12 +137,12 @@ class FeedRepository @Inject constructor(
             } else emptyList()
         }
         val tasteProfileDef = async(Dispatchers.IO) {
-            runCatching { tasteProfileProvider.get() }.getOrNull()
+            runCatchingCancellable { tasteProfileProvider.get() }.getOrNull()
         }
         // Local-first fallback for guest/disconnected: liked songs + saved
         // playlist tracks from Room (on-device history proxy). Never throws.
         val localLibraryDef = async(Dispatchers.IO) {
-            runCatching {
+            runCatchingCancellable {
                 val liked = playlistRepository.getLikedSongs()?.tracks.orEmpty()
                 val saved = playlistRepository.getAll().flatMap { it.tracks }
                 (liked + saved).filter { it.name.isNotBlank() && it.artist.isNotBlank() }
@@ -153,7 +154,7 @@ class FeedRepository @Inject constructor(
         // usually just the single name and open a whole different record.
         val lastFmTopAlbumsDef = async(Dispatchers.IO) {
             if (!username.isNullOrBlank()) {
-                runCatching { homeRepository.fetchTopAlbums(limit = 20, username = username).getOrNull().orEmpty() }
+                runCatchingCancellable { homeRepository.fetchTopAlbums(limit = 20, username = username).getOrNull().orEmpty() }
                     .getOrDefault(emptyList())
             } else emptyList()
         }

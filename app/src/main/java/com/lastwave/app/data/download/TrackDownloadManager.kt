@@ -16,6 +16,7 @@ import android.provider.MediaStore
 import androidx.core.app.NotificationCompat
 import com.lastwave.app.MainActivity
 import com.lastwave.app.R
+import com.lastwave.app.util.runCatchingCancellable
 import com.lastwave.app.data.local.db.DownloadedTrackDao
 import com.lastwave.app.data.local.db.DownloadedTrackEntity
 import com.lastwave.app.data.lyrics.LyricsRepository
@@ -450,7 +451,7 @@ class TrackDownloadManager @Inject constructor(
                 }
 
                 // 1. Resolve source — respect user's download quality preference (Lossless tiers or YouTube Music)
-                val misc = runCatching { settingsPreferences.settings.first() }.getOrDefault(MiscSettings())
+                val misc = runCatchingCancellable { settingsPreferences.settings.first() }.getOrDefault(MiscSettings())
                 var resolvedUrl: String? = null
                 var mimeType = "audio/flac"
                 var extension = "flac"
@@ -492,7 +493,7 @@ class TrackDownloadManager @Inject constructor(
                 var moduleDescriptor: SegmentedStreamDescriptor? = null
                 var moduleLicenseDeferred: Deferred<OfflineKeys?>? = null
                 if (resolvedUrl == null && downloadQuality != LosslessMusicApi.QUALITY_YOUTUBE) {
-                    moduleDescriptor = runCatching {
+                    moduleDescriptor = runCatchingCancellable {
                         moduleResolver.resolve(title, artist, downloadQuality)
                     }.getOrNull()?.takeIf { desc ->
                         val s = desc.stream
@@ -514,7 +515,7 @@ class TrackDownloadManager @Inject constructor(
                         durationMs = desc.durationSec * 1000L
                         // Offline license in parallel with the bytes.
                         moduleLicenseDeferred = applicationScope.async(Dispatchers.IO) {
-                            runCatching { offlineLicense.acquire(desc) }.getOrNull()
+                            runCatchingCancellable { offlineLicense.acquire(desc) }.getOrNull()
                         }
                     }
                 }
@@ -532,7 +533,7 @@ class TrackDownloadManager @Inject constructor(
                     resolvedUrl = ytStream.url
                     downloadHeaders = ytStream.requestHeaders
                     expectedContentLength = ytStream.contentLength
-                        ?: runCatching { Uri.parse(ytStream.url).getQueryParameter("clen")?.toLongOrNull() }.getOrNull()
+                        ?: runCatchingCancellable { Uri.parse(ytStream.url).getQueryParameter("clen")?.toLongOrNull() }.getOrNull()
                     useParallelDownload = true
                     val rawMime = ytStream.mimeType.orEmpty().lowercase()
                     if (rawMime.contains("mp4") || rawMime.contains("m4a") || rawMime.contains("aac")) {
@@ -560,13 +561,13 @@ class TrackDownloadManager @Inject constructor(
                 }
 
                 // 2. Proactively start lyrics lookup concurrently with the download
-                val shouldDownloadLyrics = runCatching {
+                val shouldDownloadLyrics = runCatchingCancellable {
                     settingsPreferences.settings.first().downloadLyrics
                 }.getOrDefault(true)
 
                 val lyricsDeferred = if (shouldDownloadLyrics) {
                     async(Dispatchers.IO) {
-                        runCatching {
+                        runCatchingCancellable {
                             lyricsRepository.getLyrics(
                                 title = title,
                                 artist = artist,

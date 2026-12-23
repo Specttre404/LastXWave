@@ -387,21 +387,26 @@ private fun MiniPlayerMicroProgressBar(
 ) {
     val musicPlayer = LocalMusicPlayer.current
     val progress by musicPlayer.progressState.collectAsStateWithLifecycle()
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val progressFraction = (progress.positionMs.toFloat() / progress.durationMs.coerceAtLeast(1L)).coerceIn(0f, 1f)
 
     Canvas(modifier = modifier) {
         val filledWidth = size.width * progressFraction
         drawRect(
-            color = accentTone.copy(alpha = 0.25f),
+            color = if (isPitchBlack) Color.White.copy(alpha = 0.15f) else accentTone.copy(alpha = 0.25f),
             size = size,
         )
         if (filledWidth > 0f) {
             drawRect(
-                brush = Brush.horizontalGradient(
-                    colors = listOf(accentTone, Color(0xFF00E5FF)),
-                    startX = 0f,
-                    endX = filledWidth,
-                ),
+                brush = if (isPitchBlack) {
+                    Brush.horizontalGradient(listOf(Color.White, Color.White))
+                } else {
+                    Brush.horizontalGradient(
+                        colors = listOf(accentTone, Color(0xFF00E5FF)),
+                        startX = 0f,
+                        endX = filledWidth,
+                    )
+                },
                 size = androidx.compose.ui.geometry.Size(filledWidth, size.height),
             )
         }

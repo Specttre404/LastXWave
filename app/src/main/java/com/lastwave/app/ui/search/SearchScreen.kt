@@ -192,13 +192,15 @@ fun SearchScreen(
                 .fillMaxSize()
                 .adaptiveContentWidth(maxWidth = 860.dp),
         ) {
+        val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
         Surface(
             shape = SearchHeaderShape,
-            color = liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainer),
+            color = if (isPitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainer),
+            border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent),
             tonalElevation = 2.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .liquidGlassChrome(SearchHeaderShape, liquidGlass),
+                .then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(SearchHeaderShape, liquidGlass)),
         ) {
             Column(
                 modifier = Modifier
@@ -217,10 +219,10 @@ fun SearchScreen(
                     HeaderActionIcon(Icons.AutoMirrored.Filled.ArrowBack, "Back", onBack)
                     Spacer(Modifier.width(10.dp))
 
-                    val pillBg = if (liquidGlass) {
-                        MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.90f)
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    val pillBg = when {
+                        isPitchBlack -> Color.Black
+                        liquidGlass -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.90f)
+                        else -> MaterialTheme.colorScheme.surfaceContainerHighest
                     }
 
 

@@ -941,22 +941,25 @@ fun SettingsScreen(
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.setAmoled(!theme.amoled) },
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
-                                icon = Icons.Filled.Contrast,
-                                domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
-                            )
-                            Column(Modifier.weight(1f)) {
-                                Text("AMOLED", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
+                                    icon = Icons.Filled.Contrast,
+                                    domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
+                                )
+                                Switch(
+                                    checked = theme.amoled,
+                                    onCheckedChange = { viewModel.setAmoled(it) },
+                                )
+                            }
+                            Column {
+                                Text("AMOLED", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(if (theme.amoled) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Switch(
-                                checked = theme.amoled,
-                                onCheckedChange = { viewModel.setAmoled(it) },
-                            )
                         }
                     }
 
@@ -964,22 +967,25 @@ fun SettingsScreen(
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.setPitchBlackMonochrome(!misc.pitchBlackMonochrome) },
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
-                                icon = Icons.Filled.Nightlight,
-                                domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
-                            )
-                            Column(Modifier.weight(1f)) {
-                                Text("OLED Black", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
+                                    icon = Icons.Filled.Nightlight,
+                                    domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
+                                )
+                                Switch(
+                                    checked = misc.pitchBlackMonochrome,
+                                    onCheckedChange = { viewModel.setPitchBlackMonochrome(it) },
+                                )
+                            }
+                            Column {
+                                Text("OLED Black", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(if (misc.pitchBlackMonochrome) "Pure #000" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Switch(
-                                checked = misc.pitchBlackMonochrome,
-                                onCheckedChange = { viewModel.setPitchBlackMonochrome(it) },
-                            )
                         }
                     }
                 }

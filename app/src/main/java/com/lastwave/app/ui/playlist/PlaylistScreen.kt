@@ -288,7 +288,7 @@ fun PlaylistScreen(
                                                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                                 Spacer(Modifier.height(8.dp))
                                                 Text(title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 1)
-                                                Text(sub, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                                Text(sub, style = com.lastwave.app.ui.theme.TabularNumericStyle, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                             }
                                         }
                                     }
@@ -543,8 +543,7 @@ private fun CountPill(text: String) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxHeight()) {
             Text(
                 text,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                style = com.lastwave.app.ui.theme.TabularNumericStyle.copy(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
                 ),

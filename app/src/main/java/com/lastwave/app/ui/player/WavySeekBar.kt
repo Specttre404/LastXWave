@@ -127,6 +127,7 @@ fun WavySeekBar(
 
     Column(modifier = modifier.fillMaxWidth()) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            val wavePath = remember { Path() }
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -198,7 +199,7 @@ fun WavySeekBar(
 
                             // Active squiggly path
                             if (thumbX > 0f) {
-                                val wavePath = Path()
+                                wavePath.reset()
                                 wavePath.moveTo(0f, centerY)
                                 var x = 0f
                                 val step = 2.dp.toPx()

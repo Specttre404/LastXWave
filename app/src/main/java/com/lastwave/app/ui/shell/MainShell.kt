@@ -233,6 +233,7 @@ fun MainShell(
                 onNext = { musicPlayer.next() },
                 onPrevious = { musicPlayer.previous() },
                 pitchBlackMonochrome = misc.pitchBlackMonochrome,
+                seekbarStyle = misc.seekbarStyle,
                 modifier = Modifier
                     .fillMaxWidth(0.94f)
                     .padding(horizontal = 8.dp),

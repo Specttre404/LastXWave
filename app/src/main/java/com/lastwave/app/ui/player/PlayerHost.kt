@@ -1768,7 +1768,7 @@ private fun FullPlayer(
                 if (ambientBriefEnabled && !lyricsFullscreen && currentTab == FullPlayerTab.NOW_PLAYING) {
                     val displayOptics = com.lastwave.app.ui.theme.LocalDisplayOptics.current
                     val signalPath by player.signalPath.collectAsStateWithLifecycle()
-                    val codecLabel = qualityLabel(state).ifBlank { "FLAC 24/192" }
+                    val codecLabel = qualityLabel(state)
                     val signalPathLabel = if (signalPath.bitPerfect) "BIT-PERFECT DAC" else "C++20 DIRECT"
                     Surface(
                         shape = RoundedCornerShape(20.dp),
@@ -2957,27 +2957,6 @@ private fun PlayerUtilityControls(
                     Icon(Icons.Filled.Vibration, contentDescription = "Bass Haptics", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
                     Text("Bass Haptics", style = MaterialTheme.typography.labelSmall)
-                }
-            },
-        )
-
-        val keyResult = remember(state.current?.title, state.current?.artist) {
-            val title = state.current?.title ?: "Unknown"
-            val artist = state.current?.artist ?: "Unknown"
-            com.lastwave.app.playback.analysis.HarmonicKeyAnalyzer.getInstance().analyzeTrackKey(title, artist)
-        }
-        var showCamelotSheet by remember { mutableStateOf(false) }
-
-        FilterChip(
-            selected = showCamelotSheet,
-            onClick = { showCamelotSheet = true },
-            colors = chipColors,
-            border = chipBorder,
-            label = {
-                if (iconOnly) {
-                    Icon(Icons.Filled.Speed, contentDescription = "Key & BPM", tint = Color.White, modifier = Modifier.size(16.dp))
-                } else {
-                    Text("${keyResult.camelotKey} • ${keyResult.bpm} BPM", style = MaterialTheme.typography.labelSmall)
                 }
             },
         )

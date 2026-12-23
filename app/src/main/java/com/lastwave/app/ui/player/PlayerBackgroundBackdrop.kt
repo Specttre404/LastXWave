@@ -170,58 +170,39 @@ fun PlayerBackgroundBackdrop(
             }
 
             PlayerBackgroundStyle.FLUID_GRADIENT -> {
-                val offsetX1 = sin(phase * 0.003f) * (w * 0.25f)
-                val offsetY1 = sin(phase * 0.002f) * (h * 0.20f)
-                val offsetX2 = sin(phase * 0.004f + 1.5f) * (w * 0.20f)
-                val offsetY2 = sin(phase * 0.003f + 1.0f) * (h * 0.25f)
-
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color(0xFF060709)),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                translationX = offsetX1
-                                translationY = offsetY1
-                                scaleX = 1.4f
-                                scaleY = 1.4f
-                            }
-                            .blur(90.dp)
-                            .background(
-                                Brush.radialGradient(
-                                    colors = listOf(
-                                        dominantColor.copy(alpha = 0.75f),
-                                        dominantColor.copy(alpha = 0f),
-                                    ),
-                                    center = Offset(w * 0.30f, h * 0.30f),
-                                    radius = maxOf(1f, maxDim * 0.60f),
-                                ),
+                    androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                        val cw = size.width
+                        val ch = size.height
+                        val cMaxDim = maxOf(cw, ch, 1f)
+                        val offsetX1 = sin(phase * 0.003f) * (cw * 0.25f)
+                        val offsetY1 = sin(phase * 0.002f) * (ch * 0.20f)
+                        val offsetX2 = sin(phase * 0.004f + 1.5f) * (cw * 0.20f)
+                        val offsetY2 = sin(phase * 0.003f + 1.0f) * (ch * 0.25f)
+
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(dominantColor.copy(alpha = 0.65f), dominantColor.copy(alpha = 0f)),
+                                center = Offset(cw * 0.30f + offsetX1, ch * 0.30f + offsetY1),
+                                radius = maxOf(1f, cMaxDim * 0.65f),
                             ),
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                translationX = offsetX2
-                                translationY = offsetY2
-                                scaleX = 1.4f
-                                scaleY = 1.4f
-                            }
-                            .blur(90.dp)
-                            .background(
-                                Brush.radialGradient(
-                                    colors = listOf(
-                                        accentColor.copy(alpha = 0.60f),
-                                        accentColor.copy(alpha = 0f),
-                                    ),
-                                    center = Offset(w * 0.70f, h * 0.65f),
-                                    radius = maxOf(1f, maxDim * 0.55f),
-                                ),
+                            center = Offset(cw * 0.30f + offsetX1, ch * 0.30f + offsetY1),
+                            radius = maxOf(1f, cMaxDim * 0.65f),
+                        )
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(accentColor.copy(alpha = 0.55f), accentColor.copy(alpha = 0f)),
+                                center = Offset(cw * 0.70f + offsetX2, ch * 0.65f + offsetY2),
+                                radius = maxOf(1f, cMaxDim * 0.60f),
                             ),
-                    )
+                            center = Offset(cw * 0.70f + offsetX2, ch * 0.65f + offsetY2),
+                            radius = maxOf(1f, cMaxDim * 0.60f),
+                        )
+                    }
                 }
             }
 

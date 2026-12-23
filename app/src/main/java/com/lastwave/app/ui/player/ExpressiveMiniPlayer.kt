@@ -159,9 +159,9 @@ fun ExpressiveMiniPlayer(
         ) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(accentTone.copy(alpha = 0.55f), Color.Transparent),
+                    colors = listOf(accentTone.copy(alpha = 0.55f), accentTone.copy(alpha = 0f)),
                     center = Offset(size.width * 0.25f, size.height * 0.5f),
-                    radius = size.width * 0.45f,
+                    radius = maxOf(1f, size.width * 0.45f),
                 ),
             )
         }

@@ -345,6 +345,9 @@ fun SettingsScreen(
     val isLastFmConnected by viewModel.isLastFmConnected.collectAsStateWithLifecycle()
     val updateInfo by viewModel.updateInfo.collectAsStateWithLifecycle()
     val hasApiKey by viewModel.hasApiKey.collectAsStateWithLifecycle()
+    val hasExternalApiKey by viewModel.hasExternalApiKey.collectAsStateWithLifecycle()
+    val externalApiTestStatus by viewModel.apiTestStatus.collectAsStateWithLifecycle()
+    val externalApiTestInProgress by viewModel.apiTestInProgress.collectAsStateWithLifecycle()
     val cacheSizeText by viewModel.cacheSizeText.collectAsStateWithLifecycle()
     val lastFmAuthUrl by viewModel.lastFmAuthUrl.collectAsStateWithLifecycle()
     val lastFmConnecting by viewModel.lastFmConnecting.collectAsStateWithLifecycle()
@@ -1627,6 +1630,26 @@ fun SettingsScreen(
             }
 
             if (page == 3) {
+            item {
+                ExternalApiProvidersCard(
+                    currentProvider = misc.externalApiProvider,
+                    modelId = misc.externalApiModelId,
+                    baseUrl = misc.externalApiBaseUrl,
+                    hasApiKey = hasExternalApiKey,
+                    lyricsTranslationEnabled = misc.externalApiLyricsTranslation,
+                    trackInsightsEnabled = misc.externalApiTrackInsights,
+                    testStatus = externalApiTestStatus,
+                    testInProgress = externalApiTestInProgress,
+                    onSelectProvider = viewModel::setExternalApiProvider,
+                    onUpdateModelId = viewModel::setExternalApiModelId,
+                    onUpdateBaseUrl = viewModel::setExternalApiBaseUrl,
+                    onSaveApiKey = viewModel::setExternalApiKey,
+                    onClearApiKey = viewModel::clearExternalApiKey,
+                    onToggleLyricsTranslation = viewModel::setExternalApiLyricsTranslation,
+                    onToggleTrackInsights = viewModel::setExternalApiTrackInsights,
+                    onTestConnection = viewModel::testExternalApiConnection,
+                )
+            }
             item {
                 com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Row(
@@ -4524,169 +4547,7 @@ private fun UsbDirectOutputCard(
     }
 }
 
-@Composable
-private fun MetroEInkTypographyStudioCard() {
-    var eInkMonochromeMode by remember { mutableStateOf(false) }
-    var eInkInvertContrast by remember { mutableStateOf(false) }
-    var pixelAtAGlanceEnabled by remember { mutableStateOf(true) }
-    var showDacTelemetryInGlance by remember { mutableStateOf(true) }
 
-    val cardBg = when {
-        eInkMonochromeMode && eInkInvertContrast -> Color.White
-        eInkMonochromeMode -> Color.Black
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    val cardFg = when {
-        eInkMonochromeMode && eInkInvertContrast -> Color.Black
-        eInkMonochromeMode -> Color.White
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-    val accentCyan = if (eInkMonochromeMode) cardFg else Color(0xFF00F0FF)
-    val accentRose = if (eInkMonochromeMode) cardFg else Color(0xFFFF2E93)
-
-    Card(
-        shape = RoundedCornerShape(if (eInkMonochromeMode) 0.dp else 24.dp),
-        colors = CardDefaults.cardColors(containerColor = cardBg),
-        border = androidx.compose.foundation.BorderStroke(
-            width = if (eInkMonochromeMode) 2.dp else 1.dp,
-            brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                colors = if (eInkMonochromeMode) listOf(cardFg, cardFg)
-                else listOf(accentCyan.copy(alpha = 0.5f), accentRose.copy(alpha = 0.4f)),
-            ),
-        ),
-        modifier = Modifier.fillMaxWidth().wrapContentHeight(),
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            if (!eInkMonochromeMode) {
-                Canvas(modifier = Modifier.matchParentSize()) {
-                    drawCircle(
-                        color = Color(0xFF00F0FF).copy(alpha = 0.08f),
-                        radius = size.minDimension * 0.6f,
-                        center = androidx.compose.ui.geometry.Offset(size.width * 0.85f, size.height * 0.2f),
-                    )
-                    drawCircle(
-                        color = Color(0xFFFF2E93).copy(alpha = 0.07f),
-                        radius = size.minDimension * 0.5f,
-                        center = androidx.compose.ui.geometry.Offset(size.width * 0.15f, size.height * 0.8f),
-                    )
-                }
-            }
-
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Text(
-                    text = "Pixel At-a-Glance & 1-Bit E-Ink Display Studio",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = cardFg,
-                    ),
-                )
-                Text(
-                    text = "Live Google Pixel hardware audio telemetry pill & zero-blur 1-bit monochrome display mode",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cardFg.copy(alpha = 0.75f),
-                )
-
-                // Upgraded 39A: Pixel At a Glance Live Media Status Banner
-                if (pixelAtAGlanceEnabled) {
-                    Surface(
-                        shape = RoundedCornerShape(if (eInkMonochromeMode) 0.dp else 50.dp),
-                        color = if (eInkMonochromeMode) cardBg else MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = androidx.compose.foundation.BorderStroke(
-                            width = 1.dp,
-                            brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                                colors = listOf(accentCyan, accentRose),
-                            ),
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = "PIXEL AT A GLANCE • BIT-PERFECT",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = accentCyan,
-                                    fontWeight = FontWeight.ExtraBold,
-                                )
-                                Text(
-                                    text = if (showDacTelemetryInGlance) "Oboe C++20 • 32-Bit Float / 96 kHz" else "LastXWave • Active Session",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = cardFg,
-                                )
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(if (eInkMonochromeMode) 0.dp else 12.dp),
-                                color = accentCyan.copy(alpha = 0.18f),
-                            ) {
-                                Text(
-                                    text = "DIRECT DAC",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = accentCyan,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Pixel At-a-Glance Media Banner", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = cardFg)
-                        Text("Display contextual playback & DAC routing status", style = MaterialTheme.typography.bodySmall, color = cardFg.copy(alpha = 0.7f))
-                    }
-                    Switch(checked = pixelAtAGlanceEnabled, onCheckedChange = { pixelAtAGlanceEnabled = it })
-                }
-
-                if (pixelAtAGlanceEnabled) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("Show Sample Rate & Bit-Depth in Banner", style = MaterialTheme.typography.bodySmall, color = cardFg)
-                        Switch(checked = showDacTelemetryInGlance, onCheckedChange = { showDacTelemetryInGlance = it })
-                    }
-                }
-
-                // Upgraded 37A: Pure Monochrome 1-Bit E-Ink Mode
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Pure Monochrome 1-Bit E-Ink Mode", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = cardFg)
-                        Text("Disable GPU shaders, blurs & animations for sunlight readability", style = MaterialTheme.typography.bodySmall, color = cardFg.copy(alpha = 0.7f))
-                    }
-                    Switch(checked = eInkMonochromeMode, onCheckedChange = { eInkMonochromeMode = it })
-                }
-
-                if (eInkMonochromeMode) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("Daylight Paper Mode (Black Ink on White)", style = MaterialTheme.typography.bodySmall, color = cardFg)
-                        Switch(checked = eInkInvertContrast, onCheckedChange = { eInkInvertContrast = it })
-                    }
-                }
-            }
-        }
-    }
-}
 
 
 
@@ -6748,10 +6609,12 @@ private fun ExternalApiProvidersCard(
                 }
 
                 // API Key Field with Show/Hide Eye and Encrypted Status
-                if (currentProvider.requiresKey) {
+                if (currentProvider != com.lastwave.app.data.api.ExternalApiProvider.NONE) {
+                    val isKeyRequired = currentProvider == com.lastwave.app.data.api.ExternalApiProvider.GEMINI || currentProvider == com.lastwave.app.data.api.ExternalApiProvider.OPENAI || currentProvider == com.lastwave.app.data.api.ExternalApiProvider.CLAUDE || currentProvider == com.lastwave.app.data.api.ExternalApiProvider.OPENROUTER || currentProvider == com.lastwave.app.data.api.ExternalApiProvider.GROQ || currentProvider == com.lastwave.app.data.api.ExternalApiProvider.DEEPSEEK
+                    val keyFieldLabel = if (isKeyRequired) "API Key" else "API Key (Optional)"
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("API Key", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                            Text(keyFieldLabel, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                             if (hasApiKey) {
                                 Surface(
                                     shape = CircleShape,

@@ -73,6 +73,7 @@
 | **Wave M15D** | Fixed missing External API key entry UX, redesigned Audiophile DSP Lab, purged Settings clutter & finished Full Player circle removal + frosted controls | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M15E** | Wired orphaned ExternalApiProvidersCard into System Settings, polished Audiophile DSP Lab FlowRow & copy, finished sleek centered Player quality pill & frosted controls | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M15F** | Wired live ExternalApiProvidersCard into System tab, exposed key input for all providers, FlowRow MBC pills & deleted dead MetroEInkTypographyStudioCard | **VERIFIED & SEALED** | 2026-12-23 |
+| **Wave M15G** | Redesigned Feed greeting & Infinite Radio hero, 12-tile editorial Search/Genres grid, FlowRow MBC pills & draw-phase Launch/Backdrop animations | **VERIFIED & SEALED** | 2026-12-23 |
 
 ---
 

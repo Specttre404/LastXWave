@@ -1,12 +1,15 @@
 package com.lastwave.app.ui.search
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -31,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,25 +43,27 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.lastwave.app.ui.common.expressivePressScale
 
 data class GenreItem(
     val name: String,
     val icon: ImageVector,
-    val gradientColors: List<Color>,
+    val accentColor: Color,
 )
 
 val GENRE_ITEMS = listOf(
-    GenreItem("Pop", Icons.Rounded.Mic, listOf(Color(0xFFFF007F), Color(0xFFFF758C))),
-    GenreItem("Rock", Icons.Rounded.MusicNote, listOf(Color(0xFFE52E71), Color(0xFFFF8A00))),
-    GenreItem("Hip-Hop", Icons.Rounded.Headphones, listOf(Color(0xFF8E2DE2), Color(0xFF4A00E0))),
-    GenreItem("Lo-Fi", Icons.Rounded.Nightlight, listOf(Color(0xFF2B5876), Color(0xFF4E4376))),
-    GenreItem("Electronic", Icons.Rounded.Bolt, listOf(Color(0xFF00F0FF), Color(0xFF0072FF))),
-    GenreItem("Indie", Icons.Rounded.Explore, listOf(Color(0xFF11998E), Color(0xFF38EF7D))),
-    GenreItem("Bollywood", Icons.Rounded.GraphicEq, listOf(Color(0xFFFF512F), Color(0xFFDD2476))),
-    GenreItem("Jazz", Icons.Rounded.Piano, listOf(Color(0xFFF2994A), Color(0xFFF2C94C))),
-    GenreItem("Metal", Icons.Rounded.Movie, listOf(Color(0xFF232526), Color(0xFF414345))),
-    GenreItem("Classical", Icons.Rounded.AutoAwesome, listOf(Color(0xFF654EA3), Color(0xFFEAAFC8))),
-    GenreItem("Synthwave", Icons.Rounded.Nightlife, listOf(Color(0xFFF12711), Color(0xFFF5AF19))),
+    GenreItem("Pop", Icons.Rounded.Mic, Color(0xFFEC4899)),
+    GenreItem("Rock", Icons.Rounded.MusicNote, Color(0xFFEF4444)),
+    GenreItem("Hip-Hop", Icons.Rounded.Headphones, Color(0xFFA855F7)),
+    GenreItem("Lo-Fi", Icons.Rounded.Nightlight, Color(0xFF6366F1)),
+    GenreItem("Electronic", Icons.Rounded.Bolt, Color(0xFF06B6D4)),
+    GenreItem("Indie", Icons.Rounded.Explore, Color(0xFF10B981)),
+    GenreItem("Bollywood", Icons.Rounded.GraphicEq, Color(0xFFF97316)),
+    GenreItem("Jazz", Icons.Rounded.Piano, Color(0xFFEAB308)),
+    GenreItem("Metal", Icons.Rounded.Movie, Color(0xFF64748B)),
+    GenreItem("Classical", Icons.Rounded.AutoAwesome, Color(0xFF8B5CF6)),
+    GenreItem("Synthwave", Icons.Rounded.Nightlife, Color(0xFFF43F5E)),
+    GenreItem("R&B", Icons.Rounded.MusicNote, Color(0xFFD946EF)),
 )
 
 @Composable
@@ -74,7 +80,6 @@ fun GenreMoodSection(
             modifier = Modifier.padding(bottom = 12.dp),
         )
 
-        // 2-Column Grid
         val chunked = GENRE_ITEMS.chunked(2)
         chunked.forEach { pair ->
             Row(
@@ -104,42 +109,79 @@ private fun GenreCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val interactionSource = remember { MutableInteractionSource() }
+
+    val containerColor = when {
+        isPitchBlack -> Color.Black
+        isDark -> Color(0xFF121726)
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+
+    val border = when {
+        isPitchBlack -> BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
+        isDark -> BorderStroke(1.dp, Color.White.copy(alpha = 0.10f))
+        else -> BorderStroke(1.dp, item.accentColor.copy(alpha = 0.22f))
+    }
+
+    val gradientWash = when {
+        isPitchBlack -> Color.Transparent
+        isDark -> item.accentColor.copy(alpha = 0.22f)
+        else -> item.accentColor.copy(alpha = 0.14f)
+    }
+
+    val textColor = when {
+        isPitchBlack || isDark -> Color.White
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        color = containerColor,
+        border = border,
+        interactionSource = interactionSource,
         modifier = modifier
-            .height(56.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .clickable { onClick() },
+            .height(66.dp)
+            .expressivePressScale(interactionSource),
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .background(Brush.horizontalGradient(item.gradientColors))
-                .background(Color.Black.copy(alpha = 0.16f))
+                .fillMaxSize()
+                .then(
+                    if (!isPitchBlack) {
+                        Modifier.background(
+                            Brush.horizontalGradient(
+                                colors = listOf(gradientWash, Color.Transparent),
+                            ),
+                        )
+                    } else Modifier
+                )
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     shape = CircleShape,
-                    color = Color.Black.copy(alpha = 0.22f),
-                    modifier = Modifier.size(32.dp),
+                    color = if (isPitchBlack) Color.White.copy(alpha = 0.16f) else item.accentColor.copy(alpha = 0.18f),
+                    modifier = Modifier.size(36.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = item.icon,
                             contentDescription = item.name,
-                            tint = Color.White,
-                            modifier = Modifier.size(18.dp),
+                            tint = if (isPitchBlack) Color.White else item.accentColor,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = item.name,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = textColor,
                 )
             }
         }

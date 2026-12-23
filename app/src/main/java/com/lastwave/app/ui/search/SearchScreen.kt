@@ -316,7 +316,7 @@ fun SearchScreen(
                         Icon(
                             imageVector = Icons.Rounded.Mic,
                             contentDescription = "Voice Search",
-                            tint = Color(0xFF00E5FF)
+                            tint = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary,
                         )
                     }
                     IconButton(
@@ -337,7 +337,7 @@ fun SearchScreen(
                         Icon(
                             imageVector = Icons.Rounded.GraphicEq,
                             contentDescription = "Identify Playing Music",
-                            tint = Color(0xFFFF2E93)
+                            tint = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary,
                         )
                     }
                 }

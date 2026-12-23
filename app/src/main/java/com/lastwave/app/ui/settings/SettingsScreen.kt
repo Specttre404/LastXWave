@@ -3900,13 +3900,11 @@ private fun AudiophileDspLabCard(
             // MBC Dynamics Presets
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Multi-Band Dynamics (MBC)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                val mbcPresets = listOf("OFF", "LIGHT", "MEDIUM", "STRONG", "NIGHT MODE (8:1)")
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                val mbcPresets = listOf("Off", "Light", "Medium", "Strong", "Night Mode")
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     mbcPresets.forEachIndexed { idx, name ->
                         FilterChip(

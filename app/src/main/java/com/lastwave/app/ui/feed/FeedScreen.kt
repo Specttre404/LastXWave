@@ -56,6 +56,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -900,29 +901,28 @@ private fun InfiniteRadioHero(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = Color(0xFF00E5FF).copy(alpha = 0.16f),
+                        color = Color.White.copy(alpha = 0.14f),
+                        border = BorderStroke(0.75.dp, Color.White.copy(alpha = 0.24f)),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Icon(
-                                Icons.Filled.AutoAwesome,
+                                Icons.Rounded.Radio,
                                 contentDescription = null,
-                                tint = Color(0xFF00E5FF),
-                                modifier = Modifier.size(12.dp),
+                                tint = Color.White,
+                                modifier = Modifier.size(13.dp),
                             )
                             Text(
-                                "LastXWave Instant Radio",
-                                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.1.sp, fontFeatureSettings = "tnum"),
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF00E5FF),
+                                "INSTANT RADIO • FLOW",
+                                style = com.lastwave.app.ui.theme.MicroBadgeStyle,
+                                color = Color.White,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            HdrQualityPill("FLOW")
                         }
                     }
                 }
@@ -955,15 +955,15 @@ private fun InfiniteRadioHero(
                         enabled = quickPicks.isNotEmpty(),
                         shape = CircleShape,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            containerColor = Color.White,
+                            contentColor = Color(0xFF0B0F1A),
                         ),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                        contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp),
                         modifier = Modifier.height(44.dp),
                     ) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color(0xFF0B0F1A), modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Play", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        Text("Play Radio", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF0B0F1A))
                     }
                 }
             }

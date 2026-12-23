@@ -19,6 +19,18 @@ class WaveM15PlayerOverhaulTest {
         assertEquals(4, PlayerBackgroundStyle.entries.size)
         assertEquals(4, LyricsAnimation.entries.size)
 
+        val feedFile = File("src/main/java/com/lastwave/app/ui/feed/FeedScreen.kt")
+        assertTrue("FeedScreen.kt must exist", feedFile.exists())
+        val feedText = feedFile.readText()
+        assertTrue("FeedScreen must read LocalPitchBlackOled.current", feedText.contains("LocalPitchBlackOled.current"))
+        assertFalse("FeedScreen must not contain 0xFF00E5FF in Instant Radio hero", feedText.contains("0xFF00E5FF"))
+
+        val genreFile = File("src/main/java/com/lastwave/app/ui/search/GenreMoodSection.kt")
+        assertTrue("GenreMoodSection.kt must exist", genreFile.exists())
+        val genreText = genreFile.readText()
+        assertEquals("GenreMoodSection must define 12 items in GENRE_ITEMS", 12, com.lastwave.app.ui.search.GENRE_ITEMS.size)
+        assertTrue("GenreMoodSection must read LocalPitchBlackOled.current", genreText.contains("LocalPitchBlackOled.current"))
+
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
         val hostText = playerHostFile.readText()
@@ -43,8 +55,24 @@ class WaveM15PlayerOverhaulTest {
         assertFalse("SettingsScreen must not contain dead MetroEInkTypographyStudioCard", settingsText.contains("MetroEInkTypographyStudioCard"))
         assertFalse("SettingsScreen must not gate API key field on currentProvider.requiresKey", settingsText.contains("if (currentProvider.requiresKey)"))
         assertTrue("SettingsScreen must use FlowRow for MBC presets", settingsText.contains("FlowRow"))
+        assertTrue("SettingsScreen must contain Night Mode in MBC presets", settingsText.contains("\"Night Mode\""))
+        assertFalse("SettingsScreen must not contain NIGHT MODE (8:1)", settingsText.contains("NIGHT MODE (8:1)"))
         assertFalse("SettingsScreen must not contain MIXER_BEHAVIOR_BIT_PERFECT", settingsText.contains("MIXER_BEHAVIOR_BIT_PERFECT"))
         assertFalse("SettingsScreen must not contain AudioFlinger", settingsText.contains("AudioFlinger"))
+
+        val backdropFile = File("src/main/java/com/lastwave/app/ui/player/PlayerBackgroundBackdrop.kt")
+        assertTrue("PlayerBackgroundBackdrop.kt must exist", backdropFile.exists())
+        val backdropText = backdropFile.readText()
+        assertFalse("PlayerBackgroundBackdrop must not contain heavy .blur(90.dp) in FLUID_GRADIENT", backdropText.contains(".blur(90.dp)"))
+        assertFalse("PlayerBackgroundBackdrop must not contain unused pulseScale", backdropText.contains("val pulseScale"))
+        assertTrue("PlayerBackgroundBackdrop must read phaseState.value inside draw block", backdropText.contains("phaseState.value"))
+
+        val launchAnimFile = File("src/main/java/com/lastwave/app/ui/common/LaunchBrandAnimation.kt")
+        assertTrue("LaunchBrandAnimation.kt must exist", launchAnimFile.exists())
+        val animText = launchAnimFile.readText()
+        assertTrue("LaunchBrandAnimation must guard minDim <= 1f", animText.contains("minDim <= 1f"))
+        assertTrue("LaunchBrandAnimation must use PathMeasure", animText.contains("PathMeasure"))
+        assertFalse("LaunchBrandAnimation must not read val p = progress.value in composition scope", animText.contains("val p = progress.value"))
 
         val prefsFile = File("src/main/java/com/lastwave/app/data/local/SettingsPreferences.kt")
         assertTrue("SettingsPreferences.kt must exist", prefsFile.exists())

@@ -47,17 +47,22 @@ fun LaunchBrandAnimationOverlay(
         hasCompletedAnimation = true
     }
 
-    val p = progress.value
-    val alpha = (1f - ((p - 0.75f) / 0.25f).coerceIn(0f, 1f))
-    val scale = 1.00f + p * 0.12f
+    val playPath = remember { Path() }
+    val arc1Path = remember { Path() }
+    val arc2Path = remember { Path() }
+    val arc3Path = remember { Path() }
+    val animArc = remember { Path() }
+    val pm = remember { PathMeasure() }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .graphicsLayer {
-                this.alpha = alpha
-                this.scaleX = scale
-                this.scaleY = scale
+                val currentProgress = progress.value
+                this.alpha = (1f - ((currentProgress - 0.75f) / 0.25f).coerceIn(0f, 1f))
+                val s = 1.00f + currentProgress * 0.12f
+                this.scaleX = s
+                this.scaleY = s
             }
             .background(Color(0xFF0D1126))
             .pointerInput(Unit) {
@@ -67,6 +72,7 @@ fun LaunchBrandAnimationOverlay(
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            val currentProgress = progress.value
             val w = size.width
             val h = size.height
             val cx = w / 2f
@@ -79,7 +85,7 @@ fun LaunchBrandAnimationOverlay(
             val s = minDim / 108f
 
             // Stage 1: Cosmic Violet/Cyan/Magenta Ambient Glow Blooms
-            val auraAlpha = (p * 1.5f).coerceIn(0f, 0.45f)
+            val auraAlpha = (currentProgress * 1.5f).coerceIn(0f, 0.45f)
             val r1 = maxOf(1f, minDim * 0.45f)
             val r2 = maxOf(1f, minDim * 0.42f)
 
@@ -99,28 +105,27 @@ fun LaunchBrandAnimationOverlay(
             )
 
             // Stage 2: Pure-White Rounded Play Prism Scales In
-            val playScaleProgress = (p * 2.8f).coerceIn(0f, 1f)
-            val playPath = Path().apply {
-                moveTo(cx + (30f - 54f) * s, cy + (44.3f - 54f) * s)
-                cubicTo(
-                    cx + (30f - 54f) * s, cy + (40.8f - 54f) * s,
-                    cx + (33.8f - 54f) * s, cy + (38.7f - 54f) * s,
-                    cx + (36.8f - 54f) * s, cy + (40.5f - 54f) * s,
-                )
-                lineTo(cx + (52.6f - 54f) * s, cy + (50.1f - 54f) * s)
-                cubicTo(
-                    cx + (55.5f - 54f) * s, cy + (51.9f - 54f) * s,
-                    cx + (55.5f - 54f) * s, cy + (56.1f - 54f) * s,
-                    cx + (52.6f - 54f) * s, cy + (57.9f - 54f) * s,
-                )
-                lineTo(cx + (36.8f - 54f) * s, cy + (67.5f - 54f) * s)
-                cubicTo(
-                    cx + (33.8f - 54f) * s, cy + (69.3f - 54f) * s,
-                    cx + (30f - 54f) * s, cy + (67.2f - 54f) * s,
-                    cx + (30f - 54f) * s, cy + (63.7f - 54f) * s,
-                )
-                close()
-            }
+            val playScaleProgress = (currentProgress * 2.8f).coerceIn(0f, 1f)
+            playPath.reset()
+            playPath.moveTo(cx + (30f - 54f) * s, cy + (44.3f - 54f) * s)
+            playPath.cubicTo(
+                cx + (30f - 54f) * s, cy + (40.8f - 54f) * s,
+                cx + (33.8f - 54f) * s, cy + (38.7f - 54f) * s,
+                cx + (36.8f - 54f) * s, cy + (40.5f - 54f) * s,
+            )
+            playPath.lineTo(cx + (52.6f - 54f) * s, cy + (50.1f - 54f) * s)
+            playPath.cubicTo(
+                cx + (55.5f - 54f) * s, cy + (51.9f - 54f) * s,
+                cx + (55.5f - 54f) * s, cy + (56.1f - 54f) * s,
+                cx + (52.6f - 54f) * s, cy + (57.9f - 54f) * s,
+            )
+            playPath.lineTo(cx + (36.8f - 54f) * s, cy + (67.5f - 54f) * s)
+            playPath.cubicTo(
+                cx + (33.8f - 54f) * s, cy + (69.3f - 54f) * s,
+                cx + (30f - 54f) * s, cy + (67.2f - 54f) * s,
+                cx + (30f - 54f) * s, cy + (63.7f - 54f) * s,
+            )
+            playPath.close()
 
             if (playScaleProgress > 0f) {
                 // Drop shadow
@@ -135,59 +140,56 @@ fun LaunchBrandAnimationOverlay(
             }
 
             // Stage 3: Concentric Sonic Wave Arcs Ripple Outward
-            val arc1Progress = ((p - 0.18f) / 0.28f).coerceIn(0f, 1f)
-            val arc2Progress = ((p - 0.30f) / 0.28f).coerceIn(0f, 1f)
-            val arc3Progress = ((p - 0.42f) / 0.28f).coerceIn(0f, 1f)
+            val arc1Progress = ((currentProgress - 0.18f) / 0.28f).coerceIn(0f, 1f)
+            val arc2Progress = ((currentProgress - 0.30f) / 0.28f).coerceIn(0f, 1f)
+            val arc3Progress = ((currentProgress - 0.42f) / 0.28f).coerceIn(0f, 1f)
 
             if (arc1Progress > 0f) {
-                val arc1Path = Path().apply {
-                    moveTo(cx + (59f - 54f) * s, cy + (46.5f - 54f) * s)
-                    quadraticTo(
-                        cx + (64f - 54f) * s, cy + (54f - 54f) * s,
-                        cx + (59f - 54f) * s, cy + (61.5f - 54f) * s,
-                    )
-                }
-                val pm1 = PathMeasure().apply { setPath(arc1Path, false) }
-                val animArc1 = Path()
-                pm1.getSegment(0f, pm1.length * arc1Progress, animArc1, true)
+                arc1Path.reset()
+                arc1Path.moveTo(cx + (59f - 54f) * s, cy + (46.5f - 54f) * s)
+                arc1Path.quadraticTo(
+                    cx + (64f - 54f) * s, cy + (54f - 54f) * s,
+                    cx + (59f - 54f) * s, cy + (61.5f - 54f) * s,
+                )
+                pm.setPath(arc1Path, false)
+                animArc.reset()
+                pm.getSegment(0f, pm.length * arc1Progress, animArc, true)
                 drawPath(
-                    path = animArc1,
+                    path = animArc,
                     color = Color.White,
                     style = Stroke(width = 5.2f * s, cap = StrokeCap.Round),
                 )
             }
 
             if (arc2Progress > 0f) {
-                val arc2Path = Path().apply {
-                    moveTo(cx + (65.5f - 54f) * s, cy + (41f - 54f) * s)
-                    quadraticTo(
-                        cx + (73f - 54f) * s, cy + (54f - 54f) * s,
-                        cx + (65.5f - 54f) * s, cy + (67f - 54f) * s,
-                    )
-                }
-                val pm2 = PathMeasure().apply { setPath(arc2Path, false) }
-                val animArc2 = Path()
-                pm2.getSegment(0f, pm2.length * arc2Progress, animArc2, true)
+                arc2Path.reset()
+                arc2Path.moveTo(cx + (65.5f - 54f) * s, cy + (41f - 54f) * s)
+                arc2Path.quadraticTo(
+                    cx + (73f - 54f) * s, cy + (54f - 54f) * s,
+                    cx + (65.5f - 54f) * s, cy + (67f - 54f) * s,
+                )
+                pm.setPath(arc2Path, false)
+                animArc.reset()
+                pm.getSegment(0f, pm.length * arc2Progress, animArc, true)
                 drawPath(
-                    path = animArc2,
+                    path = animArc,
                     color = Color(0xF2FFFFFF),
                     style = Stroke(width = 5.2f * s, cap = StrokeCap.Round),
                 )
             }
 
             if (arc3Progress > 0f) {
-                val arc3Path = Path().apply {
-                    moveTo(cx + (72f - 54f) * s, cy + (36f - 54f) * s)
-                    quadraticTo(
-                        cx + (81.5f - 54f) * s, cy + (54f - 54f) * s,
-                        cx + (72f - 54f) * s, cy + (72f - 54f) * s,
-                    )
-                }
-                val pm3 = PathMeasure().apply { setPath(arc3Path, false) }
-                val animArc3 = Path()
-                pm3.getSegment(0f, pm3.length * arc3Progress, animArc3, true)
+                arc3Path.reset()
+                arc3Path.moveTo(cx + (72f - 54f) * s, cy + (36f - 54f) * s)
+                arc3Path.quadraticTo(
+                    cx + (81.5f - 54f) * s, cy + (54f - 54f) * s,
+                    cx + (72f - 54f) * s, cy + (72f - 54f) * s,
+                )
+                pm.setPath(arc3Path, false)
+                animArc.reset()
+                pm.getSegment(0f, pm.length * arc3Progress, animArc, true)
                 drawPath(
-                    path = animArc3,
+                    path = animArc,
                     color = Color(0xD9FFFFFF),
                     style = Stroke(width = 5.2f * s, cap = StrokeCap.Round),
                 )

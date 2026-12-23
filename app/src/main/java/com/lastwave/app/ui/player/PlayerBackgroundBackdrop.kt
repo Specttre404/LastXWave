@@ -20,6 +20,8 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
@@ -80,23 +82,19 @@ fun PlayerBackgroundBackdrop(
     val shouldAnimate = isPlaying && isScreenOn && !isReducedMotion
 
     val infiniteTransition = rememberInfiniteTransition(label = "BackgroundAnimation")
-    val phaseAnim by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(20000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "phase",
-    )
-    val phase = if (shouldAnimate) phaseAnim else 0f
-
-    // Sub-bass reactive pulse scale (1.00f to 1.04f, 60ms spring)
-    val pulseScale by animateFloatAsState(
-        targetValue = if (isPlaying) 1.035f else 1.000f,
-        animationSpec = spring(stiffness = 800f, dampingRatio = 0.5f),
-        label = "pulseScale",
-    )
+    val phaseState = if (shouldAnimate) {
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1000f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(20000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "phase",
+        )
+    } else {
+        remember { mutableFloatStateOf(0f) }
+    }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         if (!canvasUrl.isNullOrBlank()) {
@@ -176,6 +174,7 @@ fun PlayerBackgroundBackdrop(
                         .background(Color(0xFF060709)),
                 ) {
                     androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                        val phase = phaseState.value
                         val cw = size.width
                         val ch = size.height
                         val cMaxDim = maxOf(cw, ch, 1f)

@@ -313,10 +313,16 @@ fun PlayerBackgroundBackdrop(
                 val primary = dominantColor.copy(alpha = 0.65f)
                 val tertiary = accentColor.copy(alpha = 0.55f)
                 val secondary = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
+                val prismAngle = if (shouldAnimate) phase * 0.15f else 0f
 
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .graphicsLayer {
+                            rotationZ = prismAngle
+                            scaleX = 1.35f
+                            scaleY = 1.35f
+                        }
                         .background(
                             Brush.sweepGradient(
                                 colors = listOf(primary, tertiary, secondary, primary),

@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -496,7 +497,23 @@ fun ModernLyricsPanel(
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .fillMaxWidth(),
+                                        .fillMaxWidth()
+                                        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                                        .drawWithContent {
+                                            drawContent()
+                                            val fadeHeight = 42.dp.toPx()
+                                            if (fadeHeight > 0f) {
+                                                drawRect(
+                                                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                                        0f to Color.Transparent,
+                                                        0.08f to Color.Black,
+                                                        0.92f to Color.Black,
+                                                        1f to Color.Transparent,
+                                                    ),
+                                                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                                                )
+                                            }
+                                        },
                                     offset = 84.dp,
                                     normalLineTextStyle = activeLineStyle,
                                     accompanimentLineTextStyle = LocalTextStyle.current.copy(

@@ -3087,7 +3087,13 @@ private fun PlayerUtilityControls(
             },
             colors = chipColors,
             border = chipBorder,
-            label = { Text("Surround Virtualizer", style = MaterialTheme.typography.labelSmall) },
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Rounded.SurroundSound, contentDescription = "Surround Virtualizer", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Surround Virtualizer", style = MaterialTheme.typography.labelSmall)
+                }
+            },
         )
 
         var lofiActive by remember { mutableStateOf(false) }
@@ -3099,7 +3105,13 @@ private fun PlayerUtilityControls(
             },
             colors = chipColors,
             border = chipBorder,
-            label = { Text("Lo-Fi", style = MaterialTheme.typography.labelSmall) },
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.GraphicEq, contentDescription = "Lo-Fi", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Lo-Fi", style = MaterialTheme.typography.labelSmall)
+                }
+            },
         )
 
         var slowedActive by remember { mutableStateOf(false) }
@@ -3111,7 +3123,13 @@ private fun PlayerUtilityControls(
             },
             colors = chipColors,
             border = chipBorder,
-            label = { Text("Slowed + Reverb", style = MaterialTheme.typography.labelSmall) },
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.Tune, contentDescription = "Slowed + Reverb", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Slowed + Reverb", style = MaterialTheme.typography.labelSmall)
+                }
+            },
         )
 
 

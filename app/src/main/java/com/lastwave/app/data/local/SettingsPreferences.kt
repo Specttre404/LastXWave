@@ -60,9 +60,9 @@ enum class PreferredAudioCodec(val id: String, val label: String) {
 }
 
 enum class BitPerfectRoutingMode(val id: String, val title: String, val description: String) {
-    USB_DIRECT_DRIVER("usb_direct", "Direct USB UAC1/UAC2 Driver", "Direct USB Host bulk transfer bypassing Android AudioFlinger."),
-    ANDROID_14_BIT_PERFECT("android_14_bp", "Android 14+ Bit-Perfect", "Uses API 34 MIXER_BEHAVIOR_BIT_PERFECT output."),
-    EXCLUSIVE_DAP("exclusive_dap", "Exclusive DAP Direct", "Direct hardware path for audiophile digital audio players.");
+    USB_DIRECT_DRIVER("usb_direct", "Direct USB DAC", "Bypass system mixer for external USB-C DACs."),
+    ANDROID_14_BIT_PERFECT("android_14_bp", "Bit-Perfect Output", "Native unresampled stream on Android 14+."),
+    EXCLUSIVE_DAP("exclusive_dap", "Exclusive Hardware Mode", "Dedicated audio path for hi-res players.");
 
     companion object {
         fun fromId(id: String?): BitPerfectRoutingMode =

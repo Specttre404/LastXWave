@@ -71,6 +71,7 @@
 | **Wave M15B** | Real Glance widget artwork & verified 3-button controls, 4 distinct LyricsAnimation engines, true draw-phase 120/240Hz animations, MiniPlayer seekbar sync & sleek Full Player UX | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M15C** | Wired live widget artwork/quality, real MiniPlayer seekbar styles, dynamic song-color WavySeekBar, sleek Full Player controls & purged ugly artwork circle | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M15D** | Fixed missing External API key entry UX, redesigned Audiophile DSP Lab, purged Settings clutter & finished Full Player circle removal + frosted controls | **VERIFIED & SEALED** | 2026-12-23 |
+| **Wave M15E** | Wired orphaned ExternalApiProvidersCard into System Settings, polished Audiophile DSP Lab FlowRow & copy, finished sleek centered Player quality pill & frosted controls | **VERIFIED & SEALED** | 2026-12-23 |
 
 ---
 

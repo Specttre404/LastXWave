@@ -2489,8 +2489,13 @@ private fun MainControls(
     isTranslucent: Boolean = false,
     ambientPrimary: Color? = null,
 ) {
-    val fabBackground = if (isTranslucent) Color.White else (ambientPrimary ?: MaterialTheme.colorScheme.primary)
-    val fabForeground = if (fabBackground.luminance() > 0.5f) Color(0xFF050811) else Color.White
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val fabBackground = when {
+        isPitchBlack || isTranslucent || isDark -> Color.White
+        else -> (ambientPrimary ?: MaterialTheme.colorScheme.primary)
+    }
+    val fabForeground = if (fabBackground.luminance() > 0.5f) Color(0xFF0B0F1A) else Color.White
 
     val prevInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val isPrevPressed by prevInteraction.collectIsPressedAsState()
@@ -2837,56 +2842,43 @@ private fun PlayerUtilityControls(
     } else {
         MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
     }
-    val edgeButtonContent = if (isTranslucent) {
-        Color.White.copy(alpha = 0.85f)
-    } else {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.90f)
-    }
-    val qualityButtonBackground = if (isTranslucent) {
-        Color.White.copy(alpha = 0.12f)
-    } else {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-    }
-    val qualityButtonContent = if (isTranslucent) {
-        Color.White
-    } else {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    }
-
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = liquidGlassContainerColor(qualityButtonBackground),
-        contentColor = qualityButtonContent,
-        tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
-        onClick = { showSignalPath = true },
-        modifier = Modifier
-            .wrapContentWidth()
-            .height(34.dp)
-            .liquidGlassChrome(RoundedCornerShape(24.dp), LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            Modifier.fillMaxSize().padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
+        Surface(
+            shape = CircleShape,
+            color = if (isPitchBlack) Color.Black else Color.White.copy(alpha = 0.11f),
+            border = BorderStroke(0.75.dp, Color.White.copy(alpha = if (isPitchBlack) 0.35f else 0.22f)),
+            onClick = { showSignalPath = true },
+            modifier = Modifier
+                .wrapContentWidth()
+                .height(34.dp),
         ) {
-            Icon(
-                Icons.Filled.HighQuality,
-                null,
-                tint = if (isTranslucent) Color.White.copy(alpha = 0.92f) else MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(18.dp),
-            )
-            val isAi = remember(state.current?.videoId, state.current?.title) {
-                player.isAiTrack(state.current)
+            Row(
+                Modifier.padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Filled.HighQuality,
+                    null,
+                    tint = Color.White,
+                    modifier = Modifier.size(15.dp),
+                )
+                val isAi = remember(state.current?.videoId, state.current?.title) {
+                    player.isAiTrack(state.current)
+                }
+                val qualityText = (if (isAi) "AI AUDIO • " else "") + qualityLabel(state) + if (signalPath.bitPerfect) " • " + stringResource(com.lastwave.app.R.string.signal_bit_perfect) else ""
+                com.lastwave.app.ui.common.RollingMetricBadge(
+                    value = qualityText,
+                    style = com.lastwave.app.ui.theme.TabularNumericStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp),
+                    color = Color.White,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
             }
-            val qualityText = (if (isAi) "AI AUDIO • " else "") + qualityLabel(state) + if (signalPath.bitPerfect) " • " + stringResource(com.lastwave.app.R.string.signal_bit_perfect) else ""
-            com.lastwave.app.ui.common.RollingMetricBadge(
-                value = qualityText,
-                style = if (isTranslucent) MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp) else MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = if (isTranslucent) Color.White.copy(alpha = 0.90f) else Color.Unspecified,
-                maxLines = 1,
-                modifier = Modifier.padding(start = 6.dp),
-            )
         }
     }
     Row(
@@ -2894,17 +2886,18 @@ private fun PlayerUtilityControls(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val chipAccent = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary
         val chipColors = FilterChipDefaults.filterChipColors(
-            containerColor = Color(0xD90B0F1A),
+            containerColor = if (isPitchBlack) Color.Black else Color.White.copy(alpha = 0.08f),
             labelColor = Color.White,
-            selectedContainerColor = Color(0xFF00F0FF).copy(alpha = 0.25f),
-            selectedLabelColor = Color(0xFF00F0FF),
+            selectedContainerColor = if (isPitchBlack) Color.Black else chipAccent.copy(alpha = 0.28f),
+            selectedLabelColor = if (isPitchBlack) Color.White else chipAccent,
         )
         val chipBorder = FilterChipDefaults.filterChipBorder(
             enabled = true,
             selected = false,
-            borderColor = Color(0xFF26304A),
-            selectedBorderColor = Color(0xFF00F0FF),
+            borderColor = Color.White.copy(alpha = if (isPitchBlack) 0.30f else 0.16f),
+            selectedBorderColor = chipAccent,
         )
 
         FilterChip(
@@ -3084,7 +3077,7 @@ private fun PlayerUtilityControls(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text("Semitone Shift", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = Color.White)
-                            Text("${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)} st", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF00F0FF), fontWeight = FontWeight.Bold)
+                            Text("${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)} st", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                         }
                         Slider(
                             value = pitchSemitones,

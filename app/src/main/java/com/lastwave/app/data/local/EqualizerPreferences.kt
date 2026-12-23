@@ -28,6 +28,15 @@ fun eqBandLabel(hz: Float): String = when {
     else -> "${hz.toInt()}"
 }
 
+fun computeAutoPreampDb(gainsDb: List<Float>): Float {
+    val maxBoost = gainsDb.maxOrNull()?.coerceAtLeast(0f) ?: 0f
+    return -maxBoost.coerceIn(0f, 15f)
+}
+
+fun snapBandGainDb(gainDb: Float, snapThresholdDb: Float = 0.3f): Float {
+    return if (kotlin.math.abs(gainDb) <= snapThresholdDb) 0f else gainDb
+}
+
 data class EqPreset(
     val name: String,
     val gainsDb: List<Float>,

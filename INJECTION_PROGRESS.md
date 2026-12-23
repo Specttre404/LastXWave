@@ -55,6 +55,8 @@
 | **Wave M12B-Finish** | Audited isScreenOn writers, draw-phase 240Hz PlayingWaveBars & WavySeekBar, visible 9-OS ambient bokeh backdrop & ModernLyricsControls dark-stage tint | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M12C** | Unlocked System tab API & System / Diagnostics sub-tab switcher, live hasExternalApiKey reactivity, closed HTTP response & zero-SDK BYOK hub | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M12C-Hotfix** | Fixed SettingsViewModel _hasExternalApiKey init order & unified SettingsScreen page==3 System/Diagnostics layout without Audio tab bleed | **VERIFIED & SEALED** | 2026-12-22 |
+| **Wave M13A** | 9-OS blended launcher icon + cold-start animation, purge Now Brief & UI clutter/duplicates, global frosted glass upgrade | **VERIFIED & SEALED** | 2026-12-23 |
+| **Wave M13B** | Upgraded EqualizerSheet/CurveGraph/NativeSlider, added Auto-Preamp/A-B Bypass/Bit-Perfect banner, deduplicated AutoEQ & synced monochrome icon | **VERIFIED & SEALED** | 2026-12-23 |
 
 ---
 
@@ -74,5 +76,5 @@
 
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS (0 errors, 0 new warnings)**
-- `app:test`: **SUCCESS (128 passed)**
-- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M12C strict rules)**
+- `app:test`: **SUCCESS (131 passed)**
+- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M13B strict rules)**

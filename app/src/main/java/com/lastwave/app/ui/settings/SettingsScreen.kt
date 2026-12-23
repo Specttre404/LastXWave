@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Nightlight
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.foundation.LocalIndication
@@ -2170,6 +2171,8 @@ fun SettingsScreen(
     if (showEqSheet) {
         EqualizerSheet(
             eq = eq,
+            isBitPerfectEnabled = misc.isBitPerfectEnabled,
+            onDisableBitPerfect = { viewModel.setBitPerfectEnabled(false) },
             onDismiss = { showEqSheet = false },
             onSetEnabled = viewModel::setEqualizerEnabled,
             onPickPreset = viewModel::applyEqPreset,
@@ -3907,27 +3910,6 @@ private fun AudiophileDspLabCard(
                 )
             }
 
-            // AutoEQ Profile Text Importer
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("AutoEQ / Wavelet / EqualizerAPO Importer", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                androidx.compose.material3.OutlinedTextField(
-                    value = autoEqText,
-                    onValueChange = { autoEqText = it },
-                    placeholder = { Text("Paste GraphicEQ: ... or Filter 1: ON PK Fc ... text here", style = MaterialTheme.typography.bodySmall) },
-                    modifier = Modifier.fillMaxWidth().height(90.dp),
-                )
-                Button(
-                    onClick = {
-                        if (autoEqText.isNotBlank()) {
-                            onApplyAutoEqText(autoEqText)
-                        }
-                    },
-                    modifier = Modifier.align(Alignment.End),
-                ) {
-                    Text("Apply Target Curve", style = MaterialTheme.typography.labelSmall)
-                }
-            }
-
             // Liveprog EEL2 Script Loader
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Liveprog (EEL2) Script Loader", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -5275,6 +5257,8 @@ private fun EqualizerCurveGraph(
 @Composable
 private fun EqualizerSheet(
     eq: EqualizerSettings,
+    isBitPerfectEnabled: Boolean = false,
+    onDisableBitPerfect: () -> Unit = {},
     onDismiss: () -> Unit,
     onSetEnabled: (Boolean) -> Unit,
     onPickPreset: (String) -> Unit,
@@ -5382,6 +5366,33 @@ private fun EqualizerSheet(
                 }
             }
 
+            if (isBitPerfectEnabled) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.size(18.dp))
+                            Text("Bit-Perfect active · EQ bypassed", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onErrorContainer)
+                        }
+                        TextButton(onClick = onDisableBitPerfect) {
+                            Text("Disable Bit-Perfect", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
             // Master On/Off Switch Card
             Surface(
                 shape = RoundedCornerShape(20.dp),
@@ -5432,17 +5443,33 @@ private fun EqualizerSheet(
                             Text("Preamp Gain", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                             Text("Master gain staging to prevent clipping", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(
-                                text = if (preampDb > 0f) "+${"%.1f".format(preampDb)} dB" else "${"%.1f".format(preampDb)} dB",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                            )
+                            OutlinedButton(
+                                onClick = {
+                                    val autoPreamp = com.lastwave.app.data.local.computeAutoPreampDb(gains.toList())
+                                    preampDb = autoPreamp
+                                    onPreampChange(autoPreamp)
+                                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                },
+                                enabled = eq.enabled,
+                            ) {
+                                Text("Auto Preamp", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                            ) {
+                                Text(
+                                    text = if (preampDb > 0f) "+${"%.1f".format(preampDb)} dB" else "${"%.1f".format(preampDb)} dB",
+                                    style = TabularNumericStyle,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                )
+                            }
                         }
                     }
                     Slider(

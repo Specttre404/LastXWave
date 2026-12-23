@@ -22,7 +22,7 @@ class WaveM11BFunctionalFixesTest {
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
         val playerHostText = playerHostFile.readText()
-        assertTrue("PlayerHost must call nowPlayingPulseRing", playerHostText.contains(".nowPlayingPulseRing("))
+        assertTrue("PlayerHost must render PlayingWaveBars", playerHostText.contains("PlayingWaveBars("))
         assertTrue("PlayerHost must use barCount = 4 in PlayingWaveBars", playerHostText.contains("val barCount = 4"))
 
         val settingsScreenFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")

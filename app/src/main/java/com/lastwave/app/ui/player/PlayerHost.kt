@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.Canvas
@@ -2281,6 +2282,8 @@ private fun FullPlayer(
                                         trackKey = track.videoId ?: "${track.artist}|${track.title}",
                                         wavyEnabled = wavySeekbarEnabled,
                                         seekbarStyle = seekbarStyle,
+                                        activeColor = ambientColor,
+                                        secondaryAccentColor = ambientCompanion,
                                         onSeek = player::seekTo,
                                         isTranslucent = false,
                                         loopA = state.loopA,
@@ -2452,6 +2455,8 @@ private fun SeekBar(
     trackKey: String?,
     wavyEnabled: Boolean = true,
     seekbarStyle: com.lastwave.app.data.local.SeekbarStyle = com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID,
+    activeColor: Color? = null,
+    secondaryAccentColor: Color? = null,
     onSeek: (Long) -> Unit,
     isTranslucent: Boolean = false,
     loopA: Long? = null,
@@ -2470,7 +2475,9 @@ private fun SeekBar(
         isTranslucent = isTranslucent,
         trackKey = trackKey,
         seekbarStyle = effectiveStyle,
-        ambientColor = MaterialTheme.colorScheme.primary,
+        ambientColor = activeColor ?: MaterialTheme.colorScheme.primary,
+        activeColor = activeColor,
+        secondaryAccentColor = secondaryAccentColor,
         loopA = loopA,
         loopB = loopB,
         automixProgress = automixProgress,
@@ -2856,8 +2863,8 @@ private fun PlayerUtilityControls(
         shadowElevation = 0.dp,
         onClick = { showSignalPath = true },
         modifier = Modifier
-            .fillMaxWidth()
-            .height(if (isTranslucent) 44.dp else 48.dp)
+            .wrapContentWidth()
+            .height(34.dp)
             .liquidGlassChrome(RoundedCornerShape(24.dp), LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
     ) {
         Row(

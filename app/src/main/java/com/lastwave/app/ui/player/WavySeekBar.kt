@@ -63,6 +63,8 @@ fun WavySeekBar(
     showTimeLabels: Boolean = true,
     seekbarStyle: SeekbarStyle = SeekbarStyle.WAVY_FLUID,
     ambientColor: Color? = null,
+    activeColor: Color? = null,
+    secondaryAccentColor: Color? = null,
     liquidGlass: Boolean = false,
     loopA: Long? = null,
     loopB: Long? = null,
@@ -89,8 +91,12 @@ fun WavySeekBar(
         0f
     }
 
-    val primaryColor = ambientColor ?: MaterialTheme.colorScheme.primary
-    val secondaryColor = MaterialTheme.colorScheme.tertiary
+    val srgbSpace = androidx.compose.ui.graphics.colorspace.ColorSpaces.Srgb
+    val rawPrimary = (activeColor ?: ambientColor ?: MaterialTheme.colorScheme.primary).convert(srgbSpace)
+    val rawSecondary = (secondaryAccentColor ?: MaterialTheme.colorScheme.secondary).convert(srgbSpace)
+
+    val primaryColor = rawPrimary
+    val secondaryColor = rawSecondary
     val inactiveColor = Color.White.copy(alpha = 0.22f)
     val textColor = Color(0xFFCBD5E1)
 
@@ -142,7 +148,7 @@ fun WavySeekBar(
                     if (automixProgress != null) {
                         val crossfadePuckX = (automixProgress.coerceIn(0f, 1f) * width)
                         val deckBrush = Brush.horizontalGradient(
-                            colors = listOf(Color(0xFF7F52FF), Color(0xFF00E5FF)),
+                            colors = listOf(secondaryColor, primaryColor),
                             startX = 0f,
                             endX = width,
                         )
@@ -165,7 +171,7 @@ fun WavySeekBar(
                         loopA?.let { aMs ->
                             val aX = (aMs.toFloat() / boundedDurationMs * width).coerceIn(0f, width)
                             drawLine(
-                                color = Color(0xFF00E5FF),
+                                color = primaryColor,
                                 start = Offset(aX, centerY - 14.dp.toPx()),
                                 end = Offset(aX, centerY + 14.dp.toPx()),
                                 strokeWidth = 2.5.dp.toPx(),

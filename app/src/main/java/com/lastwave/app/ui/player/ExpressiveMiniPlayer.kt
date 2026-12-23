@@ -10,6 +10,12 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.sin
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -174,19 +180,6 @@ fun ExpressiveMiniPlayer(
 
         val isShimmerActive = playbackState.isPlaying && isScreenOn && !isReducedMotion && !pitchBlackMonochrome
 
-        val shimmerTransition = rememberInfiniteTransition(label = "miniplayer_shimmer")
-        val shimmerPhaseState = if (isShimmerActive) {
-            shimmerTransition.animateFloat(
-                initialValue = 0f,
-                targetValue = 1000f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(2800, easing = LinearEasing),
-                    repeatMode = RepeatMode.Restart,
-                ),
-                label = "shimmerPhase",
-            )
-        } else null
-
         val effectivePitchBlack = pitchBlackMonochrome && isDark
 
         val containerColor = when {
@@ -197,20 +190,8 @@ fun ExpressiveMiniPlayer(
 
         val borderStroke = when {
             effectivePitchBlack -> androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.35f))
-            isShimmerActive && shimmerPhaseState != null -> androidx.compose.foundation.BorderStroke(
-                width = 1.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        accentTone.copy(alpha = 0.6f),
-                        Color.White.copy(alpha = 0.8f),
-                        accentTone.copy(alpha = 0.6f),
-                    ),
-                    start = Offset(shimmerPhaseState.value, 0f),
-                    end = Offset(shimmerPhaseState.value + 200f, 200f),
-                ),
-            )
-            !isDark -> androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
-            else -> androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
+            isDark -> androidx.compose.foundation.BorderStroke(1.dp, accentTone.copy(alpha = 0.28f))
+            else -> androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
         }
 
         val chromeModifier = if (effectivePitchBlack) {
@@ -372,6 +353,7 @@ fun ExpressiveMiniPlayer(
                 // 2.5dp Live Micro-Progress Bar (Isolated Component)
                 MiniPlayerMicroProgressBar(
                     accentTone = accentTone,
+                    isPlaying = playbackState.isPlaying,
                     seekbarStyle = seekbarStyle,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -386,33 +368,124 @@ fun ExpressiveMiniPlayer(
 @Composable
 private fun MiniPlayerMicroProgressBar(
     accentTone: Color,
+    isPlaying: Boolean = false,
     seekbarStyle: com.lastwave.app.data.local.SeekbarStyle = com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID,
     modifier: Modifier = Modifier,
 ) {
     val musicPlayer = LocalMusicPlayer.current
     val progress by musicPlayer.progressState.collectAsStateWithLifecycle()
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val isScreenOn by com.lastwave.app.ui.visualizer.VisualizerStateHolder.isScreenOn.collectAsStateWithLifecycle()
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    val shouldAnimateWave = isPlaying && seekbarStyle == com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID && isScreenOn && !isReducedMotion
+
+    val phaseTransition = rememberInfiniteTransition(label = "micro_wave_phase")
+    val phaseState = if (shouldAnimateWave) {
+        phaseTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = (2 * Math.PI).toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(2200, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "microPhase",
+        )
+    } else {
+        remember { mutableFloatStateOf(0f) }
+    }
+
+    val wavePath = remember { Path() }
     val progressFraction = (progress.positionMs.toFloat() / progress.durationMs.coerceAtLeast(1L)).coerceIn(0f, 1f)
+    val activeColor = if (isPitchBlack) Color.White else accentTone
+    val trackColor = if (isPitchBlack) Color.White.copy(alpha = 0.15f) else accentTone.copy(alpha = 0.20f)
 
     Canvas(modifier = modifier) {
-        val filledWidth = size.width * progressFraction
-        drawRect(
-            color = if (isPitchBlack) Color.White.copy(alpha = 0.15f) else accentTone.copy(alpha = 0.25f),
-            size = size,
-        )
-        if (filledWidth > 0f) {
-            drawRect(
-                brush = if (isPitchBlack) {
-                    Brush.horizontalGradient(listOf(Color.White, Color.White))
-                } else {
-                    Brush.horizontalGradient(
-                        colors = listOf(accentTone, Color(0xFF00E5FF)),
-                        startX = 0f,
-                        endX = filledWidth,
+        val width = size.width
+        val height = size.height
+        val centerY = height / 2f
+        val filledWidth = width * progressFraction
+
+        if (width <= 0f || height <= 0f) return@Canvas
+
+        when (seekbarStyle) {
+            com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID -> {
+                drawLine(
+                    color = trackColor,
+                    start = Offset(filledWidth, centerY),
+                    end = Offset(width, centerY),
+                    strokeWidth = height,
+                    cap = StrokeCap.Round,
+                )
+
+                if (filledWidth > 0f) {
+                    if (shouldAnimateWave) {
+                        wavePath.reset()
+                        var x = 0f
+                        val step = 3.dp.toPx()
+                        val currentPhase = phaseState.value
+                        val wavePeriod = 24.dp.toPx()
+                        val waveAmp = height * 0.8f
+                        wavePath.moveTo(0f, centerY)
+                        while (x <= filledWidth) {
+                            val waveY = centerY + sin((x / wavePeriod) * 2 * Math.PI + currentPhase).toFloat() * waveAmp
+                            wavePath.lineTo(x, waveY)
+                            x += step
+                        }
+                        wavePath.lineTo(filledWidth, centerY)
+                        drawPath(
+                            path = wavePath,
+                            color = activeColor,
+                            style = Stroke(width = height, cap = StrokeCap.Round),
+                        )
+                    } else {
+                        drawLine(
+                            color = activeColor,
+                            start = Offset(0f, centerY),
+                            end = Offset(filledWidth, centerY),
+                            strokeWidth = height,
+                            cap = StrokeCap.Round,
+                        )
+                    }
+                }
+            }
+
+            com.lastwave.app.data.local.SeekbarStyle.SEGMENTED_DASH -> {
+                val segmentCount = 24
+                val gap = 2.dp.toPx()
+                val totalGap = gap * (segmentCount - 1)
+                val segmentWidth = (width - totalGap) / segmentCount
+
+                for (i in 0 until segmentCount) {
+                    val segLeft = i * (segmentWidth + gap)
+                    val isFilled = (segLeft + segmentWidth / 2f) <= filledWidth
+                    val color = if (isFilled) activeColor else trackColor
+                    drawRoundRect(
+                        color = color,
+                        topLeft = Offset(segLeft, 0f),
+                        size = Size(segmentWidth, height),
+                        cornerRadius = CornerRadius(1.dp.toPx(), 1.dp.toPx()),
                     )
-                },
-                size = androidx.compose.ui.geometry.Size(filledWidth, size.height),
-            )
+                }
+            }
+
+            else -> {
+                val barCount = 36
+                val gap = 2.dp.toPx()
+                val totalGap = gap * (barCount - 1)
+                val barWidth = (width - totalGap) / barCount
+
+                for (i in 0 until barCount) {
+                    val barX = i * (barWidth + gap)
+                    val isFilled = (barX + barWidth / 2f) <= filledWidth
+                    val color = if (isFilled) activeColor else trackColor
+                    drawRoundRect(
+                        color = color,
+                        topLeft = Offset(barX, 0f),
+                        size = Size(barWidth, height),
+                        cornerRadius = CornerRadius(1.dp.toPx(), 1.dp.toPx()),
+                    )
+                }
+            }
         }
     }
 }

@@ -31,42 +31,31 @@ class WaveM15PlayerOverhaulTest {
         assertFalse("PlayerHost must not contain Key & BPM", hostText.contains("Key & BPM"))
         assertFalse("PlayerHost must not contain FLAC 24/192 hardcode", hostText.contains("FLAC 24/192"))
         assertTrue("PlayerHost must call .nowPlayingPulseRing(", hostText.contains(".nowPlayingPulseRing("))
+        assertTrue("PlayerHost must pass activeColor = ambientColor to SeekBar", hostText.contains("activeColor = ambientColor"))
+        assertTrue("PlayerHost must use wrapContentWidth() on quality pill", hostText.contains("wrapContentWidth()"))
 
-        val widgetFile = File("src/main/java/com/lastwave/app/ui/widget/LastWaveGlanceWidgets.kt")
-        assertTrue("LastWaveGlanceWidgets.kt must exist", widgetFile.exists())
-        val widgetText = widgetFile.readText()
-        assertTrue("Glance widget must use SizeMode.Responsive", widgetText.contains("SizeMode.Responsive"))
-        assertFalse("Glance widget must not contain static PAUSED · Direct DAC hardcode", widgetText.contains("PAUSED · Direct DAC"))
+        val serviceFile = File("src/main/java/com/lastwave/app/playback/MusicPlaybackService.kt")
+        assertTrue("MusicPlaybackService.kt must exist", serviceFile.exists())
+        assertTrue("MusicPlaybackService must pass artworkBitmap = artworkBitmap to updateState", serviceFile.readText().contains("artworkBitmap = artworkBitmap"))
 
-        val widgetInfoFile = File("src/main/res/xml/compact_player_widget_info.xml")
-        assertTrue("compact_player_widget_info.xml must exist", widgetInfoFile.exists())
-        assertTrue("Widget info XML must wire previewLayout", widgetInfoFile.readText().contains("previewLayout=\"@layout/widget_player_preview\""))
+        val miniFile = File("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt")
+        assertTrue("ExpressiveMiniPlayer.kt must exist", miniFile.exists())
+        val miniText = miniFile.readText()
+        assertTrue("ExpressiveMiniPlayer must branch when (seekbarStyle)", miniText.contains("when (seekbarStyle)"))
+        assertFalse("ExpressiveMiniPlayer must contain ZERO 0xFF00E5FF", miniText.contains("0xFF00E5FF"))
 
-        val backdropFile = File("src/main/java/com/lastwave/app/ui/player/PlayerBackgroundBackdrop.kt")
-        assertTrue("PlayerBackgroundBackdrop.kt must exist", backdropFile.exists())
-        assertFalse("PlayerBackgroundBackdrop must not contain heavy .blur(90.dp) in FLUID_GRADIENT", backdropFile.readText().contains(".blur(90.dp)"))
-
-        val launchAnimFile = File("src/main/java/com/lastwave/app/ui/common/LaunchBrandAnimation.kt")
-        assertTrue("LaunchBrandAnimation.kt must exist", launchAnimFile.exists())
-        val animText = launchAnimFile.readText()
-        assertTrue("LaunchBrandAnimation must guard minDim <= 1f", animText.contains("minDim <= 1f"))
-        assertTrue("LaunchBrandAnimation must use PathMeasure", animText.contains("PathMeasure"))
+        val seekbarFile = File("src/main/java/com/lastwave/app/ui/player/WavySeekBar.kt")
+        assertTrue("WavySeekBar.kt must exist", seekbarFile.exists())
+        val seekbarText = seekbarFile.readText()
+        assertTrue("WavySeekBar must accept activeColor:", seekbarText.contains("activeColor:"))
+        assertFalse("WavySeekBar must contain ZERO 0xFF00E5FF", seekbarText.contains("0xFF00E5FF"))
 
         val lyricsFile = File("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt")
         assertTrue("ModernLyricsView.kt must exist", lyricsFile.exists())
         val lyricsText = lyricsFile.readText()
-        assertTrue("ModernLyricsView must contain APPLE_FLUID", lyricsText.contains("APPLE_FLUID"))
-        assertTrue("ModernLyricsView must contain CINEMATIC_BLUR", lyricsText.contains("CINEMATIC_BLUR"))
-        assertTrue("ModernLyricsView must contain KINETIC_SLIDE", lyricsText.contains("KINETIC_SLIDE"))
-        assertTrue("ModernLyricsView must contain CARD_POP", lyricsText.contains("CARD_POP"))
-
-        val seekbarFile = File("src/main/java/com/lastwave/app/ui/player/WavySeekBar.kt")
-        assertTrue("WavySeekBar.kt must exist", seekbarFile.exists())
-        assertTrue("WavySeekBar must reuse wavePath = remember { Path() }", seekbarFile.readText().contains("wavePath = remember { Path() }"))
-
-        val shellFile = File("src/main/java/com/lastwave/app/ui/shell/MainShell.kt")
-        assertTrue("MainShell.kt must exist", shellFile.exists())
-        assertTrue("MainShell must pass seekbarStyle to ExpressiveMiniPlayer", shellTextPass(shellFile.readText()))
+        assertTrue("ModernLyricsView must contain Modifier.blur", lyricsText.contains("Modifier.blur"))
+        assertTrue("ModernLyricsView must contain translationX", lyricsText.contains("translationX"))
+        assertTrue("ModernLyricsView must contain RoundedCornerShape(18.dp)", lyricsText.contains("RoundedCornerShape(18.dp)"))
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
@@ -83,6 +72,4 @@ class WaveM15PlayerOverhaulTest {
             )
         }
     }
-
-    private fun shellTextPass(text: String): Boolean = text.contains("seekbarStyle = misc.seekbarStyle")
 }

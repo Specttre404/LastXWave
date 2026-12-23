@@ -298,7 +298,15 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                     requestArtwork(state.current)
                     publishSystemState(state)
                     publishNotification(state)
-                    com.lastwave.app.ui.widget.WidgetStateBridge.updateState(this@MusicPlaybackService, scope, state.current?.title, state.current?.artist, state.isPlaying)
+                    com.lastwave.app.ui.widget.WidgetStateBridge.updateState(
+                        context = this@MusicPlaybackService,
+                        scope = scope,
+                        title = state.current?.title,
+                        artist = state.current?.artist,
+                        isPlaying = state.isPlaying,
+                        qualityBadge = buildWidgetQualityBadge(state),
+                        artworkBitmap = artworkBitmap,
+                    )
                     detectTransition(state)
                 }
         }
@@ -939,7 +947,25 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             val state = musicPlayer.state.value
             publishSystemState(state)
             publishNotification(state, force = true)
+            com.lastwave.app.ui.widget.WidgetStateBridge.updateState(
+                context = this@MusicPlaybackService,
+                scope = scope,
+                title = state.current?.title,
+                artist = state.current?.artist,
+                isPlaying = state.isPlaying,
+                qualityBadge = buildWidgetQualityBadge(state),
+                artworkBitmap = artworkBitmap,
+            )
         }
+    }
+
+    private fun buildWidgetQualityBadge(state: MusicPlayerState): String = when {
+        state.isLossless && state.bitDepth != null -> "FLAC ${state.bitDepth}-bit"
+        state.isLossless -> "LOSSLESS"
+        state.audioCodec != null && state.bitrateKbps != null -> "${state.audioCodec} ${state.bitrateKbps}k"
+        state.audioCodec != null -> state.audioCodec
+        state.isPlaying -> "PLAYING"
+        else -> "PAUSED"
     }
 
 

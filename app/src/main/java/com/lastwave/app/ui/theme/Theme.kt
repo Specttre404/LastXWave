@@ -107,27 +107,27 @@ fun LastWaveTheme(
                         androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
                             val w = size.width
                             val h = size.height
-                            if (w > 0f && h > 0f) {
+                            if (w > 1f && h > 1f) {
                                 val alpha = if (isDark) 0.20f else 0.12f
                                 drawCircle(
                                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                                         colors = listOf(primaryColor.copy(alpha = alpha), androidx.compose.ui.graphics.Color.Transparent),
                                         center = androidx.compose.ui.geometry.Offset(w * 0.25f, h * 0.20f),
-                                        radius = w * 0.65f,
+                                        radius = maxOf(1f, w * 0.65f),
                                     ),
                                 )
                                 drawCircle(
                                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                                         colors = listOf(secondaryColor.copy(alpha = alpha * 0.85f), androidx.compose.ui.graphics.Color.Transparent),
                                         center = androidx.compose.ui.geometry.Offset(w * 0.80f, h * 0.55f),
-                                        radius = w * 0.55f,
+                                        radius = maxOf(1f, w * 0.55f),
                                     ),
                                 )
                                 drawCircle(
                                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                                         colors = listOf(tertiaryColor.copy(alpha = alpha * 0.70f), androidx.compose.ui.graphics.Color.Transparent),
                                         center = androidx.compose.ui.geometry.Offset(w * 0.35f, h * 0.85f),
-                                        radius = w * 0.60f,
+                                        radius = maxOf(1f, w * 0.60f),
                                     ),
                                 )
                             }
@@ -140,27 +140,27 @@ fun LastWaveTheme(
                             val w = size.width
                             val h = size.height
                             drawRect(backgroundColor)
-                            if (!isPitchBlack && !reduceTransparency && w > 0f && h > 0f) {
+                            if (!isPitchBlack && !reduceTransparency && w > 1f && h > 1f) {
                                 val alpha = if (isDark) 0.22f else 0.14f
                                 drawCircle(
                                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                                         colors = listOf(primaryColor.copy(alpha = alpha), androidx.compose.ui.graphics.Color.Transparent),
                                         center = androidx.compose.ui.geometry.Offset(w * 0.25f, h * 0.20f),
-                                        radius = w * 0.65f,
+                                        radius = maxOf(1f, w * 0.65f),
                                     ),
                                 )
                                 drawCircle(
                                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                                         colors = listOf(secondaryColor.copy(alpha = alpha * 0.85f), androidx.compose.ui.graphics.Color.Transparent),
                                         center = androidx.compose.ui.geometry.Offset(w * 0.80f, h * 0.55f),
-                                        radius = w * 0.55f,
+                                        radius = maxOf(1f, w * 0.55f),
                                     ),
                                 )
                                 drawCircle(
                                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                                         colors = listOf(tertiaryColor.copy(alpha = alpha * 0.70f), androidx.compose.ui.graphics.Color.Transparent),
                                         center = androidx.compose.ui.geometry.Offset(w * 0.35f, h * 0.85f),
-                                        radius = w * 0.60f,
+                                        radius = maxOf(1f, w * 0.60f),
                                     ),
                                 )
                             }

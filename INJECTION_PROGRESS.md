@@ -63,6 +63,7 @@
 | **Wave M13E** | Polished Discover, Playlists, Downloads, Search, Floating Pill & MiniPlayer with unified frosted/OLED glass, TabularNumericStyle & M13C/D cleanups | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M14A** | Added .kotlin/ to .gitignore, live completion engine for BYOK External APIs & OLED/frosted glass polish on Downloads & Discover | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M14B** | Fixed cold-start crashes, added LocalCrashLogger & Diagnostics log viewer, redesigned 5-bar wave launcher icon & cold-start animation | **VERIFIED & SEALED** | 2026-12-23 |
+| **Wave M14B-Fix** | Audited real 1ae2a28..d7fc198 diffs, guarded Canvas radial gradients w>1f & radius>0f in Theme.kt & verified splash theme icon | **VERIFIED & SEALED** | 2026-12-23 |
 
 ---
 

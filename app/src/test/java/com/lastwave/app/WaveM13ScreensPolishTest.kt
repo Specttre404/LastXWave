@@ -20,6 +20,7 @@ class WaveM13ScreensPolishTest {
         assertTrue("DownloadsScreen.kt must exist", downloadsFile.exists())
         val downloadsText = downloadsFile.readText()
         assertFalse("DownloadsScreen must not use FontFamily.Monospace", downloadsText.contains("FontFamily.Monospace"))
+        assertTrue("DownloadsScreen must read LocalPitchBlackOled.current", downloadsText.contains("LocalPitchBlackOled.current"))
 
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsFile.exists())

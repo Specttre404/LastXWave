@@ -8,7 +8,9 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -385,10 +387,12 @@ fun DownloadsScreen(
             )
 
             // Offline Mode Banner
+            val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
             if (!isOnline) {
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                    color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f),
+                    border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 4.dp),
@@ -401,14 +405,14 @@ fun DownloadsScreen(
                         Icon(
                             imageVector = Icons.Filled.CloudOff,
                             contentDescription = "Offline Mode",
-                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            tint = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
                             text = "Offline Mode \u2022 Playing downloaded local tracks",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
                         )
                     }
                 }

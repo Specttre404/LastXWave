@@ -95,3 +95,55 @@ fun buildModelsProbeUrl(provider: ExternalApiProvider, customBaseUrl: String): S
     if (base.isEmpty()) return ""
     return if (base.endsWith("/models")) base else "$base/models"
 }
+
+fun buildCompletionEndpointUrl(provider: ExternalApiProvider, customBaseUrl: String, modelId: String): String {
+    if (provider == ExternalApiProvider.NONE) return ""
+    val base = customBaseUrl.trim().ifBlank { provider.defaultBaseUrl }.trimEnd('/')
+    if (base.isEmpty()) return ""
+
+    return when (provider) {
+        ExternalApiProvider.NONE -> ""
+        ExternalApiProvider.GEMINI -> {
+            val model = modelId.trim().ifBlank { provider.defaultModel }
+            val suffix = ":generateContent"
+            val targetBase = if (base.endsWith("/models")) base else "$base/models"
+            if (targetBase.endsWith(suffix)) targetBase else "$targetBase/$model$suffix"
+        }
+        ExternalApiProvider.CLAUDE -> {
+            if (base.endsWith("/messages")) base else "$base/messages"
+        }
+        else -> {
+            if (base.endsWith("/chat/completions")) base else "$base/chat/completions"
+        }
+    }
+}
+
+fun extractCompletionText(provider: ExternalApiProvider, responseBody: String): String? {
+    if (responseBody.isBlank() || provider == ExternalApiProvider.NONE) return null
+    return runCatching {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val root = json.parseToJsonElement(responseBody) as? kotlinx.serialization.json.JsonObject ?: return@runCatching null
+
+        when (provider) {
+            ExternalApiProvider.GEMINI -> {
+                val candidates = root["candidates"] as? kotlinx.serialization.json.JsonArray
+                val firstCandidate = candidates?.getOrNull(0) as? kotlinx.serialization.json.JsonObject
+                val content = firstCandidate?.get("content") as? kotlinx.serialization.json.JsonObject
+                val parts = content?.get("parts") as? kotlinx.serialization.json.JsonArray
+                val firstPart = parts?.getOrNull(0) as? kotlinx.serialization.json.JsonObject
+                (firstPart?.get("text") as? kotlinx.serialization.json.JsonPrimitive)?.content
+            }
+            ExternalApiProvider.CLAUDE -> {
+                val contentArray = root["content"] as? kotlinx.serialization.json.JsonArray
+                val firstItem = contentArray?.getOrNull(0) as? kotlinx.serialization.json.JsonObject
+                (firstItem?.get("text") as? kotlinx.serialization.json.JsonPrimitive)?.content
+            }
+            else -> {
+                val choices = root["choices"] as? kotlinx.serialization.json.JsonArray
+                val firstChoice = choices?.getOrNull(0) as? kotlinx.serialization.json.JsonObject
+                val message = firstChoice?.get("message") as? kotlinx.serialization.json.JsonObject
+                (message?.get("content") as? kotlinx.serialization.json.JsonPrimitive)?.content
+            }
+        }
+    }.getOrNull()
+}

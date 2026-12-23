@@ -56,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -123,6 +124,7 @@ private fun shimmerBrush(): Brush {
 @Composable
 fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val musicPlayer = LocalMusicPlayer.current
     val playbackState by musicPlayer.chromeState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
@@ -316,9 +318,11 @@ private fun SkeletonCard(
     titleWidthFraction: Float = 0.6f,
     subtitleWidthFraction: Float = 0.4f,
 ) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     Card(
         shape = groupShape(position),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = if (isPitchBlack) androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)) else null,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {

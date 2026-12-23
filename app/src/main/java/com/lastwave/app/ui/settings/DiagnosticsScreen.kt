@@ -4,7 +4,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import com.lastwave.app.ui.theme.liquidGlassChrome
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -264,13 +266,21 @@ private fun DiagnosticSection(
     icon: ImageVector,
     content: @Composable () -> Unit,
 ) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val liquidGlass = com.lastwave.app.ui.theme.LocalLiquidGlass.current
+    val shape = RoundedCornerShape(18.dp)
+
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            containerColor = if (isPitchBlack) Color.Black else com.lastwave.app.ui.theme.liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
         ),
-        modifier = Modifier.fillMaxWidth(),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent,
+        ),
+        modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
     ) {
         Column(
             modifier = Modifier.padding(18.dp),
@@ -288,7 +298,7 @@ private fun DiagnosticSection(
                     title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                 )
             }
             content()
@@ -298,6 +308,7 @@ private fun DiagnosticSection(
 
 @Composable
 private fun DiagnosticItem(label: String, value: String) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -305,13 +316,13 @@ private fun DiagnosticItem(label: String, value: String) {
         Text(
             label,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             value,
-            style = MaterialTheme.typography.bodyMedium,
+            style = com.lastwave.app.ui.theme.TabularNumericStyle,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
         )
     }
 }

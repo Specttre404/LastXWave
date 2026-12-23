@@ -364,6 +364,7 @@ fun SettingsScreen(
     var showDownloadQualityDialog by remember { mutableStateOf(false) }
     var showEqSheet by remember { mutableStateOf(false) }
     var showLyricsAnimationSheet by remember { mutableStateOf(false) }
+    var showSeekbarStyleSheet by remember { mutableStateOf(false) }
     var showPlayerStyleSheet by remember { mutableStateOf(false) }
     var showPlayerBgStyleSheet by remember { mutableStateOf(false) }
     var showSyncPlaylistsSheet by remember { mutableStateOf(false) }
@@ -640,7 +641,7 @@ fun SettingsScreen(
             item {
                 com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        CleanSectionHeader(title = "Navigation & Privacy Tweaks", subtitle = "Inspired by Morphe 9.50.51, southstar21 & PatchLab", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS)
+                        CleanSectionHeader(title = "Behavior & Privacy", subtitle = "App navigation and link privacy controls", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS)
 
                         Text("Start Page", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         val startPages = listOf(
@@ -1248,37 +1249,14 @@ fun SettingsScreen(
                         }
                     }
                     if (misc.wavySeekbarEnabled) {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                        ) {
-                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Seekbar Style", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                com.lastwave.app.data.local.SeekbarStyle.entries.forEach { style ->
-                                    val selected = style == misc.seekbarStyle
-                                    Surface(
-                                        onClick = { viewModel.setSeekbarStyle(style) },
-                                        shape = CircleShape,
-                                        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    ) {
-                                        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Text(
-                                                style.title,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                                modifier = Modifier.weight(1f),
-                                            )
-                                            if (selected) {
-                                                Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        SettingsActionCard(
+                            icon = Icons.Rounded.GraphicEq,
+                            iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            title = "Seekbar Style",
+                            subtitle = "${misc.seekbarStyle.title} • ${misc.seekbarStyle.description}",
+                            onClick = { showSeekbarStyleSheet = true },
+                        )
                     }
                 }
             }
@@ -2372,6 +2350,17 @@ fun SettingsScreen(
                 showLyricsAnimationSheet = false
             },
             onDismiss = { showLyricsAnimationSheet = false },
+        )
+    }
+
+    if (showSeekbarStyleSheet) {
+        SeekbarStyleSheet(
+            currentStyle = misc.seekbarStyle,
+            onSelectStyle = { style ->
+                viewModel.setSeekbarStyle(style)
+                showSeekbarStyleSheet = false
+            },
+            onDismiss = { showSeekbarStyleSheet = false },
         )
     }
 
@@ -5064,7 +5053,7 @@ private fun AboutCard(versionName: String) {
 
 /** OEM Settings/browser components are optional and occasionally broken on
  * custom ROMs. Never let an external activity failure escape a click event. */
-fun startActivitySafely(context: android.content.Context, intent: Intent): Boolean {
+private fun startActivitySafely(context: android.content.Context, intent: Intent): Boolean {
     val safeIntent = Intent(intent).apply {
         if (context !is android.app.Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
@@ -6777,6 +6766,61 @@ private fun ExternalApiProvidersCard(
                             color = if (status.startsWith("Connected")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                             modifier = Modifier.padding(top = 2.dp),
                         )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SeekbarStyleSheet(
+    currentStyle: com.lastwave.app.data.local.SeekbarStyle,
+    onSelectStyle: (com.lastwave.app.data.local.SeekbarStyle) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState()
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .adaptiveContentWidth(maxWidth = 640.dp)
+                .align(Alignment.CenterHorizontally)
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+                .padding(bottom = 24.dp + safeDrawingBottomPadding()),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Seekbar Style", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            com.lastwave.app.data.local.SeekbarStyle.entries.forEach { style ->
+                val isSelected = style == currentStyle
+                Surface(
+                    onClick = {
+                        onSelectStyle(style)
+                    },
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(style.title, style = MaterialTheme.typography.titleMedium, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold)
+                            Text(style.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (isSelected) {
+                            Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                        }
                     }
                 }
             }

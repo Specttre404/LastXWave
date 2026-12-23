@@ -59,6 +59,8 @@ class WaveM14FoundationTest {
         assertTrue("ic_launcher_foreground.xml must exist", fgIconFile.exists())
         val fgText = fgIconFile.readText()
         assertFalse("ic_launcher_foreground.xml must not contain old inner-box M32,24h44", fgText.contains("M32,24h44"))
+        assertFalse("ic_launcher_foreground.xml must not contain old straight sticks M 32,62 V 46", fgText.contains("M 32,62 V 46"))
+        assertTrue("ic_launcher_foreground.xml must contain cubic Bézier wave paths", fgText.contains(" C "))
         val fgPathCount = Regex("<path").findAll(fgText).count()
         assertTrue("ic_launcher_foreground.xml must define at least 5 paths", fgPathCount >= 5)
 
@@ -66,6 +68,8 @@ class WaveM14FoundationTest {
         assertTrue("ic_launcher_monochrome.xml must exist", monoIconFile.exists())
         val monoText = monoIconFile.readText()
         assertFalse("ic_launcher_monochrome.xml must not contain old inner-box M32,24h44", monoText.contains("M32,24h44"))
+        assertFalse("ic_launcher_monochrome.xml must not contain old straight sticks M 32,62 V 46", monoText.contains("M 32,62 V 46"))
+        assertTrue("ic_launcher_monochrome.xml must contain cubic Bézier wave paths", monoText.contains(" C "))
         val monoPathCount = Regex("<path").findAll(monoText).count()
         assertTrue("ic_launcher_monochrome.xml must define at least 5 paths", monoPathCount >= 5)
 
@@ -83,6 +87,7 @@ class WaveM14FoundationTest {
         assertTrue("LaunchBrandAnimation.kt must exist", launchAnimFile.exists())
         val animText = launchAnimFile.readText()
         assertTrue("LaunchBrandAnimation must guard minDim > 1f", animText.contains("minDim <= 1f"))
+        assertTrue("LaunchBrandAnimation must use PathMeasure for fluid wave drawing", animText.contains("PathMeasure"))
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }

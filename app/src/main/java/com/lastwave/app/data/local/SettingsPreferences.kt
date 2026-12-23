@@ -82,63 +82,90 @@ enum class MiniPlayerSwipeStyle(val id: String, val title: String) {
 }
 
 enum class SeekbarStyle(val id: String, val title: String, val description: String) {
-    WAVY_FLUID("wavy_fluid", "Android 18 Wavy Fluid", "Live sine-wave harmonic oscillation flattening to a straight needle on pause."),
-    CAPSULE_PILL("capsule_pill", "ViVi Capsule Stadium", "Material 3 Expressive stadium capsule track with smooth progress fill."),
-    STUDIO_CONSOLE("studio_console", "Analog Mixing Console", "Real-time hardware console fader with discrete channel telemetry."),
-    SEGMENTED_DASH("segmented_dash", "Metro Segmented Dash", "Discrete time blocks with micro-gap precision tracking."),
-    MINIMAL_PILL("minimal_pill", "Cider Minimal Needle", "Ultra-thin precision audiophile hairline needle with glowing head."),
-    PRISM_SPECTRUM("prism_spectrum", "Prism Neon Ribbon", "Dual-gradient luminous harmonic ribbon with animated phase shift."),
-    NUVIA_WAVEFORM("nuvia_waveform", "Nuvia Live Waveform", "Real-time acoustic audio spectrum bars and dynamic playhead.");
+    WAVY_FLUID("wavy_fluid", "Wavy Fluid", "Live sine-wave harmonic oscillation flattening to a straight needle on pause."),
+    STUDIO_CONSOLE("studio_console", "Studio Console", "Real-time hardware console fader with discrete channel telemetry."),
+    SEGMENTED_DASH("segmented_dash", "Segmented Dash", "Discrete time blocks with micro-gap precision tracking."),
+    NUVIA_WAVEFORM("nuvia_waveform", "Wave Bars", "Real-time acoustic audio spectrum bars and dynamic playhead.");
 
     companion object {
-        fun fromId(id: String?): SeekbarStyle = entries.firstOrNull { it.id == id } ?: WAVY_FLUID
+        fun fromId(id: String?): SeekbarStyle = when (id?.lowercase()) {
+            "studio_console" -> STUDIO_CONSOLE
+            "segmented_dash" -> SEGMENTED_DASH
+            "nuvia_waveform" -> NUVIA_WAVEFORM
+            else -> WAVY_FLUID
+        }
+        fun fromName(name: String?): SeekbarStyle = when (name?.uppercase()) {
+            "STUDIO_CONSOLE" -> STUDIO_CONSOLE
+            "SEGMENTED_DASH" -> SEGMENTED_DASH
+            "NUVIA_WAVEFORM" -> NUVIA_WAVEFORM
+            else -> WAVY_FLUID
+        }
     }
 }
 
 enum class PlayerStyle(val id: String, val title: String, val description: String) {
-    MODERN_M3("modern_m3", "Modern M3 Expressive", "Adaptive layout with clean typography, dynamic spacing, and floating action dock"),
-    CLASSIC("classic", "Classic Hi-Fi", "Centered square artwork with balanced linear controllers and full transport rows"),
-    IMMERSIVE_FULLSCREEN("immersive_fullscreen", "Immersive Fullscreen", "Edge-to-edge artwork presentation with subtle semi-transparent controls"),
-    MINIMALIST("minimalist", "Minimalist Typography", "Typography-first distraction-free mode with essential controls only"),
-    COMPACT_DOCK("compact_dock", "Compact One-Handed Dock", "One-handed reachability layout with controls closer to the bottom"),
-    CAROUSEL("carousel", "Card Carousel", "Swipeable horizontal card stack with upcoming queue items"),
-    SPLIT_SCREEN("split_screen", "Split Screen Dual-Pane", "Dual-pane landscape/tablet layout displaying artwork and controls beside synchronized lyrics"),
-    CIDER_PANORAMIC("cider_panoramic", "Cider Panoramic Glass", "Wide-aspect ratio desktop-class player layout with frosted specular sidebar");
+    MODERN_M3("modern_m3", "Modern Glass", "Balanced frosted card framing with standard artwork radius"),
+    IMMERSIVE_FULLSCREEN("immersive_fullscreen", "Immersive", "Edge-to-edge artwork presentation with floating translucent controls"),
+    MINIMALIST("minimalist", "Minimal", "Typography-first distraction-free mode with essential controls only"),
+    COMPACT_DOCK("compact_dock", "Compact Studio", "Tight vertical rhythm with compact header & immediate controls");
 
     companion object {
-        fun fromId(id: String?): PlayerStyle = entries.firstOrNull { it.id == id } ?: MODERN_M3
+        fun fromId(id: String?): PlayerStyle = when (id?.lowercase()) {
+            "immersive_fullscreen" -> IMMERSIVE_FULLSCREEN
+            "minimalist" -> MINIMALIST
+            "compact_dock" -> COMPACT_DOCK
+            else -> MODERN_M3
+        }
+        fun fromName(name: String?): PlayerStyle = when (name?.uppercase()) {
+            "IMMERSIVE_FULLSCREEN" -> IMMERSIVE_FULLSCREEN
+            "MINIMALIST" -> MINIMALIST
+            "COMPACT_DOCK" -> COMPACT_DOCK
+            else -> MODERN_M3
+        }
     }
 }
 
 enum class PlayerBackgroundStyle(val id: String, val title: String, val description: String) {
-    HDR_VIVID("hdr_vivid", "HDR High-Contrast", "Pushes luminance boundaries for ultra-vivid peaks and deep blacks."),
-    FLUID_GRADIENT("fluid_gradient", "Mesh Gradient Flow", "Multi-stop organic color mesh that subtly shifts with audio transients."),
-    DYNAMIC_HARMONY("dynamic_harmony", "Dynamic Material You", "Real-time palette extraction adapting to album artwork."),
-    AMBIENT_GLOW("ambient_glow", "Ambient Aura Bloom", "Soft diffused color bleeding casting an atmospheric halo."),
-    DYNAMIC_MONET("dynamic_monet", "Monet System", "Classic harmonious adaptation to system-wide colors."),
-    AMOLED_BLACK("amoled_black", "Pure AMOLED", "Absolute zero-pixel emission for battery conservation."),
-    BLURRED_GLASS("blurred_glass", "Liquid Glass Blur", "Frosted glass refraction stacked over backdrop elements."),
-    PRISM_SPECTRUM("prism_spectrum", "Prism Spectrum", "Full-spectrum iridescent chromatic dispersion.");
+    BLURRED_GLASS("blurred_glass", "Blurred Art", "Heavily blurred album artwork with liquid-glass depth"),
+    FLUID_GRADIENT("fluid_gradient", "Fluid Mesh", "Multi-stop organic color mesh that subtly shifts with audio transients"),
+    DYNAMIC_MONET("dynamic_monet", "Dynamic Surface", "Adaptive Material You surface gradient derived from artwork"),
+    AMOLED_BLACK("amoled_black", "Pure Black", "True #000000 OLED zero-pixel emission for battery conservation");
 
     companion object {
-        fun fromId(id: String?): PlayerBackgroundStyle =
-            entries.firstOrNull { it.id == id } ?: BLURRED_GLASS
+        fun fromId(id: String?): PlayerBackgroundStyle = when (id?.lowercase()) {
+            "fluid_gradient" -> FLUID_GRADIENT
+            "dynamic_monet" -> DYNAMIC_MONET
+            "amoled_black" -> AMOLED_BLACK
+            else -> BLURRED_GLASS
+        }
+        fun fromName(name: String?): PlayerBackgroundStyle = when (name?.uppercase()) {
+            "FLUID_GRADIENT" -> FLUID_GRADIENT
+            "DYNAMIC_MONET" -> DYNAMIC_MONET
+            "AMOLED_BLACK" -> AMOLED_BLACK
+            else -> BLURRED_GLASS
+        }
     }
 }
 
 enum class LyricsAnimation(val id: String, val title: String, val description: String) {
-    APPLE_FLUID("apple_fluid", "Apple Fluid", "Smooth spring scaling with dynamic focal tracking"),
-    KARAOKE_PULSE("karaoke_pulse", "Karaoke Pulse", "Rhythmic scale pop with energetic spring bounce"),
-    KINETIC_SLIDE("kinetic_slide", "Kinetic Slide", "Active line glides smoothly from leading edge"),
-    CINEMATIC_BLUR("cinematic_blur", "Cinematic Focus", "Soft background blur & vertical drift on past lines"),
-    LOSSLESS_GLOW("lossless_glow", "Lossless Glow", "Vibrant gradient text with frosted glass reflection"),
-    CARD_POP("card_pop", "Glass Elevation", "3D floating glass card lift with specular highlights"),
-    APPLE_ZOOM("apple_zoom", "Dynamic Focus Zoom", "Expanded focal magnification with fluid spring push"),
-    MINIMAL_WAVE("minimal_wave", "Minimal Clean", "Pure low-latency opacity transitions without distortion");
+    APPLE_FLUID("apple_fluid", "Fluid Karaoke", "Word-by-word karaoke lyrics with smooth vertical edge fade"),
+    CINEMATIC_BLUR("cinematic_blur", "Depth Blur", "Active line is bright & crisp, inactive lines dim to 0.38 alpha with depth blur"),
+    KINETIC_SLIDE("kinetic_slide", "Kinetic Slide", "Active line springs inward with horizontal slide-in & accent highlight"),
+    CARD_POP("card_pop", "Frosted Focus Card", "Active line pops inside a frosted translucent highlight card");
 
     companion object {
-        fun fromId(id: String?): LyricsAnimation =
-            entries.firstOrNull { it.id == id } ?: APPLE_FLUID
+        fun fromId(id: String?): LyricsAnimation = when (id?.lowercase()) {
+            "cinematic_blur" -> CINEMATIC_BLUR
+            "kinetic_slide" -> KINETIC_SLIDE
+            "card_pop" -> CARD_POP
+            else -> APPLE_FLUID
+        }
+        fun fromName(name: String?): LyricsAnimation = when (name?.uppercase()) {
+            "CINEMATIC_BLUR" -> CINEMATIC_BLUR
+            "KINETIC_SLIDE" -> KINETIC_SLIDE
+            "CARD_POP" -> CARD_POP
+            else -> APPLE_FLUID
+        }
     }
 }
 

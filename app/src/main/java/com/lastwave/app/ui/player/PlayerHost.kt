@@ -830,6 +830,14 @@ fun PlayingWaveBars(
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     shape: Shape = CircleShape,
 ) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val effectiveWaveColor = if (isPitchBlack) Color.White else waveColor
+    val effectiveContainerColor = when {
+        containerColor == Color.Transparent -> Color.Transparent
+        isPitchBlack -> Color.Black.copy(alpha = 0.85f)
+        else -> Color.Black.copy(alpha = 0.62f)
+    }
+
     val isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn()
     val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
     val shouldAnimate = isPlaying && isScreenOn && !isReducedMotion
@@ -879,8 +887,6 @@ fun PlayingWaveBars(
     )
 
     val content: @Composable () -> Unit = {
-        // Fixed small badge content so it can never expand to fill the cover.
-        // Outer Box is 26x22 (16+5+5, 12+5+5) — always tiny, bottom-end aligned by caller.
         androidx.compose.foundation.layout.Box(
             modifier = Modifier
                 .padding(horizontal = 5.dp, vertical = 5.dp)
@@ -913,7 +919,7 @@ fun PlayingWaveBars(
                 val fraction = (baseRest + (dynamicVal - baseRest) * activeAmp).coerceIn(0.12f, 1.0f)
                 val barHeight = (size.height * fraction).coerceIn(minOf(barWidth, size.height), size.height)
                 drawRoundRect(
-                    color = waveColor,
+                    color = effectiveWaveColor,
                     topLeft = androidx.compose.ui.geometry.Offset(
                         x = startX + index * (barWidth + barGap),
                         y = size.height - barHeight,
@@ -926,7 +932,7 @@ fun PlayingWaveBars(
         }
     }
 
-    if (containerColor == Color.Transparent) {
+    if (effectiveContainerColor == Color.Transparent) {
         Box(
             modifier = modifier.defaultMinSize(minWidth = 24.dp, minHeight = 18.dp),
             contentAlignment = Alignment.Center,
@@ -936,7 +942,8 @@ fun PlayingWaveBars(
     } else {
         Surface(
             shape = shape,
-            color = containerColor,
+            color = effectiveContainerColor,
+            border = BorderStroke(0.75.dp, Color.White.copy(alpha = 0.28f)),
             modifier = modifier.defaultMinSize(minWidth = 26.dp, minHeight = 22.dp),
         ) {
             content()
@@ -1827,7 +1834,7 @@ private fun FullPlayer(
 
                 val configuration = LocalConfiguration.current
                 val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-                val isSplitScreen = isLandscape || (playerStyle == com.lastwave.app.data.local.PlayerStyle.SPLIT_SCREEN && isLandscape)
+                val isSplitScreen = isLandscape
 
                 if (isSplitScreen && !lyricsFullscreen) {
                     Row(
@@ -1988,14 +1995,10 @@ private fun FullPlayer(
                                         contentAlignment = BiasAlignment(0f, -0.45f),
                                     ) {
                                         val maxArtSize = when (playerStyle) {
-                                            com.lastwave.app.data.local.PlayerStyle.CLASSIC -> 320.dp
                                             com.lastwave.app.data.local.PlayerStyle.MINIMALIST -> 220.dp
                                             com.lastwave.app.data.local.PlayerStyle.COMPACT_DOCK -> 260.dp
                                             com.lastwave.app.data.local.PlayerStyle.IMMERSIVE_FULLSCREEN -> 420.dp
-                                            com.lastwave.app.data.local.PlayerStyle.CAROUSEL -> 340.dp
-                                            com.lastwave.app.data.local.PlayerStyle.SPLIT_SCREEN -> 280.dp
-                                            com.lastwave.app.data.local.PlayerStyle.CIDER_PANORAMIC -> 360.dp
-                                            else -> 380.dp
+                                            else -> 360.dp
                                         }
                                         val artworkSize = (minOf(maxWidth, maxHeight) - 12.dp)
                                             .coerceAtLeast(0.dp)
@@ -2032,57 +2035,11 @@ private fun FullPlayer(
                                             label = "artworkPlayingScale",
                                         )
 
-                                        if (playerStyle == com.lastwave.app.data.local.PlayerStyle.CAROUSEL) {
-                                            val queue = state.queue.ifEmpty { listOf(track) }
-                                            val initialPage = state.currentIndex.coerceIn(0, queue.lastIndex)
-                                            val pagerState = rememberPagerState(initialPage = initialPage) { queue.size }
-
-                                            LaunchedEffect(pagerState.currentPage) {
-                                                if (pagerState.currentPage > state.currentIndex) player.next()
-                                                else if (pagerState.currentPage < state.currentIndex) player.previous()
-                                            }
-
-                                            HorizontalPager(
-                                                state = pagerState,
-                                                modifier = Modifier.fillMaxWidth().height(artworkSize + 20.dp),
-                                                contentPadding = PaddingValues(horizontal = 36.dp),
-                                                pageSpacing = 16.dp,
-                                            ) { page ->
-                                                val itemTrack = queue.getOrNull(page) ?: track
-                                                val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
-                                                val depthScale = (1.0f - 0.12f * kotlin.math.abs(pageOffset)).coerceIn(0.85f, 1.0f)
-                                                val depthAlpha = (1.0f - 0.35f * kotlin.math.abs(pageOffset)).coerceIn(0.40f, 1.0f)
-
-                                                Surface(
-                                                    shape = RoundedCornerShape(28.dp),
-                                                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f),
-                                                    tonalElevation = 6.dp,
-                                                    shadowElevation = if (state.isPlaying) 20.dp else 8.dp,
-                                                    modifier = Modifier
-                                                        .size(artworkSize)
-                                                        .graphicsLayer {
-                                                            scaleX = depthScale
-                                                            scaleY = depthScale
-                                                            alpha = depthAlpha
-                                                        },
-                                                ) {
-                                                    ArtworkImage(
-                                                        name = itemTrack.title,
-                                                        artist = itemTrack.artist,
-                                                        embeddedUrl = itemTrack.artworkUrl,
-                                                        fallbackIcon = Icons.Filled.MusicNote,
-                                                        modifier = Modifier.fillMaxSize(),
-                                                    )
-                                                }
-                                            }
-                                        } else {
                                         val artworkCorner = when (playerStyle) {
-                                            com.lastwave.app.data.local.PlayerStyle.CLASSIC -> 16.dp
                                             com.lastwave.app.data.local.PlayerStyle.MINIMALIST -> 24.dp
-                                            com.lastwave.app.data.local.PlayerStyle.COMPACT_DOCK -> 22.dp
+                                            com.lastwave.app.data.local.PlayerStyle.COMPACT_DOCK -> 20.dp
                                             com.lastwave.app.data.local.PlayerStyle.IMMERSIVE_FULLSCREEN -> 36.dp
-                                            com.lastwave.app.data.local.PlayerStyle.CIDER_PANORAMIC -> 20.dp
-                                            else -> 32.dp
+                                            else -> 28.dp
                                         }
                                         Surface(
                                             shape = RoundedCornerShape(artworkCorner),
@@ -2403,7 +2360,6 @@ private fun FullPlayer(
                 }
             }
         }
-    }
     if (showTrackMenu) {
         TrackContextMenuSheet(
             target = TrackMenuTarget.Track(track.title, track.artist, ""),
@@ -2504,11 +2460,7 @@ private fun SeekBar(
 ) {
     val progress by progressState.collectAsStateWithLifecycle()
 
-    val effectiveStyle = if (!wavyEnabled && seekbarStyle == com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID) {
-        com.lastwave.app.data.local.SeekbarStyle.MINIMAL_PILL
-    } else {
-        seekbarStyle
-    }
+    val effectiveStyle = seekbarStyle
 
     WavySeekBar(
         positionMs = progress.positionMs,
@@ -3064,7 +3016,7 @@ private fun PlayerUtilityControls(
             border = chipBorder,
             label = {
                 if (iconOnly) {
-                    Icon(Icons.Rounded.SurroundSound, contentDescription = "3D Spatial", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.SurroundSound, contentDescription = "Surround Virtualizer", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
                     Text("3D Spatial", style = MaterialTheme.typography.labelSmall)
                 }
@@ -3077,24 +3029,6 @@ private fun PlayerUtilityControls(
                 onDismiss = { showSpatialPuckDialog = false },
             )
         }
-
-        var dolbyActive by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = dolbyActive,
-            onClick = {
-                dolbyActive = !dolbyActive
-                player.setSurroundVirtualizer(dolbyActive, 800)
-            },
-            colors = chipColors,
-            border = chipBorder,
-            label = {
-                if (iconOnly) {
-                    Icon(Icons.Rounded.SurroundSound, contentDescription = "Surround Virtualizer", tint = Color.White, modifier = Modifier.size(16.dp))
-                } else {
-                    Text("Surround Virtualizer", style = MaterialTheme.typography.labelSmall)
-                }
-            },
-        )
 
         var lofiActive by remember { mutableStateOf(false) }
         FilterChip(
@@ -3132,99 +3066,6 @@ private fun PlayerUtilityControls(
             },
         )
 
-
-
-        var showOrbPhysicsSheet by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = showOrbPhysicsSheet,
-            onClick = { showOrbPhysicsSheet = true },
-            colors = chipColors,
-            border = chipBorder,
-            label = { Text("Orb Physics", style = MaterialTheme.typography.labelSmall) },
-        )
-
-        var showCassetteDeck by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = showCassetteDeck,
-            onClick = { showCassetteDeck = true },
-            colors = chipColors,
-            border = chipBorder,
-            label = { Text("Cassette Deck", style = MaterialTheme.typography.labelSmall) },
-        )
-
-        if (showOrbPhysicsSheet) {
-            OrbPhysicsStudioSheet(
-                isPlaying = state.isPlaying,
-                onDismiss = { showOrbPhysicsSheet = false },
-            )
-        }
-
-        if (showCassetteDeck) {
-            SkeuomorphicCassetteDialog(
-                trackTitle = state.current?.title ?: "Unknown Track",
-                trackArtist = state.current?.artist ?: "Unknown Artist",
-                isPlaying = state.isPlaying,
-                playbackSpeed = state.speed,
-                progressFraction = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs.toFloat()).coerceIn(0f, 1f) else 0.35f,
-                onDismiss = { showCassetteDeck = false },
-            )
-        }
-
-        var showLinguisticsSheet by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = showLinguisticsSheet,
-            onClick = { showLinguisticsSheet = true },
-            colors = chipColors,
-            border = chipBorder,
-            label = { Text("Linguistics & Romaji", style = MaterialTheme.typography.labelSmall) },
-        )
-
-        if (showLinguisticsSheet) {
-            LinguisticLyricsStudioSheet(
-                trackTitle = state.current?.title ?: "夢の音響 (Yume no Onkyō)",
-                onDismiss = { showLinguisticsSheet = false },
-            )
-        }
-
-        if (showCamelotSheet) {
-            ModalBottomSheet(
-                onDismissRequest = { showCamelotSheet = false },
-                containerColor = Color(0xFF0B0F1A),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Text(
-                        text = "Camelot Wheel DJ Mix Key",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontFamily = FontFamily.Serif,
-                            fontWeight = FontWeight.ExtraBold,
-                            brush = Brush.linearGradient(
-                                colors = listOf(Color(0xFF00F0FF), Color(0xFFFF2E93), Color(0xFFFFC700)),
-                            ),
-                        ),
-                    )
-                    Text("Current Track: ${keyResult.camelotKey} (${keyResult.musicalKey}) @ ${keyResult.bpm} BPM", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF00F0FF))
-                    Text("Harmonically Compatible Transition Keys:", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
-
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        keyResult.compatibleCamelotKeys.forEach { key ->
-                            Surface(
-                                shape = CircleShape,
-                                color = Color(0xFF00F0FF).copy(alpha = 0.2f),
-                                contentColor = Color(0xFF00F0FF),
-                                border = BorderStroke(1.dp, Color(0xFF00F0FF)),
-                            ) {
-                                Text(key, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
-                            }
-                        }
-                    }
-
-                    Text("• Same Code (${keyResult.camelotKey}): Perfect energy match\n• +1 / -1: Smooth energy shift (+1 boost, -1 drop)\n• Swap A/B: Relative Major/Minor harmonic shift", style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
-                }
-            }
-        }
         if (showPitchDialog) {
             AlertDialog(
                 onDismissRequest = { showPitchDialog = false },
@@ -3233,11 +3074,7 @@ private fun PlayerUtilityControls(
                     Text(
                         text = "Key Lock & Pitch Tuning",
                         style = MaterialTheme.typography.titleLarge.copy(
-                            fontFamily = FontFamily.Serif,
-                            fontWeight = FontWeight.ExtraBold,
-                            brush = Brush.linearGradient(
-                                colors = listOf(Color(0xFF00F0FF), Color(0xFFFF2E93), Color(0xFFFFC700)),
-                            ),
+                            fontWeight = FontWeight.Bold,
                         ),
                     )
                 },
@@ -3284,55 +3121,6 @@ private fun PlayerUtilityControls(
                 confirmButton = {
                     TextButton(onClick = { showPitchDialog = false }) { Text("Done") }
                 },
-            )
-        }
-        val telemetry by player.deviceTelemetry.collectAsStateWithLifecycle()
-        var showOutputDeviceDialog by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = false,
-            onClick = { showOutputDeviceDialog = true },
-            label = { Text("Output: ${telemetry.deviceType} (${telemetry.sampleRate / 1000}kHz)", style = MaterialTheme.typography.labelSmall) },
-        )
-        if (showOutputDeviceDialog) {
-            AlertDialog(
-                onDismissRequest = { showOutputDeviceDialog = false },
-                title = { Text("Audio Output Telemetry") },
-                text = {
-                    val ctx = LocalContext.current
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Connected Device: ${telemetry.deviceName}")
-                        Text("Output Endpoint: ${telemetry.deviceType}")
-                        Text("Active Codec: ${telemetry.codec}")
-                        Text("Sample Rate: ${telemetry.sampleRate} Hz")
-                        Text("Hardware Bit Depth: ${telemetry.bitDepth}-bit")
-                        OutlinedButton(
-                            onClick = {
-                                android.widget.Toast.makeText(ctx, "Bound current EQ to ${telemetry.deviceName}", android.widget.Toast.LENGTH_SHORT).show()
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text("Bind Current EQ to This Device")
-                        }
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = { showOutputDeviceDialog = false }) { Text("Done") }
-                },
-            )
-        }
-        var showOscilloscope by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = showOscilloscope,
-            onClick = { showOscilloscope = !showOscilloscope },
-            colors = chipColors,
-            border = chipBorder,
-            label = { Text("Oscilloscope", style = MaterialTheme.typography.labelSmall) },
-        )
-
-        if (showOscilloscope) {
-            OscilloscopeStudioSheet(
-                isPlaying = state.isPlaying,
-                onDismiss = { showOscilloscope = false },
             )
         }
     }
@@ -3595,18 +3383,21 @@ internal fun formatTime(ms: Long): String {
 }
 
 private fun qualityLabel(state: MusicPlayerState): String = when {
-    // Lossless with known bit depth / sampling rate → show precise format
     state.isLossless && state.bitDepth != null && state.samplingRateKHz != null -> {
         val rate = if (state.samplingRateKHz % 1.0 == 0.0) state.samplingRateKHz.toInt().toString()
-        else state.samplingRateKHz.toString()
-        "FLAC ${state.bitDepth}/$rate"
+        else "%.1f".format(state.samplingRateKHz)
+        "FLAC • ${state.bitDepth}-bit / $rate kHz"
     }
-    state.isLossless && state.audioCodec == "MP3 320k" -> "MP3 320k"
-    state.isLossless -> state.audioCodec ?: "LOSSLESS"
-    // YouTube with known codec + bitrate → e.g. "OPUS 160k" or "AAC 256k"
-    state.audioCodec != null && state.bitrateKbps != null -> "${state.audioCodec} ${state.bitrateKbps}k"
+    state.isLossless -> {
+        val codec = state.audioCodec?.takeIf { it.isNotBlank() } ?: "FLAC"
+        if (state.bitrateKbps != null && state.bitrateKbps > 0) "$codec • ${state.bitrateKbps} kbps" else "$codec • LOSSLESS"
+    }
+    state.audioCodec != null && state.bitrateKbps != null && state.bitrateKbps > 0 -> {
+        "${state.audioCodec} • ${state.bitrateKbps} kbps"
+    }
     state.audioCodec != null -> state.audioCodec
-    state.bitrateKbps != null -> "${state.bitrateKbps} kbps"
+    state.bitrateKbps != null && state.bitrateKbps > 0 -> "${state.bitrateKbps} kbps"
+    state.isBuffering -> "Loading…"
     else -> "AUDIO"
 }
 
@@ -3762,762 +3553,5 @@ private fun SpatialAudioPuckSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun OscilloscopeStudioSheet(
-    isPlaying: Boolean,
-    onDismiss: () -> Unit,
-) {
-    val infiniteTransition = rememberInfiniteTransition(label = "scope_anim")
-    val phaseCycle by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "phase_angle",
-    )
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF0B0F1A),
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Canvas(modifier = Modifier.matchParentSize()) {
-                drawCircle(
-                    color = Color(0xFF00F0FF).copy(alpha = 0.10f),
-                    radius = size.minDimension * 0.65f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.15f, size.height * 0.2f),
-                )
-                drawCircle(
-                    color = Color(0xFFFF2E93).copy(alpha = 0.08f),
-                    radius = size.minDimension * 0.55f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.85f, size.height * 0.8f),
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(
-                    text = "Real-Time Stereo Vectorscope & Oscilloscope",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.ExtraBold,
-                        brush = Brush.linearGradient(
-                            colors = listOf(Color(0xFF00F0FF), Color(0xFFFF2E93), Color(0xFFFFC700)),
-                        ),
-                    ),
-                )
-                Text(
-                    text = "Live Lissajous XY stereo phase scope & time-domain acoustic waveform display",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF94A3B8),
-                )
-
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color(0xFF070A12),
-                    border = BorderStroke(1.dp, Color(0xFF00F0FF).copy(alpha = 0.4f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(200.dp),
-                ) {
-                    Canvas(modifier = Modifier.fillMaxSize().padding(12.dp)) {
-                        val cx = size.width * 0.5f
-                        val cy = size.height * 0.5f
-                        val scopeRadius = size.minDimension * 0.4f
-
-                        drawCircle(color = Color(0xFF00F0FF).copy(alpha = 0.15f), radius = scopeRadius, center = androidx.compose.ui.geometry.Offset(cx, cy))
-                        drawCircle(color = Color(0xFF00F0FF).copy(alpha = 0.30f), radius = scopeRadius * 0.5f, center = androidx.compose.ui.geometry.Offset(cx, cy))
-                        drawLine(color = Color(0xFF00F0FF).copy(alpha = 0.2f), start = androidx.compose.ui.geometry.Offset(cx - scopeRadius, cy), end = androidx.compose.ui.geometry.Offset(cx + scopeRadius, cy), strokeWidth = 1f)
-                        drawLine(color = Color(0xFF00F0FF).copy(alpha = 0.2f), start = androidx.compose.ui.geometry.Offset(cx, cy - scopeRadius), end = androidx.compose.ui.geometry.Offset(cx, cy + scopeRadius), strokeWidth = 1f)
-
-                        if (isPlaying) {
-                            val points = 120
-                            val radBase = Math.toRadians(phaseCycle.toDouble())
-                            for (i in 0 until points) {
-                                val t = (i.toFloat() / points) * Math.PI.toFloat() * 4f
-                                val x = cx + scopeRadius * 0.8f * kotlin.math.sin((t + radBase).toDouble()).toFloat() * kotlin.math.cos((t * 0.5f).toDouble()).toFloat()
-                                val y = cy + scopeRadius * 0.8f * kotlin.math.sin((t * 1.5f + radBase * 0.5f).toDouble()).toFloat()
-                                drawCircle(
-                                    color = if (i % 2 == 0) Color(0xFF00F0FF) else Color(0xFFFF2E93),
-                                    radius = 2.5f,
-                                    center = androidx.compose.ui.geometry.Offset(x, y),
-                                )
-                            }
-                        } else {
-                            drawLine(color = Color(0xFF00F0FF).copy(alpha = 0.5f), start = androidx.compose.ui.geometry.Offset(cx - scopeRadius * 0.8f, cy), end = androidx.compose.ui.geometry.Offset(cx + scopeRadius * 0.8f, cy), strokeWidth = 2f)
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Phase Scope Mode: 2D Lissajous XY", style = MaterialTheme.typography.labelSmall, color = Color(0xFF00F0FF), fontWeight = FontWeight.Bold)
-                    Text("Sampling: 96 kHz / 32-Bit", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFC700))
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun OrbPhysicsStudioSheet(
-    isPlaying: Boolean,
-    onDismiss: () -> Unit,
-) {
-    var particleCount by remember { mutableFloatStateOf(1200f) }
-    var spinSpeed by remember { mutableFloatStateOf(1.0f) }
-    var gravityPull by remember { mutableFloatStateOf(0.8f) }
-    var particleJitter by remember { mutableFloatStateOf(0.35f) }
-    var decayRate by remember { mutableFloatStateOf(0.6f) }
-    var bloomIntensity by remember { mutableFloatStateOf(0.7f) }
-    var motionBlur by remember { mutableFloatStateOf(0.4f) }
-    var paletteIndex by remember { mutableIntStateOf(0) }
-
-    val palettes = listOf(
-        "Cyan / Gold" to listOf(Color(0xFF00E5FF), Color(0xFF7F52FF), Color(0xFFFFD700)),
-        "Crimson Bass" to listOf(Color(0xFFFF1744), Color(0xFFFF9100), Color(0xFFFFEA00)),
-        "Matrix Emerald" to listOf(Color(0xFF00E676), Color(0xFF00B0FF), Color(0xFF1DE9B6)),
-        "Solar Nebula" to listOf(Color(0xFFD500F9), Color(0xFF651FFF), Color(0xFF00E5FF)),
-    )
-    val activeColors = palettes[paletteIndex].second
-
-    val infiniteTransition = rememberInfiniteTransition(label = "orb_spin")
-    val phase by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = (2f * Math.PI).toFloat(),
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = (4000 / spinSpeed.coerceAtLeast(0.2f)).toInt(), easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "orb_phase",
-    )
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF0B0F1A),
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Canvas(modifier = Modifier.matchParentSize()) {
-                drawCircle(
-                    color = Color(0xFF00F0FF).copy(alpha = 0.10f),
-                    radius = size.minDimension * 0.65f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.85f, size.height * 0.2f),
-                )
-                drawCircle(
-                    color = Color(0xFFFF2E93).copy(alpha = 0.08f),
-                    radius = size.minDimension * 0.55f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.15f, size.height * 0.8f),
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = "Orb Visualizer & Shader Physics",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.ExtraBold,
-                        brush = Brush.linearGradient(
-                            colors = listOf(Color(0xFF00F0FF), Color(0xFFFF2E93), Color(0xFFFFC700)),
-                        ),
-                    ),
-                )
-                Text("Real-time 3D particle density, orbital attractors & frequency color zones", style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
-
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF07090E)),
-                ) {
-                    val center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
-                    val maxRadius = size.minDimension * 0.42f * (1.2f - gravityPull * 0.3f)
-                    val renderedPoints = (particleCount.toInt() / 8).coerceIn(40, 625)
-
-                    for (i in 0 until renderedPoints) {
-                        val norm = i.toFloat() / renderedPoints.toFloat()
-                        val goldenAngle = i * 2.3999632f + (if (isPlaying) phase else 0f)
-                        val r = kotlin.math.sqrt(norm) * maxRadius
-                        val jitterOffset = kotlin.math.sin(phase * 3f + i) * particleJitter * 12f
-                        val x = center.x + kotlin.math.cos(goldenAngle) * (r + jitterOffset)
-                        val y = center.y + kotlin.math.sin(goldenAngle) * (r + jitterOffset)
-
-                        val zoneColor = when {
-                            norm < 0.33f -> activeColors[0]
-                            norm < 0.66f -> activeColors[1]
-                            else -> activeColors[2]
-                        }
-
-                        if (bloomIntensity > 0.1f) {
-                            drawCircle(
-                                color = zoneColor.copy(alpha = (0.18f * bloomIntensity).coerceIn(0f, 0.5f)),
-                                radius = 6f + bloomIntensity * 8f,
-                                center = androidx.compose.ui.geometry.Offset(x, y),
-                            )
-                        }
-                        drawCircle(
-                            color = zoneColor.copy(alpha = (0.85f - motionBlur * 0.3f).coerceIn(0.3f, 1f)),
-                            radius = 2.2f,
-                            center = androidx.compose.ui.geometry.Offset(x, y),
-                        )
-                    }
-                }
-
-                Text("Frequency Zone Palette (Bass • Mid • Treble)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    palettes.forEachIndexed { idx, pair ->
-                        FilterChip(
-                            selected = paletteIndex == idx,
-                            onClick = { paletteIndex = idx },
-                            label = { Text(pair.first, style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-
-                Text("Particle Density: ${particleCount.toInt()} pts", style = MaterialTheme.typography.labelSmall, color = Color.White)
-                Slider(value = particleCount, onValueChange = { particleCount = it }, valueRange = 200f..5000f)
-
-                Text("Orbital Spin Speed: ${"%.2f".format(spinSpeed)}x", style = MaterialTheme.typography.labelSmall, color = Color.White)
-                Slider(value = spinSpeed, onValueChange = { spinSpeed = it }, valueRange = 0.1f..3.0f)
-
-                Text("Gravity Pull & Attractor: ${"%.2f".format(gravityPull)} G", style = MaterialTheme.typography.labelSmall, color = Color.White)
-                Slider(value = gravityPull, onValueChange = { gravityPull = it }, valueRange = 0.0f..2.0f)
-
-                Text("Particle Jitter & Decay: ${(particleJitter * 100).toInt()}% • ${(decayRate * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = Color.White)
-                Slider(
-                    value = particleJitter,
-                    onValueChange = {
-                        particleJitter = it
-                        decayRate = (1f - it * 0.5f).coerceIn(0.1f, 1f)
-                    },
-                    valueRange = 0.0f..1.0f,
-                )
-
-                Text("Bloom Glow Radiance: ${(bloomIntensity * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = Color.White)
-                Slider(value = bloomIntensity, onValueChange = { bloomIntensity = it }, valueRange = 0.0f..1.0f)
-
-                Text("Camera Motion Blur: ${(motionBlur * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = Color.White)
-                Slider(value = motionBlur, onValueChange = { motionBlur = it }, valueRange = 0.0f..1.0f)
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SkeuomorphicCassetteDialog(
-    trackTitle: String,
-    trackArtist: String,
-    isPlaying: Boolean,
-    playbackSpeed: Float,
-    progressFraction: Float,
-    onDismiss: () -> Unit,
-) {
-    var analogWarmthDial by remember { mutableFloatStateOf(0.65f) }
-    var azimuthDial by remember { mutableFloatStateOf(0.5f) }
-
-    val infiniteTransition = rememberInfiniteTransition(label = "cassette_reels")
-    val reelAngle by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = (2400 / playbackSpeed.coerceAtLeast(0.5f)).toInt(), easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "reel_rotation",
-    )
-    val effectiveAngle = if (isPlaying) reelAngle else 0f
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF0B0F1A),
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Canvas(modifier = Modifier.matchParentSize()) {
-                drawCircle(
-                    color = Color(0xFF00F0FF).copy(alpha = 0.10f),
-                    radius = size.minDimension * 0.65f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.2f, size.height * 0.2f),
-                )
-                drawCircle(
-                    color = Color(0xFFFF2E93).copy(alpha = 0.08f),
-                    radius = size.minDimension * 0.55f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.85f, size.height * 0.8f),
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(
-                    text = "OreoTunes Vintage Cassette Deck",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.ExtraBold,
-                        brush = Brush.linearGradient(
-                            colors = listOf(Color(0xFF00F0FF), Color(0xFFFF2E93), Color(0xFFFFC700)),
-                        ),
-                    ),
-                )
-                Text("Type IV Metal Bias • Synchronous Dual-Spool Transport", style = MaterialTheme.typography.labelSmall, color = Color(0xFF9E9E9E))
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(210.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFF22252A))
-                    .border(2.dp, Color(0xFF3E434C), RoundedCornerShape(18.dp))
-                    .padding(16.dp),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.SpaceBetween,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Surface(
-                        color = Color(0xFFF5F0E6),
-                        shape = RoundedCornerShape(6.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(trackTitle, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = Color(0xFF1A1A1A), maxLines = 1)
-                            Text("$trackArtist • ${"%.2f".format(playbackSpeed)}x IPS", style = MaterialTheme.typography.labelSmall, color = Color(0xFF555555), maxLines = 1)
-                        }
-                    }
-
-                    Canvas(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(105.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color(0xFF111315)),
-                    ) {
-                        val leftCenter = androidx.compose.ui.geometry.Offset(size.width * 0.28f, size.height * 0.5f)
-                        val rightCenter = androidx.compose.ui.geometry.Offset(size.width * 0.72f, size.height * 0.5f)
-                        val maxTapeRadius = size.height * 0.44f
-                        val minCoreRadius = size.height * 0.18f
-
-                        val leftTapeRadius = minCoreRadius + (maxTapeRadius - minCoreRadius) * kotlin.math.sqrt(1f - progressFraction)
-                        val rightTapeRadius = minCoreRadius + (maxTapeRadius - minCoreRadius) * kotlin.math.sqrt(progressFraction)
-
-                        drawCircle(color = Color(0xFF2B1D16), radius = leftTapeRadius, center = leftCenter)
-                        drawCircle(color = Color(0xFF2B1D16), radius = rightTapeRadius, center = rightCenter)
-
-                        drawCircle(color = Color(0xFFDADCE0), radius = minCoreRadius, center = leftCenter)
-                        drawCircle(color = Color(0xFFDADCE0), radius = minCoreRadius, center = rightCenter)
-
-                        listOf(leftCenter, rightCenter).forEach { hub ->
-                            for (tooth in 0 until 6) {
-                                val rad = Math.toRadians((effectiveAngle + tooth * 60f).toDouble())
-                                val startX = hub.x + kotlin.math.cos(rad).toFloat() * (minCoreRadius * 0.35f)
-                                val startY = hub.y + kotlin.math.sin(rad).toFloat() * (minCoreRadius * 0.35f)
-                                val endX = hub.x + kotlin.math.cos(rad).toFloat() * (minCoreRadius * 0.9f)
-                                val endY = hub.y + kotlin.math.sin(rad).toFloat() * (minCoreRadius * 0.9f)
-                                drawLine(
-                                    color = Color(0xFF111315),
-                                    start = androidx.compose.ui.geometry.Offset(startX, startY),
-                                    end = androidx.compose.ui.geometry.Offset(endX, endY),
-                                    strokeWidth = 3.5f,
-                                )
-                            }
-                        }
-                    }
-
-                    Text("LASTXWAVE • HI-BIAS CrO2 90", style = MaterialTheme.typography.labelSmall, color = Color(0xFF00E5FF))
-                }
-            }
-
-            Text("Analog Bias Warmth: ${(analogWarmthDial * 100).toInt()}%", style = MaterialTheme.typography.labelSmall, color = Color.White)
-            Slider(value = analogWarmthDial, onValueChange = { analogWarmthDial = it }, valueRange = 0f..1f)
-
-            Text("Tape Head Azimuth Calibration: ${"%.2f".format(azimuthDial)}", style = MaterialTheme.typography.labelSmall, color = Color.White)
-            Slider(value = azimuthDial, onValueChange = { azimuthDial = it }, valueRange = 0f..1f)
-        }
-    }
-}
-}
-
-private data class KanjiLexiconEntry(
-    val surface: String,
-    val readingKana: String,
-    val romaji: String,
-    val jlptLevel: String,
-    val pitchPattern: String,
-    val moraHeights: List<Boolean>,
-    val definition: String,
-)
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun LinguisticLyricsStudioSheet(
-    trackTitle: String,
-    onDismiss: () -> Unit,
-) {
-    var furiganaEnabled by remember { mutableStateOf(true) }
-    var romajiEnabled by remember { mutableStateOf(true) }
-    var pitchAccentEnabled by remember { mutableStateOf(true) }
-    var dualTranslationEnabled by remember { mutableStateOf(true) }
-    var selectedLatinFontIdx by remember { mutableIntStateOf(0) }
-    var selectedCjkFontIdx by remember { mutableIntStateOf(0) }
-    var selectedWordIndex by remember { mutableIntStateOf(0) }
-
-    val latinFonts = listOf(
-        "Geometric Sans" to androidx.compose.ui.text.font.FontFamily.SansSerif,
-        "Editorial Serif" to androidx.compose.ui.text.font.FontFamily.Serif,
-        "Studio Mono" to androidx.compose.ui.text.font.FontFamily.Monospace,
-    )
-    val cjkFonts = listOf(
-        "Gothic CJK" to androidx.compose.ui.text.font.FontFamily.SansSerif,
-        "Mincho Serif" to androidx.compose.ui.text.font.FontFamily.Serif,
-        "Fixed Kana" to androidx.compose.ui.text.font.FontFamily.Monospace,
-    )
-
-    val lexicon = remember {
-        listOf(
-            KanjiLexiconEntry(
-                surface = "永遠",
-                readingKana = "えいえん",
-                romaji = "eien",
-                jlptLevel = "JLPT N3",
-                pitchPattern = "[0] Heiban (平板)",
-                moraHeights = listOf(false, true, true, true),
-                definition = "Eternity, perpetuity, immortality, permanence.",
-            ),
-            KanjiLexiconEntry(
-                surface = "響き",
-                readingKana = "ひびき",
-                romaji = "hibiki",
-                jlptLevel = "JLPT N2",
-                pitchPattern = "[3] Odaka (尾高)",
-                moraHeights = listOf(false, true, true),
-                definition = "Echo, reverberation, acoustic resonance, sound.",
-            ),
-            KanjiLexiconEntry(
-                surface = "夜空",
-                readingKana = "よぞら",
-                romaji = "yozora",
-                jlptLevel = "JLPT N3",
-                pitchPattern = "[1] Atamadaka (頭高)",
-                moraHeights = listOf(true, false, false),
-                definition = "Night sky, starlit firmament.",
-            ),
-            KanjiLexiconEntry(
-                surface = "旋律",
-                readingKana = "せんりつ",
-                romaji = "senritsu",
-                jlptLevel = "JLPT N1",
-                pitchPattern = "[0] Heiban (平板)",
-                moraHeights = listOf(false, true, true, true),
-                definition = "Melody, tune, harmonic progression.",
-            ),
-            KanjiLexiconEntry(
-                surface = "心",
-                readingKana = "こころ",
-                romaji = "kokoro",
-                jlptLevel = "JLPT N4",
-                pitchPattern = "[2] Nakadaka (中高)",
-                moraHeights = listOf(false, true, false),
-                definition = "Heart, mind, spirit, inner acoustic emotion.",
-            ),
-        )
-    }
-
-    val activeWord = lexicon[selectedWordIndex]
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF0B0F1A),
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Canvas(modifier = Modifier.matchParentSize()) {
-                drawCircle(
-                    color = Color(0xFF00F0FF).copy(alpha = 0.10f),
-                    radius = size.minDimension * 0.6f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.85f, size.height * 0.18f),
-                )
-                drawCircle(
-                    color = Color(0xFFFF2E93).copy(alpha = 0.08f),
-                    radius = size.minDimension * 0.55f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.15f, size.height * 0.78f),
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Text(
-                    text = "Linguistics, Furigana & Romaji Studio",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-                        fontWeight = FontWeight.ExtraBold,
-                        brush = Brush.linearGradient(
-                            colors = listOf(Color(0xFF00F0FF), Color(0xFFFF2E93), Color(0xFFFFC700)),
-                        ),
-                    ),
-                )
-                Text(
-                    text = "Furigana Ruby readings, Hepburn Romaji, Tokyo pitch accent contours & Kanji dictionary",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF94A3B8),
-                )
-
-                Surface(
-                    shape = RoundedCornerShape(18.dp),
-                    color = Color(0xFF070A12),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        brush = Brush.linearGradient(
-                            colors = listOf(Color(0xFF00F0FF).copy(alpha = 0.5f), Color(0xFFFF2E93).copy(alpha = 0.4f)),
-                        ),
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Text(
-                            text = "ACTIVE LYRIC STREAM • ${trackTitle.uppercase()}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFF00F0FF),
-                            fontWeight = FontWeight.Bold,
-                        )
-
-                        if (pitchAccentEnabled) {
-                            Canvas(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(34.dp)
-                                    .padding(horizontal = 16.dp),
-                            ) {
-                                val heights = activeWord.moraHeights
-                                val stepX = size.width / (heights.size.coerceAtLeast(1))
-                                val highY = size.height * 0.22f
-                                val lowY = size.height * 0.78f
-
-                                for (i in heights.indices) {
-                                    val x = stepX * i + stepX * 0.5f
-                                    val y = if (heights[i]) highY else lowY
-                                    if (i < heights.size - 1) {
-                                        val nextX = stepX * (i + 1) + stepX * 0.5f
-                                        val nextY = if (heights[i + 1]) highY else lowY
-                                        drawLine(
-                                            color = Color(0xFFFFC700),
-                                            start = androidx.compose.ui.geometry.Offset(x, y),
-                                            end = androidx.compose.ui.geometry.Offset(nextX, nextY),
-                                            strokeWidth = 3f,
-                                        )
-                                    }
-                                    drawCircle(
-                                        color = if (heights[i]) Color(0xFF00F0FF) else Color(0xFFFF2E93),
-                                        radius = 5f,
-                                        center = androidx.compose.ui.geometry.Offset(x, y),
-                                    )
-                                }
-                            }
-                        }
-
-                        // 27A: Furigana Ruby Line Above Kanji
-                        if (furiganaEnabled) {
-                            Text(
-                                text = "えいえん の ひびき が よぞら に ひろがる",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontFamily = cjkFonts[selectedCjkFontIdx].second,
-                                color = Color(0xFFFFC700),
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
-
-                        // Primary CJK Line
-                        Text(
-                            text = "永遠の響きが夜空に広がる",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontFamily = cjkFonts[selectedCjkFontIdx].second,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color.White,
-                        )
-
-                        // 26A: Romaji Subtitle Line
-                        if (romajiEnabled) {
-                            Text(
-                                text = "eien no hibiki ga yozora ni hirogaru",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontFamily = latinFonts[selectedLatinFontIdx].second,
-                                color = Color(0xFF00F0FF),
-                            )
-                        }
-
-                        // 30A: Simultaneous Dual-Language Translation
-                        if (dualTranslationEnabled) {
-                            Text(
-                                text = "An eternal resonance spreads across the night sky",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontFamily = latinFonts[selectedLatinFontIdx].second,
-                                color = Color(0xFFE2E8F0),
-                            )
-                        }
-                    }
-                }
-
-                // 28A: Interactive Kanji Dictionary Lookup
-                Text("Interactive Kanji Dictionary Lookup (Tap token)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    lexicon.forEachIndexed { idx, entry ->
-                        FilterChip(
-                            selected = selectedWordIndex == idx,
-                            onClick = { selectedWordIndex = idx },
-                            label = {
-                                Text(
-                                    text = entry.surface,
-                                    fontFamily = cjkFonts[selectedCjkFontIdx].second,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color(0xFF13192B),
-                    border = BorderStroke(1.dp, Color(0xFF26304A)),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = "${activeWord.surface} 【${activeWord.readingKana} •${activeWord.romaji}】",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                fontFamily = cjkFonts[selectedCjkFontIdx].second,
-                            )
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = Color(0xFF00F0FF).copy(alpha = 0.2f),
-                            ) {
-                                Text(
-                                    text = activeWord.jlptLevel,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFF00F0FF),
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                )
-                            }
-                        }
-                        Text(
-                            text = "Tokyo Pitch Accent: ${activeWord.pitchPattern}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFFFC700),
-                        )
-                        Text(
-                            text = activeWord.definition,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontFamily = latinFonts[selectedLatinFontIdx].second,
-                            color = Color(0xFFCBD5E1),
-                        )
-                    }
-                }
-
-                // 31A: Dual-Script Font Picker
-                Text("Latin Script Typeface", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    latinFonts.forEachIndexed { idx, pair ->
-                        FilterChip(
-                            selected = selectedLatinFontIdx == idx,
-                            onClick = { selectedLatinFontIdx = idx },
-                            label = { Text(pair.first, style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-
-                Text("East Asian (CJK) Script Typeface", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = Color.White)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    cjkFonts.forEachIndexed { idx, pair ->
-                        FilterChip(
-                            selected = selectedCjkFontIdx == idx,
-                            onClick = { selectedCjkFontIdx = idx },
-                            label = { Text(pair.first, style = MaterialTheme.typography.labelSmall) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Furigana Ruby Readings Above Kanji", style = MaterialTheme.typography.bodyMedium, color = Color.White)
-                    Switch(checked = furiganaEnabled, onCheckedChange = { furiganaEnabled = it })
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Hepburn Romaji Subtitle Line", style = MaterialTheme.typography.bodyMedium, color = Color.White)
-                    Switch(checked = romajiEnabled, onCheckedChange = { romajiEnabled = it })
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Tokyo Pitch Accent Contours", style = MaterialTheme.typography.bodyMedium, color = Color.White)
-                    Switch(checked = pitchAccentEnabled, onCheckedChange = { pitchAccentEnabled = it })
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text("Simultaneous Dual-Language Translation", style = MaterialTheme.typography.bodyMedium, color = Color.White)
-                    Switch(checked = dualTranslationEnabled, onCheckedChange = { dualTranslationEnabled = it })
-                }
-            }
-        }
-    }
-}
 

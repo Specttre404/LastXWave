@@ -10,11 +10,8 @@ class HiResAudioTelemetryTest {
     fun testSeekbarStyleFromIdRoundTrip() {
         val styles = listOf(
             SeekbarStyle.WAVY_FLUID,
-            SeekbarStyle.CAPSULE_PILL,
             SeekbarStyle.STUDIO_CONSOLE,
             SeekbarStyle.SEGMENTED_DASH,
-            SeekbarStyle.MINIMAL_PILL,
-            SeekbarStyle.PRISM_SPECTRUM,
             SeekbarStyle.NUVIA_WAVEFORM,
         )
 

@@ -127,10 +127,10 @@ fun PlayerBackgroundBackdrop(
                                         colors = listOf(
                                             dominantColor.copy(alpha = 0.22f),
                                             accentColor.copy(alpha = 0.10f),
-                                            Color.Transparent,
+                                            dominantColor.copy(alpha = 0f),
                                         ),
                                         center = Offset(w * 0.5f, h * 0.40f),
-                                        radius = maxDim * 0.55f,
+                                        radius = maxOf(1f, maxDim * 0.55f),
                                     ),
                                 ),
                         )
@@ -169,28 +169,6 @@ fun PlayerBackgroundBackdrop(
                 }
             }
 
-            PlayerBackgroundStyle.HDR_VIVID -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            scaleX = pulseScale
-                            scaleY = pulseScale
-                        }
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(
-                                    dominantColor.copy(alpha = 0.95f),
-                                    accentColor.copy(alpha = 0.50f),
-                                    Color(0xFF07080B),
-                                ),
-                                center = Offset(w * 0.5f, h * 0.35f),
-                                radius = maxDim * 0.85f,
-                            ),
-                        ),
-                )
-            }
-
             PlayerBackgroundStyle.FLUID_GRADIENT -> {
                 val offsetX1 = sin(phase * 0.003f) * (w * 0.25f)
                 val offsetY1 = sin(phase * 0.002f) * (h * 0.20f)
@@ -216,10 +194,10 @@ fun PlayerBackgroundBackdrop(
                                 Brush.radialGradient(
                                     colors = listOf(
                                         dominantColor.copy(alpha = 0.75f),
-                                        Color.Transparent,
+                                        dominantColor.copy(alpha = 0f),
                                     ),
                                     center = Offset(w * 0.30f, h * 0.30f),
-                                    radius = maxDim * 0.60f,
+                                    radius = maxOf(1f, maxDim * 0.60f),
                                 ),
                             ),
                     )
@@ -237,59 +215,14 @@ fun PlayerBackgroundBackdrop(
                                 Brush.radialGradient(
                                     colors = listOf(
                                         accentColor.copy(alpha = 0.60f),
-                                        Color.Transparent,
+                                        accentColor.copy(alpha = 0f),
                                     ),
                                     center = Offset(w * 0.70f, h * 0.65f),
-                                    radius = maxDim * 0.55f,
+                                    radius = maxOf(1f, maxDim * 0.55f),
                                 ),
                             ),
                     )
                 }
-            }
-
-            PlayerBackgroundStyle.AMBIENT_GLOW -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            scaleX = pulseScale
-                            scaleY = pulseScale
-                        }
-                        .background(Color(0xFF0A0A0C)),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .blur(100.dp)
-                            .background(
-                                Brush.radialGradient(
-                                    colors = listOf(
-                                        dominantColor.copy(alpha = 0.50f),
-                                        accentColor.copy(alpha = 0.30f),
-                                        Color.Transparent,
-                                    ),
-                                    center = Offset(w * 0.5f, h * 0.35f),
-                                    radius = maxDim * 0.75f,
-                                ),
-                            ),
-                    )
-                }
-            }
-
-            PlayerBackgroundStyle.DYNAMIC_HARMONY -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    dominantColor.copy(alpha = 0.85f),
-                                    accentColor.copy(alpha = 0.40f),
-                                    MaterialTheme.colorScheme.background,
-                                ),
-                            ),
-                        ),
-                )
             }
 
             PlayerBackgroundStyle.DYNAMIC_MONET -> {
@@ -304,29 +237,6 @@ fun PlayerBackgroundBackdrop(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(animatedPrimary, animatedSecondary, MaterialTheme.colorScheme.surface),
-                            ),
-                        ),
-                )
-            }
-
-            PlayerBackgroundStyle.PRISM_SPECTRUM -> {
-                val primary = dominantColor.copy(alpha = 0.65f)
-                val tertiary = accentColor.copy(alpha = 0.55f)
-                val secondary = MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)
-                val prismAngle = if (shouldAnimate) phase * 0.15f else 0f
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            rotationZ = prismAngle
-                            scaleX = 1.35f
-                            scaleY = 1.35f
-                        }
-                        .background(
-                            Brush.sweepGradient(
-                                colors = listOf(primary, tertiary, secondary, primary),
-                                center = Offset(w * 0.5f, h * 0.4f),
                             ),
                         ),
                 )

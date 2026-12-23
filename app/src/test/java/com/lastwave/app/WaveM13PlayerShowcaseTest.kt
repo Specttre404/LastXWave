@@ -1,5 +1,9 @@
 package com.lastwave.app
 
+import com.lastwave.app.data.local.LyricsAnimation
+import com.lastwave.app.data.local.PlayerBackgroundStyle
+import com.lastwave.app.data.local.PlayerStyle
+import com.lastwave.app.data.local.SeekbarStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -14,23 +18,16 @@ class WaveM13PlayerShowcaseTest {
         assertTrue("ModernLyricsView.kt must exist", modernLyricsFile.exists())
         val modernText = modernLyricsFile.readText()
         assertTrue("ModernLyricsView must handle APPLE_FLUID", modernText.contains("APPLE_FLUID"))
-        assertTrue("ModernLyricsView must handle KARAOKE_PULSE", modernText.contains("KARAOKE_PULSE"))
         assertTrue("ModernLyricsView must handle KINETIC_SLIDE", modernText.contains("KINETIC_SLIDE"))
         assertTrue("ModernLyricsView must handle CINEMATIC_BLUR", modernText.contains("CINEMATIC_BLUR"))
-        assertTrue("ModernLyricsView must handle LOSSLESS_GLOW", modernText.contains("LOSSLESS_GLOW"))
         assertTrue("ModernLyricsView must handle CARD_POP", modernText.contains("CARD_POP"))
-        assertTrue("ModernLyricsView must handle APPLE_ZOOM", modernText.contains("APPLE_ZOOM"))
-        assertTrue("ModernLyricsView must handle MINIMAL_WAVE", modernText.contains("MINIMAL_WAVE"))
 
         val seekbarFile = File("src/main/java/com/lastwave/app/ui/player/WavySeekBar.kt")
         assertTrue("WavySeekBar.kt must exist", seekbarFile.exists())
         val seekbarText = seekbarFile.readText()
         assertTrue("WavySeekBar must handle WAVY_FLUID", seekbarText.contains("WAVY_FLUID"))
-        assertTrue("WavySeekBar must handle CAPSULE_PILL", seekbarText.contains("CAPSULE_PILL"))
         assertTrue("WavySeekBar must handle STUDIO_CONSOLE", seekbarText.contains("STUDIO_CONSOLE"))
         assertTrue("WavySeekBar must handle SEGMENTED_DASH", seekbarText.contains("SEGMENTED_DASH"))
-        assertTrue("WavySeekBar must handle MINIMAL_PILL", seekbarText.contains("MINIMAL_PILL"))
-        assertTrue("WavySeekBar must handle PRISM_SPECTRUM", seekbarText.contains("PRISM_SPECTRUM"))
         assertTrue("WavySeekBar must handle NUVIA_WAVEFORM", seekbarText.contains("NUVIA_WAVEFORM"))
         assertTrue("WavySeekBar must read phaseState.value inside Canvas", seekbarText.contains("phaseState.value"))
 
@@ -40,12 +37,8 @@ class WaveM13PlayerShowcaseTest {
         assertTrue("PlayerBackgroundBackdrop must preserve pitchBlackMonochrome short-circuit", backdropText.contains("if (pitchBlackMonochrome)"))
         assertTrue("PlayerBackgroundBackdrop must handle AMOLED_BLACK", backdropText.contains("AMOLED_BLACK"))
         assertTrue("PlayerBackgroundBackdrop must handle BLURRED_GLASS", backdropText.contains("BLURRED_GLASS"))
-        assertTrue("PlayerBackgroundBackdrop must handle HDR_VIVID", backdropText.contains("HDR_VIVID"))
         assertTrue("PlayerBackgroundBackdrop must handle FLUID_GRADIENT", backdropText.contains("FLUID_GRADIENT"))
-        assertTrue("PlayerBackgroundBackdrop must handle AMBIENT_GLOW", backdropText.contains("AMBIENT_GLOW"))
-        assertTrue("PlayerBackgroundBackdrop must handle DYNAMIC_HARMONY", backdropText.contains("DYNAMIC_HARMONY"))
         assertTrue("PlayerBackgroundBackdrop must handle DYNAMIC_MONET", backdropText.contains("DYNAMIC_MONET"))
-        assertTrue("PlayerBackgroundBackdrop must handle PRISM_SPECTRUM", backdropText.contains("PRISM_SPECTRUM"))
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
@@ -55,6 +48,11 @@ class WaveM13PlayerShowcaseTest {
         assertTrue("PlayerHost must handle iconOnly on Surround Virtualizer", hostText.contains("contentDescription = \"Surround Virtualizer\""))
         assertTrue("PlayerHost must handle iconOnly on Lo-Fi", hostText.contains("contentDescription = \"Lo-Fi\""))
         assertTrue("PlayerHost must handle iconOnly on Slowed + Reverb", hostText.contains("contentDescription = \"Slowed + Reverb\""))
+
+        assertEquals(SeekbarStyle.WAVY_FLUID, SeekbarStyle.fromId("legacy_capsule"))
+        assertEquals(PlayerStyle.MODERN_M3, PlayerStyle.fromId("legacy_classic"))
+        assertEquals(PlayerBackgroundStyle.BLURRED_GLASS, PlayerBackgroundStyle.fromId("legacy_hdr"))
+        assertEquals(LyricsAnimation.APPLE_FLUID, LyricsAnimation.fromId("legacy_pulse"))
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }

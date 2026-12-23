@@ -302,7 +302,6 @@ private fun SyncedLyricsList(
         val timeSinceUserScroll = System.currentTimeMillis() - userScrolledTime
         if (timeSinceUserScroll > 2200L && activeIndex in lines.indices) {
             val scrollOffset = when (animationStyle) {
-                LyricsAnimation.APPLE_ZOOM -> -210
                 LyricsAnimation.CINEMATIC_BLUR -> -190
                 else -> -180
             }
@@ -324,7 +323,6 @@ private fun SyncedLyricsList(
         ),
         verticalArrangement = Arrangement.spacedBy(
             when (animationStyle) {
-                LyricsAnimation.APPLE_ZOOM -> 22.dp
                 LyricsAnimation.CARD_POP -> 16.dp
                 else -> 18.dp
             },
@@ -343,25 +341,13 @@ private fun SyncedLyricsList(
             // off-screen/inactive rows never run a permanent animation loop.
             val scaleTarget = when (animationStyle) {
                 LyricsAnimation.APPLE_FLUID -> if (isActive) 1.085f else if (distance == 1) 0.99f else 0.975f
-                LyricsAnimation.KARAOKE_PULSE -> if (isActive) 1.10f else if (distance == 1) 0.99f else 0.97f
                 LyricsAnimation.KINETIC_SLIDE -> if (isActive) 1.045f else if (isPast) 0.99f else 0.975f
                 LyricsAnimation.CINEMATIC_BLUR -> if (isActive) 1.065f else if (distance == 1) 0.96f else 0.93f
-                LyricsAnimation.LOSSLESS_GLOW -> if (isActive) 1.075f else if (distance == 1) 0.99f else 0.97f
                 LyricsAnimation.CARD_POP -> if (isActive) 1.065f else 0.985f
-                LyricsAnimation.APPLE_ZOOM -> when {
-                    isActive -> 1.18f
-                    distance == 1 -> 0.94f
-                    else -> 0.88f
-                }
-                LyricsAnimation.MINIMAL_WAVE -> 1f
             }
 
             val scaleSpec: AnimationSpec<Float> = when (animationStyle) {
-                LyricsAnimation.KARAOKE_PULSE -> spring(
-                    dampingRatio = 0.62f,
-                    stiffness = Spring.StiffnessLow,
-                )
-                LyricsAnimation.APPLE_FLUID, LyricsAnimation.APPLE_ZOOM -> spring(
+                LyricsAnimation.APPLE_FLUID -> spring(
                     dampingRatio = 0.74f,
                     stiffness = Spring.StiffnessMediumLow,
                 )
@@ -369,7 +355,6 @@ private fun SyncedLyricsList(
                     dampingRatio = 0.68f,
                     stiffness = Spring.StiffnessMedium,
                 )
-                LyricsAnimation.MINIMAL_WAVE -> tween(100)
                 else -> spring(
                     dampingRatio = Spring.DampingRatioNoBouncy,
                     stiffness = Spring.StiffnessMedium,
@@ -382,39 +367,26 @@ private fun SyncedLyricsList(
                 label = "lyricScale_$index",
             )
 
-            // A short, position-locked vocal onset pulse. It settles cleanly
-            // when paused and does not need an infinite transition clock.
             val onsetElapsedMs = (currentPositionMs - line.timeMs).coerceAtLeast(0L)
             val onsetPhase = (onsetElapsedMs / 520f).coerceIn(0f, 1f)
             val onsetWave = if (isActive && isPlaying && onsetPhase < 1f) {
                 kotlin.math.sin(Math.PI.toFloat() * onsetPhase)
             } else 0f
             val pulseScale = when (animationStyle) {
-                LyricsAnimation.KARAOKE_PULSE -> 1f + 0.045f * onsetWave
                 LyricsAnimation.APPLE_FLUID -> 1f + 0.014f * onsetWave
-                LyricsAnimation.LOSSLESS_GLOW -> 1f + 0.010f * onsetWave
                 else -> 1f
             }
 
-            // Horizontal focus tracking / directional entry and exit.
-            // Inverted for RTL so lyrics smoothly glide along reading orientation.
             val rawTranslationXTarget = when (animationStyle) {
                 LyricsAnimation.APPLE_FLUID -> when {
                     isActive -> 4f
                     isPast -> 0f
                     else -> -5f
                 }
-                LyricsAnimation.KARAOKE_PULSE -> if (isActive) 3f else 0f
                 LyricsAnimation.KINETIC_SLIDE -> when {
                     isActive -> 0f
                     isPast -> 12f
                     else -> -24f
-                }
-                LyricsAnimation.LOSSLESS_GLOW -> if (isActive) 2f else 0f
-                LyricsAnimation.MINIMAL_WAVE -> when {
-                    isActive -> 2f
-                    isPast -> 0f
-                    else -> -2f
                 }
                 else -> 0f
             }
@@ -424,41 +396,30 @@ private fun SyncedLyricsList(
                 animationSpec = when (animationStyle) {
                     LyricsAnimation.KINETIC_SLIDE -> spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow)
                     LyricsAnimation.APPLE_FLUID -> spring(dampingRatio = 0.80f, stiffness = Spring.StiffnessMediumLow)
-                    LyricsAnimation.MINIMAL_WAVE -> tween(110)
                     else -> spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
                 },
                 label = "lyricTransX_$index",
             )
 
-            // Vertical depth drift gives past/future lines a readable direction.
             val translationYTarget = when (animationStyle) {
                 LyricsAnimation.APPLE_FLUID -> when {
                     isActive -> -2f
                     isPast -> -1f
                     else -> 3f
                 }
-                LyricsAnimation.KARAOKE_PULSE -> if (isActive) -2f else 1f
                 LyricsAnimation.KINETIC_SLIDE -> if (isActive) -1f else 1f
                 LyricsAnimation.CINEMATIC_BLUR -> when {
                     isActive -> 0f
                     isPast -> -10f
                     else -> 10f
                 }
-                LyricsAnimation.LOSSLESS_GLOW -> if (isActive) -2f else 1f
                 LyricsAnimation.CARD_POP -> if (isActive) -4f else 2f
-                LyricsAnimation.APPLE_ZOOM -> when {
-                    isActive -> -3f
-                    isPast -> -1f
-                    else -> 2f
-                }
-                LyricsAnimation.MINIMAL_WAVE -> if (isPast) -1f else if (isActive) 0f else 1f
             }
             val translationY by animateFloatAsState(
                 targetValue = translationYTarget,
                 animationSpec = when (animationStyle) {
                     LyricsAnimation.CINEMATIC_BLUR -> spring(dampingRatio = 0.88f, stiffness = Spring.StiffnessLow)
                     LyricsAnimation.CARD_POP -> spring(dampingRatio = 0.70f, stiffness = Spring.StiffnessMediumLow)
-                    LyricsAnimation.MINIMAL_WAVE -> tween(100)
                     else -> spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMedium)
                 },
                 label = "lyricTransY_$index",
@@ -505,17 +466,13 @@ private fun SyncedLyricsList(
             // Alpha Floor
             val alphaTarget = when (animationStyle) {
                 LyricsAnimation.APPLE_FLUID -> if (isActive) 1f else if (distance == 1) 0.64f else if (isPast) 0.50f else 0.43f
-                LyricsAnimation.KARAOKE_PULSE -> if (isActive) 1f else if (isPast) 0.62f else 0.49f
                 LyricsAnimation.KINETIC_SLIDE -> if (isActive) 1f else if (isPast) 0.54f else 0.42f
                 LyricsAnimation.CINEMATIC_BLUR -> if (isActive) 1f else if (distance <= 1) 0.58f else 0.28f
-                LyricsAnimation.LOSSLESS_GLOW -> if (isActive) 1f else if (distance == 1) 0.66f else 0.46f
                 LyricsAnimation.CARD_POP -> if (isActive) 1f else if (isPast) 0.62f else 0.48f
-                LyricsAnimation.APPLE_ZOOM -> if (isActive) 1f else if (distance == 1) 0.55f else 0.32f
-                LyricsAnimation.MINIMAL_WAVE -> if (isActive) 1f else if (distance == 1) 0.58f else 0.38f
             }
             val alpha by animateFloatAsState(
                 targetValue = alphaTarget,
-                animationSpec = tween(if (animationStyle == LyricsAnimation.MINIMAL_WAVE) 90 else 160),
+                animationSpec = tween(160),
                 label = "lyricAlpha_$index",
             )
 
@@ -524,7 +481,6 @@ private fun SyncedLyricsList(
                 targetValue = if (isActive) {
                     when {
                         liquidGlass -> MaterialTheme.colorScheme.onPrimaryContainer
-                        animationStyle == LyricsAnimation.LOSSLESS_GLOW -> interactiveColor
                         else -> MaterialTheme.colorScheme.onSurface
                     }
                 } else {
@@ -562,9 +518,9 @@ private fun SyncedLyricsList(
                 ) {
                     val fontStyle = if (isActive) {
                         MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = if (animationStyle == LyricsAnimation.APPLE_ZOOM) FontWeight.Black else FontWeight.ExtraBold,
+                            fontWeight = if (animationStyle == LyricsAnimation.APPLE_FLUID) FontWeight.Black else FontWeight.ExtraBold,
                             letterSpacing = (-0.3).sp,
-                            lineHeight = if (animationStyle == LyricsAnimation.APPLE_ZOOM) 38.sp else 34.sp,
+                            lineHeight = if (animationStyle == LyricsAnimation.APPLE_FLUID) 38.sp else 34.sp,
                         )
                     } else {
                         MaterialTheme.typography.titleLarge.copy(
@@ -675,24 +631,18 @@ private fun WordByWordLyricLine(
                     val sylScaleTarget = if (isSyllableActive) {
                         when (animationStyle) {
                             LyricsAnimation.APPLE_FLUID -> 1.08f
-                            LyricsAnimation.KARAOKE_PULSE -> 1.13f
                             LyricsAnimation.KINETIC_SLIDE -> 1.07f
                             LyricsAnimation.CINEMATIC_BLUR -> 1.05f
-                            LyricsAnimation.LOSSLESS_GLOW -> 1.09f
                             LyricsAnimation.CARD_POP -> 1.07f
-                            LyricsAnimation.APPLE_ZOOM -> 1.11f
-                            LyricsAnimation.MINIMAL_WAVE -> 1.02f
                         }
                     } else 1f
                     val sylScale by animateFloatAsState(
                         targetValue = sylScaleTarget,
                         animationSpec = when (animationStyle) {
-                            LyricsAnimation.KARAOKE_PULSE -> spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessLow)
-                            LyricsAnimation.APPLE_FLUID, LyricsAnimation.APPLE_ZOOM -> spring(
+                            LyricsAnimation.APPLE_FLUID -> spring(
                                 dampingRatio = 0.72f,
                                 stiffness = Spring.StiffnessMediumLow,
                             )
-                            LyricsAnimation.MINIMAL_WAVE -> tween(70)
                             else -> spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)
                         },
                         label = "sylScale_${sIndex}",
@@ -700,19 +650,14 @@ private fun WordByWordLyricLine(
 
                     val sylLiftTarget = if (isSyllableActive) {
                         when (animationStyle) {
-                            LyricsAnimation.KARAOKE_PULSE, LyricsAnimation.CARD_POP, LyricsAnimation.APPLE_ZOOM -> -3f
-                            LyricsAnimation.APPLE_FLUID, LyricsAnimation.KINETIC_SLIDE, LyricsAnimation.LOSSLESS_GLOW -> -2f
+                            LyricsAnimation.CARD_POP -> -3f
+                            LyricsAnimation.APPLE_FLUID, LyricsAnimation.KINETIC_SLIDE -> -2f
                             LyricsAnimation.CINEMATIC_BLUR -> -1f
-                            LyricsAnimation.MINIMAL_WAVE -> 0f
                         }
                     } else 0f
                     val sylLift by animateFloatAsState(
                         targetValue = sylLiftTarget,
-                        animationSpec = if (animationStyle == LyricsAnimation.MINIMAL_WAVE) {
-                            tween(70)
-                        } else {
-                            spring(dampingRatio = 0.76f, stiffness = Spring.StiffnessMediumLow)
-                        },
+                        animationSpec = spring(dampingRatio = 0.76f, stiffness = Spring.StiffnessMediumLow),
                         label = "sylLift_${sIndex}",
                     )
 
@@ -721,8 +666,6 @@ private fun WordByWordLyricLine(
                         isSyllablePast -> 0.96f
                         else -> when (animationStyle) {
                             LyricsAnimation.CINEMATIC_BLUR -> 0.28f
-                            LyricsAnimation.APPLE_ZOOM -> 0.34f
-                            LyricsAnimation.MINIMAL_WAVE -> 0.52f
                             else -> 0.40f
                         }
                     }

@@ -82,6 +82,7 @@ fun ExpressiveMiniPlayer(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     pitchBlackMonochrome: Boolean = false,
+    seekbarStyle: com.lastwave.app.data.local.SeekbarStyle = com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID,
     modifier: Modifier = Modifier,
 ) {
     val track = playbackState.current ?: return
@@ -370,6 +371,7 @@ fun ExpressiveMiniPlayer(
                 // 2.5dp Live Micro-Progress Bar (Isolated Component)
                 MiniPlayerMicroProgressBar(
                     accentTone = accentTone,
+                    seekbarStyle = seekbarStyle,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(2.5.dp)
@@ -383,6 +385,7 @@ fun ExpressiveMiniPlayer(
 @Composable
 private fun MiniPlayerMicroProgressBar(
     accentTone: Color,
+    seekbarStyle: com.lastwave.app.data.local.SeekbarStyle = com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID,
     modifier: Modifier = Modifier,
 ) {
     val musicPlayer = LocalMusicPlayer.current

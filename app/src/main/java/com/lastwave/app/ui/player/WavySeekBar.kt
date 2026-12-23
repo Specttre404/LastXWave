@@ -230,57 +230,6 @@ fun WavySeekBar(
                             )
                         }
 
-                        SeekbarStyle.SEGMENTED_DASH -> {
-                            val segmentCount = 32
-                            val gap = 2.dp.toPx()
-                            val totalGap = gap * (segmentCount - 1)
-                            val segmentWidth = (width - totalGap) / segmentCount
-                            val segHeight = 8.dp.toPx()
-
-                            for (i in 0 until segmentCount) {
-                                val segLeft = i * (segmentWidth + gap)
-                                val isFilled = (segLeft + segmentWidth / 2f) <= thumbX
-                                val color = if (isFilled) primaryColor else inactiveColor
-
-                                drawRoundRect(
-                                    color = color,
-                                    topLeft = Offset(segLeft, centerY - segHeight / 2f),
-                                    size = Size(segmentWidth, segHeight),
-                                    cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
-                                )
-                            }
-                            drawCircle(
-                                color = primaryColor,
-                                radius = 8.dp.toPx() * thumbRadiusScale,
-                                center = Offset(thumbX, centerY),
-                            )
-                        }
-
-                        SeekbarStyle.MINIMAL_PILL -> {
-                            val pillHeight = if (dragging) 8.dp.toPx() else 3.dp.toPx()
-                            drawLine(
-                                color = inactiveColor,
-                                start = Offset(0f, centerY),
-                                end = Offset(width, centerY),
-                                strokeWidth = pillHeight,
-                                cap = StrokeCap.Round,
-                            )
-                            if (thumbX > 0f) {
-                                drawLine(
-                                    color = primaryColor,
-                                    start = Offset(0f, centerY),
-                                    end = Offset(thumbX, centerY),
-                                    strokeWidth = pillHeight,
-                                    cap = StrokeCap.Round,
-                                )
-                            }
-                            drawCircle(
-                                color = primaryColor,
-                                radius = (if (dragging) 9.dp.toPx() else 5.dp.toPx()) * thumbRadiusScale,
-                                center = Offset(thumbX, centerY),
-                            )
-                        }
-
                         SeekbarStyle.STUDIO_CONSOLE -> {
                             val barCount = 56
                             val gap = 2.dp.toPx()
@@ -307,7 +256,6 @@ fun WavySeekBar(
                                 )
                             }
 
-                            // Interactive playhead needle
                             drawLine(
                                 color = secondaryColor,
                                 start = Offset(thumbX, centerY - maxBarHeight / 2f - 2.dp.toPx()),
@@ -317,64 +265,28 @@ fun WavySeekBar(
                             )
                         }
 
-                        SeekbarStyle.CAPSULE_PILL -> {
-                            val pillH = 12.dp.toPx()
-                            val cRadius = CornerRadius(6.dp.toPx(), 6.dp.toPx())
-                            drawRoundRect(
-                                color = inactiveColor,
-                                topLeft = Offset(0f, centerY - pillH / 2f),
-                                size = Size(width, pillH),
-                                cornerRadius = cRadius,
-                            )
-                            if (thumbX > 0f) {
-                                val activeBrush = Brush.horizontalGradient(
-                                    colors = listOf(primaryColor, secondaryColor),
-                                    startX = 0f,
-                                    endX = thumbX,
-                                )
-                                drawRoundRect(
-                                    brush = activeBrush,
-                                    topLeft = Offset(0f, centerY - pillH / 2f),
-                                    size = Size(thumbX, pillH),
-                                    cornerRadius = cRadius,
-                                )
-                            }
-                            drawCircle(
-                                color = primaryColor,
-                                radius = 9.dp.toPx() * thumbRadiusScale,
-                                center = Offset(thumbX, centerY),
-                            )
-                        }
+                        SeekbarStyle.SEGMENTED_DASH -> {
+                            val segmentCount = 32
+                            val gap = 2.dp.toPx()
+                            val totalGap = gap * (segmentCount - 1)
+                            val segmentWidth = (width - totalGap) / segmentCount
+                            val segHeight = 8.dp.toPx()
 
-                        SeekbarStyle.PRISM_SPECTRUM -> {
-                            val ribbonH = 8.dp.toPx()
-                            val cRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
-                            drawRoundRect(
-                                color = inactiveColor,
-                                topLeft = Offset(0f, centerY - ribbonH / 2f),
-                                size = Size(width, ribbonH),
-                                cornerRadius = cRadius,
-                            )
-                            if (thumbX > 0f) {
-                                val prismBrush = Brush.horizontalGradient(
-                                    colors = listOf(
-                                        Color(0xFF7F52FF),
-                                        Color(0xFF00E5FF),
-                                        Color(0xFFFF2E93),
-                                    ),
-                                    startX = 0f,
-                                    endX = thumbX,
-                                )
+                            for (i in 0 until segmentCount) {
+                                val segLeft = i * (segmentWidth + gap)
+                                val isFilled = (segLeft + segmentWidth / 2f) <= thumbX
+                                val color = if (isFilled) primaryColor else inactiveColor
+
                                 drawRoundRect(
-                                    brush = prismBrush,
-                                    topLeft = Offset(0f, centerY - ribbonH / 2f),
-                                    size = Size(thumbX, ribbonH),
-                                    cornerRadius = cRadius,
+                                    color = color,
+                                    topLeft = Offset(segLeft, centerY - segHeight / 2f),
+                                    size = Size(segmentWidth, segHeight),
+                                    cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
                                 )
                             }
                             drawCircle(
                                 color = primaryColor,
-                                radius = 9.dp.toPx() * thumbRadiusScale,
+                                radius = 8.dp.toPx() * thumbRadiusScale,
                                 center = Offset(thumbX, centerY),
                             )
                         }
@@ -413,9 +325,9 @@ fun WavySeekBar(
                     if (dragging && automixProgress == null) {
                         drawCircle(
                             brush = Brush.radialGradient(
-                                colors = listOf(Color(0xFF00E5FF).copy(alpha = 0.50f), Color.Transparent),
+                                colors = listOf(primaryColor.copy(alpha = 0.50f), primaryColor.copy(alpha = 0f)),
                                 center = Offset(thumbX, centerY),
-                                radius = 24.dp.toPx(),
+                                radius = maxOf(1f, 24.dp.toPx()),
                             ),
                             radius = 24.dp.toPx(),
                             center = Offset(thumbX, centerY),
@@ -426,7 +338,7 @@ fun WavySeekBar(
                             center = Offset(thumbX, centerY),
                         )
                         drawCircle(
-                            color = Color(0xFF00E5FF),
+                            color = primaryColor,
                             radius = 12.dp.toPx(),
                             center = Offset(thumbX, centerY),
                             style = Stroke(width = 1.5.dp.toPx()),

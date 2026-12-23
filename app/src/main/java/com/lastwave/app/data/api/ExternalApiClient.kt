@@ -180,7 +180,7 @@ class ExternalApiClient @Inject constructor(
                 .build()
 
             client.newCall(requestBuilder.build()).execute().use { response ->
-                val bodyStr = response.body?.string().orEmpty()
+                val bodyStr = response.body.string()
                 if (response.isSuccessful || response.code in 200..299) {
                     val text = extractCompletionText(provider, bodyStr)
                     text ?: error("Empty response from ${provider.displayName}")

@@ -55,6 +55,35 @@ class WaveM14FoundationTest {
         assertTrue("DiscoverScreen.kt must exist", discoverFile.exists())
         assertTrue("DiscoverScreen must read LocalPitchBlackOled.current", discoverFile.readText().contains("LocalPitchBlackOled.current"))
 
+        val fgIconFile = File("src/main/res/drawable/ic_launcher_foreground.xml")
+        assertTrue("ic_launcher_foreground.xml must exist", fgIconFile.exists())
+        val fgText = fgIconFile.readText()
+        assertFalse("ic_launcher_foreground.xml must not contain old inner-box M32,24h44", fgText.contains("M32,24h44"))
+        val fgPathCount = Regex("<path").findAll(fgText).count()
+        assertTrue("ic_launcher_foreground.xml must define at least 5 paths", fgPathCount >= 5)
+
+        val monoIconFile = File("src/main/res/drawable/ic_launcher_monochrome.xml")
+        assertTrue("ic_launcher_monochrome.xml must exist", monoIconFile.exists())
+        val monoText = monoIconFile.readText()
+        assertFalse("ic_launcher_monochrome.xml must not contain old inner-box M32,24h44", monoText.contains("M32,24h44"))
+        val monoPathCount = Regex("<path").findAll(monoText).count()
+        assertTrue("ic_launcher_monochrome.xml must define at least 5 paths", monoPathCount >= 5)
+
+        val crashLoggerFile = File("src/main/java/com/lastwave/app/util/LocalCrashLogger.kt")
+        assertTrue("LocalCrashLogger.kt must exist", crashLoggerFile.exists())
+
+        val appFile = File("src/main/java/com/lastwave/app/LastWaveApplication.kt")
+        assertTrue("LastWaveApplication.kt must exist", appFile.exists())
+        val appText = appFile.readText()
+        assertTrue("LastWaveApplication must install LocalCrashLogger", appText.contains("LocalCrashLogger.install(this)"))
+        assertTrue("LastWaveApplication must preserve MemorySnapshot.capture()", appText.contains("MemorySnapshot.capture()"))
+        assertTrue("LastWaveApplication must preserve memoryCacheMaxSizePercentWhileInBackground", appText.contains("memoryCacheMaxSizePercentWhileInBackground(0.25)"))
+
+        val launchAnimFile = File("src/main/java/com/lastwave/app/ui/common/LaunchBrandAnimation.kt")
+        assertTrue("LaunchBrandAnimation.kt must exist", launchAnimFile.exists())
+        val animText = launchAnimFile.readText()
+        assertTrue("LaunchBrandAnimation must guard minDim > 1f", animText.contains("minDim <= 1f"))
+
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
         for (file in files) {

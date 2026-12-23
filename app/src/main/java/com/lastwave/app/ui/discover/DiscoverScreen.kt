@@ -124,7 +124,6 @@ private fun shimmerBrush(): Brush {
 @Composable
 fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val musicPlayer = LocalMusicPlayer.current
     val playbackState by musicPlayer.chromeState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()

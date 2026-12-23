@@ -62,6 +62,7 @@
 | **Wave M13D** | Collapsed inline Seekbar Style wall into frosted SeekbarStyleSheet, stacked Appearance OLED bento, purged dev jargon & added OLED/frosted Diagnostics cards | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M13E** | Polished Discover, Playlists, Downloads, Search, Floating Pill & MiniPlayer with unified frosted/OLED glass, TabularNumericStyle & M13C/D cleanups | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M14A** | Added .kotlin/ to .gitignore, live completion engine for BYOK External APIs & OLED/frosted glass polish on Downloads & Discover | **VERIFIED & SEALED** | 2026-12-23 |
+| **Wave M14B** | Fixed cold-start crashes, added LocalCrashLogger & Diagnostics log viewer, redesigned 5-bar wave launcher icon & cold-start animation | **VERIFIED & SEALED** | 2026-12-23 |
 
 ---
 
@@ -82,4 +83,4 @@
 ## FINAL VERIFICATION RESULTS
 - `app:compileReleaseKotlin`: **SUCCESS (0 errors, 0 new warnings)**
 - `app:test`: **SUCCESS (136 passed)**
-- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M14A strict rules)**
+- `app:assembleRelease`: **SKIPPED (NO APK BUILT as per Wave M14B strict rules)**

@@ -102,7 +102,6 @@ fun buildCompletionEndpointUrl(provider: ExternalApiProvider, customBaseUrl: Str
     if (base.isEmpty()) return ""
 
     return when (provider) {
-        ExternalApiProvider.NONE -> ""
         ExternalApiProvider.GEMINI -> {
             val model = modelId.trim().ifBlank { provider.defaultModel }
             val suffix = ":generateContent"

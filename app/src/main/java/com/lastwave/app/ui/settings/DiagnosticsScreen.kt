@@ -31,8 +31,10 @@ import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Router
 import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -41,6 +43,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -222,6 +227,41 @@ fun DiagnosticsScreen(
                     DiagnosticItem("Bit-Perfect Direct Mode", if (signalPath.bitPerfect) "Active (Passthrough)" else "Disabled (Software Mixed)")
                     DiagnosticItem("JVM Memory Usage", "$usedMemMb MB / $maxMemMb MB")
                     DiagnosticItem("Active Engine Threads", Thread.activeCount().toString())
+                }
+
+                val savedCrashLog = remember { com.lastwave.app.util.LocalCrashLogger.readCrashLog(context) }
+                var crashLogState by remember { mutableStateOf(savedCrashLog) }
+                if (!crashLogState.isNullOrBlank()) {
+                    DiagnosticSection(
+                        title = "Last Saved Fatal Crash Log",
+                        icon = Icons.Filled.Warning,
+                    ) {
+                        Text(
+                            text = crashLogState!!,
+                            style = com.lastwave.app.ui.theme.TabularNumericStyle,
+                            fontSize = 10.sp,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(
+                                onClick = {
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                    clipboard?.setPrimaryClip(ClipData.newPlainText("LastWaveX Crash Log", crashLogState))
+                                    Toast.makeText(context, "Crash log copied to clipboard", Toast.LENGTH_SHORT).show()
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) { Text("Copy Log", style = MaterialTheme.typography.labelSmall) }
+                            OutlinedButton(
+                                onClick = {
+                                    com.lastwave.app.util.LocalCrashLogger.clearCrashLog(context)
+                                    crashLogState = null
+                                    Toast.makeText(context, "Crash log cleared", Toast.LENGTH_SHORT).show()
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) { Text("Clear Log", style = MaterialTheme.typography.labelSmall) }
+                        }
+                    }
                 }
 
                 // Copy Full Diagnostics Button

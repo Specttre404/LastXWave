@@ -29,8 +29,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Nightlight
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.Warning
@@ -1623,19 +1625,6 @@ fun SettingsScreen(
                     persistedHearingGuardLimitDb = misc.hearingGuardLimitDb,
                     onChangeHearingGuard = viewModel::setHearingGuardLimitDb,
                     pitchBlackMonochrome = misc.pitchBlackMonochrome,
-                    onApplyAutoEqText = { text ->
-                        if (text.isBlank()) {
-                            viewModel.showToast("Paste an AutoEQ curve first")
-                        } else {
-                            val result = com.lastwave.app.data.eq.AutoEqParser.parse(text)
-                            if (result.gainsDb.isEmpty()) {
-                                viewModel.showToast("Invalid AutoEQ text")
-                            } else {
-                                viewModel.setEqualizer(true, result.preampDb, result.gainsDb)
-                                viewModel.showToast("AutoEQ applied (${result.gainsDb.size} bands)")
-                            }
-                        }
-                    },
                     onApplyLiveprogText = { text ->
                         if (text.isBlank()) {
                             viewModel.showToast("Paste a Liveprog script first")
@@ -2196,7 +2185,7 @@ fun SettingsScreen(
     if (showAutoEqSheet) {
         ModalBottomSheet(
             onDismissRequest = { showAutoEqSheet = false },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = if (com.lastwave.app.ui.theme.LocalPitchBlackOled.current) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
         ) {
             Column(
                 modifier = Modifier
@@ -2209,6 +2198,49 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
+
+                var pasteInput by remember { mutableStateOf("") }
+                var pasteError by remember { mutableStateOf<String?>(null) }
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("Paste Target Curve / GraphicEQ Text", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+                        if (pasteInput.isNotBlank()) {
+                            TextButton(onClick = {
+                                val result = com.lastwave.app.data.eq.AutoEqParser.parse(pasteInput)
+                                val hasNonZeroGain = result.gainsDb.any { it != 0f } || result.preampDb != 0f
+                                if (hasNonZeroGain) {
+                                    pasteError = null
+                                    viewModel.setEqualizer(true, result.preampDb, result.gainsDb)
+                                    viewModel.showToast("Applied AutoEQ target curve")
+                                    showAutoEqSheet = false
+                                } else {
+                                    pasteError = "Invalid GraphicEQ or EqualizerAPO format"
+                                }
+                            }) {
+                                Text("Apply Curve", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = pasteInput,
+                        onValueChange = {
+                            pasteInput = it
+                            pasteError = null
+                        },
+                        placeholder = { Text("Paste GraphicEQ: 20 0; 25 1.5... or Filter 1: ON PK Fc...", style = MaterialTheme.typography.bodySmall) },
+                        isError = pasteError != null,
+                        modifier = Modifier.fillMaxWidth().height(80.dp),
+                        shape = RoundedCornerShape(14.dp),
+                    )
+                    pasteError?.let { err ->
+                        Text(err, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                    }
+                }
                 OutlinedTextField(
                     value = autoEqSearchQuery,
                     onValueChange = { autoEqSearchQuery = it },
@@ -3775,12 +3807,10 @@ private fun AudiophileDspLabCard(
     persistedHearingGuardLimitDb: Float = 0f,
     onChangeHearingGuard: (Float) -> Unit,
     pitchBlackMonochrome: Boolean = false,
-    onApplyAutoEqText: (String) -> Unit,
     onApplyLiveprogText: (String) -> Unit,
 ) {
     val liquidGlass = LocalLiquidGlass.current
     val shape = CardOuterShape
-    var autoEqText by remember { mutableStateOf("") }
     var liveprogText by remember { mutableStateOf("") }
     var selectedMbcPreset by remember(persistedMbcPreset) { mutableIntStateOf(persistedMbcPreset) }
     var balance by remember(persistedStereoBalance) { mutableFloatStateOf(persistedStereoBalance) }
@@ -5207,6 +5237,18 @@ private fun EqualizerCurveGraph(
                 )
             }
 
+            if (enabled) {
+                drawPath(
+                    path = path,
+                    color = primaryColor.copy(alpha = 0.22f),
+                    style = Stroke(
+                        width = 7.dp.toPx(),
+                        cap = StrokeCap.Round,
+                        join = StrokeJoin.Round,
+                    ),
+                )
+            }
+
             drawPath(
                 path = path,
                 color = if (enabled) primaryColor else onSurfaceVariant.copy(alpha = 0.4f),
@@ -5239,9 +5281,9 @@ private fun EqualizerCurveGraph(
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.End,
         ) {
-            Text("+12dB", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Text("0dB", fontSize = 9.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
-            Text("-12dB", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+            Text("+12dB", style = TabularNumericStyle.copy(fontSize = 9.sp), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Text("0dB", style = TabularNumericStyle.copy(fontSize = 9.sp), fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+            Text("-12dB", style = TabularNumericStyle.copy(fontSize = 9.sp), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
         }
     }
 }
@@ -5287,14 +5329,14 @@ private fun EqualizerSheet(
     }
 
     var preampDb by androidx.compose.runtime.remember(eq.preampDb) {
-        androidx.compose.runtime.mutableFloatStateOf(eq.preampDb.coerceIn(-10f, 10f))
+        androidx.compose.runtime.mutableFloatStateOf(eq.preampDb.coerceIn(-15f, 10f))
     }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = if (com.lastwave.app.ui.theme.LocalPitchBlackOled.current) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
         dragHandle = {
             Surface(
                 shape = RoundedCornerShape(50),
@@ -5353,16 +5395,31 @@ private fun EqualizerSheet(
                     }
                 }
 
-                TextButton(
-                    onClick = {
-                        haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                        onPickPreset(EqualizerPresets.FLAT.name)
-                    },
-                    enabled = eq.enabled,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text("Reset", style = MaterialTheme.typography.labelMedium)
+                    TextButton(
+                        onClick = {
+                            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                            onSetEnabled(!eq.enabled)
+                        },
+                    ) {
+                        Icon(if (eq.enabled) Icons.Filled.Check else Icons.Filled.PowerSettingsNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(if (eq.enabled) "Active" else "Bypass", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
+                    TextButton(
+                        onClick = {
+                            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                            onPickPreset(EqualizerPresets.FLAT.name)
+                        },
+                        enabled = eq.enabled,
+                    ) {
+                        Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Reset", style = MaterialTheme.typography.labelMedium)
+                    }
                 }
             }
 
@@ -5478,7 +5535,7 @@ private fun EqualizerSheet(
                             preampDb = value
                             onPreampPreview(value)
                         },
-                        valueRange = -10f..10f,
+                        valueRange = -15f..10f,
                         enabled = eq.enabled,
                         modifier = Modifier.fillMaxWidth(),
                         onValueChangeFinished = { onPreampChange(preampDb) },
@@ -5573,25 +5630,45 @@ private fun EqualizerSheet(
                 }
             }
 
-            // Presets Horizontal Flow
+            // Presets Horizontal Row
             SectionLabel("Presets")
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.fillMaxWidth(),
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
             ) {
-                EqualizerPresets.ALL.forEach { preset ->
-                    FilterChip(
-                        selected = eq.presetName.equals(preset.name, ignoreCase = true),
+                EqualizerPresets.ALL.forEachIndexed { index, preset ->
+                    val isSelected = eq.presetName.equals(preset.name, ignoreCase = true)
+                    val segPos = when (index) {
+                        0 -> com.lastwave.app.ui.common.SegmentPosition.Start
+                        EqualizerPresets.ALL.lastIndex -> com.lastwave.app.ui.common.SegmentPosition.End
+                        else -> com.lastwave.app.ui.common.SegmentPosition.Middle
+                    }
+                    val itemShape = com.lastwave.app.ui.common.rememberMagneticSegmentShape(selected = isSelected, position = segPos)
+                    val interactionSource = remember { MutableInteractionSource() }
+                    Surface(
                         onClick = {
                             haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                             onPickPreset(preset.name)
                         },
-                        label = { Text(preset.name, style = MaterialTheme.typography.labelMedium) },
-                    )
-                }
-                if (eq.presetName == EqualizerPresets.CUSTOM_NAME) {
-                    FilterChip(selected = true, onClick = {}, label = { Text("Custom", style = MaterialTheme.typography.labelMedium) })
+                        interactionSource = interactionSource,
+                        shape = itemShape,
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
+                        contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                        border = BorderStroke(
+                            width = 1.dp,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        ),
+                        modifier = Modifier
+                            .expressivePressScale(interactionSource)
+                            .height(36.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp)) {
+                            Text(preset.name, style = TabularNumericStyle)
+                        }
+                    }
                 }
             }
 
@@ -5737,7 +5814,16 @@ private fun EqNativeSlider(
     val currentOnChangeFinished by rememberUpdatedState(onChangeFinished)
 
     Column(
-        modifier = modifier,
+        modifier = modifier.pointerInput(enabled) {
+            if (!enabled) return@pointerInput
+            detectTapGestures(
+                onDoubleTap = {
+                    currentOnGainChange(0f)
+                    currentOnChangeFinished()
+                    haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                },
+            )
+        },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Numeric Gain on top in a small pill container
@@ -5752,6 +5838,7 @@ private fun EqNativeSlider(
         ) {
             Text(
                 text = if (gainDb > 0f) "+${"%.1f".format(gainDb)}" else "%.1f".format(gainDb),
+                style = TabularNumericStyle,
                 fontSize = 11.sp,
                 fontWeight = if (gainDb != 0f) FontWeight.Bold else FontWeight.Medium,
                 color = when {
@@ -5795,9 +5882,8 @@ private fun EqNativeSlider(
                         val deltaFraction = -dragAmount / size.height.toFloat()
                         val currentFraction = ((currentGain + EQ_MAX_DB) / (EQ_MAX_DB * 2f))
                         val newFraction = (currentFraction + deltaFraction).coerceIn(0f, 1f)
-                        val newGain = (newFraction * EQ_MAX_DB * 2f - EQ_MAX_DB).let {
-                            if (it in -0.3f..0.3f) 0f else (round(it * 2f) / 2f)
-                        }
+                        val rawGain = (newFraction * EQ_MAX_DB * 2f - EQ_MAX_DB)
+                        val newGain = com.lastwave.app.data.local.snapBandGainDb(round(rawGain * 2f) / 2f)
                         if (newGain != currentGain) {
                             if (newGain == 0f && currentGain != 0f) {
                                 haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)

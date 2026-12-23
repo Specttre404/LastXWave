@@ -57,6 +57,7 @@
 | **Wave M12C-Hotfix** | Fixed SettingsViewModel _hasExternalApiKey init order & unified SettingsScreen page==3 System/Diagnostics layout without Audio tab bleed | **VERIFIED & SEALED** | 2026-12-22 |
 | **Wave M13A** | 9-OS blended launcher icon + cold-start animation, purge Now Brief & UI clutter/duplicates, global frosted glass upgrade | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M13B** | Upgraded EqualizerSheet/CurveGraph/NativeSlider, added Auto-Preamp/A-B Bypass/Bit-Perfect banner, deduplicated AutoEQ & synced monochrome icon | **VERIFIED & SEALED** | 2026-12-23 |
+| **Wave M13B-Finish** | Restored single validated AutoEQ importer, fixed -15..10dB preamp range, added A/B Bypass pill, OLED/magnetic presets & EqNativeSlider/CurveGraph polish | **VERIFIED & SEALED** | 2026-12-23 |
 
 ---
 

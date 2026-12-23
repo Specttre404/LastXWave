@@ -30,6 +30,11 @@ class WaveM13EqualizerTest {
         assertTrue("SettingsScreen must contain Bit-Perfect active banner", settingsText.contains("Bit-Perfect active"))
         assertTrue("SettingsScreen must contain Auto Preamp button", settingsText.contains("Auto Preamp"))
         assertTrue("SettingsScreen must contain TabularNumericStyle inside EqualizerSheet", settingsText.contains("TabularNumericStyle"))
+        assertTrue("SettingsScreen must call snapBandGainDb in EqNativeSlider", settingsText.contains("snapBandGainDb("))
+        assertTrue("SettingsScreen must contain detectTapGestures onDoubleTap in EqNativeSlider", settingsText.contains("onDoubleTap"))
+        assertTrue("SettingsScreen must contain valueRange = -15f..10f for Preamp", settingsText.contains("valueRange = -15f..10f"))
+        assertTrue("SettingsScreen must contain Apply Curve in showAutoEqSheet", settingsText.contains("Apply Curve"))
+        assertTrue("SettingsScreen must contain Bypass in EqualizerSheet", settingsText.contains("Bypass"))
 
         val autoEqImporterCount = Regex("AutoEQ / Wavelet / EqualizerAPO Importer").findAll(settingsText).count()
         assertTrue("AutoEQ importer must not be duplicated in SettingsScreen (count <= 1)", autoEqImporterCount <= 1)

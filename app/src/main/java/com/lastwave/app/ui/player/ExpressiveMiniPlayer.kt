@@ -104,19 +104,23 @@ fun ExpressiveMiniPlayer(
 
     // Screen State Throttling
     val isScreenOn by com.lastwave.app.ui.visualizer.VisualizerStateHolder.isScreenOn.collectAsStateWithLifecycle()
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    val shouldAnimatePulse = playbackState.isPlaying && isScreenOn && !isReducedMotion
     val infiniteTransition = rememberInfiniteTransition(label = "miniplayer_physics")
 
-    // Ambient Halo Animation
-    val pulseScale by infiniteTransition.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.06f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1400, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "ambient_pulse",
-    )
-    val activePulseScale = if (isScreenOn) pulseScale else 1f
+    val pulseScaleState = if (shouldAnimatePulse) {
+        infiniteTransition.animateFloat(
+            initialValue = 0.94f,
+            targetValue = 1.06f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1400, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "ambient_pulse",
+        )
+    } else {
+        remember { mutableFloatStateOf(1f) }
+    }
 
     Box(
         modifier = modifier
@@ -152,8 +156,8 @@ fun ExpressiveMiniPlayer(
             modifier = Modifier
                 .matchParentSize()
                 .graphicsLayer {
-                    scaleX = activePulseScale
-                    scaleY = activePulseScale
+                    scaleX = pulseScaleState.value
+                    scaleY = pulseScaleState.value
                     alpha = if (isDark) 0.35f else 0.22f
                 },
         ) {
@@ -168,11 +172,10 @@ fun ExpressiveMiniPlayer(
 
         val playPauseShape = com.lastwave.app.ui.theme.fusion.rememberExpressiveMorphShape(playbackState.isPlaying)
 
-        val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
-        val isShimmerActive = playbackState.isPlaying && !isReducedMotion && !pitchBlackMonochrome
+        val isShimmerActive = playbackState.isPlaying && isScreenOn && !isReducedMotion && !pitchBlackMonochrome
 
         val shimmerTransition = rememberInfiniteTransition(label = "miniplayer_shimmer")
-        val shimmerPhase by if (isShimmerActive) {
+        val shimmerPhaseState = if (isShimmerActive) {
             shimmerTransition.animateFloat(
                 initialValue = 0f,
                 targetValue = 1000f,
@@ -182,9 +185,7 @@ fun ExpressiveMiniPlayer(
                 ),
                 label = "shimmerPhase",
             )
-        } else {
-            remember { mutableFloatStateOf(0f) }
-        }
+        } else null
 
         val effectivePitchBlack = pitchBlackMonochrome && isDark
 
@@ -196,20 +197,20 @@ fun ExpressiveMiniPlayer(
 
         val borderStroke = when {
             effectivePitchBlack -> androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.35f))
-            isShimmerActive -> androidx.compose.foundation.BorderStroke(
+            isShimmerActive && shimmerPhaseState != null -> androidx.compose.foundation.BorderStroke(
                 width = 1.dp,
                 brush = Brush.linearGradient(
                     colors = listOf(
                         accentTone.copy(alpha = 0.6f),
-                        Color(0xFF00E5FF).copy(alpha = 0.8f),
-                        Color(0xFFFF2E93).copy(alpha = 0.6f),
+                        Color.White.copy(alpha = 0.8f),
+                        accentTone.copy(alpha = 0.6f),
                     ),
-                    start = Offset(shimmerPhase, 0f),
-                    end = Offset(shimmerPhase + 200f, 200f),
+                    start = Offset(shimmerPhaseState.value, 0f),
+                    end = Offset(shimmerPhaseState.value + 200f, 200f),
                 ),
             )
             !isDark -> androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
-            else -> null
+            else -> androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.12f))
         }
 
         val chromeModifier = if (effectivePitchBlack) {

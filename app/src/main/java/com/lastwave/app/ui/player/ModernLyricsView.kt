@@ -17,11 +17,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.draw.blur
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -462,46 +471,57 @@ fun ModernLyricsPanel(
                                         textMotion = TextMotion.Animated,
                                     )
                                 }
-                                KaraokeLyricsView(
-                                    listState = listState,
-                                    lyrics = syncedLyrics,
-                                    showTranslation = showTranslation,
-                                    showPhonetic = showPhonetic,
-                                    currentPosition = { smoothedPositionMs.toInt() },
-                                    onLineClicked = { line ->
-                                        player.seekTo(line.start.toLong())
-                                    },
-                                    onLinePressed = {
-                                        showLyricCardSheet = true
-                                    },
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .fillMaxWidth()
-                                        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-                                        .drawWithContent {
-                                            drawContent()
-                                            val fadeHeight = 42.dp.toPx()
-                                            if (fadeHeight > 0f) {
-                                                drawRect(
-                                                    brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                                                        0f to Color.Transparent,
-                                                        0.08f to Color.Black,
-                                                        0.92f to Color.Black,
-                                                        1f to Color.Transparent,
-                                                    ),
-                                                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
-                                                )
-                                            }
+                                if (lyricsAnimation == com.lastwave.app.data.local.LyricsAnimation.APPLE_FLUID) {
+                                    KaraokeLyricsView(
+                                        listState = listState,
+                                        lyrics = syncedLyrics,
+                                        showTranslation = showTranslation,
+                                        showPhonetic = showPhonetic,
+                                        currentPosition = { smoothedPositionMs.toInt() },
+                                        onLineClicked = { line ->
+                                            player.seekTo(line.start.toLong())
                                         },
-                                    offset = 84.dp,
-                                    normalLineTextStyle = activeLineStyle,
-                                    accompanimentLineTextStyle = LocalTextStyle.current.copy(
-                                        fontSize = if (isWordSynced) 22.sp else 19.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        textMotion = TextMotion.Animated,
-                                    ),
-                                    textColor = Color.White,
-                                )
+                                        onLinePressed = {
+                                            showLyricCardSheet = true
+                                        },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxWidth()
+                                            .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                                            .drawWithContent {
+                                                drawContent()
+                                                val fadeHeight = 42.dp.toPx()
+                                                if (fadeHeight > 0f) {
+                                                    drawRect(
+                                                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                                            0f to Color.Transparent,
+                                                            0.08f to Color.Black,
+                                                            0.92f to Color.Black,
+                                                            1f to Color.Transparent,
+                                                        ),
+                                                        blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                                                    )
+                                                }
+                                            },
+                                        offset = 84.dp,
+                                        normalLineTextStyle = activeLineStyle,
+                                        accompanimentLineTextStyle = LocalTextStyle.current.copy(
+                                            fontSize = if (isWordSynced) 22.sp else 19.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            textMotion = TextMotion.Animated,
+                                        ),
+                                        textColor = Color.White,
+                                    )
+                                } else {
+                                    ModernEngineLyricsView(
+                                        lines = targetState.lines,
+                                        currentPositionMs = smoothedPositionMs,
+                                        lyricsAnimation = lyricsAnimation,
+                                        onSeek = { player.seekTo(it) },
+                                        onLinePressed = { showLyricCardSheet = true },
+                                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                                    )
+                                }
                             }
                         }
                     } else if (!targetState.plainLyrics.isNullOrBlank()) {
@@ -922,6 +942,205 @@ private fun ModernLyricsControls(
                 style = com.lastwave.app.ui.theme.TabularNumericStyle,
                 color = Color(0xFFE2E8F0),
             )
+        }
+    }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun ModernEngineLyricsView(
+    lines: List<com.lastwave.app.data.lyrics.LyricLine>,
+    currentPositionMs: Long,
+    lyricsAnimation: com.lastwave.app.data.local.LyricsAnimation,
+    onSeek: (Long) -> Unit,
+    onLinePressed: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val listState = rememberLazyListState()
+    val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+
+    val activeIndex by remember(lines, currentPositionMs) {
+        derivedStateOf {
+            val pos = currentPositionMs
+            var found = -1
+            for (i in lines.indices) {
+                val start = lines[i].timeMs
+                val end = lines.getOrNull(i + 1)?.timeMs ?: (start + 6000)
+                if (pos >= start && pos < end) {
+                    found = i
+                    break
+                }
+            }
+            if (found == -1 && lines.isNotEmpty() && pos >= lines.last().timeMs) {
+                found = lines.lastIndex
+            }
+            found
+        }
+    }
+
+    LaunchedEffect(activeIndex) {
+        if (activeIndex in lines.indices && !listState.isScrollInProgress) {
+            listState.animateScrollToItem(
+                index = activeIndex,
+                scrollOffset = -180,
+            )
+        }
+    }
+
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(top = 80.dp, bottom = 140.dp, start = 16.dp, end = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = modifier,
+    ) {
+        itemsIndexed(lines, key = { index, line -> "$index:${line.timeMs}" }) { index, line ->
+            val isActive = index == activeIndex
+            val isPast = activeIndex >= 0 && index < activeIndex
+
+            when (lyricsAnimation) {
+                com.lastwave.app.data.local.LyricsAnimation.CINEMATIC_BLUR -> {
+                    val scale by animateFloatAsState(
+                        targetValue = if (isActive) 1.08f else 0.94f,
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        label = "blur_scale",
+                    )
+                    val alpha by animateFloatAsState(
+                        targetValue = if (isActive) 1.0f else 0.34f,
+                        animationSpec = tween(160),
+                        label = "blur_alpha",
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                this.alpha = alpha
+                            }
+                            .then(
+                                if (!isActive && !isReducedMotion) {
+                                    Modifier.blur(3.5.dp)
+                                } else Modifier
+                            )
+                            .combinedClickable(
+                                onClick = { onSeek(line.timeMs) },
+                                onLongClick = onLinePressed,
+                            )
+                            .padding(vertical = 8.dp),
+                    ) {
+                        Text(
+                            text = line.text,
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontWeight = if (isActive) FontWeight.Black else FontWeight.Medium,
+                                color = if (isActive) Color.White else Color.White.copy(alpha = 0.60f),
+                            ),
+                        )
+                    }
+                }
+
+                com.lastwave.app.data.local.LyricsAnimation.KINETIC_SLIDE -> {
+                    val targetTransX = when {
+                        isActive -> 0f
+                        isPast -> 12f
+                        else -> -20f
+                    }
+                    val transX by animateFloatAsState(
+                        targetValue = targetTransX,
+                        animationSpec = com.lastwave.app.ui.common.ExpressiveMotion.spatialSpring(),
+                        label = "slide_x",
+                    )
+                    val scale by animateFloatAsState(
+                        targetValue = if (isActive) 1.05f else 0.96f,
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        label = "slide_scale",
+                    )
+                    val alpha by animateFloatAsState(
+                        targetValue = if (isActive) 1.0f else 0.42f,
+                        animationSpec = tween(140),
+                        label = "slide_alpha",
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                translationX = transX * density
+                                scaleX = scale
+                                scaleY = scale
+                                this.alpha = alpha
+                            }
+                            .combinedClickable(
+                                onClick = { onSeek(line.timeMs) },
+                                onLongClick = onLinePressed,
+                            )
+                            .padding(vertical = 8.dp),
+                    ) {
+                        Text(
+                            text = line.text,
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontWeight = if (isActive) FontWeight.ExtraBold else FontWeight.Medium,
+                                color = if (isActive) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.65f),
+                            ),
+                        )
+                    }
+                }
+
+                com.lastwave.app.data.local.LyricsAnimation.CARD_POP -> {
+                    val scale by animateFloatAsState(
+                        targetValue = if (isActive) 1.04f else 0.97f,
+                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        label = "card_scale",
+                    )
+                    val alpha by animateFloatAsState(
+                        targetValue = if (isActive) 1.0f else 0.50f,
+                        animationSpec = tween(160),
+                        label = "card_alpha",
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = when {
+                            !isActive -> Color.Transparent
+                            isPitchBlack -> Color.Black
+                            else -> Color.White.copy(alpha = 0.14f)
+                        },
+                        border = if (isActive) BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)) else null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                this.alpha = alpha
+                            }
+                            .combinedClickable(
+                                onClick = { onSeek(line.timeMs) },
+                                onLongClick = onLinePressed,
+                            ),
+                    ) {
+                        Text(
+                            text = line.text,
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
+                                color = Color.White,
+                            ),
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                        )
+                    }
+                }
+
+                else -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSeek(line.timeMs) }
+                            .padding(vertical = 8.dp),
+                    ) {
+                        Text(
+                            text = line.text,
+                            style = MaterialTheme.typography.titleLarge.copy(color = Color.White),
+                        )
+                    }
+                }
+            }
         }
     }
 }

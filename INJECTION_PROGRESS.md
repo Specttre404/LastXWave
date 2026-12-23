@@ -68,6 +68,7 @@
 | **Wave M14D** | Fixed DisplayP3/sRGB ColorSpace RadialGradient cold-start crash & overhauled icon/splash to clean Play + 3 Sonic Wave Arcs | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M15A** | Overhauled Full Player UX/UI, pruned gimmick sheets & duplicate styles to 4 distinct options each, dynamic seekbars, real audio badge & upgraded PlayingWaveBars | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M15A-Finish** | Flagship Glance widget overhaul & preview layout, 120/240Hz zero-recomposition animation optimization, 4 distinct lyrics engines, MiniPlayer seekbar sync & Full Player polish | **VERIFIED & SEALED** | 2026-12-23 |
+| **Wave M15B** | Real Glance widget artwork & verified 3-button controls, 4 distinct LyricsAnimation engines, true draw-phase 120/240Hz animations, MiniPlayer seekbar sync & sleek Full Player UX | **VERIFIED & SEALED** | 2026-12-23 |
 
 ---
 

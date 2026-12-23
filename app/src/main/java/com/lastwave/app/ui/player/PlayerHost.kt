@@ -129,7 +129,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import com.lastwave.app.ui.common.SegmentPosition
 import com.lastwave.app.ui.common.rememberMagneticSegmentShape
 import com.lastwave.app.ui.common.ExpressiveIconSizes
-import com.lastwave.app.ui.common.nowPlayingPulseRing
 import com.lastwave.app.ui.theme.MicroBadgeStyle
 import com.lastwave.app.ui.theme.SectionKickerStyle
 import com.lastwave.app.ui.theme.TabularNumericStyle
@@ -2049,7 +2048,6 @@ private fun FullPlayer(
                                             shadowElevation = if (state.isPlaying) 28.dp else 12.dp,
                                             modifier = Modifier
                                                 .size(artworkSize)
-                                                .nowPlayingPulseRing(isPlaying = state.isPlaying, color = MaterialTheme.colorScheme.primary, pitchBlackMonochrome = pitchBlackMonochrome)
                                                 .graphicsLayer {
                                                     scaleX = artworkPlayingScale
                                                     scaleY = artworkPlayingScale

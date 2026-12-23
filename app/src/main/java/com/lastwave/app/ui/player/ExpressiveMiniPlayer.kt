@@ -178,8 +178,6 @@ fun ExpressiveMiniPlayer(
 
         val playPauseShape = com.lastwave.app.ui.theme.fusion.rememberExpressiveMorphShape(playbackState.isPlaying)
 
-        val isShimmerActive = playbackState.isPlaying && isScreenOn && !isReducedMotion && !pitchBlackMonochrome
-
         val effectivePitchBlack = pitchBlackMonochrome && isDark
 
         val containerColor = when {

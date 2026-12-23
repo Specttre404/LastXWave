@@ -70,6 +70,7 @@
 | **Wave M15A-Finish** | Flagship Glance widget overhaul & preview layout, 120/240Hz zero-recomposition animation optimization, 4 distinct lyrics engines, MiniPlayer seekbar sync & Full Player polish | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M15B** | Real Glance widget artwork & verified 3-button controls, 4 distinct LyricsAnimation engines, true draw-phase 120/240Hz animations, MiniPlayer seekbar sync & sleek Full Player UX | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M15C** | Wired live widget artwork/quality, real MiniPlayer seekbar styles, dynamic song-color WavySeekBar, sleek Full Player controls & purged ugly artwork circle | **VERIFIED & SEALED** | 2026-12-23 |
+| **Wave M15D** | Fixed missing External API key entry UX, redesigned Audiophile DSP Lab, purged Settings clutter & finished Full Player circle removal + frosted controls | **VERIFIED & SEALED** | 2026-12-23 |
 
 ---
 

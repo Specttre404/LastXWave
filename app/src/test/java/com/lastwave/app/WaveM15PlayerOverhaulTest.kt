@@ -30,9 +30,16 @@ class WaveM15PlayerOverhaulTest {
         assertFalse("PlayerHost must not contain Camelot Wheel", hostText.contains("Camelot Wheel"))
         assertFalse("PlayerHost must not contain Key & BPM", hostText.contains("Key & BPM"))
         assertFalse("PlayerHost must not contain FLAC 24/192 hardcode", hostText.contains("FLAC 24/192"))
-        assertTrue("PlayerHost must call .nowPlayingPulseRing(", hostText.contains(".nowPlayingPulseRing("))
+        assertFalse("PlayerHost must not contain .nowPlayingPulseRing(", hostText.contains(".nowPlayingPulseRing("))
         assertTrue("PlayerHost must pass activeColor = ambientColor to SeekBar", hostText.contains("activeColor = ambientColor"))
         assertTrue("PlayerHost must use wrapContentWidth() on quality pill", hostText.contains("wrapContentWidth()"))
+
+        val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
+        assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
+        val settingsText = settingsFile.readText()
+        assertTrue("SettingsScreen must contain Configure Gemini Key", settingsText.contains("Configure Gemini Key"))
+        assertFalse("SettingsScreen must not contain MIXER_BEHAVIOR_BIT_PERFECT", settingsText.contains("MIXER_BEHAVIOR_BIT_PERFECT"))
+        assertFalse("SettingsScreen must not contain AudioFlinger", settingsText.contains("AudioFlinger"))
 
         val serviceFile = File("src/main/java/com/lastwave/app/playback/MusicPlaybackService.kt")
         assertTrue("MusicPlaybackService.kt must exist", serviceFile.exists())
@@ -43,6 +50,7 @@ class WaveM15PlayerOverhaulTest {
         val miniText = miniFile.readText()
         assertTrue("ExpressiveMiniPlayer must branch when (seekbarStyle)", miniText.contains("when (seekbarStyle)"))
         assertFalse("ExpressiveMiniPlayer must contain ZERO 0xFF00E5FF", miniText.contains("0xFF00E5FF"))
+        assertFalse("ExpressiveMiniPlayer must not contain unused isShimmerActive", miniText.contains("val isShimmerActive"))
 
         val seekbarFile = File("src/main/java/com/lastwave/app/ui/player/WavySeekBar.kt")
         assertTrue("WavySeekBar.kt must exist", seekbarFile.exists())

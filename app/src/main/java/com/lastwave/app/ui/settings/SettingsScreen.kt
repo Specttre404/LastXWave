@@ -31,7 +31,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Nightlight
+import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -3842,11 +3845,31 @@ private fun AudiophileDspLabCard(
                 Text("Bit-Perfect Routing Architecture", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     BitPerfectRoutingMode.entries.forEach { mode ->
-                        FilterChip(
-                            selected = mode == currentRoutingMode,
+                        val isSelected = mode == currentRoutingMode
+                        Surface(
                             onClick = { onSelectRoutingMode(mode) },
-                            label = { Text("${mode.title} — ${mode.description}", style = MaterialTheme.typography.labelSmall) },
-                        )
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
+                            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(mode.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                    Text(mode.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                if (isSelected) {
+                                    Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -3860,6 +3883,7 @@ private fun AudiophileDspLabCard(
                         .fillMaxWidth()
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     mbcPresets.forEachIndexed { idx, name ->
                         FilterChip(
@@ -3936,23 +3960,40 @@ private fun AudiophileDspLabCard(
             }
 
             // Liveprog EEL2 Script Loader
+            var showEelScriptEditor by remember { mutableStateOf(false) }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Liveprog (EEL2) Script Loader", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                androidx.compose.material3.OutlinedTextField(
-                    value = liveprogText,
-                    onValueChange = { liveprogText = it },
-                    placeholder = { Text("Paste desc: ... slider1: ... @sample script", style = MaterialTheme.typography.bodySmall) },
-                    modifier = Modifier.fillMaxWidth().height(90.dp),
-                )
-                Button(
-                    onClick = {
-                        if (liveprogText.isNotBlank()) {
-                            onApplyLiveprogText(liveprogText)
-                        }
-                    },
-                    modifier = Modifier.align(Alignment.End),
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showEelScriptEditor = !showEelScriptEditor }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Load DSP Script", style = MaterialTheme.typography.labelSmall)
+                    Text("Advanced DSP Script (EEL2)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Icon(
+                        if (showEelScriptEditor) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        contentDescription = "Toggle EEL2 script editor",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                if (showEelScriptEditor) {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = liveprogText,
+                        onValueChange = { liveprogText = it },
+                        placeholder = { Text("Paste desc: ... slider1: ... @sample script", style = MaterialTheme.typography.bodySmall) },
+                        modifier = Modifier.fillMaxWidth().height(90.dp),
+                    )
+                    Button(
+                        onClick = {
+                            if (liveprogText.isNotBlank()) {
+                                onApplyLiveprogText(liveprogText)
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.End),
+                    ) {
+                        Text("Load DSP Script", style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             }
         }
@@ -4476,7 +4517,7 @@ private fun UsbDirectOutputCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text("USB Audio Class 2 Direct Output", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(4.dp))
-                Text("Bypass Android system AudioFlinger mixing pipeline for external USB DAC bit-perfect delivery", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Bypass Android system audio mixer pipeline for external USB DAC bit-perfect delivery", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Switch(checked = enabled, onCheckedChange = onToggle)
         }
@@ -6635,7 +6676,31 @@ private fun ExternalApiProvidersCard(
                 }
             }
 
-            if (currentProvider != com.lastwave.app.data.api.ExternalApiProvider.NONE) {
+            if (currentProvider == com.lastwave.app.data.api.ExternalApiProvider.NONE) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
+                    border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(
+                            "Select a provider above (Gemini, OpenAI, Claude, etc.) to enter your API key",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Button(
+                            onClick = { onSelectProvider(com.lastwave.app.data.api.ExternalApiProvider.GEMINI) },
+                            shape = CircleShape,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(Icons.Filled.VpnKey, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Configure Gemini Key", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            } else {
                 // Suggested Model Quick-Picks
                 if (currentProvider.suggestedModels.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

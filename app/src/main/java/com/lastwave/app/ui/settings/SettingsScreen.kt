@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Nightlight
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Visibility
@@ -1648,6 +1650,11 @@ fun SettingsScreen(
                     onToggleLyricsTranslation = viewModel::setExternalApiLyricsTranslation,
                     onToggleTrackInsights = viewModel::setExternalApiTrackInsights,
                     onTestConnection = viewModel::testExternalApiConnection,
+                )
+            }
+            item {
+                SecurityPrivacyAdShieldCard(
+                    onOpenAiShieldManager = { showAiShieldManagerSheet = true },
                 )
             }
             item {
@@ -6441,6 +6448,88 @@ private fun LyricsAnimationSheet(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SecurityPrivacyAdShieldCard(
+    onOpenAiShieldManager: () -> Unit,
+) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val liquidGlass = LocalLiquidGlass.current
+    val shape = CardOuterShape
+    val blockedCount by com.lastwave.app.util.PrivacyAndAdShield.blockedCount.collectAsStateWithLifecycle()
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isPitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (isPitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent,
+        ),
+        modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Ad & Tracker Blocker", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Zero tracking, local secret redaction & encrypted vault", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
+                border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "$blockedCount ad & telemetry requests blocked this session",
+                        style = TabularNumericStyle,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        "Blocks ad networks, YouTube telemetry & URL tracking parameters locally with zero network latency.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                val badges = listOf("Tink AEAD-256 Vault", "HTTPS-Only", "Log Secret Redaction", "Zero Analytics")
+                badges.forEach { badge ->
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.60f),
+                    ) {
+                        Text(
+                            text = badge,
+                            style = com.lastwave.app.ui.theme.MicroBadgeStyle,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+            }
+
+            Button(
+                onClick = onOpenAiShieldManager,
+                shape = CircleShape,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Filled.Shield, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Manage Anti-AI Shield", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
             }
         }
     }

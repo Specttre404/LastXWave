@@ -62,6 +62,7 @@ object NetworkModule {
         val cache = Cache(cacheDir, HTTP_CACHE_SIZE)
 
         return OkHttpClient.Builder()
+            .addInterceptor(com.lastwave.app.util.AdAndTrackerShieldInterceptor())
             .dispatcher(dispatcher)
             .cache(cache)
             .connectionPool(ConnectionPool(10, 5, TimeUnit.MINUTES))

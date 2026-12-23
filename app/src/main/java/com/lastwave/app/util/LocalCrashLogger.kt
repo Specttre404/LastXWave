@@ -29,16 +29,17 @@ object LocalCrashLogger {
         val stackTrace = sw.toString()
 
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US).format(Date())
-        val logContent = """
+        val rawLogContent = """
             === LASTXWAVE FATAL CRASH LOG ===
             Time: $timestamp
-            Thread: ${thread.name} (${thread.id})
+            Thread: ${thread.name}
             Exception: ${throwable.javaClass.name}: ${throwable.message}
             
             Stack Trace:
             $stackTrace
             =================================
         """.trimIndent()
+        val logContent = PrivacyAndAdShield.redactSensitiveData(rawLogContent)
 
         val file = getCrashLogFile(context)
         runCatching {

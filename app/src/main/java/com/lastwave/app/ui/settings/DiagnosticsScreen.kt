@@ -222,9 +222,11 @@ fun DiagnosticsScreen(
                     val runtime = Runtime.getRuntime()
                     val usedMemMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024)
                     val maxMemMb = runtime.maxMemory() / (1024 * 1024)
+                    val blockedCount by com.lastwave.app.util.PrivacyAndAdShield.blockedCount.collectAsStateWithLifecycle()
 
                     DiagnosticItem("Output Device", signalPath.dacName ?: "Built-in Speaker / System Mixer")
                     DiagnosticItem("Bit-Perfect Direct Mode", if (signalPath.bitPerfect) "Active (Passthrough)" else "Disabled (Software Mixed)")
+                    DiagnosticItem("Ad & Tracker Shield", "$blockedCount blocked this session")
                     DiagnosticItem("JVM Memory Usage", "$usedMemMb MB / $maxMemMb MB")
                     DiagnosticItem("Active Engine Threads", Thread.activeCount().toString())
                 }
@@ -247,7 +249,14 @@ fun DiagnosticsScreen(
                             OutlinedButton(
                                 onClick = {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                    clipboard?.setPrimaryClip(ClipData.newPlainText("LastWaveX Crash Log", crashLogState))
+                                    val redactedLog = com.lastwave.app.util.PrivacyAndAdShield.redactSensitiveData(crashLogState!!)
+                                    val clipData = ClipData.newPlainText("LastWaveX Crash Log", redactedLog)
+                                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                                        clipData.description.extras = android.os.PersistableBundle().apply {
+                                            putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+                                        }
+                                    }
+                                    clipboard?.setPrimaryClip(clipData)
                                     Toast.makeText(context, "Crash log copied to clipboard", Toast.LENGTH_SHORT).show()
                                 },
                                 modifier = Modifier.weight(1f),
@@ -280,9 +289,15 @@ fun DiagnosticsScreen(
                             Bit-Perfect: ${signalPath.bitPerfect}
                             ============================================
                         """.trimIndent()
-
+                        val redactedReport = com.lastwave.app.util.PrivacyAndAdShield.redactSensitiveData(reportText)
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        clipboard?.setPrimaryClip(ClipData.newPlainText("LastWaveX Diagnostics", reportText))
+                        val clipData = ClipData.newPlainText("LastWaveX Diagnostics", redactedReport)
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                            clipData.description.extras = android.os.PersistableBundle().apply {
+                                putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+                            }
+                        }
+                        clipboard?.setPrimaryClip(clipData)
                         Toast.makeText(context, "Full Diagnostics copied to clipboard", Toast.LENGTH_SHORT).show()
                     },
                     shape = CircleShape,

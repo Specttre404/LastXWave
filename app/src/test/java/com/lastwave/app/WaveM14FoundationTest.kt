@@ -55,12 +55,20 @@ class WaveM14FoundationTest {
         assertTrue("DiscoverScreen.kt must exist", discoverFile.exists())
         assertTrue("DiscoverScreen must read LocalPitchBlackOled.current", discoverFile.readText().contains("LocalPitchBlackOled.current"))
 
+        val themeFile = File("src/main/java/com/lastwave/app/ui/theme/Theme.kt")
+        assertTrue("Theme.kt must exist", themeFile.exists())
+        val themeText = themeFile.readText()
+        assertTrue("Theme.kt must convert boosted colors to ColorSpaces.Srgb", themeText.contains("convert(srgbSpace)") || themeText.contains("ColorSpaces.Srgb"))
+        assertFalse("Theme.kt must not mix primaryColor with Color.Transparent in Brush.radialGradient", themeText.contains("primaryColor.copy(alpha = alpha), androidx.compose.ui.graphics.Color.Transparent"))
+
         val fgIconFile = File("src/main/res/drawable/ic_launcher_foreground.xml")
         assertTrue("ic_launcher_foreground.xml must exist", fgIconFile.exists())
         val fgText = fgIconFile.readText()
         assertFalse("ic_launcher_foreground.xml must not contain old inner-box M32,24h44", fgText.contains("M32,24h44"))
         assertFalse("ic_launcher_foreground.xml must not contain old straight sticks M 32,62 V 46", fgText.contains("M 32,62 V 46"))
-        assertTrue("ic_launcher_foreground.xml must contain cubic Bézier wave paths", fgText.contains(" C "))
+        assertFalse("ic_launcher_foreground.xml must not contain circular medallion A 28,28", fgText.contains("A 28,28"))
+        assertFalse("ic_launcher_foreground.xml must not contain V-wave 49,72", fgText.contains("49,72"))
+        assertTrue("ic_launcher_foreground.xml must contain Q wave arcs", fgText.contains(" Q "))
         val fgPathCount = Regex("<path").findAll(fgText).count()
         assertTrue("ic_launcher_foreground.xml must define at least 5 paths", fgPathCount >= 5)
 
@@ -69,9 +77,14 @@ class WaveM14FoundationTest {
         val monoText = monoIconFile.readText()
         assertFalse("ic_launcher_monochrome.xml must not contain old inner-box M32,24h44", monoText.contains("M32,24h44"))
         assertFalse("ic_launcher_monochrome.xml must not contain old straight sticks M 32,62 V 46", monoText.contains("M 32,62 V 46"))
-        assertTrue("ic_launcher_monochrome.xml must contain cubic Bézier wave paths", monoText.contains(" C "))
+        assertFalse("ic_launcher_monochrome.xml must not contain circular medallion A 28,28", monoText.contains("A 28,28"))
+        assertTrue("ic_launcher_monochrome.xml must contain Q wave arcs", monoText.contains(" Q "))
         val monoPathCount = Regex("<path").findAll(monoText).count()
-        assertTrue("ic_launcher_monochrome.xml must define at least 5 paths", monoPathCount >= 5)
+        assertTrue("ic_launcher_monochrome.xml must define at least 4 paths", monoPathCount >= 4)
+
+        val colorsFile = File("src/main/res/values/colors.xml")
+        assertTrue("colors.xml must exist", colorsFile.exists())
+        assertTrue("colors.xml must set splash_background to #0D1126", colorsFile.readText().contains("#0D1126"))
 
         val crashLoggerFile = File("src/main/java/com/lastwave/app/util/LocalCrashLogger.kt")
         assertTrue("LocalCrashLogger.kt must exist", crashLoggerFile.exists())

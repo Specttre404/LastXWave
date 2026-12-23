@@ -65,6 +65,7 @@
 | **Wave M14B** | Fixed cold-start crashes, added LocalCrashLogger & Diagnostics log viewer, redesigned 5-bar wave launcher icon & cold-start animation | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M14B-Fix** | Audited real 1ae2a28..d7fc198 diffs, guarded Canvas radial gradients w>1f & radius>0f in Theme.kt & verified splash theme icon | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M14C** | Overhauled launcher icon to Liquid-Prism fluid wave emblem & PathMeasure cold-start animation, verified tests & built release APK | **VERIFIED & SEALED** | 2026-12-23 |
+| **Wave M14D** | Fixed DisplayP3/sRGB ColorSpace RadialGradient cold-start crash & overhauled icon/splash to clean Play + 3 Sonic Wave Arcs | **VERIFIED & SEALED** | 2026-12-23 |
 
 ---
 

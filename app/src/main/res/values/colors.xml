@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light theme splash background: #F8FAFC -->
-    <color name="splash_background">#F8FAFC</color>
+    <!-- Light theme splash background: #0D1126 -->
+    <color name="splash_background">#0D1126</color>
 
     <!-- LastWaveX App Icon Background: Deep Obsidian Slate -->
     <color name="ic_launcher_background">#0F1115</color>

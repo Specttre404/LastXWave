@@ -23,7 +23,13 @@ class WaveM15PlayerOverhaulTest {
         assertTrue("FeedScreen.kt must exist", feedFile.exists())
         val feedText = feedFile.readText()
         assertTrue("FeedScreen must read LocalPitchBlackOled.current", feedText.contains("LocalPitchBlackOled.current"))
+        assertTrue("FeedScreen must use EEE, MMM d pattern", feedText.contains("EEE, MMM d"))
+        assertFalse("FeedScreen must not contain bullet formattedDate in subtitle", feedText.contains("• \$formattedDate"))
         assertFalse("FeedScreen must not contain 0xFF00E5FF in Instant Radio hero", feedText.contains("0xFF00E5FF"))
+
+        val searchFile = File("src/main/java/com/lastwave/app/ui/search/SearchScreen.kt")
+        assertTrue("SearchScreen.kt must exist", searchFile.exists())
+        assertTrue("SearchScreen must contain softWrap = false in SearchFilterPills", searchFile.readText().contains("softWrap = false"))
 
         val genreFile = File("src/main/java/com/lastwave/app/ui/search/GenreMoodSection.kt")
         assertTrue("GenreMoodSection.kt must exist", genreFile.exists())

@@ -3876,15 +3876,30 @@ private fun AudiophileDspLabCard(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     BitPerfectRoutingMode.entries.forEach { mode ->
                         val isSelected = mode == currentRoutingMode
+                        val cardColor = when {
+                            effectivePitchBlack -> Color.Black
+                            isSelected -> MaterialTheme.colorScheme.primaryContainer
+                            else -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f)
+                        }
+                        val cardContentColor = when {
+                            effectivePitchBlack -> Color.White
+                            isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                            else -> MaterialTheme.colorScheme.onSurface
+                        }
+                        val cardBorder = BorderStroke(
+                            1.dp,
+                            when {
+                                isSelected -> if (effectivePitchBlack) Color.White else MaterialTheme.colorScheme.primary
+                                effectivePitchBlack -> Color.White.copy(alpha = 0.25f)
+                                else -> Color.Transparent
+                            },
+                        )
                         Surface(
                             onClick = { onSelectRoutingMode(mode) },
                             shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
-                            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                            border = BorderStroke(
-                                width = 1.dp,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                            ),
+                            color = cardColor,
+                            contentColor = cardContentColor,
+                            border = cardBorder,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Row(
@@ -3893,10 +3908,10 @@ private fun AudiophileDspLabCard(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(mode.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                                    Text(mode.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(mode.description, style = MaterialTheme.typography.bodySmall, color = if (effectivePitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 if (isSelected) {
-                                    Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Filled.Check, contentDescription = null, tint = if (effectivePitchBlack) Color.White else MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -6505,7 +6520,11 @@ private fun SecurityPrivacyAdShieldCard(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 val badges = listOf("Tink AEAD-256 Vault", "HTTPS-Only", "Log Secret Redaction", "Zero Analytics")
                 badges.forEach { badge ->
                     Surface(
@@ -6516,6 +6535,8 @@ private fun SecurityPrivacyAdShieldCard(
                             text = badge,
                             style = com.lastwave.app.ui.theme.MicroBadgeStyle,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            maxLines = 1,
+                            softWrap = false,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         )
                     }

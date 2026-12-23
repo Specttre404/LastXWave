@@ -1059,6 +1059,7 @@ private fun SearchFilterPills(
     liquidGlass: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val tabs = listOf(
         SearchTab.TRACKS to "Tracks",
         SearchTab.ARTISTS to "Artists",
@@ -1079,6 +1080,7 @@ private fun SearchFilterPills(
             val interactionSource = remember { MutableInteractionSource() }
 
             val pillBg = when {
+                isPitchBlack -> Color.Black
                 selected && liquidGlass -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f)
                 selected -> MaterialTheme.colorScheme.primary
                 liquidGlass -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.90f)
@@ -1086,17 +1088,24 @@ private fun SearchFilterPills(
             }
 
             val contentColor = when {
+                isPitchBlack -> Color.White
                 selected && liquidGlass -> MaterialTheme.colorScheme.onPrimaryContainer
                 selected -> MaterialTheme.colorScheme.onPrimary
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             }
 
+            val pillBorder = when {
+                isPitchBlack -> BorderStroke(1.dp, if (selected) Color.White else Color.White.copy(alpha = 0.25f))
+                else -> null
+            }
+
             Surface(
                 shape = CircleShape,
                 color = liquidGlassContainerColor(pillBg),
+                border = pillBorder,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .liquidGlassChrome(CircleShape, liquidGlass)
+                    .then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(CircleShape, liquidGlass))
                     .clickable(
                         interactionSource = interactionSource,
                         indication = null,
@@ -1122,10 +1131,13 @@ private fun SearchFilterPills(
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         ),
                         color = contentColor,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
         }
+        Spacer(Modifier.width(12.dp))
     }
 }
 

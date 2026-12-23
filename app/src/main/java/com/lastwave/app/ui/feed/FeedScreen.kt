@@ -211,7 +211,7 @@ fun FeedScreen(
     }
     val formattedDate = remember {
         try {
-            java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMMM d"))
+            java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d"))
         } catch (_: Exception) { "" }
     }
     LaunchedEffect(state.error, hasFeedContent) {
@@ -426,22 +426,36 @@ fun FeedScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
+                                        if (formattedDate.isNotBlank()) {
+                                            Text(
+                                                text = formattedDate.uppercase(),
+                                                style = com.lastwave.app.ui.theme.SectionKickerStyle,
+                                                color = if (effectivePitchBlack) Color.White.copy(alpha = 0.65f) else MaterialTheme.colorScheme.primary,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
                                         Text(
                                             text = greetingState.headline,
                                             style = MaterialTheme.typography.headlineMedium.copy(
-                                                fontSize = 22.sp,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                letterSpacing = (-0.3).sp,
+                                                fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif,
+                                                fontSize = 23.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                letterSpacing = (-0.5).sp,
                                             ),
                                             color = if (effectivePitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                         Text(
-                                            text = if (formattedDate.isNotBlank()) "${greetingState.subtitle} \u2022 $formattedDate" else greetingState.subtitle,
+                                            text = greetingState.subtitle,
                                             style = MaterialTheme.typography.bodySmall.copy(
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Medium,
                                             ),
                                             color = if (effectivePitchBlack) Color.White.copy(alpha = 0.78f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                     }
                                     if (greetingState.isFestive && !greetingState.badgeLabel.isNullOrBlank()) {

@@ -22,11 +22,21 @@ class WaveM17PolishAndPurgeTest {
 
         val playerHostText = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
         assertFalse("PlayerHost Listening Brief must not contain 12-bit display telemetry badge", playerHostText.contains("targetBitDepth}-bit"))
-        assertTrue("PlayerHost must wire Equalizer in PlayerUtilityControls", playerHostText.contains("Icons.Rounded.Equalizer"))
+        assertTrue("PlayerHost must wire var showQuickEqSheet", playerHostText.contains("var showQuickEqSheet"))
+        assertTrue("PlayerHost must define QuickPlayerEqualizerSheet", playerHostText.contains("QuickPlayerEqualizerSheet("))
         assertTrue("PlayerHost must wire Speed in PlayerUtilityControls", playerHostText.contains("Icons.Rounded.Speed"))
         assertTrue("PlayerHost must wire Sleep Timer in PlayerUtilityControls", playerHostText.contains("Icons.Rounded.Bedtime"))
         assertTrue("PlayerHost must wire Add to Playlist in PlayerUtilityControls", playerHostText.contains("PlaylistAdd"))
         assertTrue("PlayerHost must wire Share in PlayerUtilityControls", playerHostText.contains("Icons.Rounded.Share"))
+
+        val trackSheetText = File("src/main/java/com/lastwave/app/ui/common/TrackContextMenuSheet.kt").readText()
+        assertTrue("TrackContextMenuSheet must use statusBarsPadding()", trackSheetText.contains("statusBarsPadding()"))
+        assertTrue("TrackContextMenuSheet must wire Share Track", trackSheetText.contains("Icons.Rounded.Share"))
+        assertTrue("TrackContextMenuSheet must wire Live Signal Telemetry", trackSheetText.contains("Icons.Rounded.QueryStats"))
+        assertTrue("TrackContextMenuSheet must wire Studio Tag & Metadata Editor", trackSheetText.contains("Icons.Rounded.EditNote"))
+
+        val musicPlayerText = File("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").readText()
+        assertTrue("MusicPlayer must set MODULE_RESOLVE_TIMEOUT_MS = 12_000L", musicPlayerText.contains("MODULE_RESOLVE_TIMEOUT_MS = 12_000L"))
 
         val feedText = File("src/main/java/com/lastwave/app/ui/feed/FeedScreen.kt").readText()
         assertTrue("FeedScreen must compute high-contrast badgeFg", feedText.contains("val badgeFg ="))
@@ -35,10 +45,13 @@ class WaveM17PolishAndPurgeTest {
         assertFalse("SettingsRedesignComponents must not gate optics preview on isLiquidGlassBackdropSupported", settingsCompText.contains("com.lastwave.app.ui.theme.isLiquidGlassBackdropSupported()"))
 
         val themeText = File("src/main/java/com/lastwave/app/ui/theme/Theme.kt").readText()
-        assertTrue("Theme.kt must animate ambientPhaseState inside Canvas", themeText.contains("ambientPhaseState.value"))
+        assertTrue("Theme.kt must check if (!isPitchBlack && isScreenOn)", themeText.contains("if (!isPitchBlack && isScreenOn)"))
+        assertTrue("Theme.kt must use tween(12000", themeText.contains("tween(12000"))
 
         val backdropText = File("src/main/java/com/lastwave/app/ui/player/PlayerBackgroundBackdrop.kt").readText()
-        assertTrue("PlayerBackgroundBackdrop must read phaseState.value inside draw scope", backdropText.contains("phaseState.value"))
+        assertTrue("PlayerBackgroundBackdrop must use Math.PI * 2", backdropText.contains("(Math.PI * 2).toFloat()"))
+        assertFalse("PlayerBackgroundBackdrop must not contain targetValue = 1000f", backdropText.contains("targetValue = 1000f"))
+        assertFalse("PlayerBackgroundBackdrop must not contain * 0.003f", backdropText.contains("* 0.003f"))
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }

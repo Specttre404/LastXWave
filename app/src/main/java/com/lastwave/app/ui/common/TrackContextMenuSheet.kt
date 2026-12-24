@@ -22,6 +22,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.QueryStats
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Transform
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -562,6 +568,7 @@ fun TrackContextMenuSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .statusBarsPadding()
                 .adaptiveContentWidth(maxWidth = 600.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(horizontal = 14.dp)
@@ -590,7 +597,6 @@ fun TrackContextMenuSheet(
 
                 // 1. PLAYBACK & QUEUE
                 val playbackRows = buildList<@Composable (GroupPosition) -> Unit> {
-                    add { pos -> MenuActionRow(Icons.Filled.QueuePlayNext, "Play next", position = pos) { musicPlayer.playNext(playable); onDismiss() } }
                     add { pos -> MenuActionRow(Icons.Filled.QueuePlayNext, "Insert after latest", position = pos) { musicPlayer.insertAfterLatest(listOf(playable)); onDismiss() } }
                     add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.QueueMusic, "Add to queue", position = pos) { musicPlayer.addToQueue(playable); onDismiss() } }
                     add { pos -> MenuActionRow(Icons.Filled.GraphicEq, "Equalizer & Sound FX", position = pos) { showEqualizerSheet = true } }
@@ -661,10 +667,10 @@ fun TrackContextMenuSheet(
                     if (onRefreshArtwork != null) {
                         add { pos -> MenuActionRow(Icons.Filled.Refresh, "Refresh Cover Art", position = pos) { onRefreshArtwork(); onDismiss() } }
                     }
-                    add { pos -> MenuActionRow(Icons.Filled.Edit, "Edit ID3 Tags & Metadata", position = pos) { showTagEditorSheet = true } }
-                    add { pos -> MenuActionRow(Icons.Filled.Edit, "Convert / Transcode Audio", position = pos) { showTranscodeDialog = true } }
-                    add { pos -> MenuActionRow(Icons.Filled.Info, "Stats for Nerds", position = pos) { showStatsForNerdsDialog = true } }
-                    add { pos -> MenuActionRow(Icons.Filled.Info, "Details & Audio Specs", position = pos) { showDetailsSheet = true } }
+                    add { pos -> MenuActionRow(Icons.Rounded.EditNote, "Studio Tag & Metadata Editor", position = pos) { showTagEditorSheet = true } }
+                    add { pos -> MenuActionRow(Icons.Rounded.Transform, "Lossless Audio Transcoder", position = pos) { showTranscodeDialog = true } }
+                    add { pos -> MenuActionRow(Icons.Rounded.QueryStats, "Live Signal Telemetry", position = pos) { showStatsForNerdsDialog = true } }
+                    add { pos -> MenuActionRow(Icons.Rounded.Info, "Acoustic Specifications", position = pos) { showDetailsSheet = true } }
                 }
                 if (exploreRows.isNotEmpty()) {
                     MenuDomainHeader("EXPLORE & DETAILS", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL)
@@ -673,10 +679,21 @@ fun TrackContextMenuSheet(
 
                 // 4. SHARE & EXTERNAL
                 val shareRows = buildList<@Composable (GroupPosition) -> Unit> {
+                    add { pos ->
+                        MenuActionRow(Icons.Rounded.Share, "Share Track", position = pos) {
+                            val shareText = "${t.name} — ${t.artist}" + if (!playable.videoId.isNullOrBlank()) "\nhttps://music.youtube.com/watch?v=${playable.videoId}" else ""
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                putExtra(Intent.EXTRA_TEXT, shareText)
+                                type = "text/plain"
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, "Share Track"))
+                            onDismiss()
+                        }
+                    }
                     if (capabilities.showCopyActions) {
                         add { pos -> MenuActionRow(Icons.Filled.ContentCopy, "Copy Song", position = pos) { clipboard.setText(AnnotatedString("${t.name} \u2014 ${t.artist}")); onDismiss() } }
                     }
-                    add { pos -> MenuActionRow(Icons.Filled.Language, "Open in Last.fm", position = pos) { openUrl(context, buildLastFmUrl(target)); onDismiss() } }
+                    add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.OpenInNew, "Open in Last.fm", position = pos) { openUrl(context, buildLastFmUrl(target)); onDismiss() } }
                 }
                 if (shareRows.isNotEmpty()) {
                     MenuDomainHeader("SHARE & EXTERNAL", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)

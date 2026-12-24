@@ -1483,6 +1483,7 @@ internal fun PlayerUtilityControls(
     }
     val view = LocalView.current
     var showSleepTimerSheet by remember { mutableStateOf(false) }
+    var showQuickEqSheet by remember { mutableStateOf(false) }
 
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp),
@@ -1526,10 +1527,10 @@ internal fun PlayerUtilityControls(
 
         // 2. Equalizer
         FilterChip(
-            selected = false,
+            selected = showQuickEqSheet,
             onClick = {
                 com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
-                showAudioControlsSheet = true
+                showQuickEqSheet = true
             },
             colors = chipColors,
             border = chipBorder,
@@ -1544,6 +1545,13 @@ internal fun PlayerUtilityControls(
                 }
             },
         )
+
+        if (showQuickEqSheet) {
+            QuickPlayerEqualizerSheet(
+                player = player,
+                onDismiss = { showQuickEqSheet = false },
+            )
+        }
 
         // 3. Audio & Speed
         FilterChip(

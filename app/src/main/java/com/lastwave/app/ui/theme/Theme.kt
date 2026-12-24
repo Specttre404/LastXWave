@@ -111,7 +111,7 @@ fun LastWaveTheme(
                         initialValue = 0f,
                         targetValue = (Math.PI * 2).toFloat(),
                         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-                            animation = androidx.compose.animation.core.tween(18000, easing = androidx.compose.animation.core.LinearEasing),
+                            animation = androidx.compose.animation.core.tween(12000, easing = androidx.compose.animation.core.LinearEasing),
                             repeatMode = androidx.compose.animation.core.RepeatMode.Restart,
                         ),
                         label = "themeAmbientPhase",
@@ -121,7 +121,7 @@ fun LastWaveTheme(
                 }
 
                 androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
-                    if (!isPitchBlack && !reduceTransparency && isScreenOn) {
+                    if (!isPitchBlack && isScreenOn) {
                         androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
                             val w = size.width
                             val h = size.height

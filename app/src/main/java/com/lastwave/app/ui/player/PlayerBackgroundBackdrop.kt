@@ -86,9 +86,9 @@ fun PlayerBackgroundBackdrop(
     val phaseState = if (shouldAnimate) {
         infiniteTransition.animateFloat(
             initialValue = 0f,
-            targetValue = 1000f,
+            targetValue = (Math.PI * 2).toFloat(),
             animationSpec = infiniteRepeatable(
-                animation = tween(20000, easing = LinearEasing),
+                animation = tween(10000, easing = LinearEasing),
                 repeatMode = RepeatMode.Restart,
             ),
             label = "phase",
@@ -120,7 +120,7 @@ fun PlayerBackgroundBackdrop(
                     if (isPlaying && track != null) {
                         androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
                             val phase = phaseState.value
-                            val auraAlpha = (0.22f + 0.10f * sin(phase * 0.003f)).coerceIn(0.15f, 0.40f)
+                            val auraAlpha = (0.22f + 0.10f * sin(phase)).coerceIn(0.15f, 0.40f)
                             drawCircle(
                                 brush = Brush.radialGradient(
                                     colors = listOf(
@@ -153,10 +153,10 @@ fun PlayerBackgroundBackdrop(
                                 .blur(optics.blurRadiusDp)
                                 .graphicsLayer {
                                     val p = phaseState.value
-                                    scaleX = 1.34f + 0.04f * sin(p * 0.003f)
-                                    scaleY = 1.34f + 0.04f * sin(p * 0.003f)
-                                    translationX = kotlin.math.cos(p * 0.002f) * 18f
-                                    translationY = sin(p * 0.0025f) * 14f
+                                    scaleX = 1.34f + 0.04f * sin(p)
+                                    scaleY = 1.34f + 0.04f * sin(p)
+                                    translationX = kotlin.math.cos(p) * 18f
+                                    translationY = sin(p) * 14f
                                 },
                             decodeSizePx = null,
                         )
@@ -182,10 +182,10 @@ fun PlayerBackgroundBackdrop(
                         val cw = size.width
                         val ch = size.height
                         val cMaxDim = maxOf(cw, ch, 1f)
-                        val offsetX1 = sin(phase * 0.003f) * (cw * 0.25f)
-                        val offsetY1 = sin(phase * 0.002f) * (ch * 0.20f)
-                        val offsetX2 = sin(phase * 0.004f + 1.5f) * (cw * 0.20f)
-                        val offsetY2 = sin(phase * 0.003f + 1.0f) * (ch * 0.25f)
+                        val offsetX1 = sin(phase) * (cw * 0.25f)
+                        val offsetY1 = kotlin.math.cos(phase) * (ch * 0.20f)
+                        val offsetX2 = sin(phase * 2f) * (cw * 0.20f)
+                        val offsetY2 = kotlin.math.cos(phase * 2f) * (ch * 0.25f)
 
                         drawCircle(
                             brush = Brush.radialGradient(
@@ -230,8 +230,8 @@ fun PlayerBackgroundBackdrop(
                         val cw = size.width
                         val ch = size.height
                         val alpha = if (isDark) 0.38f else 0.32f
-                        val ox = sin(phase * 0.003f) * (cw * 0.20f)
-                        val oy = kotlin.math.cos(phase * 0.0025f) * (ch * 0.18f)
+                        val ox = sin(phase) * (cw * 0.20f)
+                        val oy = kotlin.math.cos(phase) * (ch * 0.18f)
 
                         drawCircle(
                             brush = Brush.radialGradient(

@@ -76,6 +76,7 @@
 | **Wave M15G** | Redesigned Feed greeting & Infinite Radio hero, 12-tile editorial Search/Genres grid, FlowRow MBC pills & draw-phase Launch/Backdrop animations | **VERIFIED & SEALED** | 2026-12-23 |
 | **Wave M15G-Fix** | Fixed Feed greeting & Search pills, added Ad & Tracker Blocker + log secret redaction, hardened security/privacy & polished Anti-AI Shield UX | **VERIFIED & SEALED** | 2026-12-24 |
 | **Wave M15H** | Fixed Feed greeting font & date kicker, SearchFilterPills softWrap/OLED, Security badges FlowRow & DSP Lab OLED routing cards | **VERIFIED & SEALED** | 2026-12-24 |
+| **Wave M16A** | Fixed Full Player layout collision & all 4 backdrops, purged Feed Infinite Radio clutter, overhauled Liquid Glass Optics & Player tweak sheets, upgraded continuous animations + haptics & fixed reactive Glance widget | **VERIFIED & SEALED** | 2026-12-24 |
 
 ---
 

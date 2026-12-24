@@ -26,6 +26,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -70,9 +71,16 @@ fun WavySeekBar(
     loopB: Long? = null,
     automixProgress: Float? = null,
 ) {
+    val view = androidx.compose.ui.platform.LocalView.current
     val interactionSource = remember(trackKey) { MutableInteractionSource() }
     val dragging by interactionSource.collectIsDraggedAsState()
     var dragPositionMs by remember(trackKey) { mutableFloatStateOf(0f) }
+
+    LaunchedEffect(dragging) {
+        if (dragging) {
+            com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+        }
+    }
 
     val boundedDurationMs = durationMs.coerceAtLeast(0L)
     val boundedPositionMs = if (boundedDurationMs > 0L) {

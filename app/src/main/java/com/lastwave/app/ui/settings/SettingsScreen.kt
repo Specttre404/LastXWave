@@ -2435,6 +2435,21 @@ fun SettingsScreen(
 
                 com.lastwave.app.data.local.PlayerStyle.entries.forEach { style ->
                     val isSelected = misc.playerStyle == style
+                    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+                    val rowBg = when {
+                        isPitchBlack -> Color.Black
+                        isSelected -> MaterialTheme.colorScheme.primaryContainer
+                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                    }
+                    val rowContent = when {
+                        isPitchBlack -> Color.White
+                        isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
+                    val rowBorder = when {
+                        isPitchBlack -> BorderStroke(1.dp, if (isSelected) Color.White else Color.White.copy(alpha = 0.25f))
+                        else -> null
+                    }
                     Surface(
                         onClick = {
                             haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
@@ -2442,7 +2457,9 @@ fun SettingsScreen(
                             showPlayerStyleSheet = false
                         },
                         shape = RoundedCornerShape(16.dp),
-                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = rowBg,
+                        contentColor = rowContent,
+                        border = rowBorder,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
@@ -2451,10 +2468,10 @@ fun SettingsScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(style.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                                Text(style.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(style.description, style = MaterialTheme.typography.bodySmall, color = if (isSelected && !isPitchBlack) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (isSelected) {
-                                Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(Icons.Filled.Check, contentDescription = null, tint = if (isSelected && !isPitchBlack) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary)
                             }
                         }
                     }
@@ -2495,6 +2512,21 @@ fun SettingsScreen(
 
                 com.lastwave.app.data.local.PlayerBackgroundStyle.entries.forEach { bgStyle ->
                     val isSelected = misc.playerBackgroundStyle == bgStyle
+                    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+                    val rowBg = when {
+                        isPitchBlack -> Color.Black
+                        isSelected -> MaterialTheme.colorScheme.primaryContainer
+                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                    }
+                    val rowContent = when {
+                        isPitchBlack -> Color.White
+                        isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
+                    val rowBorder = when {
+                        isPitchBlack -> BorderStroke(1.dp, if (isSelected) Color.White else Color.White.copy(alpha = 0.25f))
+                        else -> null
+                    }
                     Surface(
                         onClick = {
                             haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
@@ -2502,7 +2534,9 @@ fun SettingsScreen(
                             showPlayerBgStyleSheet = false
                         },
                         shape = RoundedCornerShape(16.dp),
-                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = rowBg,
+                        contentColor = rowContent,
+                        border = rowBorder,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
@@ -2511,10 +2545,10 @@ fun SettingsScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(bgStyle.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                                Text(bgStyle.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(bgStyle.description, style = MaterialTheme.typography.bodySmall, color = if (isSelected && !isPitchBlack) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (isSelected) {
-                                Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(Icons.Filled.Check, contentDescription = null, tint = if (isSelected && !isPitchBlack) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary)
                             }
                         }
                     }

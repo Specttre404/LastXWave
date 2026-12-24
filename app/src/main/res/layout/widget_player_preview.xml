@@ -34,14 +34,33 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Hi-Res Lossless Audio"
+            android:text="LastXWave • Lossless"
             android:textColor="#94A3B8"
             android:textSize="12sp"
             android:singleLine="true" />
     </LinearLayout>
 
-    <ImageView
-        android:layout_width="38dp"
-        android:layout_height="38dp"
-        android:src="@android:drawable/ic_media_play" />
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@android:drawable/ic_media_previous" />
+
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:src="@android:drawable/ic_media_play" />
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@android:drawable/ic_media_next" />
+    </LinearLayout>
 </LinearLayout>

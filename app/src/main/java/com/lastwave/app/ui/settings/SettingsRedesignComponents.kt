@@ -172,14 +172,13 @@ fun LiquidGlassOpticsCard(
                     remember { mutableFloatStateOf(1.0f) }
                 }
 
+                val primaryAccent = MaterialTheme.colorScheme.primary
                 // Sibling sampled background layer
                 Box(
                     modifier = Modifier
                         .matchParentSize()
                         .background(
-                            Brush.linearGradient(
-                                listOf(Color(0xFF7F52FF), Color(0xFF00E5FF), Color(0xFFFF2E93)),
-                            ),
+                            if (pitchBlackMonochrome && isDark) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest,
                         )
                         .hazeSource(state = hazeState),
                 ) {
@@ -187,9 +186,9 @@ fun LiquidGlassOpticsCard(
                     androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
                         drawCircle(
                             brush = Brush.radialGradient(
-                                colors = listOf(Color(0xFF00E5FF).copy(alpha = 0.45f), Color.Transparent),
+                                colors = listOf(primaryAccent.copy(alpha = 0.35f), primaryAccent.copy(alpha = 0f)),
                                 center = center,
-                                radius = (size.minDimension * 0.65f) * orbScale,
+                                radius = maxOf(1f, (size.minDimension * 0.65f) * orbScale),
                             ),
                         )
                     }
@@ -244,8 +243,14 @@ fun LiquidGlassOpticsCard(
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) {
+                        val isLiquidGlassSupported = com.lastwave.app.ui.theme.isLiquidGlassBackdropSupported()
+                        val clarityLabel = if (isLiquidGlassSupported && !reduceTransparency) {
+                            "${translucentMaterialStyle.title} · Glass (${(sliderClarity * 100).toInt()}%)"
+                        } else {
+                            "Opaque M3 Mode Active"
+                        }
                         Text(
-                            "${translucentMaterialStyle.title} · Glass (${(sliderClarity * 100).toInt()}%)",
+                            clarityLabel,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontFeatureSettings = "tnum",

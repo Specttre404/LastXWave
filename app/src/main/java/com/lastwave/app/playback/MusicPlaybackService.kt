@@ -168,6 +168,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
 
     override fun onCreate() {
         super.onCreate()
+        activeInstance = this
         displaySleepPowerGuard.register()
         val screenFilter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -522,6 +523,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     }
 
     override fun onDestroy() {
+        activeInstance = null
         displaySleepPowerGuard.unregister()
         runCatching { unregisterReceiver(screenStateReceiver) }
         shakeDetector?.stop()
@@ -1227,6 +1229,30 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     }
 
     companion object {
+        @Volatile
+        private var activeInstance: MusicPlaybackService? = null
+
+        fun handleWidgetCommand(action: String): Boolean {
+            val instance = activeInstance ?: return false
+            return runCatching {
+                when (action) {
+                    ACTION_PREVIOUS, ACTION_SKIP_PREVIOUS -> {
+                        instance.musicPlayer.previous()
+                        true
+                    }
+                    ACTION_TOGGLE, ACTION_TOGGLE_PLAYBACK -> {
+                        instance.musicPlayer.togglePlayPause()
+                        true
+                    }
+                    ACTION_NEXT, ACTION_SKIP_NEXT -> {
+                        instance.musicPlayer.next()
+                        true
+                    }
+                    else -> false
+                }
+            }.getOrDefault(false)
+        }
+
         const val CONTENT_STYLE_BROWSABLE_HINT = "android.media.browse.CONTENT_STYLE_BROWSABLE_HINT"
         const val CONTENT_STYLE_PLAYABLE_HINT = "android.media.browse.CONTENT_STYLE_PLAYABLE_HINT"
         const val CONTENT_STYLE_LIST = 1

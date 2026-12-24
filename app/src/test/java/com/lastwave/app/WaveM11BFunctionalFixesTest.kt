@@ -66,7 +66,7 @@ class WaveM11BFunctionalFixesTest {
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         val playerHostText = playerHostFile.readText()
         assertTrue("PlayerHost must use Icons.Rounded.KeyboardArrowDown", playerHostText.contains("Icons.Rounded.KeyboardArrowDown"))
-        assertTrue("PlayerHost must pass pitchBlackMonochrome to LastWaveXPlayerRoot", playerHostText.contains("pitchBlackMonochrome = pitchBlackMonochrome"))
+        assertTrue("PlayerHost must pass effectivePitchBlack to LastWaveXPlayerRoot", playerHostText.contains("pitchBlackMonochrome = effectivePitchBlack"))
 
         val miniPlayerFile = File("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt")
         val miniText = miniPlayerFile.readText()

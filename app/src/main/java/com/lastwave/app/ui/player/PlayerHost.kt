@@ -1576,6 +1576,7 @@ private fun FullPlayer(
                 resolveLocalCanvasUrl(track)
             }
         }
+        val effectivePitchBlack = pitchBlackMonochrome && playerBackgroundStyle == com.lastwave.app.data.local.PlayerBackgroundStyle.AMOLED_BLACK
         LastWaveXPlayerRoot(
             backgroundStyle = playerBackgroundStyle,
             dominantColor = effectiveAmbientColor,
@@ -1583,7 +1584,7 @@ private fun FullPlayer(
             track = track,
             isPlaying = state.isPlaying,
             canvasUrl = localCanvasUrl,
-            pitchBlackMonochrome = pitchBlackMonochrome,
+            pitchBlackMonochrome = effectivePitchBlack,
             modifier = Modifier.fillMaxSize(),
         ) {
             if (!pitchBlackMonochrome) {
@@ -1662,7 +1663,7 @@ private fun FullPlayer(
                                 FullPlayerTab.QUEUE -> "PLAYING QUEUE"
                             },
                             style = SectionKickerStyle,
-                            color = Color(0xFF00F0FF),
+                            color = if (pitchBlackMonochrome) Color.White else MaterialTheme.colorScheme.primary,
                         )
                         Text(
                             if (currentTab == FullPlayerTab.LYRICS) {
@@ -2384,8 +2385,8 @@ internal fun PlayerProgressSlider(
     enabled: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val primary = Color(0xFF00F0FF)
-    val secondary = Color(0xFFFF2E93)
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
     val inactive = Color.White.copy(alpha = 0.22f)
     val range = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
     val fraction = ((value - valueRange.start) / range).coerceIn(0f, 1f)
@@ -2489,6 +2490,7 @@ private fun MainControls(
     isTranslucent: Boolean = false,
     ambientPrimary: Color? = null,
 ) {
+    val view = androidx.compose.ui.platform.LocalView.current
     val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val fabBackground = when {
@@ -2523,7 +2525,7 @@ private fun MainControls(
     ) {
         LiquidGlassSurface(
             glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
-            onClick = player::previous,
+            onClick = { com.lastwave.app.ui.common.ExpressiveHaptics.thud(view); player.previous() },
             interactionSource = prevInteraction,
             shape = CircleShape,
             color = liquidGlassContainerColor(if (isTranslucent) Color.White.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
@@ -2543,7 +2545,7 @@ private fun MainControls(
         }
         LiquidGlassSurface(
             glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls),
-            onClick = player::togglePlayPause,
+            onClick = { com.lastwave.app.ui.common.ExpressiveHaptics.confirm(view); player.togglePlayPause() },
             interactionSource = playInteraction,
             shape = CircleShape,
             color = fabBackground,
@@ -2571,7 +2573,7 @@ private fun MainControls(
         }
         LiquidGlassSurface(
             glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
-            onClick = player::next,
+            onClick = { com.lastwave.app.ui.common.ExpressiveHaptics.thud(view); player.next() },
             interactionSource = nextInteraction,
             shape = CircleShape,
             color = liquidGlassContainerColor(if (isTranslucent) Color.White.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
@@ -3394,6 +3396,8 @@ private fun SpatialAudioPuckSheet(
     player: MusicPlayer,
     onDismiss: () -> Unit,
 ) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val primaryAccent = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary
     var roomSize by remember { mutableFloatStateOf(0.6f) }
     var azimuthAngle by remember { mutableFloatStateOf(0.5f) }
     var elevationAngle by remember { mutableFloatStateOf(18.0f) }
@@ -3401,131 +3405,113 @@ private fun SpatialAudioPuckSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = Color(0xFF0B0F1A),
+        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Canvas(modifier = Modifier.matchParentSize()) {
-                drawCircle(
-                    color = Color(0xFF00F0FF).copy(alpha = 0.10f),
-                    radius = size.minDimension * 0.65f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.8f, size.height * 0.2f),
-                )
-                drawCircle(
-                    color = Color(0xFFFF2E93).copy(alpha = 0.08f),
-                    radius = size.minDimension * 0.55f,
-                    center = androidx.compose.ui.geometry.Offset(size.width * 0.2f, size.height * 0.8f),
-                )
-            }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                text = "3D Soundstage & Spatial Radar Puck",
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Bold,
+                ),
+                color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = "Interactive HRTF 3D spatial acoustic positioning & room reverberation radar",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
-            Column(
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
+                border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .height(180.dp),
             ) {
-                Text(
-                    text = "3D Soundstage & Spatial Radar Puck",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = FontFamily.Serif,
-                        fontWeight = FontWeight.ExtraBold,
-                        brush = Brush.linearGradient(
-                            colors = listOf(Color(0xFF00F0FF), Color(0xFFFF2E93), Color(0xFFFFC700)),
-                        ),
-                    ),
-                )
-                Text(
-                    text = "Interactive HRTF 3D spatial acoustic positioning & room reverberation radar",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF94A3B8),
-                )
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp)
+                            .pointerInput(Unit) {
+                                detectDragGestures { change, _ ->
+                                    change.consume()
+                                    val centerPtX = size.width * 0.5f
+                                    val centerPtY = size.height * 0.5f
+                                    val radarRadius = (size.width.coerceAtMost(size.height) * 0.5f) * 0.42f
+                                    val dx = change.position.x - centerPtX
+                                    val dy = change.position.y - centerPtY
+                                    val dist = kotlin.math.sqrt(dx * dx + dy * dy)
+                                    val newRoom = (dist / radarRadius.coerceAtLeast(1f)).coerceIn(0.1f, 1.5f)
+                                    val angleRad = kotlin.math.atan2(dx.toDouble(), -dy.toDouble()).toFloat()
+                                    val newAzimuth = ((angleRad / (Math.PI.toFloat() * 1.5f)) + 0.5f).coerceIn(0.0f, 1.0f)
+                                    roomSize = newRoom
+                                    azimuthAngle = newAzimuth
+                                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
+                                }
+                            },
+                    ) {
+                        val centerPt = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.5f)
+                        val radarRadius = size.minDimension * 0.42f
 
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = Color(0xFF070A12),
-                    border = BorderStroke(1.dp, Color(0xFF00F0FF).copy(alpha = 0.4f)),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                        Canvas(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(16.dp)
-                                .pointerInput(Unit) {
-                                    detectDragGestures { change, _ ->
-                                        change.consume()
-                                        val centerPtX = size.width * 0.5f
-                                        val centerPtY = size.height * 0.5f
-                                        val radarRadius = (size.width.coerceAtMost(size.height) * 0.5f) * 0.42f
-                                        val dx = change.position.x - centerPtX
-                                        val dy = change.position.y - centerPtY
-                                        val dist = kotlin.math.sqrt(dx * dx + dy * dy)
-                                        val newRoom = (dist / radarRadius.coerceAtLeast(1f)).coerceIn(0.1f, 1.5f)
-                                        val angleRad = kotlin.math.atan2(dx.toDouble(), -dy.toDouble()).toFloat()
-                                        val newAzimuth = ((angleRad / (Math.PI.toFloat() * 1.5f)) + 0.5f).coerceIn(0.0f, 1.0f)
-                                        roomSize = newRoom
-                                        azimuthAngle = newAzimuth
-                                        player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
-                                    }
-                                },
-                        ) {
-                            val centerPt = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.5f)
-                            val radarRadius = size.minDimension * 0.42f
+                        drawCircle(color = primaryAccent.copy(alpha = 0.12f), radius = radarRadius, center = centerPt)
+                        drawCircle(color = primaryAccent.copy(alpha = 0.25f), radius = radarRadius * 0.66f, center = centerPt)
+                        drawCircle(color = primaryAccent.copy(alpha = 0.40f), radius = radarRadius * 0.33f, center = centerPt)
 
-                            drawCircle(color = Color(0xFF00F0FF).copy(alpha = 0.12f), radius = radarRadius, center = centerPt)
-                            drawCircle(color = Color(0xFF00F0FF).copy(alpha = 0.25f), radius = radarRadius * 0.66f, center = centerPt)
-                            drawCircle(color = Color(0xFF00F0FF).copy(alpha = 0.40f), radius = radarRadius * 0.33f, center = centerPt)
+                        drawLine(color = primaryAccent.copy(alpha = 0.3f), start = androidx.compose.ui.geometry.Offset(centerPt.x - radarRadius, centerPt.y), end = androidx.compose.ui.geometry.Offset(centerPt.x + radarRadius, centerPt.y), strokeWidth = 1.5f)
+                        drawLine(color = primaryAccent.copy(alpha = 0.3f), start = androidx.compose.ui.geometry.Offset(centerPt.x, centerPt.y - radarRadius), end = androidx.compose.ui.geometry.Offset(centerPt.x, centerPt.y + radarRadius), strokeWidth = 1.5f)
 
-                            drawLine(color = Color(0xFF00F0FF).copy(alpha = 0.3f), start = androidx.compose.ui.geometry.Offset(centerPt.x - radarRadius, centerPt.y), end = androidx.compose.ui.geometry.Offset(centerPt.x + radarRadius, centerPt.y), strokeWidth = 1.5f)
-                            drawLine(color = Color(0xFF00F0FF).copy(alpha = 0.3f), start = androidx.compose.ui.geometry.Offset(centerPt.x, centerPt.y - radarRadius), end = androidx.compose.ui.geometry.Offset(centerPt.x, centerPt.y + radarRadius), strokeWidth = 1.5f)
+                        val angleRad = (azimuthAngle - 0.5f) * Math.PI.toFloat() * 1.5f
+                        val distance = radarRadius * roomSize.coerceIn(0.2f, 1.0f)
+                        val puckX = centerPt.x + kotlin.math.sin(angleRad.toDouble()).toFloat() * distance
+                        val puckY = centerPt.y - kotlin.math.cos(angleRad.toDouble()).toFloat() * distance
+                        val puckOffset = androidx.compose.ui.geometry.Offset(puckX, puckY)
 
-                            val angleRad = (azimuthAngle - 0.5f) * Math.PI.toFloat() * 1.5f
-                            val distance = radarRadius * roomSize.coerceIn(0.2f, 1.0f)
-                            val puckX = centerPt.x + kotlin.math.sin(angleRad.toDouble()).toFloat() * distance
-                            val puckY = centerPt.y - kotlin.math.cos(angleRad.toDouble()).toFloat() * distance
-                            val puckOffset = androidx.compose.ui.geometry.Offset(puckX, puckY)
-
-                            drawLine(color = Color(0xFFFF2E93), start = centerPt, end = puckOffset, strokeWidth = 3f)
-                            drawCircle(color = Color.White, radius = 8f, center = centerPt)
-                            drawCircle(color = Color(0xFF00F0FF), radius = 14f, center = puckOffset)
-                            drawCircle(color = Color(0xFFFF2E93), radius = 6f, center = puckOffset)
-                        }
+                        drawLine(color = primaryAccent, start = centerPt, end = puckOffset, strokeWidth = 3f)
+                        drawCircle(color = Color.White, radius = 8f, center = centerPt)
+                        drawCircle(color = primaryAccent, radius = 14f, center = puckOffset)
                     }
                 }
-
-                Text("Acoustic Room Volume Size: ${"%.2f".format(roomSize)}", style = MaterialTheme.typography.labelSmall, color = Color(0xFF00F0FF))
-                Slider(
-                    value = roomSize,
-                    onValueChange = {
-                        roomSize = it
-                        player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
-                    },
-                    valueRange = 0.1f..1.5f,
-                )
-
-                Text("Azimuth Orientation Angle: ${((azimuthAngle - 0.5f) * 180f).toInt()}°", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFF2E93))
-                Slider(
-                    value = azimuthAngle,
-                    onValueChange = {
-                        azimuthAngle = it
-                        player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
-                    },
-                    valueRange = 0.0f..1.0f,
-                )
-
-                Text("Acoustic Elevation Angle: ${elevationAngle.toInt()}°", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFFC700))
-                Slider(
-                    value = elevationAngle,
-                    onValueChange = {
-                        elevationAngle = it
-                        player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
-                    },
-                    valueRange = -30f..60f,
-                )
             }
+
+            Text("Acoustic Room Volume Size: ${"%.2f".format(roomSize)}", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+            Slider(
+                value = roomSize,
+                onValueChange = {
+                    roomSize = it
+                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
+                },
+                valueRange = 0.1f..1.5f,
+            )
+
+            Text("Azimuth Orientation Angle: ${((azimuthAngle - 0.5f) * 180f).toInt()}°", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+            Slider(
+                value = azimuthAngle,
+                onValueChange = {
+                    azimuthAngle = it
+                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
+                },
+                valueRange = 0.0f..1.0f,
+            )
+
+            Text("Acoustic Elevation Angle: ${elevationAngle.toInt()}°", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+            Slider(
+                value = elevationAngle,
+                onValueChange = {
+                    elevationAngle = it
+                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
+                },
+                valueRange = -30f..60f,
+            )
         }
     }
 }

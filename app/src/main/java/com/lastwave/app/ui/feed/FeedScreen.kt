@@ -391,8 +391,8 @@ fun FeedScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
-                    if (isSectionVisible(HomeSection.HERO) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.RADIO)) {
-                        item(key = "hero") {
+                    if (isSectionVisible(HomeSection.HERO) && activeFilter == FeedCategoryFilter.ALL) {
+                        item(key = "hero_greeting") {
                             val effectivePitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
                             Column(
                                 modifier = Modifier
@@ -476,11 +476,16 @@ fun FeedScreen(
                                         }
                                     }
                                 }
-                                InfiniteRadioHero(
-                                    quickPicks = state.feedData.quickPicks,
-                                    onPlay = viewModel::startFlowRadio,
-                                )
                             }
+                        }
+                    }
+
+                    if (activeFilter == FeedCategoryFilter.RADIO) {
+                        item(key = "hero_radio") {
+                            InfiniteRadioHero(
+                                quickPicks = state.feedData.quickPicks,
+                                onPlay = viewModel::startFlowRadio,
+                            )
                         }
                     }
 

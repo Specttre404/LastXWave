@@ -51,6 +51,8 @@ class WidgetMediaActionCallback : ActionCallback {
         parameters: ActionParameters,
     ) {
         val action = parameters[actionKey] ?: return
+        if (com.lastwave.app.playback.MusicPlaybackService.handleWidgetCommand(action)) return
+
         val intent = Intent(context, com.lastwave.app.playback.MusicPlaybackService::class.java).apply {
             this.action = action
         }
@@ -89,6 +91,8 @@ private fun getArtworkImageProvider(context: Context): ImageProvider {
 
 class CompactPlayerGlanceWidget : GlanceAppWidget() {
 
+    override val stateDefinition: androidx.glance.state.GlanceStateDefinition<*> = androidx.glance.state.PreferencesGlanceStateDefinition
+
     override val sizeMode: SizeMode = SizeMode.Responsive(
         setOf(
             DpSize(110.dp, 110.dp),
@@ -98,14 +102,16 @@ class CompactPlayerGlanceWidget : GlanceAppWidget() {
     )
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val state = getWidgetState(context)
-        val title = state["title"] as String
-        val artist = state["artist"] as String
-        val status = state["status"] as String
-        val isPlaying = state["isPlaying"] as Boolean
-        val artworkProvider = getArtworkImageProvider(context)
+        val fallbackState = getWidgetState(context)
 
         provideContent {
+            val prefs = androidx.glance.currentState<androidx.datastore.preferences.core.Preferences>()
+            val title = prefs[WidgetStateBridge.KEY_TITLE] ?: (fallbackState["title"] as String)
+            val artist = prefs[WidgetStateBridge.KEY_ARTIST] ?: (fallbackState["artist"] as String)
+            val status = prefs[WidgetStateBridge.KEY_STATUS] ?: (fallbackState["status"] as String)
+            val isPlaying = prefs[WidgetStateBridge.KEY_IS_PLAYING] ?: (fallbackState["isPlaying"] as Boolean)
+            val artVersion = prefs[WidgetStateBridge.KEY_ART_VERSION] ?: 0L
+            val artworkProvider = getArtworkImageProvider(context)
             val size = LocalSize.current
             GlanceTheme {
                 Column(

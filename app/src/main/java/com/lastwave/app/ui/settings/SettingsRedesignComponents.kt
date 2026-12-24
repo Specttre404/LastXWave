@@ -162,7 +162,7 @@ fun LiquidGlassOpticsCard(
                 val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
                 val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
                 val orbTransition = rememberInfiniteTransition(label = "ambientOrb")
-                val orbScale by if (!isReducedMotion) {
+                val orbScaleState = if (!isReducedMotion) {
                     orbTransition.animateFloat(
                         initialValue = 0.85f,
                         targetValue = 1.15f,
@@ -189,7 +189,7 @@ fun LiquidGlassOpticsCard(
                             brush = Brush.radialGradient(
                                 colors = listOf(primaryAccent.copy(alpha = 0.35f), primaryAccent.copy(alpha = 0f)),
                                 center = center,
-                                radius = maxOf(1f, (size.minDimension * 0.65f) * orbScale),
+                                radius = maxOf(1f, (size.minDimension * 0.65f) * orbScaleState.value),
                             ),
                         )
                     }

@@ -8,6 +8,8 @@ import java.io.File
 
 class WaveM16OverhaulFixTest {
 
+    // Wave M16 layout, backdrop, and widget tests
+
     @Test
     fun testWaveM16_LayoutAndBackdropFixes() {
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
@@ -21,6 +23,9 @@ class WaveM16OverhaulFixTest {
         assertTrue("PlayerHost must place PlayerTrackMetadataRow before SeekBar in NOW_PLAYING", metadataIdx in 1..<seekbarIdx)
         assertTrue("PlayerHost must place SeekBar before MainControls in NOW_PLAYING", seekbarIdx in 1..<mainControlsIdx)
         assertFalse("NOW_PLAYING must call MainControls, not ExpressiveTransportDeck", nowPlayingText.substringBefore("PlayerUtilityControls(").contains("ExpressiveTransportDeck("))
+        assertTrue("MainControls must wire toggleShuffle", hostText.contains("player.toggleShuffle()"))
+        assertTrue("MainControls must wire cycleRepeatMode", hostText.contains("player.cycleRepeatMode()"))
+        assertTrue("NOW_PLAYING must pass DYNAMIC_MONET check to MainControls", nowPlayingText.contains("isTranslucent = (playerBackgroundStyle != com.lastwave.app.data.local.PlayerBackgroundStyle.DYNAMIC_MONET)"))
 
         assertTrue("PlayerHost must gate pitchBlackMonochrome on AMOLED_BLACK", hostText.contains("val effectivePitchBlack = pitchBlackMonochrome && playerBackgroundStyle == com.lastwave.app.data.local.PlayerBackgroundStyle.AMOLED_BLACK"))
         assertFalse("PlayerHost must not contain FontFamily.Serif in spatial/tweak sheets", hostText.contains("FontFamily.Serif"))
@@ -36,6 +41,14 @@ class WaveM16OverhaulFixTest {
         assertTrue("SettingsRedesignComponents.kt must exist", settingsComponentsFile.exists())
         val settingsCompText = settingsComponentsFile.readText()
         assertFalse("LiquidGlassOpticsCard must not contain hardcoded 0xFF00E5FF rainbow background", settingsCompText.contains("listOf(Color(0xFF7F52FF), Color(0xFF00E5FF), Color(0xFFFF2E93))"))
+        assertTrue("LiquidGlassOpticsCard must read orbScaleState.value inside draw scope", settingsCompText.contains("orbScaleState.value"))
+        assertFalse("LiquidGlassOpticsCard must not delegate val orbScale by in composition scope", settingsCompText.contains("val orbScale by"))
+
+        val settingsScreenFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
+        assertTrue("SettingsScreen.kt must exist", settingsScreenFile.exists())
+        val settingsScreenText = settingsScreenFile.readText()
+        val appearanceTopText = settingsScreenText.substringAfter("if (page == 2) {").substringBefore("SectionLabel")
+        assertFalse("SettingsScreen Appearance top bento must not render duplicate AMOLED card", appearanceTopText.contains("Text(\"AMOLED\""))
 
         val hapticsFile = File("src/main/java/com/lastwave/app/ui/common/ExpressiveHaptics.kt")
         assertTrue("ExpressiveHaptics.kt must exist", hapticsFile.exists())
@@ -47,6 +60,7 @@ class WaveM16OverhaulFixTest {
         val widgetText = widgetFile.readText()
         assertTrue("Glance widget must define PreferencesGlanceStateDefinition", widgetText.contains("PreferencesGlanceStateDefinition"))
         assertTrue("WidgetMediaActionCallback must call handleWidgetCommand", widgetText.contains("MusicPlaybackService.handleWidgetCommand"))
+        assertFalse("WidgetMediaActionCallback must not contain bare startForegroundService", widgetText.contains("startForegroundService("))
 
         val previewLayoutFile = File("src/main/res/layout/widget_player_preview.xml")
         assertTrue("widget_player_preview.xml must exist", previewLayoutFile.exists())
@@ -60,6 +74,7 @@ class WaveM16OverhaulFixTest {
         assertTrue("MusicPlaybackService.kt must exist", serviceFile.exists())
         val serviceText = serviceFile.readText()
         assertTrue("MusicPlaybackService must define handleWidgetCommand", serviceText.contains("fun handleWidgetCommand("))
+        assertTrue("handleWidgetCommand must dispatch on main looper", serviceText.contains("Looper.getMainLooper()"))
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }

@@ -78,6 +78,7 @@
 | **Wave M15H** | Fixed Feed greeting font & date kicker, SearchFilterPills softWrap/OLED, Security badges FlowRow & DSP Lab OLED routing cards | **VERIFIED & SEALED** | 2026-12-24 |
 | **Wave M16A** | Fixed Full Player layout collision & all 4 backdrops, purged Feed Infinite Radio clutter, overhauled Liquid Glass Optics & Player tweak sheets, upgraded continuous animations + haptics & fixed reactive Glance widget | **VERIFIED & SEALED** | 2026-12-24 |
 | **Wave M16B** | Fixed NOW_PLAYING premature Column close brace & portrait MainControls, main-thread Glance widget ExoPlayer dispatch, dark widget preview, deduplicated AMOLED toggle & smooth continuous animations | **VERIFIED & SEALED** | 2026-12-24 |
+| **Wave M16C** | Restored Shuffle/Repeat & crisp white Play/Pause in portrait MainControls, removed duplicate AMOLED card & moved LiquidGlassOpticsCard orbScale to draw phase | **VERIFIED & SEALED** | 2026-12-24 |
 
 ---
 

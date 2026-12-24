@@ -30,6 +30,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.material.icons.filled.BlurOff
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -947,7 +948,7 @@ fun SettingsScreen(
                 ) {
                     com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
                         modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setAmoled(!theme.amoled) },
+                        onClick = { viewModel.setReduceTransparency(!misc.reduceTransparency) },
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
@@ -956,17 +957,17 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
-                                    icon = Icons.Filled.Contrast,
+                                    icon = Icons.Filled.BlurOff,
                                     domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
                                 )
                                 Switch(
-                                    checked = theme.amoled,
-                                    onCheckedChange = { viewModel.setAmoled(it) },
+                                    checked = misc.reduceTransparency,
+                                    onCheckedChange = { viewModel.setReduceTransparency(it) },
                                 )
                             }
                             Column {
-                                Text("AMOLED", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(if (theme.amoled) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Reduce Blur", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (misc.reduceTransparency) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }

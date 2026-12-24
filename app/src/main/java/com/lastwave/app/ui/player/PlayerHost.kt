@@ -227,6 +227,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1027,9 +1030,23 @@ internal fun MainControls(
 
     Row(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(if (isTranslucent) 18.dp else 16.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        IconButton(
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                player.toggleShuffle()
+            },
+            modifier = Modifier.size(44.dp),
+        ) {
+            Icon(
+                Icons.Filled.Shuffle,
+                contentDescription = "Shuffle",
+                tint = if (state.shuffleEnabled) (if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary) else Color.White.copy(alpha = 0.65f),
+                modifier = Modifier.size(22.dp),
+            )
+        }
         LiquidGlassSurface(
             glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
             onClick = { com.lastwave.app.ui.common.ExpressiveHaptics.thud(view); player.previous() },
@@ -1097,6 +1114,22 @@ internal fun MainControls(
             Box(contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.SkipNext, "Next", Modifier.size(if (isTranslucent) 28.dp else 31.dp))
             }
+        }
+        IconButton(
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                player.cycleRepeatMode()
+            },
+            modifier = Modifier.size(44.dp),
+        ) {
+            val isRepeatOne = state.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE
+            val isRepeatActive = state.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF
+            Icon(
+                imageVector = if (isRepeatOne) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                contentDescription = "Repeat",
+                tint = if (isRepeatActive) (if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary) else Color.White.copy(alpha = 0.65f),
+                modifier = Modifier.size(22.dp),
+            )
         }
     }
 }
@@ -3371,7 +3404,7 @@ private fun FullPlayer(
                                     MainControls(
                                         state = state,
                                         player = player,
-                                        isTranslucent = false,
+                                        isTranslucent = (playerBackgroundStyle != com.lastwave.app.data.local.PlayerBackgroundStyle.DYNAMIC_MONET),
                                         ambientPrimary = ambientColor,
                                     )
 

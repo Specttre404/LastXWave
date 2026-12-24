@@ -69,6 +69,21 @@ class WaveM17UpdateHealthTest {
         val shellText = File("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText()
         assertTrue("MainShell must wire ChangelogSheet", shellText.contains("ChangelogSheet"))
         assertTrue("MainShell must wire AppUpdateChecker", shellText.contains("AppUpdateChecker"))
+        assertTrue("MainShell must render in-app update banner", shellText.contains("Install In-App"))
+
+        val updaterText = File("src/main/java/com/lastwave/app/util/AppUpdateAndHealth.kt").readText()
+        assertTrue("AppUpdateAndHealth must define sharedHttpClient", updaterText.contains("sharedHttpClient"))
+        assertTrue("AppUpdateAndHealth must close HTTP responses with use", updaterText.contains(".use {"))
+
+        val miniPlayerText = File("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt").readText()
+        assertTrue("ExpressiveMiniPlayer must wire ExpressiveHaptics confirm", miniPlayerText.contains("ExpressiveHaptics.confirm("))
+        assertTrue("ExpressiveMiniPlayer must wire ExpressiveHaptics thud", miniPlayerText.contains("ExpressiveHaptics.thud("))
+
+        val serviceText = File("src/main/java/com/lastwave/app/playback/MusicPlaybackService.kt").readText()
+        assertTrue("MusicPlaybackService must set Notification.VISIBILITY_PUBLIC", serviceText.contains("Notification.VISIBILITY_PUBLIC"))
+
+        assertTrue("SettingsScreen must render LinearProgressIndicator", settingsText.contains("LinearProgressIndicator("))
+        assertTrue("SettingsScreen must render True Bit-Exact Audio Telemetry in AboutCard", settingsText.contains("True Bit-Exact Audio Telemetry"))
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }

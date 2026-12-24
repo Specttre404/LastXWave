@@ -958,6 +958,13 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         // hosts the media player natively via MediaStyle and SecMediaHost.
         // Providing custom RemoteViews conflicts with the system media carousel
         // causing notifications to be dropped or rejected by Samsung SystemUI.
+        val telemetrySubText = when {
+            state.isLossless && state.bitDepth != null -> "FLAC · ${state.bitDepth}-bit"
+            state.audioCodec != null && state.bitrateKbps != null -> "${state.audioCodec} · ${state.bitrateKbps} kbps"
+            !state.current?.album.isNullOrBlank() -> state.current?.album
+            else -> "LASTWAVEX"
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val mediaStyle = Notification.MediaStyle()
                 .setShowActionsInCompactView(0, 1, 2)
@@ -977,7 +984,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                 .setSmallIcon(R.drawable.ic_launcher_logo)
                 .setContentTitle(state.current?.title ?: "LASTWAVEX")
                 .setContentText(state.current?.artist ?: "Music player")
-                .setSubText(state.current?.album)
+                .setSubText(telemetrySubText)
                 .setContentIntent(openAppPendingIntent())
                 .setLargeIcon(scaledBitmap(art, 384))
                 .setOnlyAlertOnce(true)
@@ -1038,7 +1045,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             .setSmallIcon(R.drawable.ic_launcher_logo)
             .setContentTitle(state.current?.title ?: "LASTWAVEX")
             .setContentText(state.current?.artist ?: "Music player")
-            .setSubText(state.current?.album)
+            .setSubText(telemetrySubText)
             .setContentIntent(openAppPendingIntent())
             .setLargeIcon(scaledBitmap(art, 384))
             .setOnlyAlertOnce(true)

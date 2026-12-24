@@ -200,153 +200,158 @@ fun ExpressiveMiniPlayer(
 
         val surfaceColor = if (effectivePitchBlack) Color.Black else liquidGlassContainerColor(containerColor)
 
-        // Frosted Specular Liquid Glass Surface
-        Surface(
-            shape = MiniPlayerPillShape,
-            color = surfaceColor,
-            border = borderStroke,
-            tonalElevation = if (effectivePitchBlack) 0.dp else 6.dp,
-            shadowElevation = if (effectivePitchBlack) 0.dp else 8.dp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(68.dp)
-                .then(chromeModifier)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onExpand,
-                ),
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                Row(
+    val view = androidx.compose.ui.platform.LocalView.current
+
+    // Frosted Specular Liquid Glass Surface
+    Surface(
+        shape = MiniPlayerPillShape,
+        color = surfaceColor,
+        border = borderStroke,
+        tonalElevation = if (effectivePitchBlack) 0.dp else 6.dp,
+        shadowElevation = if (effectivePitchBlack) 0.dp else 8.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(68.dp)
+            .then(chromeModifier)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {
+                    com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                    onExpand()
+                },
+            ),
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Artwork container
+                Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .size(52.dp)
+                        .shadow(6.dp, RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(14.dp)),
                 ) {
-                    // Artwork container
-                    Box(
-                        modifier = Modifier
-                            .size(52.dp)
-                            .shadow(6.dp, RoundedCornerShape(14.dp))
-                            .clip(RoundedCornerShape(14.dp)),
-                    ) {
-                        ArtworkImage(
-                            name = track.title,
-                            artist = track.artist,
-                            embeddedUrl = track.artworkUrl,
-                            fallbackIcon = Icons.Filled.MusicNote,
-                            modifier = Modifier.fillMaxSize(),
+                    ArtworkImage(
+                        name = track.title,
+                        artist = track.artist,
+                        embeddedUrl = track.artworkUrl,
+                        fallbackIcon = Icons.Filled.MusicNote,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    if (playbackState.isPlaying) {
+                        PlayingWaveBars(
+                            isPlaying = playbackState.isPlaying,
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(2.dp)
+                                .size(20.dp, 14.dp),
                         )
-                        if (playbackState.isPlaying) {
-                            PlayingWaveBars(
-                                isPlaying = playbackState.isPlaying,
-                                modifier = Modifier
-                                    .align(Alignment.BottomEnd)
-                                    .padding(2.dp)
-                                    .size(20.dp, 14.dp),
-                            )
-                        }
-                    }
-
-                    Spacer(Modifier.width(12.dp))
-
-                    // Title & Artist
-                    val useLightInk = isDark
-                    val titleColor = if (useLightInk) Color(0xFFF8FAFC) else Color(0xFF0F172A)
-                    val artistColor = if (useLightInk) Color(0xFF94A3B8) else Color(0xFF475569)
-                    val iconTint = if (useLightInk) Color(0xFFF8FAFC).copy(alpha = 0.88f) else Color(0xFF0F172A).copy(alpha = 0.88f)
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.Center,
-                    ) {
-                        Text(
-                            text = track.title,
-                            style = com.lastwave.app.ui.theme.PlayerTitleStyle.copy(
-                                fontSize = 15.sp,
-                                lineHeight = 20.sp,
-                            ),
-                            color = titleColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = track.artist,
-                            style = com.lastwave.app.ui.theme.PlayerArtistStyle.copy(
-                                fontSize = 13.sp,
-                                lineHeight = 17.sp,
-                            ),
-                            color = artistColor,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-
-                    // Transport Actions
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        val prevSource = remember { MutableInteractionSource() }
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onPrevious()
-                            },
-                            interactionSource = prevSource,
-                            modifier = Modifier.size(36.dp).expressivePressScale(prevSource),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.SkipPrevious,
-                                contentDescription = "Previous",
-                                tint = iconTint,
-                                modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Action),
-                            )
-                        }
-
-                        // Luminance-Adaptive Play/Pause FAB
-                        val playSource = remember { MutableInteractionSource() }
-                        Surface(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onPlayPause()
-                            },
-                            interactionSource = playSource,
-                            shape = playPauseShape,
-                            color = accentTone,
-                            shadowElevation = 4.dp,
-                            modifier = Modifier.size(42.dp).expressivePressScale(playSource),
-                        ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                                Icon(
-                                    imageVector = if (playbackState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                                    contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
-                                    tint = onAccentColor,
-                                    modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Nav),
-                                )
-                            }
-                        }
-
-                        val nextSource = remember { MutableInteractionSource() }
-                        IconButton(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onNext()
-                            },
-                            interactionSource = nextSource,
-                            modifier = Modifier.size(36.dp).expressivePressScale(nextSource),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.SkipNext,
-                                contentDescription = "Next",
-                                tint = iconTint,
-                                modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Action),
-                            )
-                        }
                     }
                 }
+
+                Spacer(Modifier.width(12.dp))
+
+                // Title & Artist
+                val useLightInk = isDark
+                val titleColor = if (useLightInk) Color(0xFFF8FAFC) else Color(0xFF0F172A)
+                val artistColor = if (useLightInk) Color(0xFF94A3B8) else Color(0xFF475569)
+                val iconTint = if (useLightInk) Color(0xFFF8FAFC).copy(alpha = 0.88f) else Color(0xFF0F172A).copy(alpha = 0.88f)
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = track.title,
+                        style = com.lastwave.app.ui.theme.PlayerTitleStyle.copy(
+                            fontSize = 15.sp,
+                            lineHeight = 20.sp,
+                        ),
+                        color = titleColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = track.artist,
+                        style = com.lastwave.app.ui.theme.PlayerArtistStyle.copy(
+                            fontSize = 13.sp,
+                            lineHeight = 17.sp,
+                        ),
+                        color = artistColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                // Transport Actions
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    val prevSource = remember { MutableInteractionSource() }
+                    IconButton(
+                        onClick = {
+                            com.lastwave.app.ui.common.ExpressiveHaptics.thud(view)
+                            onPrevious()
+                        },
+                        interactionSource = prevSource,
+                        modifier = Modifier.size(36.dp).expressivePressScale(prevSource),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.SkipPrevious,
+                            contentDescription = "Previous",
+                            tint = iconTint,
+                            modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Action),
+                        )
+                    }
+
+                    // Luminance-Adaptive Play/Pause FAB
+                    val playSource = remember { MutableInteractionSource() }
+                    Surface(
+                        onClick = {
+                            com.lastwave.app.ui.common.ExpressiveHaptics.confirm(view)
+                            onPlayPause()
+                        },
+                        interactionSource = playSource,
+                        shape = playPauseShape,
+                        color = accentTone,
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.size(42.dp).expressivePressScale(playSource),
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                            Icon(
+                                imageVector = if (playbackState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
+                                tint = onAccentColor,
+                                modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Nav),
+                            )
+                        }
+                    }
+
+                    val nextSource = remember { MutableInteractionSource() }
+                    IconButton(
+                        onClick = {
+                            com.lastwave.app.ui.common.ExpressiveHaptics.thud(view)
+                            onNext()
+                        },
+                        interactionSource = nextSource,
+                        modifier = Modifier.size(36.dp).expressivePressScale(nextSource),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.SkipNext,
+                            contentDescription = "Next",
+                            tint = iconTint,
+                            modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Action),
+                        )
+                    }
+                }
+            }
 
                 // 2.5dp Live Micro-Progress Bar (Isolated Component)
                 MiniPlayerMicroProgressBar(

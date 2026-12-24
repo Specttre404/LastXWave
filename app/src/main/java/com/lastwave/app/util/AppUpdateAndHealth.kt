@@ -33,6 +33,8 @@ object AppUpdateChecker {
 
     const val GITHUB_RELEASES_API = "https://api.github.com/repos/Specttre404/LastXWave/releases/latest"
 
+    val sharedHttpClient: OkHttpClient by lazy { OkHttpClient() }
+
     private val _updateStatus = MutableStateFlow<UpdateStatus>(UpdateStatus.Idle)
     val updateStatus: StateFlow<UpdateStatus> = _updateStatus.asStateFlow()
 
@@ -67,47 +69,48 @@ object AppUpdateChecker {
                     .header("Accept", "application/vnd.github+json")
                     .build()
 
-                val resp = client.newCall(req).execute()
-                val bodyStr = resp.body?.string()
-                if (!resp.isSuccessful || bodyStr.isNullOrBlank()) {
-                    val err = UpdateStatus.Error("HTTP ${resp.code}: Unable to reach GitHub releases")
-                    _updateStatus.value = err
-                    return@withContext err
-                }
+                client.newCall(req).execute().use { resp ->
+                    val bodyStr = resp.body?.string()
+                    if (!resp.isSuccessful || bodyStr.isNullOrBlank()) {
+                        val err = UpdateStatus.Error("HTTP ${resp.code}: Unable to reach GitHub releases")
+                        _updateStatus.value = err
+                        return@withContext err
+                    }
 
-                val json = JSONObject(bodyStr)
-                val tagName = json.optString("tag_name", "").trim()
-                val notes = json.optString("body", "Bug fixes and performance improvements.")
-                val assets = json.optJSONArray("assets")
+                    val json = JSONObject(bodyStr)
+                    val tagName = json.optString("tag_name", "").trim()
+                    val notes = json.optString("body", "Bug fixes and performance improvements.")
+                    val assets = json.optJSONArray("assets")
 
-                var apkUrl = ""
-                var apkSize = 0L
+                    var apkUrl = ""
+                    var apkSize = 0L
 
-                if (assets != null) {
-                    for (i in 0 until assets.length()) {
-                        val asset = assets.getJSONObject(i)
-                        val name = asset.optString("name", "")
-                        if (name.endsWith(".apk", ignoreCase = true)) {
-                            apkUrl = asset.optString("browser_download_url", "")
-                            apkSize = asset.optLong("size", 0L)
-                            break
+                    if (assets != null) {
+                        for (i in 0 until assets.length()) {
+                            val asset = assets.getJSONObject(i)
+                            val name = asset.optString("name", "")
+                            if (name.endsWith(".apk", ignoreCase = true)) {
+                                apkUrl = asset.optString("browser_download_url", "")
+                                apkSize = asset.optLong("size", 0L)
+                                break
+                            }
                         }
                     }
-                }
 
-                if (isNewerVersion(tagName, currentVersion) && apkUrl.isNotBlank()) {
-                    val status = UpdateStatus.Available(
-                        tag = tagName,
-                        releaseNotes = notes,
-                        apkDownloadUrl = apkUrl,
-                        assetSizeBytes = apkSize,
-                    )
-                    _updateStatus.value = status
-                    status
-                } else {
-                    val status = UpdateStatus.UpToDate(currentVersion)
-                    _updateStatus.value = status
-                    status
+                    if (isNewerVersion(tagName, currentVersion) && apkUrl.isNotBlank()) {
+                        val status = UpdateStatus.Available(
+                            tag = tagName,
+                            releaseNotes = notes,
+                            apkDownloadUrl = apkUrl,
+                            assetSizeBytes = apkSize,
+                        )
+                        _updateStatus.value = status
+                        status
+                    } else {
+                        val status = UpdateStatus.UpToDate(currentVersion)
+                        _updateStatus.value = status
+                        status
+                    }
                 }
             } catch (e: Exception) {
                 val status = UpdateStatus.Error(e.message ?: "Update check failed")
@@ -127,40 +130,41 @@ object AppUpdateChecker {
             try {
                 _updateStatus.value = UpdateStatus.Downloading(0f, tag)
                 val req = Request.Builder().url(apkUrl).build()
-                val resp = client.newCall(req).execute()
-                val responseBody = resp.body
-                if (!resp.isSuccessful || responseBody == null) {
-                    _updateStatus.value = UpdateStatus.Error("Download failed: HTTP ${resp.code}")
-                    return@withContext
-                }
+                client.newCall(req).execute().use { resp ->
+                    val responseBody = resp.body
+                    if (!resp.isSuccessful || responseBody == null) {
+                        _updateStatus.value = UpdateStatus.Error("Download failed: HTTP ${resp.code}")
+                        return@use
+                    }
 
-                val updateDir = File(context.cacheDir, "updates")
-                if (!updateDir.exists()) updateDir.mkdirs()
-                val apkFile = File(updateDir, "lastxwave-$tag.apk")
+                    val updateDir = File(context.cacheDir, "updates")
+                    if (!updateDir.exists()) updateDir.mkdirs()
+                    val apkFile = File(updateDir, "lastxwave-$tag.apk")
 
-                val totalBytes = responseBody.contentLength()
-                var readBytes = 0L
+                    val totalBytes = responseBody.contentLength()
+                    var readBytes = 0L
 
-                responseBody.byteStream().use { input ->
-                    FileOutputStream(apkFile).use { output ->
-                        val buffer = ByteArray(8192)
-                        var read = input.read(buffer)
-                        while (read != -1) {
-                            output.write(buffer, 0, read)
-                            readBytes += read
-                            if (totalBytes > 0) {
-                                val prog = readBytes.toFloat() / totalBytes.toFloat()
-                                _updateStatus.value = UpdateStatus.Downloading(prog, tag)
+                    responseBody.byteStream().use { input ->
+                        FileOutputStream(apkFile).use { output ->
+                            val buffer = ByteArray(8192)
+                            var read = input.read(buffer)
+                            while (read != -1) {
+                                output.write(buffer, 0, read)
+                                readBytes += read
+                                if (totalBytes > 0) {
+                                    val prog = readBytes.toFloat() / totalBytes.toFloat()
+                                    _updateStatus.value = UpdateStatus.Downloading(prog, tag)
+                                }
+                                read = input.read(buffer)
                             }
-                            read = input.read(buffer)
                         }
                     }
-                }
 
-                _updateStatus.value = UpdateStatus.ReadyToInstall(apkFile, tag)
+                    _updateStatus.value = UpdateStatus.ReadyToInstall(apkFile, tag)
 
-                withContext(Dispatchers.Main) {
-                    installApk(context, apkFile)
+                    withContext(Dispatchers.Main) {
+                        installApk(context, apkFile)
+                    }
                 }
             } catch (e: Exception) {
                 _updateStatus.value = UpdateStatus.Error(e.message ?: "APK download failed")

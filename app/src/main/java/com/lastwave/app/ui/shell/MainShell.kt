@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -38,6 +39,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.FileDownload
@@ -176,12 +181,16 @@ fun MainShell(
 
     val context = LocalContext.current
     var showChangelogSheet by remember { mutableStateOf(false) }
+    val activeVersionName = remember(context) {
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "2.0.0"
+    }
+
     LaunchedEffect(Unit) {
-        if (com.lastwave.app.ui.common.ChangelogRegistry.shouldShowChangelogPopup(context, com.lastwave.app.ui.common.ChangelogRegistry.CURRENT_VERSION_TAG)) {
+        if (com.lastwave.app.ui.common.ChangelogRegistry.shouldShowChangelogPopup(context, activeVersionName)) {
             showChangelogSheet = true
         }
         runCatching {
-            com.lastwave.app.util.AppUpdateChecker.checkForUpdate(okhttp3.OkHttpClient(), "2.0.0")
+            com.lastwave.app.util.AppUpdateChecker.checkForUpdate(com.lastwave.app.util.AppUpdateChecker.sharedHttpClient, activeVersionName)
         }
     }
 
@@ -194,6 +203,10 @@ fun MainShell(
     val musicPlayer = LocalMusicPlayer.current
     val chromeState by musicPlayer.chromeState.collectAsStateWithLifecycle()
     val currentTrack = chromeState.current
+
+    val updateStatus by com.lastwave.app.util.AppUpdateChecker.updateStatus.collectAsStateWithLifecycle()
+    var updateBannerDismissed by remember { mutableStateOf(false) }
+    val view = LocalView.current
 
     Box(Modifier.fillMaxSize()) {
         val feedIndex = tabs.indexOf(MainTab.FEED)
@@ -258,7 +271,62 @@ fun MainShell(
             )
         }
 
-        val view = androidx.compose.ui.platform.LocalView.current
+        val view = LocalView.current
+
+        if (updateStatus is com.lastwave.app.util.UpdateStatus.Available && !updateBannerDismissed) {
+            val status = updateStatus as com.lastwave.app.util.UpdateStatus.Available
+            val isPitchBlack = misc.pitchBlackMonochrome && com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+            Surface(
+                onClick = {
+                    com.lastwave.app.ui.common.ExpressiveHaptics.confirm(view)
+                    scope.launch {
+                        com.lastwave.app.util.AppUpdateChecker.downloadAndInstallApk(
+                            context,
+                            com.lastwave.app.util.AppUpdateChecker.sharedHttpClient,
+                            status.apkDownloadUrl,
+                            status.tag,
+                        )
+                    }
+                },
+                shape = RoundedCornerShape(20.dp),
+                color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.primaryContainer,
+                contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
+                border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .fillMaxWidth(0.95f),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(Icons.Filled.SystemUpdate, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Text(
+                            "Update ${status.tag} Ready · Install In-App",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    IconButton(
+                        onClick = { updateBannerDismissed = true },
+                        modifier = Modifier.size(24.dp),
+                    ) {
+                        Icon(Icons.Filled.Close, contentDescription = "Dismiss", modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+        }
+
         FloatingNavBar(
             backdrop = navigationBackdrop,
             tabs = tabs,

@@ -30,6 +30,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material.icons.filled.BlurOff
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudSync
@@ -1959,6 +1961,7 @@ fun SettingsScreen(
                 var showHealthSheet by remember { mutableStateOf(false) }
                 var showChangelogSheet by remember { mutableStateOf(false) }
                 val updateStatus by com.lastwave.app.util.AppUpdateChecker.updateStatus.collectAsStateWithLifecycle()
+                val view = LocalView.current
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_about), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)
@@ -1973,44 +1976,57 @@ fun SettingsScreen(
                                 onClick = { showHealthSheet = true },
                                 position = position,
                             )
-                            1 -> SettingsActionCard(
-                                icon = Icons.Filled.Refresh,
-                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = "Check & Install Update In-App",
-                                subtitle = when (val s = updateStatus) {
-                                    is com.lastwave.app.util.UpdateStatus.Checking -> "Checking GitHub for updates..."
-                                    is com.lastwave.app.util.UpdateStatus.Available -> "v${s.tag} Available · Tap to download in-app"
-                                    is com.lastwave.app.util.UpdateStatus.Downloading -> "Downloading v${s.tag}... ${(s.progress * 100).toInt()}%"
-                                    is com.lastwave.app.util.UpdateStatus.ReadyToInstall -> "v${s.tag} Downloaded · Tap to install"
-                                    is com.lastwave.app.util.UpdateStatus.UpToDate -> "LastXWave is up-to-date (v${s.currentVersion})"
-                                    is com.lastwave.app.util.UpdateStatus.Error -> s.message
-                                    else -> "Check latest GitHub release & install directly in-app"
-                                },
-                                onClick = {
-                                    scope.launch {
-                                        when (val s = updateStatus) {
-                                            is com.lastwave.app.util.UpdateStatus.Available -> {
-                                                com.lastwave.app.util.AppUpdateChecker.downloadAndInstallApk(context, okhttp3.OkHttpClient(), s.apkDownloadUrl, s.tag)
-                                            }
-                                            is com.lastwave.app.util.UpdateStatus.ReadyToInstall -> {
-                                                com.lastwave.app.util.AppUpdateChecker.installApk(context, s.apkFile)
-                                            }
-                                            else -> {
-                                                com.lastwave.app.util.AppUpdateChecker.checkForUpdate(okhttp3.OkHttpClient(), appVersionName(context))
+                            1 -> Column {
+                                SettingsActionCard(
+                                    icon = Icons.Filled.Refresh,
+                                    iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                    iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    title = "Check & Install Update In-App",
+                                    subtitle = when (val s = updateStatus) {
+                                        is com.lastwave.app.util.UpdateStatus.Checking -> "Checking GitHub for updates..."
+                                        is com.lastwave.app.util.UpdateStatus.Available -> "v${s.tag} Available · Tap to download in-app"
+                                        is com.lastwave.app.util.UpdateStatus.Downloading -> "Downloading v${s.tag}... ${(s.progress * 100).toInt()}%"
+                                        is com.lastwave.app.util.UpdateStatus.ReadyToInstall -> "v${s.tag} Downloaded · Tap to install"
+                                        is com.lastwave.app.util.UpdateStatus.UpToDate -> "LastXWave is up-to-date (v${s.currentVersion})"
+                                        is com.lastwave.app.util.UpdateStatus.Error -> s.message
+                                        else -> "Check latest GitHub release & install directly in-app"
+                                    },
+                                    onClick = {
+                                        com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                        scope.launch {
+                                            when (val s = updateStatus) {
+                                                is com.lastwave.app.util.UpdateStatus.Available -> {
+                                                    com.lastwave.app.util.AppUpdateChecker.downloadAndInstallApk(context, com.lastwave.app.util.AppUpdateChecker.sharedHttpClient, s.apkDownloadUrl, s.tag)
+                                                }
+                                                is com.lastwave.app.util.UpdateStatus.ReadyToInstall -> {
+                                                    com.lastwave.app.util.AppUpdateChecker.installApk(context, s.apkFile)
+                                                }
+                                                else -> {
+                                                    com.lastwave.app.util.AppUpdateChecker.checkForUpdate(com.lastwave.app.util.AppUpdateChecker.sharedHttpClient, appVersionName(context))
+                                                }
                                             }
                                         }
-                                    }
-                                },
-                                position = position,
-                            )
+                                    },
+                                    position = position,
+                                )
+                                if (updateStatus is com.lastwave.app.util.UpdateStatus.Downloading) {
+                                    val prog = (updateStatus as com.lastwave.app.util.UpdateStatus.Downloading).progress
+                                    LinearProgressIndicator(
+                                        progress = { prog },
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                                    )
+                                }
+                            }
                             2 -> SettingsActionCard(
                                 icon = Icons.Filled.AutoAwesome,
                                 iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
                                 title = "Patch Notes & Changelogs (v1.7.0 → Current)",
                                 subtitle = "View objective 100% upgrade ledger & architecture highlights",
-                                onClick = { showChangelogSheet = true },
+                                onClick = {
+                                    com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                    showChangelogSheet = true
+                                },
                                 position = position,
                             )
                             3 -> SettingsActionCard(
@@ -2020,6 +2036,7 @@ fun SettingsScreen(
                                 title = stringResource(R.string.settings_source_code),
                                 subtitle = "github.com/Specttre404/LastXWave",
                                 onClick = {
+                                    com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
                                     if (!com.lastwave.app.util.SafeExternalIntents.openSafeWebUrl(context, "https://github.com/Specttre404/LastXWave")) {
                                         viewModel.showToast("No browser is available")
                                     }
@@ -2032,7 +2049,10 @@ fun SettingsScreen(
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 title = stringResource(R.string.settings_diagnostics),
                                 subtitle = stringResource(R.string.settings_diagnostics_sub),
-                                onClick = { viewModel.exportDiagnostics() },
+                                onClick = {
+                                    com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                    viewModel.exportDiagnostics()
+                                },
                                 position = position,
                             )
                         }
@@ -2048,8 +2068,18 @@ fun SettingsScreen(
                     }
 
                     if (showHealthSheet) {
-                        val report = remember {
-                            com.lastwave.app.util.AppHealthChecker.runFullCheck(context)
+                        val adBlocked = com.lastwave.app.util.PrivacyAndAdShield.blockedCount.collectAsStateWithLifecycle().value
+                        val aiBlocked = viewModel.aiMusicShield.sessionBlockedCount.collectAsStateWithLifecycle().value
+                        val report = remember(adBlocked, aiBlocked) {
+                            com.lastwave.app.util.AppHealthChecker.runFullCheck(
+                                context = context,
+                                nativeDspReady = true,
+                                adShieldBlockedCount = adBlocked,
+                                aiShieldEnabled = misc.aiMusicShieldEnabled,
+                                aiBlockedCount = aiBlocked,
+                                diskCacheBytes = 10 * 1024 * 1024L,
+                                diskCacheQuotaBytes = 100 * 1024 * 1024L,
+                            )
                         }
                         val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
                         ModalBottomSheet(
@@ -5073,6 +5103,12 @@ private fun AboutCard(versionName: String) {
                     )
                     Text(
                         text = "Zero cloud analytics · Zero proprietary AI SDKs · Tink AEAD-256 local vault",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        text = "True Bit-Exact Audio Telemetry · Real-time codec, bitrate & DAC bit-depth",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

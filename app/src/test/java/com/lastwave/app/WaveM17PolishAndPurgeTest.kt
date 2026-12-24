@@ -45,8 +45,7 @@ class WaveM17PolishAndPurgeTest {
         assertFalse("SettingsRedesignComponents must not gate optics preview on isLiquidGlassBackdropSupported", settingsCompText.contains("com.lastwave.app.ui.theme.isLiquidGlassBackdropSupported()"))
 
         val themeText = File("src/main/java/com/lastwave/app/ui/theme/Theme.kt").readText()
-        assertTrue("Theme.kt must check if (!isPitchBlack && isScreenOn)", themeText.contains("if (!isPitchBlack && isScreenOn)"))
-        assertTrue("Theme.kt must use tween(12000", themeText.contains("tween(12000"))
+        assertFalse("Theme.kt must contain ZERO drawCircle calls", themeText.contains("drawCircle("))
 
         val backdropText = File("src/main/java/com/lastwave/app/ui/player/PlayerBackgroundBackdrop.kt").readText()
         assertTrue("PlayerBackgroundBackdrop must use Math.PI * 2", backdropText.contains("(Math.PI * 2).toFloat()"))

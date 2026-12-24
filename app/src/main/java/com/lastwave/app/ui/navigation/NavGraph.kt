@@ -171,7 +171,7 @@ fun LastWaveNavHost(
 
     NavDisplay(
         backStack = backStack,
-        modifier = modifier,
+        modifier = modifier.background(MaterialTheme.colorScheme.background),
         onBack = { popBackStack() },
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),

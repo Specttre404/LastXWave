@@ -952,7 +952,10 @@ fun SettingsScreen(
                 ) {
                     com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
                         modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setReduceTransparency(!misc.reduceTransparency) },
+                        onClick = {
+                            val enabled = theme.mode != AccentMode.DYNAMIC
+                            viewModel.setAccentMode(if (enabled) AccentMode.DYNAMIC else AccentMode.MANUAL)
+                        },
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Row(
@@ -961,17 +964,19 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
-                                    icon = Icons.Filled.BlurOff,
+                                    icon = Icons.Filled.Palette,
                                     domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
                                 )
                                 Switch(
-                                    checked = misc.reduceTransparency,
-                                    onCheckedChange = { viewModel.setReduceTransparency(it) },
+                                    checked = theme.mode == AccentMode.DYNAMIC,
+                                    onCheckedChange = { enabled ->
+                                        viewModel.setAccentMode(if (enabled) AccentMode.DYNAMIC else AccentMode.MANUAL)
+                                    },
                                 )
                             }
                             Column {
-                                Text("Reduce Blur", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(if (misc.reduceTransparency) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Dynamic Color", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(if (theme.mode == AccentMode.DYNAMIC) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
@@ -1007,26 +1012,14 @@ fun SettingsScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_appearance), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
-                    SettingsGroup(rowCount = 4) { index, position ->
+                    SettingsGroup(rowCount = 3) { index, position ->
                         when (index) {
                             0 -> ThemeModeSelectorCard(
                                 currentThemeMode = theme.themeMode,
                                 onSelectThemeMode = viewModel::setThemeMode,
                                 position = position,
                             )
-                            1 -> SettingsToggleCard(
-                                icon = Icons.Filled.Palette,
-                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = stringResource(R.string.settings_dynamic_color),
-                                subtitle = stringResource(R.string.settings_dynamic_color_sub),
-                                checked = theme.mode == AccentMode.DYNAMIC,
-                                onCheckedChange = { enabled ->
-                                    viewModel.setAccentMode(if (enabled) AccentMode.DYNAMIC else AccentMode.MANUAL)
-                                },
-                                position = position,
-                            )
-                            2 -> SettingsActionCard(
+                            1 -> SettingsActionCard(
                                 icon = Icons.Filled.Dashboard,
                                 iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -1035,7 +1028,7 @@ fun SettingsScreen(
                                 onClick = { showPlayerStyleSheet = true },
                                 position = position,
                             )
-                            3 -> SettingsActionCard(
+                            2 -> SettingsActionCard(
                                 icon = Icons.Filled.Image,
                                 iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -1044,7 +1037,6 @@ fun SettingsScreen(
                                 onClick = { showPlayerBgStyleSheet = true },
                                 position = position,
                             )
-
                         }
                     }
                 }
@@ -5088,8 +5080,9 @@ private fun AboutCard(versionName: String) {
                         fontWeight = FontWeight.Bold,
                         color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                     )
+                    val cleanVersion = com.lastwave.app.ui.common.ChangelogRegistry.cleanDisplayVersion(versionName)
                     Text(
-                        text = "Version $versionName · Canary Engineering Build",
+                        text = "Version $cleanVersion",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,

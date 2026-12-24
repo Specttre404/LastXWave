@@ -163,42 +163,24 @@ fun LiquidGlassOpticsCard(
                     .clip(RoundedCornerShape(18.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
-                val orbTransition = rememberInfiniteTransition(label = "ambientOrb")
-                val orbScaleState = if (!isReducedMotion) {
-                    orbTransition.animateFloat(
-                        initialValue = 0.85f,
-                        targetValue = 1.15f,
-                        animationSpec = infiniteRepeatable(tween(3200, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse),
-                        label = "orbScale",
-                    )
-                } else {
-                    remember { mutableFloatStateOf(1.0f) }
-                }
-
                 val primaryAccent = MaterialTheme.colorScheme.primary
+                val tertiaryAccent = MaterialTheme.colorScheme.tertiary
+                val bgBrush = if (isPitchBlack) {
+                    Brush.linearGradient(listOf(Color.Black, Color.Black))
+                } else if (reduceTransparency) {
+                    Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.surfaceContainerHighest))
+                } else {
+                    Brush.linearGradient(
+                        listOf(primaryAccent.copy(alpha = 0.22f), tertiaryAccent.copy(alpha = 0.16f)),
+                    )
+                }
                 // Sibling sampled background layer
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .background(
-                            if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        )
+                        .background(bgBrush)
                         .hazeSource(state = hazeState),
-                ) {
-                    // Harmony Light-Sensing Ambient Mood Orb
-                    if (!isPitchBlack) {
-                        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(primaryAccent.copy(alpha = 0.35f), primaryAccent.copy(alpha = 0f)),
-                                    center = center,
-                                    radius = maxOf(1f, (size.minDimension * 0.65f) * orbScaleState.value),
-                                ),
-                            )
-                        }
-                    }
-                }
+                )
 
                 val opticsProfile = translucentMaterialStyle.opticsProfile(sliderClarity, sliderTintBalance)
                 val previewTextColor = when {
@@ -405,21 +387,7 @@ fun LiquidGlassOpticsCard(
                 },
             )
 
-            // Accessibility Switches
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Reduce Transparency", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Text("Bypass glass refraction for opaque M3 surfaces", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Switch(
-                    checked = reduceTransparency,
-                    onCheckedChange = onToggleReduceTransparency,
-                )
-            }
+
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

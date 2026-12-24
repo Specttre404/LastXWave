@@ -181,21 +181,28 @@ fun MainShell(
 
     val context = LocalContext.current
     var showChangelogSheet by remember { mutableStateOf(false) }
+    var changelogCheckedThisSession by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val activeVersionName = remember(context) {
-        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "2.0.0"
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.8.0"
+    }
+    val cleanVersion = remember(activeVersionName) {
+        com.lastwave.app.ui.common.ChangelogRegistry.cleanDisplayVersion(activeVersionName)
     }
 
     LaunchedEffect(Unit) {
-        if (com.lastwave.app.ui.common.ChangelogRegistry.shouldShowChangelogPopup(context, activeVersionName)) {
+        if (!changelogCheckedThisSession && com.lastwave.app.ui.common.ChangelogRegistry.shouldShowChangelogPopup(context, cleanVersion)) {
+            changelogCheckedThisSession = true
+            com.lastwave.app.ui.common.ChangelogRegistry.markChangelogSeen(context, cleanVersion)
             showChangelogSheet = true
         }
         runCatching {
-            com.lastwave.app.util.AppUpdateChecker.checkForUpdate(com.lastwave.app.util.AppUpdateChecker.sharedHttpClient, activeVersionName)
+            com.lastwave.app.util.AppUpdateChecker.checkForUpdate(com.lastwave.app.util.AppUpdateChecker.sharedHttpClient, cleanVersion)
         }
     }
 
     if (showChangelogSheet) {
         com.lastwave.app.ui.common.ChangelogSheet(
+            versionName = cleanVersion,
             onDismiss = { showChangelogSheet = false },
         )
     }

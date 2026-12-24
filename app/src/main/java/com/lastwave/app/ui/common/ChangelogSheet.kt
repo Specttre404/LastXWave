@@ -42,7 +42,9 @@ data class ChangelogCategory(
 
 object ChangelogRegistry {
 
-    const val CURRENT_VERSION_TAG = "v2.0.0"
+    const val CURRENT_VERSION_TAG = "1.8.0"
+
+    fun cleanDisplayVersion(rawVersion: String): String = rawVersion.trim().removePrefix("v").removePrefix("V").substringBefore("-").substringBefore("+").trim().ifBlank { "1.8.0" }
 
     val UPGRADES_SINCE_V1_7_0 = listOf(
         ChangelogCategory(
@@ -92,13 +94,13 @@ object ChangelogRegistry {
     fun shouldShowChangelogPopup(context: Context, versionName: String): Boolean {
         val prefs = context.getSharedPreferences("lastwave_changelog_prefs", Context.MODE_PRIVATE)
         val lastSeen = prefs.getString("last_seen_changelog", "")
-        return lastSeen != versionName
+        return lastSeen != cleanDisplayVersion(versionName)
     }
 
     fun markChangelogSeen(context: Context, versionName: String) {
         context.getSharedPreferences("lastwave_changelog_prefs", Context.MODE_PRIVATE)
             .edit()
-            .putString("last_seen_changelog", versionName)
+            .putString("last_seen_changelog", cleanDisplayVersion(versionName))
             .apply()
     }
 }
@@ -106,14 +108,21 @@ object ChangelogRegistry {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangelogSheet(
+    versionName: String = "1.8.0",
     onDismiss: () -> Unit,
 ) {
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val context = LocalContext.current
+    val cleanVersion = ChangelogRegistry.cleanDisplayVersion(versionName)
+
+    val handleDismiss = {
+        ChangelogRegistry.markChangelogSeen(context, cleanVersion)
+        onDismiss()
+    }
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = handleDismiss,
         sheetState = sheetState,
         containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
@@ -147,7 +156,7 @@ fun ChangelogSheet(
                         color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        "LastXWave ${ChangelogRegistry.CURRENT_VERSION_TAG} · Major Architecture Upgrade",
+                        "LastXWave $cleanVersion · Major Architecture Upgrade",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -191,10 +200,7 @@ fun ChangelogSheet(
             }
 
             Button(
-                onClick = {
-                    ChangelogRegistry.markChangelogSeen(context, ChangelogRegistry.CURRENT_VERSION_TAG)
-                    onDismiss()
-                },
+                onClick = handleDismiss,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
             ) {

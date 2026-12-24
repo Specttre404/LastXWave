@@ -41,8 +41,7 @@ class WaveM16OverhaulFixTest {
         assertTrue("SettingsRedesignComponents.kt must exist", settingsComponentsFile.exists())
         val settingsCompText = settingsComponentsFile.readText()
         assertFalse("LiquidGlassOpticsCard must not contain hardcoded 0xFF00E5FF rainbow background", settingsCompText.contains("listOf(Color(0xFF7F52FF), Color(0xFF00E5FF), Color(0xFFFF2E93))"))
-        assertTrue("LiquidGlassOpticsCard must read orbScaleState.value inside draw scope", settingsCompText.contains("orbScaleState.value"))
-        assertFalse("LiquidGlassOpticsCard must not delegate val orbScale by in composition scope", settingsCompText.contains("val orbScale by"))
+        assertFalse("LiquidGlassOpticsCard must not contain drawCircle", settingsCompText.contains("drawCircle("))
 
         val settingsScreenFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsScreenFile.exists())

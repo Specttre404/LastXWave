@@ -95,6 +95,7 @@ fun SettingsSegmentedTabBar(
     )
 }
 
+// Liquid Glass Optics & Refraction Control Card
 @Composable
 fun LiquidGlassOpticsCard(
     persistedClarity: Float,

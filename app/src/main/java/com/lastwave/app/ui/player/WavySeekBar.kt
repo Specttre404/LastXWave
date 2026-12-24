@@ -260,7 +260,8 @@ fun WavySeekBar(
 
                                 val barX = i * (barWidth + gap)
                                 val isPlayed = (barX + barWidth / 2f) <= thumbX
-                                val h = amp * maxBarHeight
+                                val breath = if (isPlaying && isPlayed) (0.92f + 0.08f * sin(phaseState.value + i * 0.45f).toFloat()) else 1.0f
+                                val h = amp * maxBarHeight * breath
                                 val barColor = if (isPlayed) primaryColor else inactiveColor
 
                                 drawRoundRect(
@@ -290,7 +291,8 @@ fun WavySeekBar(
                             for (i in 0 until segmentCount) {
                                 val segLeft = i * (segmentWidth + gap)
                                 val isFilled = (segLeft + segmentWidth / 2f) <= thumbX
-                                val color = if (isFilled) primaryColor else inactiveColor
+                                val breathAlpha = if (isPlaying && isFilled) (0.85f + 0.15f * sin(phaseState.value + i * 0.4f).toFloat()).coerceIn(0.6f, 1.0f) else 1.0f
+                                val color = if (isFilled) primaryColor.copy(alpha = primaryColor.alpha * breathAlpha) else inactiveColor
 
                                 drawRoundRect(
                                     color = color,

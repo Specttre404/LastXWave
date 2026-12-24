@@ -240,6 +240,7 @@ fun MainShell(
             )
         }
 
+        val view = androidx.compose.ui.platform.LocalView.current
         FloatingNavBar(
             backdrop = navigationBackdrop,
             tabs = tabs,
@@ -247,7 +248,10 @@ fun MainShell(
             isPlaying = chromeState.isPlaying,
             hideLabels = misc.hideNavLabels,
             pitchBlackMonochrome = misc.pitchBlackMonochrome,
-            onSelect = { index -> scope.launch { pagerState.animateScrollToPage(index) } },
+            onSelect = { index ->
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                scope.launch { pagerState.animateScrollToPage(index) }
+            },
             modifier = Modifier.align(Alignment.BottomCenter),
         )
     }

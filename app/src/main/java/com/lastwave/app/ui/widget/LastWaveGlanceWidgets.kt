@@ -53,11 +53,19 @@ class WidgetMediaActionCallback : ActionCallback {
         val action = parameters[actionKey] ?: return
         if (com.lastwave.app.playback.MusicPlaybackService.handleWidgetCommand(action)) return
 
-        val intent = Intent(context, com.lastwave.app.playback.MusicPlaybackService::class.java).apply {
-            this.action = action
+        val keyCode = when (action) {
+            com.lastwave.app.playback.MusicPlaybackService.ACTION_PREVIOUS,
+            com.lastwave.app.playback.MusicPlaybackService.ACTION_SKIP_PREVIOUS -> android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS
+            com.lastwave.app.playback.MusicPlaybackService.ACTION_NEXT,
+            com.lastwave.app.playback.MusicPlaybackService.ACTION_SKIP_NEXT -> android.view.KeyEvent.KEYCODE_MEDIA_NEXT
+            else -> android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
         }
-        runCatching {
-            context.startForegroundService(intent)
+
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+        if (audioManager != null) {
+            val now = android.os.SystemClock.uptimeMillis()
+            audioManager.dispatchMediaKeyEvent(android.view.KeyEvent(now, now, android.view.KeyEvent.ACTION_DOWN, keyCode, 0))
+            audioManager.dispatchMediaKeyEvent(android.view.KeyEvent(now, now, android.view.KeyEvent.ACTION_UP, keyCode, 0))
         }
     }
 

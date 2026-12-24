@@ -1234,23 +1234,22 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
 
         fun handleWidgetCommand(action: String): Boolean {
             val instance = activeInstance ?: return false
-            return runCatching {
-                when (action) {
-                    ACTION_PREVIOUS, ACTION_SKIP_PREVIOUS -> {
-                        instance.musicPlayer.previous()
-                        true
-                    }
-                    ACTION_TOGGLE, ACTION_TOGGLE_PLAYBACK -> {
-                        instance.musicPlayer.togglePlayPause()
-                        true
-                    }
-                    ACTION_NEXT, ACTION_SKIP_NEXT -> {
-                        instance.musicPlayer.next()
-                        true
-                    }
-                    else -> false
+            val handler = android.os.Handler(android.os.Looper.getMainLooper())
+            return when (action) {
+                ACTION_PREVIOUS, ACTION_SKIP_PREVIOUS -> {
+                    handler.post { instance.musicPlayer.previous() }
+                    true
                 }
-            }.getOrDefault(false)
+                ACTION_TOGGLE, ACTION_TOGGLE_PLAYBACK -> {
+                    handler.post { instance.musicPlayer.togglePlayPause() }
+                    true
+                }
+                ACTION_NEXT, ACTION_SKIP_NEXT -> {
+                    handler.post { instance.musicPlayer.next() }
+                    true
+                }
+                else -> false
+            }
         }
 
         const val CONTENT_STYLE_BROWSABLE_HINT = "android.media.browse.CONTENT_STYLE_BROWSABLE_HINT"

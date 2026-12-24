@@ -6502,6 +6502,7 @@ private fun LyricsAnimationSheet(
     }
 }
 
+// Security, Privacy & Ad Blocker Settings Card
 @Composable
 private fun SecurityPrivacyAdShieldCard(
     onOpenAiShieldManager: () -> Unit,

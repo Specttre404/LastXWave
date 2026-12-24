@@ -17,7 +17,10 @@ class WaveM16OverhaulFixTest {
         val nowPlayingText = hostText.substringAfter("FullPlayerTab.NOW_PLAYING -> {")
         val metadataIdx = nowPlayingText.indexOf("PlayerTrackMetadataRow(")
         val seekbarIdx = nowPlayingText.indexOf("SeekBar(")
+        val mainControlsIdx = nowPlayingText.indexOf("MainControls(")
         assertTrue("PlayerHost must place PlayerTrackMetadataRow before SeekBar in NOW_PLAYING", metadataIdx in 1..<seekbarIdx)
+        assertTrue("PlayerHost must place SeekBar before MainControls in NOW_PLAYING", seekbarIdx in 1..<mainControlsIdx)
+        assertFalse("NOW_PLAYING must call MainControls, not ExpressiveTransportDeck", nowPlayingText.substringBefore("PlayerUtilityControls(").contains("ExpressiveTransportDeck("))
 
         assertTrue("PlayerHost must gate pitchBlackMonochrome on AMOLED_BLACK", hostText.contains("val effectivePitchBlack = pitchBlackMonochrome && playerBackgroundStyle == com.lastwave.app.data.local.PlayerBackgroundStyle.AMOLED_BLACK"))
         assertFalse("PlayerHost must not contain FontFamily.Serif in spatial/tweak sheets", hostText.contains("FontFamily.Serif"))
@@ -37,6 +40,7 @@ class WaveM16OverhaulFixTest {
         val hapticsFile = File("src/main/java/com/lastwave/app/ui/common/ExpressiveHaptics.kt")
         assertTrue("ExpressiveHaptics.kt must exist", hapticsFile.exists())
         assertTrue("WavySeekBar must wire ExpressiveHaptics", File("src/main/java/com/lastwave/app/ui/player/WavySeekBar.kt").readText().contains("ExpressiveHaptics"))
+        assertTrue("MainShell must wire ExpressiveHaptics", File("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText().contains("ExpressiveHaptics"))
 
         val widgetFile = File("src/main/java/com/lastwave/app/ui/widget/LastWaveGlanceWidgets.kt")
         assertTrue("LastWaveGlanceWidgets.kt must exist", widgetFile.exists())
@@ -44,13 +48,18 @@ class WaveM16OverhaulFixTest {
         assertTrue("Glance widget must define PreferencesGlanceStateDefinition", widgetText.contains("PreferencesGlanceStateDefinition"))
         assertTrue("WidgetMediaActionCallback must call handleWidgetCommand", widgetText.contains("MusicPlaybackService.handleWidgetCommand"))
 
+        val previewLayoutFile = File("src/main/res/layout/widget_player_preview.xml")
+        assertTrue("widget_player_preview.xml must exist", previewLayoutFile.exists())
+        assertTrue("widget_player_preview.xml must use widget_obsidian_card_bg", previewLayoutFile.readText().contains("widget_obsidian_card_bg"))
+
         val bridgeFile = File("src/main/java/com/lastwave/app/ui/widget/WidgetStateBridge.kt")
         assertTrue("WidgetStateBridge.kt must exist", bridgeFile.exists())
         assertTrue("WidgetStateBridge must call updateAppWidgetState", bridgeFile.readText().contains("updateAppWidgetState("))
 
         val serviceFile = File("src/main/java/com/lastwave/app/playback/MusicPlaybackService.kt")
         assertTrue("MusicPlaybackService.kt must exist", serviceFile.exists())
-        assertTrue("MusicPlaybackService must define handleWidgetCommand", serviceFile.readText().contains("fun handleWidgetCommand("))
+        val serviceText = serviceFile.readText()
+        assertTrue("MusicPlaybackService must define handleWidgetCommand", serviceText.contains("fun handleWidgetCommand("))
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }

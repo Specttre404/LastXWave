@@ -598,6 +598,1082 @@ class PlayerViewModel @Inject constructor(
     }
 }
 
+internal fun PlayableTrack.toGeneratedTrack() = com.lastwave.app.data.generate.GeneratedTrack(
+    name = title,
+    artist = artist,
+    artworkUrl = artworkUrl,
+    album = album,
+    url = videoId?.let { "https://music.youtube.com/watch?v=$it" }.orEmpty(),
+)
+
+internal fun qualityLabel(state: MusicPlayerState): String = when {
+    state.isLossless && state.bitDepth != null && state.samplingRateKHz != null -> {
+        val rate = if (state.samplingRateKHz % 1.0 == 0.0) state.samplingRateKHz.toInt().toString()
+        else "%.1f".format(state.samplingRateKHz)
+        "FLAC • ${state.bitDepth}-bit / $rate kHz"
+    }
+    state.isLossless -> {
+        val codec = state.audioCodec?.takeIf { it.isNotBlank() } ?: "FLAC"
+        if (state.bitrateKbps != null && state.bitrateKbps > 0) "$codec • ${state.bitrateKbps} kbps" else "$codec • LOSSLESS"
+    }
+    state.audioCodec != null && state.bitrateKbps != null && state.bitrateKbps > 0 -> {
+        "${state.audioCodec} • ${state.bitrateKbps} kbps"
+    }
+    state.audioCodec != null -> state.audioCodec
+    state.bitrateKbps != null && state.bitrateKbps > 0 -> "${state.bitrateKbps} kbps"
+    state.isBuffering -> "Loading…"
+    else -> "AUDIO"
+}
+
+@Composable
+internal fun PlayerArtwork(
+    track: PlayableTrack,
+    modifier: Modifier,
+    corner: androidx.compose.ui.unit.Dp,
+    decodeSizePx: Int? = null,
+    coverStyle: com.lastwave.app.data.local.PlayerCoverStyle = com.lastwave.app.data.local.PlayerCoverStyle.SQUARE_COVER,
+    isPlaying: Boolean = false,
+) {
+    Box(modifier.clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+        ArtworkImage(
+            name = track.title,
+            artist = track.artist,
+            embeddedUrl = track.artworkUrl,
+            fallbackIcon = Icons.Filled.MusicNote,
+            modifier = Modifier.fillMaxSize(),
+            decodeSizePx = decodeSizePx,
+        )
+    }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+internal fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: Modifier = Modifier) {
+    val listState = rememberLazyListState()
+    val haptics = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    var draggingIndex by remember { mutableIntStateOf(-1) }
+    var dragOffsetY by remember { mutableFloatStateOf(0f) }
+
+    // Stable keys so animateItem() can animate moves instead of treating
+    // every shifted row as a new item. Duplicates get occurrence suffixes.
+    val queueKeys = remember(state.queue) {
+        val counts = mutableMapOf<String, Int>()
+        state.queue.map { item ->
+            val base = item.videoId ?: item.playbackUrl
+                ?: "${item.artist}|${item.title}|${item.album}"
+            val n = counts.getOrDefault(base, 0)
+            counts[base] = n + 1
+            "$base#$n"
+        }
+    }
+    // Abort a stale drag if the queue itself changes underneath us
+    // (track ended, clear-upcoming, fresh playQueue, …).
+    LaunchedEffect(state.queue.size) {
+        if (draggingIndex >= state.queue.size) {
+            draggingIndex = -1
+            dragOffsetY = 0f
+        }
+    }
+
+    Column(
+        modifier = modifier.background(Color(0xE6080B14)),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Up next", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(
+                    if (state.isEndlessQueue) {
+                        "Unlimited songs · ${state.currentIndex.coerceAtLeast(0) + 1} playing"
+                    } else {
+                        "${state.queue.size} songs · ${state.currentIndex.coerceAtLeast(0) + 1} playing"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFCBD5E1),
+                )
+                if (state.queue.size > 1) {
+                    Text(
+                        stringResource(com.lastwave.app.R.string.queue_rearrange_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF94A3B8),
+                    )
+                }
+            }
+            IconButton(
+                onClick = player::clearUpcoming,
+                enabled = state.currentIndex >= 0 && state.currentIndex + 1 < state.queue.size,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color.White.copy(alpha = 0.14f)),
+            ) {
+                Icon(Icons.Filled.ClearAll, "Clear upcoming songs", tint = Color.White)
+            }
+        }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            itemsIndexed(state.queue, key = { index, _ -> queueKeys.getOrNull(index) ?: index.toString() }) { index, item ->
+                val isCurrent = index == state.currentIndex
+                val isDragging = index == draggingIndex
+                val stableKey = queueKeys.getOrNull(index) ?: index.toString()
+                LiquidGlassSurface(
+                    glassModifier = Modifier.liquidGlassChrome(RoundedCornerShape(20.dp), LocalLiquidGlass.current),
+                    onClick = { player.seekToQueueItem(index) },
+                    shape = RoundedCornerShape(20.dp),
+                    color = liquidGlassContainerColor(
+                        if (isCurrent) MaterialTheme.colorScheme.primaryContainer
+                        else Color(0xD9121726),
+                    ),
+                    contentColor = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
+                    modifier = Modifier
+                        .animateItem()
+                        .zIndex(if (isDragging) 1f else 0f)
+                        .graphicsLayer {
+                            translationY = if (isDragging) dragOffsetY else 0f
+                            shadowElevation = if (isDragging) 18f else 0f
+                            val s = if (isDragging) 1.025f else 1f
+                            scaleX = s
+                            scaleY = s
+                            alpha = if (isDragging) 0.96f else 1f
+                        },
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(modifier = Modifier.size(50.dp)) {
+                            PlayerArtwork(item, Modifier.fillMaxSize(), 13.dp)
+                            if (isCurrent) {
+                                PlayingWaveBars(
+                                    isPlaying = state.isPlaying,
+                                    modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(22.dp, 16.dp),
+                                )
+                            }
+                        }
+                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                            Text(
+                                item.title,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
+                                color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
+                            )
+                            Text(
+                                item.artist,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.76f)
+                                else Color(0xFFCBD5E1),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Icon(
+                            Icons.Filled.DragHandle,
+                            stringResource(com.lastwave.app.R.string.queue_drag_hint),
+                            tint = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else Color.White.copy(alpha = if (isDragging) 1f else 0.78f),
+                            modifier = Modifier
+                                .padding(start = 4.dp)
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(
+                                    if (isDragging) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                                    else Color.White.copy(alpha = 0.12f),
+                                )
+                                .padding(8.dp)
+                                .pointerInput(stableKey) {
+                                    detectDragGesturesAfterLongPress(
+                                        onDragStart = {
+                                            draggingIndex = index
+                                            dragOffsetY = 0f
+                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        },
+                                        onDragEnd = {
+                                            draggingIndex = -1
+                                            dragOffsetY = 0f
+                                        },
+                                        onDragCancel = {
+                                            draggingIndex = -1
+                                            dragOffsetY = 0f
+                                        },
+                                        onDrag = { change, dragAmount ->
+                                            change.consume()
+                                            val source = draggingIndex
+                                            if (source < 0) return@detectDragGesturesAfterLongPress
+                                            dragOffsetY += dragAmount.y
+                                            val layoutInfo = listState.layoutInfo
+                                            val draggedInfo = layoutInfo.visibleItemsInfo
+                                                .firstOrNull { it.index == source }
+                                                ?: return@detectDragGesturesAfterLongPress
+                                            val draggedCenter = draggedInfo.offset + draggedInfo.size / 2 + dragOffsetY.toInt()
+                                            val target = layoutInfo.visibleItemsInfo.firstOrNull { info ->
+                                                info.index != source &&
+                                                    info.index in state.queue.indices &&
+                                                    draggedCenter in info.offset..(info.offset + info.size)
+                                            }?.index
+                                            if (target != null && target != source) {
+                                                player.moveQueueItem(source, target)
+                                                // Keep the row glued under the finger across
+                                                // the layout shift caused by the move.
+                                                val targetInfo = layoutInfo.visibleItemsInfo
+                                                    .firstOrNull { it.index == target }
+                                                if (targetInfo != null) {
+                                                    dragOffsetY += (draggedInfo.offset - targetInfo.offset).toFloat()
+                                                }
+                                                draggingIndex = target
+                                                haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+                                            }
+                                            // Edge auto-scroll while dragging.
+                                            val viewportStart = layoutInfo.viewportStartOffset
+                                            val viewportEnd = layoutInfo.viewportEndOffset
+                                            val edgeZone = 180
+                                            when {
+                                                draggedCenter < viewportStart + edgeZone ->
+                                                    scope.launch { listState.scrollBy(-28f) }
+                                                draggedCenter > viewportEnd - edgeZone ->
+                                                    scope.launch { listState.scrollBy(28f) }
+                                            }
+                                        },
+                                    )
+                                },
+                        )
+                        IconButton(
+                            onClick = { player.removeQueueItem(index) },
+                            modifier = Modifier
+                                .padding(start = 4.dp)
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(
+                                    if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.08f)
+                                    else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ),
+                        ) {
+                            Icon(Icons.Filled.DeleteOutline, "Remove from queue", modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+            }
+            item { Spacer(Modifier.height(12.dp)) }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SpatialAudioPuckSheet(
+    player: MusicPlayer,
+    onDismiss: () -> Unit,
+) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val primaryAccent = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary
+    var roomSize by remember { mutableFloatStateOf(0.6f) }
+    var azimuthAngle by remember { mutableFloatStateOf(0.5f) }
+    var elevationAngle by remember { mutableFloatStateOf(18.0f) }
+    var headTrackingGain by remember { mutableFloatStateOf(1.3f) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                text = "3D Soundstage & Spatial Radar Puck",
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Bold,
+                ),
+                color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = "Interactive HRTF 3D spatial acoustic positioning & room reverberation radar",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
+                border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp)
+                            .pointerInput(Unit) {
+                                detectDragGestures { change, _ ->
+                                    change.consume()
+                                    val centerPtX = size.width * 0.5f
+                                    val centerPtY = size.height * 0.5f
+                                    val radarRadius = (size.width.coerceAtMost(size.height) * 0.5f) * 0.42f
+                                    val dx = change.position.x - centerPtX
+                                    val dy = change.position.y - centerPtY
+                                    val dist = kotlin.math.sqrt(dx * dx + dy * dy)
+                                    val newRoom = (dist / radarRadius.coerceAtLeast(1f)).coerceIn(0.1f, 1.5f)
+                                    val angleRad = kotlin.math.atan2(dx.toDouble(), -dy.toDouble()).toFloat()
+                                    val newAzimuth = ((angleRad / (Math.PI.toFloat() * 1.5f)) + 0.5f).coerceIn(0.0f, 1.0f)
+                                    roomSize = newRoom
+                                    azimuthAngle = newAzimuth
+                                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
+                                }
+                            },
+                    ) {
+                        val centerPt = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.5f)
+                        val radarRadius = size.minDimension * 0.42f
+
+                        drawCircle(color = primaryAccent.copy(alpha = 0.12f), radius = radarRadius, center = centerPt)
+                        drawCircle(color = primaryAccent.copy(alpha = 0.25f), radius = radarRadius * 0.66f, center = centerPt)
+                        drawCircle(color = primaryAccent.copy(alpha = 0.40f), radius = radarRadius * 0.33f, center = centerPt)
+
+                        drawLine(color = primaryAccent.copy(alpha = 0.3f), start = androidx.compose.ui.geometry.Offset(centerPt.x - radarRadius, centerPt.y), end = androidx.compose.ui.geometry.Offset(centerPt.x + radarRadius, centerPt.y), strokeWidth = 1.5f)
+                        drawLine(color = primaryAccent.copy(alpha = 0.3f), start = androidx.compose.ui.geometry.Offset(centerPt.x, centerPt.y - radarRadius), end = androidx.compose.ui.geometry.Offset(centerPt.x, centerPt.y + radarRadius), strokeWidth = 1.5f)
+
+                        val angleRad = (azimuthAngle - 0.5f) * Math.PI.toFloat() * 1.5f
+                        val distance = radarRadius * roomSize.coerceIn(0.2f, 1.0f)
+                        val puckX = centerPt.x + kotlin.math.sin(angleRad.toDouble()).toFloat() * distance
+                        val puckY = centerPt.y - kotlin.math.cos(angleRad.toDouble()).toFloat() * distance
+                        val puckOffset = androidx.compose.ui.geometry.Offset(puckX, puckY)
+
+                        drawLine(color = primaryAccent, start = centerPt, end = puckOffset, strokeWidth = 3f)
+                        drawCircle(color = Color.White, radius = 8f, center = centerPt)
+                        drawCircle(color = primaryAccent, radius = 14f, center = puckOffset)
+                    }
+                }
+            }
+
+            Text("Acoustic Room Volume Size: ${"%.2f".format(roomSize)}", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+            Slider(
+                value = roomSize,
+                onValueChange = {
+                    roomSize = it
+                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
+                },
+                valueRange = 0.1f..1.5f,
+            )
+
+            Text("Azimuth Orientation Angle: ${((azimuthAngle - 0.5f) * 180f).toInt()}°", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+            Slider(
+                value = azimuthAngle,
+                onValueChange = {
+                    azimuthAngle = it
+                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
+                },
+                valueRange = 0.0f..1.0f,
+            )
+
+            Text("Acoustic Elevation Angle: ${elevationAngle.toInt()}°", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+            Slider(
+                value = elevationAngle,
+                onValueChange = {
+                    elevationAngle = it
+                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
+                },
+                valueRange = -30f..60f,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun MainControls(
+    state: MusicPlayerState,
+    player: MusicPlayer,
+    isTranslucent: Boolean = false,
+    ambientPrimary: Color? = null,
+) {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val fabBackground = when {
+        isPitchBlack || isTranslucent || isDark -> Color.White
+        else -> (ambientPrimary ?: MaterialTheme.colorScheme.primary)
+    }
+    val fabForeground = if (fabBackground.luminance() > 0.5f) Color(0xFF0B0F1A) else Color.White
+
+    val prevInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val isPrevPressed by prevInteraction.collectIsPressedAsState()
+    val prevScale by animateFloatAsState(if (isPrevPressed) 0.85f else 1.0f, ExpressiveMotion.spatialSpring(), label = "prevScale")
+
+    val playInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val isPlayPressed by playInteraction.collectIsPressedAsState()
+    val playScale by animateFloatAsState(
+        targetValue = if (isPlayPressed) 0.88f else 1.0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "playScale",
+    )
+
+    val nextInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val isNextPressed by nextInteraction.collectIsPressedAsState()
+    val nextScale by animateFloatAsState(if (isNextPressed) 0.85f else 1.0f, ExpressiveMotion.spatialSpring(), label = "nextScale")
+
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(if (isTranslucent) 18.dp else 16.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LiquidGlassSurface(
+            glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
+            onClick = { com.lastwave.app.ui.common.ExpressiveHaptics.thud(view); player.previous() },
+            interactionSource = prevInteraction,
+            shape = CircleShape,
+            color = liquidGlassContainerColor(if (isTranslucent) Color.White.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
+            contentColor = Color.White,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            modifier = Modifier
+                .size(if (isTranslucent) 54.dp else 58.dp)
+                .graphicsLayer {
+                    scaleX = prevScale
+                    scaleY = prevScale
+                },
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.SkipPrevious, "Previous", Modifier.size(if (isTranslucent) 28.dp else 31.dp), tint = Color.White)
+            }
+        }
+        LiquidGlassSurface(
+            glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls),
+            onClick = { com.lastwave.app.ui.common.ExpressiveHaptics.confirm(view); player.togglePlayPause() },
+            interactionSource = playInteraction,
+            shape = CircleShape,
+            color = fabBackground,
+            contentColor = fabForeground,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            modifier = Modifier
+                .size(if (isTranslucent) 72.dp else 76.dp)
+                .graphicsLayer {
+                    scaleX = playScale
+                    scaleY = playScale
+                },
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                if (state.isBuffering) {
+                    ExpressiveInlineLoadingIndicator(
+                        size = if (isTranslucent) 28.dp else 30.dp,
+                        color = fabForeground,
+                        strokeWidth = 3.dp,
+                    )
+                } else {
+                    AnimatedPlayPauseIcon(state.isPlaying, Modifier.size(if (isTranslucent) 36.dp else 39.dp), tint = fabForeground)
+                }
+            }
+        }
+        LiquidGlassSurface(
+            glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
+            onClick = { com.lastwave.app.ui.common.ExpressiveHaptics.thud(view); player.next() },
+            interactionSource = nextInteraction,
+            shape = CircleShape,
+            color = liquidGlassContainerColor(if (isTranslucent) Color.White.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
+            contentColor = Color.White,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            modifier = Modifier
+                .size(if (isTranslucent) 54.dp else 58.dp)
+                .graphicsLayer {
+                    scaleX = nextScale
+                    scaleY = nextScale
+                },
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.SkipNext, "Next", Modifier.size(if (isTranslucent) 28.dp else 31.dp))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun PlayerAudioControlsSheet(
+    state: MusicPlayerState,
+    player: MusicPlayer,
+    onDismiss: () -> Unit,
+    onSavePreset: (key: String, speed: Float, pitch: Float, vol: Float) -> Unit,
+    onResetPreset: (key: String) -> Unit,
+) {
+    var speed by remember(state.speed) { mutableFloatStateOf(state.speed) }
+    var softwareVol by remember(state.softwareVolume) { mutableFloatStateOf(state.softwareVolume) }
+    var pitchSemitones by remember { mutableFloatStateOf(0f) }
+    val signalPath by player.signalPath.collectAsStateWithLifecycle()
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            Text("Player Audio & Speed Controls", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+            // 1. A-B Loop Controls
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("A–B Loop Markers", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = { player.setLoopA(state.positionMs) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        val aText = state.loopA?.let { "A: %d:%02d".format(it / 60000, (it / 1000) % 60) } ?: "Set A"
+                        Text(aText, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
+                    }
+                    OutlinedButton(
+                        onClick = { player.setLoopB(state.positionMs) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        val bText = state.loopB?.let { "B: %d:%02d".format(it / 60000, (it / 1000) % 60) } ?: "Set B"
+                        Text(bText, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
+                    }
+                    Button(
+                        onClick = { player.clearABLoop() },
+                        enabled = state.loopA != null || state.loopB != null,
+                    ) {
+                        Text("Clear", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+
+            // 2. Repeat N Times
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Repeat N Times", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    if (state.repeatNRemaining > 0) {
+                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                            Text("x${state.repeatNRemaining}", modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        }
+                    }
+                }
+                val repeatCounts = listOf(0 to "Off", 2 to "2x", 3 to "3x", 5 to "5x", 10 to "10x")
+                com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                    items = repeatCounts.map { (cnt, lbl) -> lbl to (state.repeatNRemaining == cnt) },
+                    onSelect = { idx -> player.setRepeatN(repeatCounts[idx].first) },
+                )
+            }
+
+            // 3. Software Volume Slider
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("In-App Software Volume", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    if (signalPath.bitPerfect) {
+                        Text("Bypassed (Bit-Perfect)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    } else {
+                        Text("${(softwareVol * 100).toInt()}%", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"))
+                    }
+                }
+                Slider(
+                    value = softwareVol,
+                    onValueChange = {
+                        softwareVol = it
+                        player.setSoftwareVolume(it)
+                    },
+                    enabled = !signalPath.bitPerfect,
+                    valueRange = 0f..1f,
+                )
+            }
+
+            // 4. Playback Speed & Pitch Sliders + Presets
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Playback Speed (${"%.2f".format(speed)}x)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Slider(
+                    value = speed,
+                    onValueChange = {
+                        speed = it
+                        player.setPlaybackSpeed(it)
+                    },
+                    valueRange = 0.5f..2.0f,
+                )
+                Text(
+                    text = if (pitchSemitones == 0f) "Pitch Tuning (0 st)" else "Pitch Tuning (${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)} st)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Slider(
+                    value = pitchSemitones,
+                    onValueChange = {
+                        pitchSemitones = it
+                        player.setDecoupledSpeedAndPitch(speed, it)
+                    },
+                    valueRange = -12f..12f,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(selected = speed == 1.0f && pitchSemitones == 0f, onClick = { speed = 1.0f; pitchSemitones = 0f; player.setDecoupledSpeedAndPitch(1.0f, 0f) }, label = { Text("Normal (1x, 0st)") })
+                    FilterChip(selected = pitchSemitones == -0.3176f, onClick = { pitchSemitones = -0.3176f; player.setPlaybackPitch(-0.3176f) }, label = { Text("432 Hz Preset") })
+                    FilterChip(selected = false, onClick = { speed = 0.85f; pitchSemitones = 0f; player.setSlowedReverb(true) }, label = { Text("Slowed + Reverb") })
+                }
+            }
+
+            // 5. Sing / Vocal Attenuation Slider
+            var vocalStrength by remember { mutableFloatStateOf(0.85f) }
+            var vocalEnabled by remember { mutableStateOf(false) }
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Sing / Vocal Attenuation", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Switch(
+                        checked = vocalEnabled,
+                        onCheckedChange = {
+                            vocalEnabled = it
+                            player.setVocalRemover(vocalEnabled, vocalStrength)
+                        },
+                    )
+                }
+                if (vocalEnabled) {
+                    Slider(
+                        value = vocalStrength,
+                        onValueChange = {
+                            vocalStrength = it
+                            player.setVocalRemover(true, it)
+                        },
+                        valueRange = 0f..1f,
+                    )
+                }
+            }
+
+            // 6. Track Audio Presets
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = {
+                        val track = state.current ?: return@OutlinedButton
+                        val key = track.videoId ?: "${track.artist}|${track.title}"
+                        onSavePreset(key, speed, pitchSemitones, softwareVol)
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Save Track Preset", style = MaterialTheme.typography.labelSmall)
+                }
+                Button(
+                    onClick = {
+                        val track = state.current ?: return@Button
+                        val key = track.videoId ?: "${track.artist}|${track.title}"
+                        onResetPreset(key)
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Reset Preset", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun PlayerUtilityControls(
+    state: MusicPlayerState,
+    player: MusicPlayer,
+    isTranslucent: Boolean = false,
+    iconOnly: Boolean = false,
+    onSavePreset: (key: String, speed: Float, pitch: Float, vol: Float) -> Unit = { _, _, _, _ -> },
+    onResetPreset: (key: String) -> Unit = {},
+    onOpenLyrics: () -> Unit = {},
+) {
+    var showSignalPath by remember { mutableStateOf(false) }
+    var showAudioControlsSheet by remember { mutableStateOf(false) }
+    val signalPath by player.signalPath.collectAsStateWithLifecycle()
+    val usbDac by player.usbDacState.collectAsStateWithLifecycle()
+    val edgeButtonBackground = if (isTranslucent) {
+        Color.White.copy(alpha = 0.12f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
+    }
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = if (isPitchBlack) Color.Black else Color.White.copy(alpha = 0.11f),
+            border = BorderStroke(0.75.dp, Color.White.copy(alpha = if (isPitchBlack) 0.35f else 0.22f)),
+            onClick = { showSignalPath = true },
+            modifier = Modifier
+                .wrapContentWidth()
+                .height(34.dp),
+        ) {
+            Row(
+                Modifier.padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    Icons.Filled.HighQuality,
+                    null,
+                    tint = Color.White,
+                    modifier = Modifier.size(15.dp),
+                )
+                val isAi = remember(state.current?.videoId, state.current?.title) {
+                    player.isAiTrack(state.current)
+                }
+                val qualityText = (if (isAi) "AI AUDIO • " else "") + qualityLabel(state) + if (signalPath.bitPerfect) " • " + stringResource(com.lastwave.app.R.string.signal_bit_perfect) else ""
+                com.lastwave.app.ui.common.RollingMetricBadge(
+                    value = qualityText,
+                    style = com.lastwave.app.ui.theme.TabularNumericStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp),
+                    color = Color.White,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 6.dp),
+                )
+            }
+        }
+    }
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val chipAccent = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary
+        val chipColors = FilterChipDefaults.filterChipColors(
+            containerColor = if (isPitchBlack) Color.Black else Color.White.copy(alpha = 0.08f),
+            labelColor = Color.White,
+            selectedContainerColor = if (isPitchBlack) Color.Black else chipAccent.copy(alpha = 0.28f),
+            selectedLabelColor = if (isPitchBlack) Color.White else chipAccent,
+        )
+        val chipBorder = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = false,
+            borderColor = Color.White.copy(alpha = if (isPitchBlack) 0.30f else 0.16f),
+            selectedBorderColor = chipAccent,
+        )
+
+        FilterChip(
+            selected = false,
+            onClick = onOpenLyrics,
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.Lyrics, contentDescription = "Lyrics", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Lyrics", style = MaterialTheme.typography.labelSmall)
+                }
+            },
+        )
+
+
+        FilterChip(
+            selected = showAudioControlsSheet,
+            onClick = { showAudioControlsSheet = true },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.GraphicEq, contentDescription = "Audio & Speed", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Audio & Speed", style = MaterialTheme.typography.labelSmall)
+                }
+            },
+        )
+
+        if (showAudioControlsSheet) {
+            PlayerAudioControlsSheet(
+                state = state,
+                player = player,
+                onDismiss = { showAudioControlsSheet = false },
+                onSavePreset = onSavePreset,
+                onResetPreset = onResetPreset,
+            )
+        }
+
+        val context = LocalContext.current
+        var bassHapticsEnabled by remember { mutableStateOf(false) }
+        FilterChip(
+            selected = bassHapticsEnabled,
+            onClick = {
+                bassHapticsEnabled = !bassHapticsEnabled
+                val driver = BassHapticDriver.getInstance(context)
+                driver.enabled = bassHapticsEnabled
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.Vibration, contentDescription = "Bass Haptics", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Bass Haptics", style = MaterialTheme.typography.labelSmall)
+                }
+            },
+        )
+
+        val keyLockOn by player.keyLockEnabled.collectAsStateWithLifecycle()
+        var pitchSemitones by remember { mutableFloatStateOf(0f) }
+        var showPitchDialog by remember { mutableStateOf(false) }
+
+        FilterChip(
+            selected = pitchSemitones != 0f || keyLockOn,
+            onClick = { showPitchDialog = true },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.Tune, contentDescription = "Pitch", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text(
+                        if (pitchSemitones == 0f) "Pitch: 0st" else "Pitch: ${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)}st",
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            },
+        )
+
+        var spatialActive by remember { mutableStateOf(false) }
+        var showSpatialPuckDialog by remember { mutableStateOf(false) }
+        FilterChip(
+            selected = spatialActive,
+            onClick = {
+                spatialActive = !spatialActive
+                player.setSpatialAudio(spatialActive, 0.6f, 0.5f, 18.0f, 1.3f)
+                if (spatialActive) showSpatialPuckDialog = true
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Rounded.SurroundSound, contentDescription = "Surround Virtualizer", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("3D Spatial", style = MaterialTheme.typography.labelSmall)
+                }
+            },
+        )
+
+        if (showSpatialPuckDialog) {
+            SpatialAudioPuckSheet(
+                player = player,
+                onDismiss = { showSpatialPuckDialog = false },
+            )
+        }
+
+        var lofiActive by remember { mutableStateOf(false) }
+        FilterChip(
+            selected = lofiActive,
+            onClick = {
+                lofiActive = !lofiActive
+                player.setBitcrusher(lofiActive, 10, 4)
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.GraphicEq, contentDescription = "Lo-Fi", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Lo-Fi", style = MaterialTheme.typography.labelSmall)
+                }
+            },
+        )
+
+        var slowedActive by remember { mutableStateOf(false) }
+        FilterChip(
+            selected = slowedActive,
+            onClick = {
+                slowedActive = !slowedActive
+                player.setSlowedReverb(slowedActive)
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.Tune, contentDescription = "Slowed + Reverb", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Text("Slowed + Reverb", style = MaterialTheme.typography.labelSmall)
+                }
+            },
+        )
+
+        if (showPitchDialog) {
+            AlertDialog(
+                onDismissRequest = { showPitchDialog = false },
+                containerColor = Color(0xFF0B0F1A),
+                title = {
+                    Text(
+                        text = "Key Lock & Pitch Tuning",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                        ),
+                    )
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("WSOLA Key Lock", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("Preserve musical key when changing speed", style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
+                            }
+                            Switch(
+                                checked = keyLockOn,
+                                onCheckedChange = { player.toggleKeyLock() },
+                            )
+                        }
+                        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26304A)))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text("Semitone Shift", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = Color.White)
+                            Text("${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)} st", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        }
+                        Slider(
+                            value = pitchSemitones,
+                            onValueChange = {
+                                pitchSemitones = it
+                                player.setPlaybackPitch(it)
+                            },
+                            valueRange = -12f..12f,
+                            steps = 47,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            OutlinedButton(onClick = { pitchSemitones = 0f; player.setPlaybackPitch(0f) }, modifier = Modifier.weight(1f)) {
+                                Text("Reset")
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showPitchDialog = false }) { Text("Done") }
+                },
+            )
+        }
+    }
+    if (showSignalPath) {
+        val dac = usbDac.dac
+        val btTelemetry by player.bluetoothTelemetry.collectAsStateWithLifecycle()
+        SignalPathDialog(
+            report = signalPath,
+            needsUsbPermission = dac != null && dac.hasUsbPeripheral && !dac.usbPermissionGranted,
+            onRequestUsbAccess = player::requestUsbPermission,
+            onDismiss = { showSignalPath = false },
+            bluetoothInfo = btTelemetry.formattedInfo,
+            getAudioMeters = player::getAudioMeters,
+        )
+    }
+}
+
+@Composable
+internal fun PlayerProgressSlider(
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
+    val inactive = Color.White.copy(alpha = 0.22f)
+    val range = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
+    val fraction = ((value - valueRange.start) / range).coerceIn(0f, 1f)
+
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            valueRange = valueRange,
+            enabled = enabled,
+            modifier = modifier.drawBehind {
+                val inset = 10.dp.toPx()
+                val startX = inset
+                val endX = (size.width - inset).coerceAtLeast(startX)
+                val activeEndX = startX + ((endX - startX) * fraction)
+                val centerY = size.height / 2f
+                drawLine(
+                    color = inactive,
+                    start = androidx.compose.ui.geometry.Offset(startX, centerY),
+                    end = androidx.compose.ui.geometry.Offset(endX, centerY),
+                    strokeWidth = 3.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+                if (activeEndX > startX) {
+                    drawLine(
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(
+                                primary.copy(alpha = if (enabled) 1f else 0.42f),
+                                secondary.copy(alpha = if (enabled) 0.92f else 0.36f),
+                            ),
+                            startX = startX,
+                            endX = activeEndX,
+                        ),
+                        start = androidx.compose.ui.geometry.Offset(startX, centerY),
+                        end = androidx.compose.ui.geometry.Offset(activeEndX, centerY),
+                        strokeWidth = 4.dp.toPx(),
+                        cap = StrokeCap.Round,
+                    )
+                }
+            },
+            colors = SliderDefaults.colors(
+                thumbColor = primary,
+                activeTrackColor = Color.Transparent,
+                inactiveTrackColor = Color.Transparent,
+                activeTickColor = Color.Transparent,
+                inactiveTickColor = Color.Transparent,
+                disabledThumbColor = primary.copy(alpha = 0.34f),
+                disabledActiveTrackColor = Color.Transparent,
+                disabledInactiveTrackColor = Color.Transparent,
+                disabledActiveTickColor = Color.Transparent,
+                disabledInactiveTickColor = Color.Transparent,
+            ),
+        )
+    }
+}
+
+@Composable
+internal fun SeekBar(
+    progressState: StateFlow<PlaybackProgressState>,
+    isPlaying: Boolean,
+    trackKey: String?,
+    wavyEnabled: Boolean = true,
+    seekbarStyle: com.lastwave.app.data.local.SeekbarStyle = com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID,
+    activeColor: Color? = null,
+    secondaryAccentColor: Color? = null,
+    onSeek: (Long) -> Unit,
+    isTranslucent: Boolean = false,
+    loopA: Long? = null,
+    loopB: Long? = null,
+    automixProgress: Float? = null,
+) {
+    val progress by progressState.collectAsStateWithLifecycle()
+
+    val effectiveStyle = seekbarStyle
+
+    WavySeekBar(
+        positionMs = progress.positionMs,
+        durationMs = progress.durationMs,
+        isPlaying = isPlaying,
+        onSeek = onSeek,
+        isTranslucent = isTranslucent,
+        trackKey = trackKey,
+        seekbarStyle = effectiveStyle,
+        ambientColor = activeColor ?: MaterialTheme.colorScheme.primary,
+        activeColor = activeColor,
+        secondaryAccentColor = secondaryAccentColor,
+        loopA = loopA,
+        loopB = loopB,
+        automixProgress = automixProgress,
+    )
+}
+
 /** App-wide collapsed + maximized player layered over every navigation route. */
 @Composable
 fun PlayerHost(
@@ -1993,7 +3069,7 @@ private fun FullPlayer(
                                     // 1. Large Artwork Stage
                                     BoxWithConstraints(
                                         modifier = Modifier.fillMaxWidth().weight(1f),
-                                        contentAlignment = BiasAlignment(0f, -0.45f),
+                                        contentAlignment = Alignment.Center,
                                     ) {
                                         val maxArtSize = when (playerStyle) {
                                             com.lastwave.app.data.local.PlayerStyle.MINIMALIST -> 220.dp
@@ -2021,7 +3097,7 @@ private fun FullPlayer(
                                                     Brush.radialGradient(
                                                         0.0f to ambientColor.copy(alpha = 0.55f),
                                                         0.50f to ambientCompanion.copy(alpha = 0.25f),
-                                                        1.0f to Color.Transparent,
+                                                        1.0f to ambientColor.copy(alpha = 0f),
                                                     ),
                                                     shape = CircleShape,
                                                 ),
@@ -2259,7 +3335,6 @@ private fun FullPlayer(
                                                 }
                                             }
                                         }
-                                        }
                                     }
 
                                     Spacer(Modifier.height(8.dp))
@@ -2293,15 +3368,11 @@ private fun FullPlayer(
                                     Spacer(Modifier.height(12.dp))
 
                                     // 4. Expressive Transport Deck
-                                    ExpressiveTransportDeck(
-                                        isPlaying = state.isPlaying,
-                                        isShuffle = state.shuffleEnabled,
-                                        repeatMode = state.repeatMode,
-                                        onPlayPause = player::togglePlayPause,
-                                        onPrevious = player::previous,
-                                        onNext = player::next,
-                                        onToggleShuffle = player::toggleShuffle,
-                                        onCycleRepeat = player::cycleRepeatMode,
+                                    MainControls(
+                                        state = state,
+                                        player = player,
+                                        isTranslucent = false,
+                                        ambientPrimary = ambientColor,
                                     )
 
                                     Spacer(Modifier.height(16.dp))
@@ -2319,11 +3390,8 @@ private fun FullPlayer(
                                         )
                                     }
                                 }
+                            }
                         }
-                        }
-                    }
-                }
-                }
                 state.error?.takeUnless { lyricsFullscreen }?.let { message ->
                     Surface(
                         onClick = player::retry,
@@ -2362,6 +3430,10 @@ private fun FullPlayer(
                 }
             }
         }
+        }
+    }
+    }
+    }
     if (showTrackMenu) {
         TrackContextMenuSheet(
             target = TrackMenuTarget.Track(track.title, track.artist, ""),
@@ -2373,224 +3445,6 @@ private fun FullPlayer(
             onDismiss = { showTrackMenu = false },
             onPlayInLastWave = { player.play(track, sourceLabel = state.sourceLabel) },
         )
-    }
-}
-
-@Composable
-internal fun PlayerProgressSlider(
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    onValueChangeFinished: () -> Unit,
-    valueRange: ClosedFloatingPointRange<Float>,
-    enabled: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val primary = MaterialTheme.colorScheme.primary
-    val secondary = MaterialTheme.colorScheme.secondary
-    val inactive = Color.White.copy(alpha = 0.22f)
-    val range = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
-    val fraction = ((value - valueRange.start) / range).coerceIn(0f, 1f)
-
-    // Playback progress is time, not directional content: pin to LTR so the
-    // Material Slider's touch mapping always matches the LTR custom drawing,
-    // even in RTL locales (Arabic, …) where Slider would otherwise mirror.
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-    Slider(
-        value = value,
-        onValueChange = onValueChange,
-        onValueChangeFinished = onValueChangeFinished,
-        valueRange = valueRange,
-        enabled = enabled,
-        modifier = modifier.drawBehind {
-            val inset = 10.dp.toPx()
-            val startX = inset
-            val endX = (size.width - inset).coerceAtLeast(startX)
-            val activeEndX = startX + ((endX - startX) * fraction)
-            val centerY = size.height / 2f
-            drawLine(
-                color = inactive,
-                start = androidx.compose.ui.geometry.Offset(startX, centerY),
-                end = androidx.compose.ui.geometry.Offset(endX, centerY),
-                strokeWidth = 3.dp.toPx(),
-                cap = StrokeCap.Round,
-            )
-            if (activeEndX > startX) {
-                drawLine(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            primary.copy(alpha = if (enabled) 1f else 0.42f),
-                            secondary.copy(alpha = if (enabled) 0.92f else 0.36f),
-                        ),
-                        startX = startX,
-                        endX = activeEndX,
-                    ),
-                    start = androidx.compose.ui.geometry.Offset(startX, centerY),
-                    end = androidx.compose.ui.geometry.Offset(activeEndX, centerY),
-                    strokeWidth = 4.dp.toPx(),
-                    cap = StrokeCap.Round,
-                )
-            }
-        },
-        colors = SliderDefaults.colors(
-            thumbColor = primary,
-            activeTrackColor = Color.Transparent,
-            inactiveTrackColor = Color.Transparent,
-            activeTickColor = Color.Transparent,
-            inactiveTickColor = Color.Transparent,
-            disabledThumbColor = primary.copy(alpha = 0.34f),
-            disabledActiveTrackColor = Color.Transparent,
-            disabledInactiveTrackColor = Color.Transparent,
-            disabledActiveTickColor = Color.Transparent,
-            disabledInactiveTickColor = Color.Transparent,
-        ),
-    )
-    }
-}
-
-@Composable
-private fun SeekBar(
-    progressState: StateFlow<PlaybackProgressState>,
-    isPlaying: Boolean,
-    trackKey: String?,
-    wavyEnabled: Boolean = true,
-    seekbarStyle: com.lastwave.app.data.local.SeekbarStyle = com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID,
-    activeColor: Color? = null,
-    secondaryAccentColor: Color? = null,
-    onSeek: (Long) -> Unit,
-    isTranslucent: Boolean = false,
-    loopA: Long? = null,
-    loopB: Long? = null,
-    automixProgress: Float? = null,
-) {
-    val progress by progressState.collectAsStateWithLifecycle()
-
-    val effectiveStyle = seekbarStyle
-
-    WavySeekBar(
-        positionMs = progress.positionMs,
-        durationMs = progress.durationMs,
-        isPlaying = isPlaying,
-        onSeek = onSeek,
-        isTranslucent = isTranslucent,
-        trackKey = trackKey,
-        seekbarStyle = effectiveStyle,
-        ambientColor = activeColor ?: MaterialTheme.colorScheme.primary,
-        activeColor = activeColor,
-        secondaryAccentColor = secondaryAccentColor,
-        loopA = loopA,
-        loopB = loopB,
-        automixProgress = automixProgress,
-    )
-}
-
-@Composable
-private fun MainControls(
-    state: MusicPlayerState,
-    player: MusicPlayer,
-    isTranslucent: Boolean = false,
-    ambientPrimary: Color? = null,
-) {
-    val view = androidx.compose.ui.platform.LocalView.current
-    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
-    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
-    val fabBackground = when {
-        isPitchBlack || isTranslucent || isDark -> Color.White
-        else -> (ambientPrimary ?: MaterialTheme.colorScheme.primary)
-    }
-    val fabForeground = if (fabBackground.luminance() > 0.5f) Color(0xFF0B0F1A) else Color.White
-
-    val prevInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val isPrevPressed by prevInteraction.collectIsPressedAsState()
-    val prevScale by animateFloatAsState(if (isPrevPressed) 0.85f else 1.0f, ExpressiveMotion.spatialSpring(), label = "prevScale")
-
-    val playInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val isPlayPressed by playInteraction.collectIsPressedAsState()
-    val playScale by animateFloatAsState(
-        targetValue = if (isPlayPressed) 0.88f else 1.0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        ),
-        label = "playScale",
-    )
-
-    val nextInteraction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val isNextPressed by nextInteraction.collectIsPressedAsState()
-    val nextScale by animateFloatAsState(if (isNextPressed) 0.85f else 1.0f, ExpressiveMotion.spatialSpring(), label = "nextScale")
-
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(if (isTranslucent) 18.dp else 16.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        LiquidGlassSurface(
-            glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
-            onClick = { com.lastwave.app.ui.common.ExpressiveHaptics.thud(view); player.previous() },
-            interactionSource = prevInteraction,
-            shape = CircleShape,
-            color = liquidGlassContainerColor(if (isTranslucent) Color.White.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
-            contentColor = Color.White,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            modifier = Modifier
-                .size(if (isTranslucent) 54.dp else 58.dp)
-                .graphicsLayer {
-                    scaleX = prevScale
-                    scaleY = prevScale
-                },
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.SkipPrevious, "Previous", Modifier.size(if (isTranslucent) 28.dp else 31.dp), tint = Color.White)
-            }
-        }
-        LiquidGlassSurface(
-            glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.FloatingControls),
-            onClick = { com.lastwave.app.ui.common.ExpressiveHaptics.confirm(view); player.togglePlayPause() },
-            interactionSource = playInteraction,
-            shape = CircleShape,
-            color = fabBackground,
-            contentColor = fabForeground,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            modifier = Modifier
-                .size(if (isTranslucent) 72.dp else 76.dp)
-                .graphicsLayer {
-                    scaleX = playScale
-                    scaleY = playScale
-                },
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                if (state.isBuffering) {
-                    ExpressiveInlineLoadingIndicator(
-                        size = if (isTranslucent) 28.dp else 30.dp,
-                        color = fabForeground,
-                        strokeWidth = 3.dp,
-                    )
-                } else {
-                    AnimatedPlayPauseIcon(state.isPlaying, Modifier.size(if (isTranslucent) 36.dp else 39.dp), tint = fabForeground)
-                }
-            }
-        }
-        LiquidGlassSurface(
-            glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current, LiquidGlassPreset.PlayerControls),
-            onClick = { com.lastwave.app.ui.common.ExpressiveHaptics.thud(view); player.next() },
-            interactionSource = nextInteraction,
-            shape = CircleShape,
-            color = liquidGlassContainerColor(if (isTranslucent) Color.White.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)),
-            contentColor = Color.White,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            modifier = Modifier
-                .size(if (isTranslucent) 54.dp else 58.dp)
-                .graphicsLayer {
-                    scaleX = nextScale
-                    scaleY = nextScale
-                },
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.SkipNext, "Next", Modifier.size(if (isTranslucent) 28.dp else 31.dp))
-            }
-        }
     }
 }
 
@@ -2648,872 +3502,9 @@ private fun PlayerModeButton(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun PlayerAudioControlsSheet(
-    state: MusicPlayerState,
-    player: MusicPlayer,
-    onDismiss: () -> Unit,
-    onSavePreset: (key: String, speed: Float, pitch: Float, vol: Float) -> Unit,
-    onResetPreset: (key: String) -> Unit,
-) {
-    var speed by remember(state.speed) { mutableFloatStateOf(state.speed) }
-    var softwareVol by remember(state.softwareVolume) { mutableFloatStateOf(state.softwareVolume) }
-    var pitchSemitones by remember { mutableFloatStateOf(0f) }
-    val signalPath by player.signalPath.collectAsStateWithLifecycle()
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-        ) {
-            Text("Player Audio & Speed Controls", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-
-            // 1. A-B Loop Controls
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("A–B Loop Markers", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(
-                        onClick = { player.setLoopA(state.positionMs) },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        val aText = state.loopA?.let { "A: %d:%02d".format(it / 60000, (it / 1000) % 60) } ?: "Set A"
-                        Text(aText, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
-                    }
-                    OutlinedButton(
-                        onClick = { player.setLoopB(state.positionMs) },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        val bText = state.loopB?.let { "B: %d:%02d".format(it / 60000, (it / 1000) % 60) } ?: "Set B"
-                        Text(bText, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
-                    }
-                    Button(
-                        onClick = { player.clearABLoop() },
-                        enabled = state.loopA != null || state.loopB != null,
-                    ) {
-                        Text("Clear", style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-            }
-
-            // 2. Repeat N Times
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Repeat N Times", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    if (state.repeatNRemaining > 0) {
-                        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
-                            Text("x${state.repeatNRemaining}", modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        }
-                    }
-                }
-                val repeatCounts = listOf(0 to "Off", 2 to "2x", 3 to "3x", 5 to "5x", 10 to "10x")
-                com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
-                    items = repeatCounts.map { (cnt, lbl) -> lbl to (state.repeatNRemaining == cnt) },
-                    onSelect = { idx -> player.setRepeatN(repeatCounts[idx].first) },
-                )
-            }
-
-            // 3. Software Volume Slider
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("In-App Software Volume", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    if (signalPath.bitPerfect) {
-                        Text("Bypassed (Bit-Perfect)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                    } else {
-                        Text("${(softwareVol * 100).toInt()}%", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"))
-                    }
-                }
-                Slider(
-                    value = softwareVol,
-                    onValueChange = {
-                        softwareVol = it
-                        player.setSoftwareVolume(it)
-                    },
-                    enabled = !signalPath.bitPerfect,
-                    valueRange = 0f..1f,
-                )
-            }
-
-            // 4. Playback Speed & Pitch Sliders + Presets
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Playback Speed (${"%.2f".format(speed)}x)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                Slider(
-                    value = speed,
-                    onValueChange = {
-                        speed = it
-                        player.setPlaybackSpeed(it)
-                    },
-                    valueRange = 0.5f..2.0f,
-                )
-                Text(
-                    text = if (pitchSemitones == 0f) "Pitch Tuning (0 st)" else "Pitch Tuning (${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)} st)",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Slider(
-                    value = pitchSemitones,
-                    onValueChange = {
-                        pitchSemitones = it
-                        player.setDecoupledSpeedAndPitch(speed, it)
-                    },
-                    valueRange = -12f..12f,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = speed == 1.0f && pitchSemitones == 0f, onClick = { speed = 1.0f; pitchSemitones = 0f; player.setDecoupledSpeedAndPitch(1.0f, 0f) }, label = { Text("Normal (1x, 0st)") })
-                    FilterChip(selected = pitchSemitones == -0.3176f, onClick = { pitchSemitones = -0.3176f; player.setPlaybackPitch(-0.3176f) }, label = { Text("432 Hz Preset") })
-                    FilterChip(selected = false, onClick = { speed = 0.85f; pitchSemitones = 0f; player.setSlowedReverb(true) }, label = { Text("Slowed + Reverb") })
-                }
-            }
-
-            // 5. Sing / Vocal Attenuation Slider
-            var vocalStrength by remember { mutableFloatStateOf(0.85f) }
-            var vocalEnabled by remember { mutableStateOf(false) }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Sing / Vocal Attenuation", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Switch(
-                        checked = vocalEnabled,
-                        onCheckedChange = {
-                            vocalEnabled = it
-                            player.setVocalRemover(vocalEnabled, vocalStrength)
-                        },
-                    )
-                }
-                if (vocalEnabled) {
-                    Slider(
-                        value = vocalStrength,
-                        onValueChange = {
-                            vocalStrength = it
-                            player.setVocalRemover(true, it)
-                        },
-                        valueRange = 0f..1f,
-                    )
-                }
-            }
-
-            // 6. Track Audio Presets
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(
-                    onClick = {
-                        val track = state.current ?: return@OutlinedButton
-                        val key = track.videoId ?: "${track.artist}|${track.title}"
-                        onSavePreset(key, speed, pitchSemitones, softwareVol)
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text("Save Track Preset", style = MaterialTheme.typography.labelSmall)
-                }
-                Button(
-                    onClick = {
-                        val track = state.current ?: return@Button
-                        val key = track.videoId ?: "${track.artist}|${track.title}"
-                        onResetPreset(key)
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text("Reset Preset", style = MaterialTheme.typography.labelSmall)
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun PlayerUtilityControls(
-    state: MusicPlayerState,
-    player: MusicPlayer,
-    isTranslucent: Boolean = false,
-    iconOnly: Boolean = false,
-    onSavePreset: (key: String, speed: Float, pitch: Float, vol: Float) -> Unit = { _, _, _, _ -> },
-    onResetPreset: (key: String) -> Unit = {},
-    onOpenLyrics: () -> Unit = {},
-) {
-    var showSignalPath by remember { mutableStateOf(false) }
-    var showAudioControlsSheet by remember { mutableStateOf(false) }
-    val signalPath by player.signalPath.collectAsStateWithLifecycle()
-    val usbDac by player.usbDacState.collectAsStateWithLifecycle()
-    val edgeButtonBackground = if (isTranslucent) {
-        Color.White.copy(alpha = 0.12f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
-    }
-    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center,
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = if (isPitchBlack) Color.Black else Color.White.copy(alpha = 0.11f),
-            border = BorderStroke(0.75.dp, Color.White.copy(alpha = if (isPitchBlack) 0.35f else 0.22f)),
-            onClick = { showSignalPath = true },
-            modifier = Modifier
-                .wrapContentWidth()
-                .height(34.dp),
-        ) {
-            Row(
-                Modifier.padding(horizontal = 14.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    Icons.Filled.HighQuality,
-                    null,
-                    tint = Color.White,
-                    modifier = Modifier.size(15.dp),
-                )
-                val isAi = remember(state.current?.videoId, state.current?.title) {
-                    player.isAiTrack(state.current)
-                }
-                val qualityText = (if (isAi) "AI AUDIO • " else "") + qualityLabel(state) + if (signalPath.bitPerfect) " • " + stringResource(com.lastwave.app.R.string.signal_bit_perfect) else ""
-                com.lastwave.app.ui.common.RollingMetricBadge(
-                    value = qualityText,
-                    style = com.lastwave.app.ui.theme.TabularNumericStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp),
-                    color = Color.White,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = 6.dp),
-                )
-            }
-        }
-    }
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val chipAccent = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary
-        val chipColors = FilterChipDefaults.filterChipColors(
-            containerColor = if (isPitchBlack) Color.Black else Color.White.copy(alpha = 0.08f),
-            labelColor = Color.White,
-            selectedContainerColor = if (isPitchBlack) Color.Black else chipAccent.copy(alpha = 0.28f),
-            selectedLabelColor = if (isPitchBlack) Color.White else chipAccent,
-        )
-        val chipBorder = FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = false,
-            borderColor = Color.White.copy(alpha = if (isPitchBlack) 0.30f else 0.16f),
-            selectedBorderColor = chipAccent,
-        )
-
-        FilterChip(
-            selected = false,
-            onClick = onOpenLyrics,
-            colors = chipColors,
-            border = chipBorder,
-            label = {
-                if (iconOnly) {
-                    Icon(Icons.Filled.Lyrics, contentDescription = "Lyrics", tint = Color.White, modifier = Modifier.size(16.dp))
-                } else {
-                    Text("Lyrics", style = MaterialTheme.typography.labelSmall)
-                }
-            },
-        )
-
-
-        FilterChip(
-            selected = showAudioControlsSheet,
-            onClick = { showAudioControlsSheet = true },
-            colors = chipColors,
-            border = chipBorder,
-            label = {
-                if (iconOnly) {
-                    Icon(Icons.Filled.GraphicEq, contentDescription = "Audio & Speed", tint = Color.White, modifier = Modifier.size(16.dp))
-                } else {
-                    Text("Audio & Speed", style = MaterialTheme.typography.labelSmall)
-                }
-            },
-        )
-
-        if (showAudioControlsSheet) {
-            PlayerAudioControlsSheet(
-                state = state,
-                player = player,
-                onDismiss = { showAudioControlsSheet = false },
-                onSavePreset = onSavePreset,
-                onResetPreset = onResetPreset,
-            )
-        }
-
-        val context = LocalContext.current
-        var bassHapticsEnabled by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = bassHapticsEnabled,
-            onClick = {
-                bassHapticsEnabled = !bassHapticsEnabled
-                val driver = BassHapticDriver.getInstance(context)
-                driver.enabled = bassHapticsEnabled
-            },
-            colors = chipColors,
-            border = chipBorder,
-            label = {
-                if (iconOnly) {
-                    Icon(Icons.Filled.Vibration, contentDescription = "Bass Haptics", tint = Color.White, modifier = Modifier.size(16.dp))
-                } else {
-                    Text("Bass Haptics", style = MaterialTheme.typography.labelSmall)
-                }
-            },
-        )
-
-        val keyLockOn by player.keyLockEnabled.collectAsStateWithLifecycle()
-        var pitchSemitones by remember { mutableFloatStateOf(0f) }
-        var showPitchDialog by remember { mutableStateOf(false) }
-
-        FilterChip(
-            selected = pitchSemitones != 0f || keyLockOn,
-            onClick = { showPitchDialog = true },
-            colors = chipColors,
-            border = chipBorder,
-            label = {
-                if (iconOnly) {
-                    Icon(Icons.Filled.Tune, contentDescription = "Pitch", tint = Color.White, modifier = Modifier.size(16.dp))
-                } else {
-                    Text(
-                        if (pitchSemitones == 0f) "Pitch: 0st" else "Pitch: ${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)}st",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
-            },
-        )
-
-        var spatialActive by remember { mutableStateOf(false) }
-        var showSpatialPuckDialog by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = spatialActive,
-            onClick = {
-                spatialActive = !spatialActive
-                player.setSpatialAudio(spatialActive, 0.6f, 0.5f, 18.0f, 1.3f)
-                if (spatialActive) showSpatialPuckDialog = true
-            },
-            colors = chipColors,
-            border = chipBorder,
-            label = {
-                if (iconOnly) {
-                    Icon(Icons.Rounded.SurroundSound, contentDescription = "Surround Virtualizer", tint = Color.White, modifier = Modifier.size(16.dp))
-                } else {
-                    Text("3D Spatial", style = MaterialTheme.typography.labelSmall)
-                }
-            },
-        )
-
-        if (showSpatialPuckDialog) {
-            SpatialAudioPuckSheet(
-                player = player,
-                onDismiss = { showSpatialPuckDialog = false },
-            )
-        }
-
-        var lofiActive by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = lofiActive,
-            onClick = {
-                lofiActive = !lofiActive
-                player.setBitcrusher(lofiActive, 10, 4)
-            },
-            colors = chipColors,
-            border = chipBorder,
-            label = {
-                if (iconOnly) {
-                    Icon(Icons.Filled.GraphicEq, contentDescription = "Lo-Fi", tint = Color.White, modifier = Modifier.size(16.dp))
-                } else {
-                    Text("Lo-Fi", style = MaterialTheme.typography.labelSmall)
-                }
-            },
-        )
-
-        var slowedActive by remember { mutableStateOf(false) }
-        FilterChip(
-            selected = slowedActive,
-            onClick = {
-                slowedActive = !slowedActive
-                player.setSlowedReverb(slowedActive)
-            },
-            colors = chipColors,
-            border = chipBorder,
-            label = {
-                if (iconOnly) {
-                    Icon(Icons.Filled.Tune, contentDescription = "Slowed + Reverb", tint = Color.White, modifier = Modifier.size(16.dp))
-                } else {
-                    Text("Slowed + Reverb", style = MaterialTheme.typography.labelSmall)
-                }
-            },
-        )
-
-        if (showPitchDialog) {
-            AlertDialog(
-                onDismissRequest = { showPitchDialog = false },
-                containerColor = Color(0xFF0B0F1A),
-                title = {
-                    Text(
-                        text = "Key Lock & Pitch Tuning",
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                        ),
-                    )
-                },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text("WSOLA Key Lock", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
-                                Text("Preserve musical key when changing speed", style = MaterialTheme.typography.bodySmall, color = Color(0xFF94A3B8))
-                            }
-                            Switch(
-                                checked = keyLockOn,
-                                onCheckedChange = { player.toggleKeyLock() },
-                            )
-                        }
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0xFF26304A)))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text("Semitone Shift", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = Color.White)
-                            Text("${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)} st", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                        }
-                        Slider(
-                            value = pitchSemitones,
-                            onValueChange = {
-                                pitchSemitones = it
-                                player.setPlaybackPitch(it)
-                            },
-                            valueRange = -12f..12f,
-                            steps = 47,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            OutlinedButton(onClick = { pitchSemitones = 0f; player.setPlaybackPitch(0f) }, modifier = Modifier.weight(1f)) {
-                                Text("Reset")
-                            }
-                        }
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = { showPitchDialog = false }) { Text("Done") }
-                },
-            )
-        }
-    }
-    if (showSignalPath) {
-        val dac = usbDac.dac
-        val btTelemetry by player.bluetoothTelemetry.collectAsStateWithLifecycle()
-        SignalPathDialog(
-            report = signalPath,
-            needsUsbPermission = dac != null && dac.hasUsbPeripheral && !dac.usbPermissionGranted,
-            onRequestUsbAccess = player::requestUsbPermission,
-            onDismiss = { showSignalPath = false },
-            bluetoothInfo = btTelemetry.formattedInfo,
-            getAudioMeters = player::getAudioMeters,
-        )
-    }
-}
-
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-private fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: Modifier = Modifier) {
-    val listState = rememberLazyListState()
-    val haptics = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
-    var draggingIndex by remember { mutableIntStateOf(-1) }
-    var dragOffsetY by remember { mutableFloatStateOf(0f) }
-
-    // Stable keys so animateItem() can animate moves instead of treating
-    // every shifted row as a new item. Duplicates get occurrence suffixes.
-    val queueKeys = remember(state.queue) {
-        val counts = mutableMapOf<String, Int>()
-        state.queue.map { item ->
-            val base = item.videoId ?: item.playbackUrl
-                ?: "${item.artist}|${item.title}|${item.album}"
-            val n = counts.getOrDefault(base, 0)
-            counts[base] = n + 1
-            "$base#$n"
-        }
-    }
-    // Abort a stale drag if the queue itself changes underneath us
-    // (track ended, clear-upcoming, fresh playQueue, …).
-    LaunchedEffect(state.queue.size) {
-        if (draggingIndex >= state.queue.size) {
-            draggingIndex = -1
-            dragOffsetY = 0f
-        }
-    }
-
-    Column(
-        modifier = modifier.background(Color(0xE6080B14)),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Up next", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
-                Text(
-                    if (state.isEndlessQueue) {
-                        "Unlimited songs · ${state.currentIndex.coerceAtLeast(0) + 1} playing"
-                    } else {
-                        "${state.queue.size} songs · ${state.currentIndex.coerceAtLeast(0) + 1} playing"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFCBD5E1),
-                )
-                if (state.queue.size > 1) {
-                    Text(
-                        stringResource(com.lastwave.app.R.string.queue_rearrange_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF94A3B8),
-                    )
-                }
-            }
-            IconButton(
-                onClick = player::clearUpcoming,
-                enabled = state.currentIndex >= 0 && state.currentIndex + 1 < state.queue.size,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White.copy(alpha = 0.14f)),
-            ) {
-                Icon(Icons.Filled.ClearAll, "Clear upcoming songs", tint = Color.White)
-            }
-        }
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            itemsIndexed(state.queue, key = { index, _ -> queueKeys.getOrNull(index) ?: index.toString() }) { index, item ->
-                val isCurrent = index == state.currentIndex
-                val isDragging = index == draggingIndex
-                val stableKey = queueKeys.getOrNull(index) ?: index.toString()
-                LiquidGlassSurface(
-                    glassModifier = Modifier.liquidGlassChrome(RoundedCornerShape(20.dp), LocalLiquidGlass.current),
-                    onClick = { player.seekToQueueItem(index) },
-                    shape = RoundedCornerShape(20.dp),
-                    color = liquidGlassContainerColor(
-                        if (isCurrent) MaterialTheme.colorScheme.primaryContainer
-                        else Color(0xD9121726),
-                    ),
-                    contentColor = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
-                    modifier = Modifier
-                        .animateItem()
-                        .zIndex(if (isDragging) 1f else 0f)
-                        .graphicsLayer {
-                            translationY = if (isDragging) dragOffsetY else 0f
-                            shadowElevation = if (isDragging) 18f else 0f
-                            val s = if (isDragging) 1.025f else 1f
-                            scaleX = s
-                            scaleY = s
-                            alpha = if (isDragging) 0.96f else 1f
-                        },
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(9.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(modifier = Modifier.size(50.dp)) {
-                            PlayerArtwork(item, Modifier.fillMaxSize(), 13.dp)
-                            if (isCurrent) {
-                                PlayingWaveBars(
-                                    isPlaying = state.isPlaying,
-                                    modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(22.dp, 16.dp),
-                                )
-                            }
-                        }
-                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                            Text(
-                                item.title,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.SemiBold,
-                                color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
-                            )
-                            Text(
-                                item.artist,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.76f)
-                                else Color(0xFFCBD5E1),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                        Icon(
-                            Icons.Filled.DragHandle,
-                            stringResource(com.lastwave.app.R.string.queue_drag_hint),
-                            tint = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else Color.White.copy(alpha = if (isDragging) 1f else 0.78f),
-                            modifier = Modifier
-                                .padding(start = 4.dp)
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(
-                                    if (isDragging) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-                                    else Color.White.copy(alpha = 0.12f),
-                                )
-                                .padding(8.dp)
-                                .pointerInput(stableKey) {
-                                    detectDragGesturesAfterLongPress(
-                                        onDragStart = {
-                                            draggingIndex = index
-                                            dragOffsetY = 0f
-                                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        },
-                                        onDragEnd = {
-                                            draggingIndex = -1
-                                            dragOffsetY = 0f
-                                        },
-                                        onDragCancel = {
-                                            draggingIndex = -1
-                                            dragOffsetY = 0f
-                                        },
-                                        onDrag = { change, dragAmount ->
-                                            change.consume()
-                                            val source = draggingIndex
-                                            if (source < 0) return@detectDragGesturesAfterLongPress
-                                            dragOffsetY += dragAmount.y
-                                            val layoutInfo = listState.layoutInfo
-                                            val draggedInfo = layoutInfo.visibleItemsInfo
-                                                .firstOrNull { it.index == source }
-                                                ?: return@detectDragGesturesAfterLongPress
-                                            val draggedCenter = draggedInfo.offset + draggedInfo.size / 2 + dragOffsetY.toInt()
-                                            val target = layoutInfo.visibleItemsInfo.firstOrNull { info ->
-                                                info.index != source &&
-                                                    info.index in state.queue.indices &&
-                                                    draggedCenter in info.offset..(info.offset + info.size)
-                                            }?.index
-                                            if (target != null && target != source) {
-                                                player.moveQueueItem(source, target)
-                                                // Keep the row glued under the finger across
-                                                // the layout shift caused by the move.
-                                                val targetInfo = layoutInfo.visibleItemsInfo
-                                                    .firstOrNull { it.index == target }
-                                                if (targetInfo != null) {
-                                                    dragOffsetY += (draggedInfo.offset - targetInfo.offset).toFloat()
-                                                }
-                                                draggingIndex = target
-                                                haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-                                            }
-                                            // Edge auto-scroll while dragging.
-                                            val viewportStart = layoutInfo.viewportStartOffset
-                                            val viewportEnd = layoutInfo.viewportEndOffset
-                                            val edgeZone = 180
-                                            when {
-                                                draggedCenter < viewportStart + edgeZone ->
-                                                    scope.launch { listState.scrollBy(-28f) }
-                                                draggedCenter > viewportEnd - edgeZone ->
-                                                    scope.launch { listState.scrollBy(28f) }
-                                            }
-                                        },
-                                    )
-                                },
-                        )
-                        IconButton(
-                            onClick = { player.removeQueueItem(index) },
-                            modifier = Modifier
-                                .padding(start = 4.dp)
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(
-                                    if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.08f)
-                                    else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                ),
-                        ) {
-                            Icon(Icons.Filled.DeleteOutline, "Remove from queue", modifier = Modifier.size(20.dp))
-                        }
-                    }
-                }
-            }
-            item { Spacer(Modifier.height(12.dp)) }
-        }
-    }
-}
-
-@Composable
-private fun PlayerArtwork(
-    track: PlayableTrack,
-    modifier: Modifier,
-    corner: androidx.compose.ui.unit.Dp,
-    decodeSizePx: Int? = null,
-    coverStyle: com.lastwave.app.data.local.PlayerCoverStyle = com.lastwave.app.data.local.PlayerCoverStyle.SQUARE_COVER,
-    isPlaying: Boolean = false,
-) {
-    Box(modifier.clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-        ArtworkImage(
-            name = track.title,
-            artist = track.artist,
-            embeddedUrl = track.artworkUrl,
-            fallbackIcon = Icons.Filled.MusicNote,
-            modifier = Modifier.fillMaxSize(),
-            decodeSizePx = decodeSizePx,
-        )
-    }
-}
-
 internal fun formatTime(ms: Long): String {
     val total = (ms.coerceAtLeast(0) / 1000)
     return "%d:%02d".format(total / 60, total % 60)
-}
-
-private fun qualityLabel(state: MusicPlayerState): String = when {
-    state.isLossless && state.bitDepth != null && state.samplingRateKHz != null -> {
-        val rate = if (state.samplingRateKHz % 1.0 == 0.0) state.samplingRateKHz.toInt().toString()
-        else "%.1f".format(state.samplingRateKHz)
-        "FLAC • ${state.bitDepth}-bit / $rate kHz"
-    }
-    state.isLossless -> {
-        val codec = state.audioCodec?.takeIf { it.isNotBlank() } ?: "FLAC"
-        if (state.bitrateKbps != null && state.bitrateKbps > 0) "$codec • ${state.bitrateKbps} kbps" else "$codec • LOSSLESS"
-    }
-    state.audioCodec != null && state.bitrateKbps != null && state.bitrateKbps > 0 -> {
-        "${state.audioCodec} • ${state.bitrateKbps} kbps"
-    }
-    state.audioCodec != null -> state.audioCodec
-    state.bitrateKbps != null && state.bitrateKbps > 0 -> "${state.bitrateKbps} kbps"
-    state.isBuffering -> "Loading…"
-    else -> "AUDIO"
-}
-
-private fun PlayableTrack.toGeneratedTrack() = com.lastwave.app.data.generate.GeneratedTrack(
-    name = title,
-    artist = artist,
-    artworkUrl = artworkUrl,
-    album = album,
-    url = videoId?.let { "https://music.youtube.com/watch?v=$it" }.orEmpty(),
-)
-
-
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SpatialAudioPuckSheet(
-    player: MusicPlayer,
-    onDismiss: () -> Unit,
-) {
-    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
-    val primaryAccent = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary
-    var roomSize by remember { mutableFloatStateOf(0.6f) }
-    var azimuthAngle by remember { mutableFloatStateOf(0.5f) }
-    var elevationAngle by remember { mutableFloatStateOf(18.0f) }
-    var headTrackingGain by remember { mutableFloatStateOf(1.3f) }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Text(
-                text = "3D Soundstage & Spatial Radar Puck",
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = FontFamily.SansSerif,
-                    fontWeight = FontWeight.Bold,
-                ),
-                color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = "Interactive HRTF 3D spatial acoustic positioning & room reverberation radar",
-                style = MaterialTheme.typography.bodySmall,
-                color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.50f),
-                border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                    Canvas(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp)
-                            .pointerInput(Unit) {
-                                detectDragGestures { change, _ ->
-                                    change.consume()
-                                    val centerPtX = size.width * 0.5f
-                                    val centerPtY = size.height * 0.5f
-                                    val radarRadius = (size.width.coerceAtMost(size.height) * 0.5f) * 0.42f
-                                    val dx = change.position.x - centerPtX
-                                    val dy = change.position.y - centerPtY
-                                    val dist = kotlin.math.sqrt(dx * dx + dy * dy)
-                                    val newRoom = (dist / radarRadius.coerceAtLeast(1f)).coerceIn(0.1f, 1.5f)
-                                    val angleRad = kotlin.math.atan2(dx.toDouble(), -dy.toDouble()).toFloat()
-                                    val newAzimuth = ((angleRad / (Math.PI.toFloat() * 1.5f)) + 0.5f).coerceIn(0.0f, 1.0f)
-                                    roomSize = newRoom
-                                    azimuthAngle = newAzimuth
-                                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
-                                }
-                            },
-                    ) {
-                        val centerPt = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.5f)
-                        val radarRadius = size.minDimension * 0.42f
-
-                        drawCircle(color = primaryAccent.copy(alpha = 0.12f), radius = radarRadius, center = centerPt)
-                        drawCircle(color = primaryAccent.copy(alpha = 0.25f), radius = radarRadius * 0.66f, center = centerPt)
-                        drawCircle(color = primaryAccent.copy(alpha = 0.40f), radius = radarRadius * 0.33f, center = centerPt)
-
-                        drawLine(color = primaryAccent.copy(alpha = 0.3f), start = androidx.compose.ui.geometry.Offset(centerPt.x - radarRadius, centerPt.y), end = androidx.compose.ui.geometry.Offset(centerPt.x + radarRadius, centerPt.y), strokeWidth = 1.5f)
-                        drawLine(color = primaryAccent.copy(alpha = 0.3f), start = androidx.compose.ui.geometry.Offset(centerPt.x, centerPt.y - radarRadius), end = androidx.compose.ui.geometry.Offset(centerPt.x, centerPt.y + radarRadius), strokeWidth = 1.5f)
-
-                        val angleRad = (azimuthAngle - 0.5f) * Math.PI.toFloat() * 1.5f
-                        val distance = radarRadius * roomSize.coerceIn(0.2f, 1.0f)
-                        val puckX = centerPt.x + kotlin.math.sin(angleRad.toDouble()).toFloat() * distance
-                        val puckY = centerPt.y - kotlin.math.cos(angleRad.toDouble()).toFloat() * distance
-                        val puckOffset = androidx.compose.ui.geometry.Offset(puckX, puckY)
-
-                        drawLine(color = primaryAccent, start = centerPt, end = puckOffset, strokeWidth = 3f)
-                        drawCircle(color = Color.White, radius = 8f, center = centerPt)
-                        drawCircle(color = primaryAccent, radius = 14f, center = puckOffset)
-                    }
-                }
-            }
-
-            Text("Acoustic Room Volume Size: ${"%.2f".format(roomSize)}", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
-            Slider(
-                value = roomSize,
-                onValueChange = {
-                    roomSize = it
-                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
-                },
-                valueRange = 0.1f..1.5f,
-            )
-
-            Text("Azimuth Orientation Angle: ${((azimuthAngle - 0.5f) * 180f).toInt()}°", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
-            Slider(
-                value = azimuthAngle,
-                onValueChange = {
-                    azimuthAngle = it
-                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
-                },
-                valueRange = 0.0f..1.0f,
-            )
-
-            Text("Acoustic Elevation Angle: ${elevationAngle.toInt()}°", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
-            Slider(
-                value = elevationAngle,
-                onValueChange = {
-                    elevationAngle = it
-                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
-                },
-                valueRange = -30f..60f,
-            )
-        }
-    }
 }
 
 

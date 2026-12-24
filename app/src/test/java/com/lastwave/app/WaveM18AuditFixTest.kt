@@ -49,7 +49,7 @@ class WaveM18AuditFixTest {
         val hostText = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
         val topPillText = hostText.substringAfter("ambientBriefEnabled").substringBefore("PlayerUtilityControls")
         assertFalse("Listening Brief top pill must not contain duplicate value = codecLabel", topPillText.contains("value = codecLabel"))
-        assertTrue("PlayerHost must pass iconOnly = false to PlayerUtilityControls", hostText.contains("iconOnly = false") || hostText.contains("iconOnly: Boolean = false"))
+        assertTrue("PlayerHost must pass iconOnly = false to PlayerUtilityControls", hostText.contains("iconOnly = false"))
         assertFalse("PlayerHost must not use Icons.Rounded.Nightlight for Slowed+Reverb", hostText.contains("Icon(Icons.Rounded.Nightlight, contentDescription = \"Slowed + Reverb\""))
         assertTrue("PlayerHost must explicitly set white title on Key Lock dialog", hostText.contains("text = \"Key Lock & Pitch Tuning\""))
         assertFalse("PlayerHost must not contain steps = 47 in pitch Slider", hostText.contains("steps = 47"))

@@ -3294,7 +3294,7 @@ private fun FullPlayer(
                             PlayerUtilityControls(
                                 state = state,
                                 player = player,
-                                iconOnly = settings.iconOnlyPlayerActions,
+                                iconOnly = false,
                                 onSavePreset = viewModel::saveTrackAudioPreset,
                                 onResetPreset = viewModel::resetTrackAudioPreset,
                             )
@@ -3710,7 +3710,7 @@ private fun FullPlayer(
                                             state = state,
                                             player = player,
                                             isTranslucent = false,
-                                            iconOnly = settings.iconOnlyPlayerActions,
+                                            iconOnly = false,
                                             onSavePreset = viewModel::saveTrackAudioPreset,
                                             onResetPreset = viewModel::resetTrackAudioPreset,
                                             onOpenLyrics = { onTabChange(FullPlayerTab.LYRICS) },

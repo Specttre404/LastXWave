@@ -82,6 +82,7 @@
 | **Wave M17A** | Removed 120Hz/12-bit player telemetry, restored complete unique-icon Player dock, fixed Merry Christmas contrast, purged all widgets, fixed Liquid Glass Optics & added live Light/Dark background animations | **VERIFIED & SEALED** | 2026-12-24 |
 | **Wave M17B** | Fixed vividFestiveGlow washout, fixed LiquidGlassOptics OLED orb & preset sync, unblocked Light/Dark ambient & seamless 2pi backdrops + QuickPlayerEqualizerSheet | **VERIFIED & SEALED** | 2026-12-24 |
 | **Wave M17C** | Fixed HTTP 403/410 track skipping & stuck buffering, overhauled TrackContextMenuSheet, unblocked Light/Dark ambient & seamless 2pi backdrops + wired QuickPlayerEqualizerSheet | **VERIFIED & SEALED** | 2026-12-24 |
+| **Wave M17D** | Added in-app APK updater, inbuilt overall app health checker, v1.7.0-to-current popup changelogs, exquisite About with Canary tech & true audio quality + verified onPlayerError retry safety | **VERIFIED & SEALED** | 2026-12-24 |
 
 ---
 

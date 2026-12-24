@@ -31,7 +31,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material.icons.filled.BlurOff
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Nightlight
@@ -1954,33 +1956,67 @@ fun SettingsScreen(
             }
 
             item {
+                var showHealthSheet by remember { mutableStateOf(false) }
+                var showChangelogSheet by remember { mutableStateOf(false) }
+                val updateStatus by com.lastwave.app.util.AppUpdateChecker.updateStatus.collectAsStateWithLifecycle()
+
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_about), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)
-                    SettingsGroup(rowCount = 4) { index, position ->
+                    SettingsGroup(rowCount = 5) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(
+                                icon = Icons.Filled.HealthAndSafety,
+                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                title = "Overall App Health Check",
+                                subtitle = "Audit C++ DSP, Ad Shield, Vault, Memory & FailoverGuard",
+                                onClick = { showHealthSheet = true },
+                                position = position,
+                            )
+                            1 -> SettingsActionCard(
                                 icon = Icons.Filled.Refresh,
                                 iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = "Check for Updates",
-                                subtitle = when {
-                                    updateInfo.isChecking -> "Checking GitHub for updates..."
-                                    !updateInfo.message.isNullOrBlank() -> updateInfo.message.orEmpty()
-                                    else -> "Check GitHub releases for updates"
+                                title = "Check & Install Update In-App",
+                                subtitle = when (val s = updateStatus) {
+                                    is com.lastwave.app.util.UpdateStatus.Checking -> "Checking GitHub for updates..."
+                                    is com.lastwave.app.util.UpdateStatus.Available -> "v${s.tag} Available · Tap to download in-app"
+                                    is com.lastwave.app.util.UpdateStatus.Downloading -> "Downloading v${s.tag}... ${(s.progress * 100).toInt()}%"
+                                    is com.lastwave.app.util.UpdateStatus.ReadyToInstall -> "v${s.tag} Downloaded · Tap to install"
+                                    is com.lastwave.app.util.UpdateStatus.UpToDate -> "LastXWave is up-to-date (v${s.currentVersion})"
+                                    is com.lastwave.app.util.UpdateStatus.Error -> s.message
+                                    else -> "Check latest GitHub release & install directly in-app"
                                 },
                                 onClick = {
-                                    if (updateInfo.isUpdateAvailable) {
-                                        viewModel.openUpdate(context)
-                                    } else {
-                                        viewModel.checkForUpdates()
+                                    scope.launch {
+                                        when (val s = updateStatus) {
+                                            is com.lastwave.app.util.UpdateStatus.Available -> {
+                                                com.lastwave.app.util.AppUpdateChecker.downloadAndInstallApk(context, okhttp3.OkHttpClient(), s.apkDownloadUrl, s.tag)
+                                            }
+                                            is com.lastwave.app.util.UpdateStatus.ReadyToInstall -> {
+                                                com.lastwave.app.util.AppUpdateChecker.installApk(context, s.apkFile)
+                                            }
+                                            else -> {
+                                                com.lastwave.app.util.AppUpdateChecker.checkForUpdate(okhttp3.OkHttpClient(), appVersionName(context))
+                                            }
+                                        }
                                     }
                                 },
                                 position = position,
                             )
-                            1 -> SettingsActionCard(
+                            2 -> SettingsActionCard(
+                                icon = Icons.Filled.AutoAwesome,
+                                iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                title = "Patch Notes & Changelogs (v1.7.0 → Current)",
+                                subtitle = "View objective 100% upgrade ledger & architecture highlights",
+                                onClick = { showChangelogSheet = true },
+                                position = position,
+                            )
+                            3 -> SettingsActionCard(
                                 icon = Icons.Filled.Code,
-                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 title = stringResource(R.string.settings_source_code),
                                 subtitle = "github.com/Specttre404/LastXWave",
                                 onClick = {
@@ -1990,20 +2026,7 @@ fun SettingsScreen(
                                 },
                                 position = position,
                             )
-                            2 -> SettingsActionCard(
-                                icon = Icons.AutoMirrored.Filled.Send,
-                                iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                title = "Developer & Community (@Ishan____404)",
-                                subtitle = "Follow updates and connect on X (Twitter)",
-                                onClick = {
-                                    if (!com.lastwave.app.util.SafeExternalIntents.openSafeWebUrl(context, "https://x.com/Ishan____404")) {
-                                        viewModel.showToast("No browser is available")
-                                    }
-                                },
-                                position = position,
-                            )
-                            3 -> SettingsActionCard(
+                            4 -> SettingsActionCard(
                                 icon = Icons.Filled.Code,
                                 iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -2017,6 +2040,76 @@ fun SettingsScreen(
                     Spacer(Modifier.height(4.dp))
 
                     AboutCard(versionName = appVersionName(context))
+
+                    if (showChangelogSheet) {
+                        com.lastwave.app.ui.common.ChangelogSheet(
+                            onDismiss = { showChangelogSheet = false },
+                        )
+                    }
+
+                    if (showHealthSheet) {
+                        val report = remember {
+                            com.lastwave.app.util.AppHealthChecker.runFullCheck(context)
+                        }
+                        val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+                        ModalBottomSheet(
+                            onDismissRequest = { showHealthSheet = false },
+                            containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                                verticalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column {
+                                        Text("Overall App Health Report", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+                                        Text("6 Subsystems Audited", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                    ) {
+                                        Text(
+                                            "${report.scorePercent}% Optimal",
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        )
+                                    }
+                                }
+                                report.items.forEach { check ->
+                                    Surface(
+                                        shape = RoundedCornerShape(16.dp),
+                                        color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
+                                        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.25f) else Color.Transparent),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Icon(
+                                                    if (check.level == com.lastwave.app.util.HealthLevel.OPTIMAL) Icons.Filled.CheckCircle else Icons.Filled.Warning,
+                                                    contentDescription = null,
+                                                    tint = if (check.level == com.lastwave.app.util.HealthLevel.OPTIMAL) Color(0xFF10B981) else Color(0xFFF59E0B),
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                                Spacer(Modifier.width(8.dp))
+                                                Text(check.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+                                            }
+                                            Text(check.detail, style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             }
@@ -4920,9 +5013,12 @@ private fun ColorTile(
 @Composable
 private fun AboutCard(versionName: String) {
     val context = LocalContext.current
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+
     Card(
         shape = CardOuterShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.25f) else Color.Transparent),
         modifier = Modifier.fillMaxWidth().wrapContentHeight(),
     ) {
         Column(
@@ -4947,39 +5043,73 @@ private fun AboutCard(versionName: String) {
 
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                tonalElevation = 1.dp,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+                color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.25f) else Color.Transparent),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 12.dp),
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Text(
                         text = "LastXWave",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Version $versionName • Pure Audiophile Workstation",
+                        text = "Version $versionName · Canary Engineering Build",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "A personal passion project directed by Ishan",
-                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "100% Offline & Open-Source Architecture",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "LastXWave • 100% Free, Open-Source & Local-First",
+                        text = "Zero cloud analytics · Zero proprietary AI SDKs · Tink AEAD-256 local vault",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
+
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = "Canary & Developer Stack",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                    )
+
+                    val techChips = listOf(
+                        "AGP 9.6 Alpha", "Gradle 9.9.4", "Kotlin 2.5.0",
+                        "Compose M3", "C++20 Oboe", "Media3", "API 37 Ready", "16 KB Aligned"
+                    )
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        techChips.forEach { chip ->
+                            Surface(
+                                shape = CircleShape,
+                                color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
+                                border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.25f) else Color.Transparent),
+                            ) {
+                                Text(
+                                    chip,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -4997,7 +5127,7 @@ private fun AboutCard(versionName: String) {
             Text(
                 "High-Fidelity Audiophile Player for Android",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }

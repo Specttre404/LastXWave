@@ -1,0 +1,206 @@
+package com.lastwave.app.ui.common
+
+import android.content.Context
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+data class ChangelogCategory(
+    val title: String,
+    val highlights: List<String>,
+)
+
+object ChangelogRegistry {
+
+    const val CURRENT_VERSION_TAG = "v2.0.0"
+
+    val UPGRADES_SINCE_V1_7_0 = listOf(
+        ChangelogCategory(
+            title = "Audio Engine & Playback",
+            highlights = listOf(
+                "Upgraded C++20 Oboe DSP with 15-band EQ, AutoEQ, MBC Night Mode, 3D Spatial HRTF, WSOLA Pitch/Key Lock, Hearing Guard, and fast 12s stream failover with 403/410 recovery.",
+            ),
+        ),
+        ChangelogCategory(
+            title = "True Audio Telemetry",
+            highlights = listOf(
+                "Replaced static badges with live ExoPlayer & DAC telemetry displaying real codec, bitrate, sample rate, and bit depth.",
+            ),
+        ),
+        ChangelogCategory(
+            title = "Full Player & Controls",
+            highlights = listOf(
+                "Rebuilt non-overlapping Now Playing architecture with 4 distinct layouts, 4 dynamic song-colored seekbars, 4 synchronized lyrics engines, 5-button transport with tactile haptics, and an 11-tool unique-icon utility dock including Quick 5-Band EQ and Sleep Timer.",
+            ),
+        ),
+        ChangelogCategory(
+            title = "Optics & 120/240Hz Motion",
+            highlights = listOf(
+                "Moved ambient Light/Dark backgrounds, seamless 2π player backdrops, seekbars, and cold-start reveal to zero-recomposition draw-phase rendering with synchronized Surface Optics controls.",
+            ),
+        ),
+        ChangelogCategory(
+            title = "Security, Privacy & Shields",
+            highlights = listOf(
+                "Added local OkHttp Ad & Tracker Blocker, URL tracking-parameter stripping, crash/diagnostics secret redaction, API 33+ sensitive clipboard protection, and Anti-AI Music Shield management.",
+            ),
+        ),
+        ChangelogCategory(
+            title = "Interface, Feed & Context Menus",
+            highlights = listOf(
+                "Redesigned Feed greeting with WCAG AA+ festive contrast, 12-tile editorial Search genres, zero-overlap Track Options sheet with native sharing, and purged legacy widgets.",
+            ),
+        ),
+        ChangelogCategory(
+            title = "System, External APIs & Diagnostics",
+            highlights = listOf(
+                "Wired BYOK External API Providers (Gemini, OpenAI, Claude, Ollama, Custom) in Tink AEAD-256 vault, added In-App Direct APK Updater, and built the Overall App Health Checker.",
+            ),
+        ),
+    )
+
+    fun shouldShowChangelogPopup(context: Context, versionName: String): Boolean {
+        val prefs = context.getSharedPreferences("lastwave_changelog_prefs", Context.MODE_PRIVATE)
+        val lastSeen = prefs.getString("last_seen_changelog", "")
+        return lastSeen != versionName
+    }
+
+    fun markChangelogSeen(context: Context, versionName: String) {
+        context.getSharedPreferences("lastwave_changelog_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .putString("last_seen_changelog", versionName)
+            .apply()
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ChangelogSheet(
+    onDismiss: () -> Unit,
+) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val context = LocalContext.current
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Icon(
+                        Icons.Filled.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(10.dp),
+                    )
+                }
+                Column {
+                    Text(
+                        "What's New Since v1.7.0",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        "LastXWave ${ChangelogRegistry.CURRENT_VERSION_TAG} · Major Architecture Upgrade",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            ChangelogRegistry.UPGRADES_SINCE_V1_7_0.forEach { category ->
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.25f) else Color.Transparent),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            category.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        category.highlights.forEach { highlight ->
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text(
+                                    "• ",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    highlight,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (isPitchBlack) Color(0xFFE2E8F0) else MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Button(
+                onClick = {
+                    ChangelogRegistry.markChangelogSeen(context, ChangelogRegistry.CURRENT_VERSION_TAG)
+                    onDismiss()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+            ) {
+                Text("Got It", fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}

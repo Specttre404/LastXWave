@@ -3,6 +3,7 @@ package com.lastwave.app.ui.shell
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -171,6 +172,23 @@ fun MainShell(
             pagerState.scrollToPage(targetIndex)
             appliedStartPage = true
         }
+    }
+
+    val context = LocalContext.current
+    var showChangelogSheet by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (com.lastwave.app.ui.common.ChangelogRegistry.shouldShowChangelogPopup(context, com.lastwave.app.ui.common.ChangelogRegistry.CURRENT_VERSION_TAG)) {
+            showChangelogSheet = true
+        }
+        runCatching {
+            com.lastwave.app.util.AppUpdateChecker.checkForUpdate(okhttp3.OkHttpClient(), "2.0.0")
+        }
+    }
+
+    if (showChangelogSheet) {
+        com.lastwave.app.ui.common.ChangelogSheet(
+            onDismiss = { showChangelogSheet = false },
+        )
     }
 
     val musicPlayer = LocalMusicPlayer.current

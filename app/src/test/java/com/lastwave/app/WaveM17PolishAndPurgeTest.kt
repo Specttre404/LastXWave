@@ -21,7 +21,7 @@ class WaveM17PolishAndPurgeTest {
         assertFalse("MusicPlaybackService must not reference WidgetStateBridge", serviceText.contains("WidgetStateBridge"))
 
         val playerHostText = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
-        assertFalse("PlayerHost Listening Brief must not contain maxSupportedRefreshRateHz display string", playerHostText.contains("maxSupportedRefreshRateHz"))
+        assertFalse("PlayerHost Listening Brief must not contain 12-bit display telemetry badge", playerHostText.contains("targetBitDepth}-bit"))
         assertTrue("PlayerHost must wire Equalizer in PlayerUtilityControls", playerHostText.contains("Icons.Rounded.Equalizer"))
         assertTrue("PlayerHost must wire Speed in PlayerUtilityControls", playerHostText.contains("Icons.Rounded.Speed"))
         assertTrue("PlayerHost must wire Sleep Timer in PlayerUtilityControls", playerHostText.contains("Icons.Rounded.Bedtime"))

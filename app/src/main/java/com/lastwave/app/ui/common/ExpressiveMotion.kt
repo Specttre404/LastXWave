@@ -12,6 +12,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -278,9 +279,9 @@ fun Modifier.vividFestiveGlow(
     if (!enabled || isReducedMotion || pitchBlackMonochrome || !isScreenOn) return this
 
     val transition = rememberInfiniteTransition(label = "vividFestiveGlow")
-    val alpha by transition.animateFloat(
-        initialValue = 0.25f,
-        targetValue = 0.65f,
+    val alphaState = transition.animateFloat(
+        initialValue = 0.06f,
+        targetValue = 0.14f,
         animationSpec = infiniteRepeatable(
             animation = tween(2200, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
@@ -288,13 +289,12 @@ fun Modifier.vividFestiveGlow(
         label = "festiveGlowAlpha",
     )
 
-    return this.drawWithContent {
-        drawContent()
+    return this.drawBehind {
         drawRect(
             brush = Brush.radialGradient(
-                colors = listOf(color.copy(alpha = alpha), Color.Transparent),
+                colors = listOf(color.copy(alpha = alphaState.value), color.copy(alpha = 0f)),
                 center = center,
-                radius = size.maxDimension * 0.85f,
+                radius = maxOf(1f, size.maxDimension * 0.85f),
             ),
         )
     }

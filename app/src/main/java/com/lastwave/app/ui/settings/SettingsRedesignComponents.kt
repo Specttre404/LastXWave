@@ -136,6 +136,10 @@ fun LiquidGlassOpticsCard(
         }
     }
 
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val isPitchBlack = pitchBlackMonochrome && isDark
+    val glassControlsEnabled = !reduceTransparency && !isPitchBlack
+
     ExpressiveTonalCard(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -159,7 +163,6 @@ fun LiquidGlassOpticsCard(
                     .clip(RoundedCornerShape(18.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
                 val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
                 val orbTransition = rememberInfiniteTransition(label = "ambientOrb")
                 val orbScaleState = if (!isReducedMotion) {
@@ -179,19 +182,21 @@ fun LiquidGlassOpticsCard(
                     modifier = Modifier
                         .matchParentSize()
                         .background(
-                            if (pitchBlackMonochrome && isDark) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest,
+                            if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest,
                         )
                         .hazeSource(state = hazeState),
                 ) {
                     // Harmony Light-Sensing Ambient Mood Orb
-                    androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(primaryAccent.copy(alpha = 0.35f), primaryAccent.copy(alpha = 0f)),
-                                center = center,
-                                radius = maxOf(1f, (size.minDimension * 0.65f) * orbScaleState.value),
-                            ),
-                        )
+                    if (!isPitchBlack) {
+                        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(primaryAccent.copy(alpha = 0.35f), primaryAccent.copy(alpha = 0f)),
+                                    center = center,
+                                    radius = maxOf(1f, (size.minDimension * 0.65f) * orbScaleState.value),
+                                ),
+                            )
+                        }
                     }
                 }
 
@@ -202,14 +207,14 @@ fun LiquidGlassOpticsCard(
                     else -> Color(0xFF0F172A)
                 }
                 val previewTint = if (isDark) Color(0xFF0F172A) else Color(0xFFFFFFFF)
-                if (pitchBlackMonochrome && isDark) {
+                if (isPitchBlack) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(0.85f)
                             .height(44.dp)
                             .clip(RoundedCornerShape(18.dp))
                             .background(Color.Black)
-                            .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                            .border(1.dp, Color.White.copy(alpha = 0.32f), RoundedCornerShape(18.dp))
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -245,7 +250,7 @@ fun LiquidGlassOpticsCard(
                         contentAlignment = Alignment.Center,
                     ) {
                         val clarityLabel = if (!reduceTransparency) {
-                            "${translucentMaterialStyle.title} · Glass (${((1f - sliderClarity) * 100).toInt()}% Clarity)"
+                            "${translucentMaterialStyle.title} · ${(sliderClarity * 100).toInt()}% Clarity"
                         } else {
                             "Opaque M3 Surfaces Active"
                         }
@@ -277,7 +282,7 @@ fun LiquidGlassOpticsCard(
                         isDragging = false
                         onCommitClarity(sliderClarity)
                     },
-                    enabled = !reduceTransparency,
+                    enabled = glassControlsEnabled,
                     valueRange = 0.0f..1.0f,
                 )
             }
@@ -322,6 +327,7 @@ fun LiquidGlassOpticsCard(
                         isTintDragging = false
                         onCommitGlassTintBalance(sliderTintBalance)
                     },
+                    enabled = glassControlsEnabled,
                     valueRange = 0.0f..1.0f,
                 )
             }
@@ -358,7 +364,7 @@ fun LiquidGlassOpticsCard(
                                 .weight(1f)
                                 .clip(segmentShape)
                                 .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                .clickable { onSelectMaterialStyle(styleItem) }
+                                .clickable(enabled = glassControlsEnabled) { onSelectMaterialStyle(styleItem) }
                                 .padding(vertical = 8.dp),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -377,8 +383,8 @@ fun LiquidGlassOpticsCard(
             // 3-Tier Comfort Engineering Preset Chips
             val comfortList = listOf(
                 "Opaque" to reduceTransparency,
-                "Transparent" to (!reduceTransparency && sliderClarity < 0.35f),
-                "Glass" to (!reduceTransparency && sliderClarity >= 0.35f),
+                "Transparent" to (!reduceTransparency && sliderClarity < 0.55f),
+                "Glass" to (!reduceTransparency && sliderClarity >= 0.55f),
             )
             ExpressiveConnectedButtonGroup(
                 items = comfortList,
@@ -387,13 +393,13 @@ fun LiquidGlassOpticsCard(
                         0 -> onToggleReduceTransparency(true)
                         1 -> {
                             onToggleReduceTransparency(false)
-                            sliderClarity = 0.22f
-                            onCommitClarity(0.22f)
+                            sliderClarity = 0.35f
+                            onCommitClarity(0.35f)
                         }
                         2 -> {
                             onToggleReduceTransparency(false)
-                            sliderClarity = 0.56f
-                            onCommitClarity(0.56f)
+                            sliderClarity = 0.72f
+                            onCommitClarity(0.72f)
                         }
                     }
                 },

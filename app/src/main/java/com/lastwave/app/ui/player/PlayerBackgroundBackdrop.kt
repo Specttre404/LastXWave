@@ -60,6 +60,7 @@ fun LastWaveXPlayerRoot(
     }
 }
 
+// Full Player Backdrop Canvas Renderer
 @Composable
 fun PlayerBackgroundBackdrop(
     backgroundStyle: PlayerBackgroundStyle,

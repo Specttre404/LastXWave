@@ -30,6 +30,7 @@ val LocalPitchBlackOled = staticCompositionLocalOf { false }
  * Wraps the whole app. Supports System Default, Light, and Dark modes.
  * Dynamically updates system bar icons, background surface, and Liquid Glass layers.
  */
+// App-wide Master Theme & Smooth Ambient Motion Container
 @Composable
 fun LastWaveTheme(
     themeState: ThemeUiState,

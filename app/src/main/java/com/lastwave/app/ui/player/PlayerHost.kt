@@ -1323,6 +1323,107 @@ internal fun PlayerAudioControlsSheet(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+private fun QuickPlayerEqualizerSheet(
+    player: MusicPlayer,
+    onDismiss: () -> Unit,
+) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val view = LocalView.current
+    var eqEnabled by remember { mutableStateOf(true) }
+    var preampDb by remember { mutableFloatStateOf(0f) }
+    val gains15 = remember { floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f) }
+    var band60Hz by remember { mutableFloatStateOf(0f) }
+    var band230Hz by remember { mutableFloatStateOf(0f) }
+    var band910Hz by remember { mutableFloatStateOf(0f) }
+    var band3k6Hz by remember { mutableFloatStateOf(0f) }
+    var band14kHz by remember { mutableFloatStateOf(0f) }
+
+    fun updateEq() {
+        gains15[0] = band60Hz; gains15[1] = band60Hz; gains15[2] = band60Hz
+        gains15[3] = band230Hz; gains15[4] = band230Hz; gains15[5] = band230Hz
+        gains15[6] = band910Hz; gains15[7] = band910Hz; gains15[8] = band910Hz
+        gains15[9] = band3k6Hz; gains15[10] = band3k6Hz; gains15[11] = band3k6Hz
+        gains15[12] = band14kHz; gains15[13] = band14kHz; gains15[14] = band14kHz
+        player.setCorrectionEqBands(if (eqEnabled) gains15 else FloatArray(15))
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("5-Band Sculpting Equalizer", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+                    Text("Real-time C++ audio DSP equalization", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = eqEnabled, onCheckedChange = { eqEnabled = it; updateEq() })
+            }
+
+            val presets = listOf("Flat", "Bass Boost", "Vocal Presence", "Warm Acoustic", "Electronic", "Studio Reference")
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                presets.forEach { preset ->
+                    FilterChip(
+                        selected = false,
+                        onClick = {
+                            com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                            when (preset) {
+                                "Bass Boost" -> { band60Hz = 5f; band230Hz = 3f; band910Hz = 0f; band3k6Hz = 1f; band14kHz = 2f }
+                                "Vocal Presence" -> { band60Hz = -1f; band230Hz = 0f; band910Hz = 4f; band3k6Hz = 3f; band14kHz = 1f }
+                                "Warm Acoustic" -> { band60Hz = 3f; band230Hz = 2f; band910Hz = 1f; band3k6Hz = 0f; band14kHz = -1f }
+                                "Electronic" -> { band60Hz = 6f; band230Hz = 4f; band910Hz = -1f; band3k6Hz = 3f; band14kHz = 5f }
+                                "Studio Reference" -> { band60Hz = 0f; band230Hz = 0f; band910Hz = 0f; band3k6Hz = 0f; band14kHz = 0f }
+                                else -> { band60Hz = 0f; band230Hz = 0f; band910Hz = 0f; band3k6Hz = 0f; band14kHz = 0f }
+                            }
+                            updateEq()
+                        },
+                        label = { Text(preset, style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
+            }
+
+            val bands = listOf(
+                "60 Hz (Sub-Bass)" to (band60Hz to { v: Float -> band60Hz = v; updateEq() }),
+                "230 Hz (Punch)" to (band230Hz to { v: Float -> band230Hz = v; updateEq() }),
+                "910 Hz (Mids)" to (band910Hz to { v: Float -> band910Hz = v; updateEq() }),
+                "3.6 kHz (Presence)" to (band3k6Hz to { v: Float -> band3k6Hz = v; updateEq() }),
+                "14 kHz (Air)" to (band14kHz to { v: Float -> band14kHz = v; updateEq() }),
+            )
+
+            bands.forEach { (label, pair) ->
+                val (value, onValChange) = pair
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(label, style = MaterialTheme.typography.labelMedium, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+                        Text("${if (value > 0) "+" else ""}${"%.1f".format(value)} dB", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = MaterialTheme.colorScheme.primary)
+                    }
+                    Slider(
+                        value = value,
+                        onValueChange = onValChange,
+                        enabled = eqEnabled,
+                        valueRange = -12f..12f,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
 internal fun PlayerUtilityControls(
     state: MusicPlayerState,
     player: MusicPlayer,

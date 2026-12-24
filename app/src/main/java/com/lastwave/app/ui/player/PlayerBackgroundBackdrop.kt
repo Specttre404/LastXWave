@@ -117,21 +117,21 @@ fun PlayerBackgroundBackdrop(
                         .background(Color.Black),
                 ) {
                     if (isPlaying && track != null) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.radialGradient(
-                                        colors = listOf(
-                                            dominantColor.copy(alpha = 0.22f),
-                                            accentColor.copy(alpha = 0.10f),
-                                            dominantColor.copy(alpha = 0f),
-                                        ),
-                                        center = Offset(w * 0.5f, h * 0.40f),
-                                        radius = maxOf(1f, maxDim * 0.55f),
+                        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                            val phase = phaseState.value
+                            val auraAlpha = (0.22f + 0.10f * sin(phase * 0.003f)).coerceIn(0.15f, 0.40f)
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        dominantColor.copy(alpha = auraAlpha),
+                                        accentColor.copy(alpha = auraAlpha * 0.5f),
+                                        dominantColor.copy(alpha = 0f),
                                     ),
+                                    center = Offset(w * 0.5f, h * 0.40f),
+                                    radius = maxOf(1f, maxDim * 0.55f),
                                 ),
-                        )
+                            )
+                        }
                     }
                 }
             }
@@ -151,8 +151,11 @@ fun PlayerBackgroundBackdrop(
                                 .fillMaxSize()
                                 .blur(optics.blurRadiusDp)
                                 .graphicsLayer {
-                                    scaleX = 1.35f
-                                    scaleY = 1.35f
+                                    val p = phaseState.value
+                                    scaleX = 1.34f + 0.04f * sin(p * 0.003f)
+                                    scaleY = 1.34f + 0.04f * sin(p * 0.003f)
+                                    translationX = kotlin.math.cos(p * 0.002f) * 18f
+                                    translationY = sin(p * 0.0025f) * 14f
                                 },
                             decodeSizePx = null,
                         )
@@ -210,6 +213,7 @@ fun PlayerBackgroundBackdrop(
                 val secondaryColor = MaterialTheme.colorScheme.surfaceContainerHighest
                 val animatedPrimary by animateColorAsState(primaryColor, tween(1000, easing = FastOutSlowInEasing), label = "monetPrimary")
                 val animatedSecondary by animateColorAsState(secondaryColor, tween(1000, easing = FastOutSlowInEasing), label = "monetSecondary")
+                val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
 
                 Box(
                     modifier = Modifier
@@ -219,7 +223,24 @@ fun PlayerBackgroundBackdrop(
                                 colors = listOf(animatedPrimary, animatedSecondary, MaterialTheme.colorScheme.surface),
                             ),
                         ),
-                )
+                ) {
+                    androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                        val phase = phaseState.value
+                        val cw = size.width
+                        val ch = size.height
+                        val alpha = if (isDark) 0.38f else 0.32f
+                        val ox = sin(phase * 0.003f) * (cw * 0.20f)
+                        val oy = kotlin.math.cos(phase * 0.0025f) * (ch * 0.18f)
+
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(dominantColor.copy(alpha = alpha), dominantColor.copy(alpha = 0f)),
+                                center = Offset(cw * 0.30f + ox, ch * 0.35f + oy),
+                                radius = maxOf(1f, maxOf(cw, ch) * 0.60f),
+                            ),
+                        )
+                    }
+                }
             }
         }
 

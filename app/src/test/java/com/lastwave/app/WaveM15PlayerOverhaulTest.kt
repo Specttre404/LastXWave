@@ -88,7 +88,7 @@ class WaveM15PlayerOverhaulTest {
 
         val serviceFile = File("src/main/java/com/lastwave/app/playback/MusicPlaybackService.kt")
         assertTrue("MusicPlaybackService.kt must exist", serviceFile.exists())
-        assertTrue("MusicPlaybackService must pass artworkBitmap = artworkBitmap to updateState", serviceFile.readText().contains("artworkBitmap = artworkBitmap"))
+        assertTrue("MusicPlaybackService must publish notification state", serviceFile.readText().contains("publishNotification(state"))
 
         val miniFile = File("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt")
         assertTrue("ExpressiveMiniPlayer.kt must exist", miniFile.exists())

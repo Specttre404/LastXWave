@@ -8,7 +8,7 @@ import java.io.File
 
 class WaveM16OverhaulFixTest {
 
-    // Wave M16 layout, backdrop, and widget tests
+    // Wave M16 layout and backdrop tests
 
     @Test
     fun testWaveM16_LayoutAndBackdropFixes() {
@@ -55,26 +55,9 @@ class WaveM16OverhaulFixTest {
         assertTrue("WavySeekBar must wire ExpressiveHaptics", File("src/main/java/com/lastwave/app/ui/player/WavySeekBar.kt").readText().contains("ExpressiveHaptics"))
         assertTrue("MainShell must wire ExpressiveHaptics", File("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText().contains("ExpressiveHaptics"))
 
-        val widgetFile = File("src/main/java/com/lastwave/app/ui/widget/LastWaveGlanceWidgets.kt")
-        assertTrue("LastWaveGlanceWidgets.kt must exist", widgetFile.exists())
-        val widgetText = widgetFile.readText()
-        assertTrue("Glance widget must define PreferencesGlanceStateDefinition", widgetText.contains("PreferencesGlanceStateDefinition"))
-        assertTrue("WidgetMediaActionCallback must call handleWidgetCommand", widgetText.contains("MusicPlaybackService.handleWidgetCommand"))
-        assertFalse("WidgetMediaActionCallback must not contain bare startForegroundService", widgetText.contains("startForegroundService("))
-
-        val previewLayoutFile = File("src/main/res/layout/widget_player_preview.xml")
-        assertTrue("widget_player_preview.xml must exist", previewLayoutFile.exists())
-        assertTrue("widget_player_preview.xml must use widget_obsidian_card_bg", previewLayoutFile.readText().contains("widget_obsidian_card_bg"))
-
-        val bridgeFile = File("src/main/java/com/lastwave/app/ui/widget/WidgetStateBridge.kt")
-        assertTrue("WidgetStateBridge.kt must exist", bridgeFile.exists())
-        assertTrue("WidgetStateBridge must call updateAppWidgetState", bridgeFile.readText().contains("updateAppWidgetState("))
-
-        val serviceFile = File("src/main/java/com/lastwave/app/playback/MusicPlaybackService.kt")
-        assertTrue("MusicPlaybackService.kt must exist", serviceFile.exists())
-        val serviceText = serviceFile.readText()
-        assertTrue("MusicPlaybackService must define handleWidgetCommand", serviceText.contains("fun handleWidgetCommand("))
-        assertTrue("handleWidgetCommand must dispatch on main looper", serviceText.contains("Looper.getMainLooper()"))
+        assertFalse("LastWaveGlanceWidgets.kt must be purged", File("src/main/java/com/lastwave/app/ui/widget/LastWaveGlanceWidgets.kt").exists())
+        assertFalse("WidgetStateBridge.kt must be purged", File("src/main/java/com/lastwave/app/ui/widget/WidgetStateBridge.kt").exists())
+        assertFalse("widget_player_preview.xml must be purged", File("src/main/res/layout/widget_player_preview.xml").exists())
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }

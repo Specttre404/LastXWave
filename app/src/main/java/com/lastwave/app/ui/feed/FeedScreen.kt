@@ -459,10 +459,21 @@ fun FeedScreen(
                                         )
                                     }
                                     if (greetingState.isFestive && !greetingState.badgeLabel.isNullOrBlank()) {
+                                        val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+                                        val badgeBg = when {
+                                            effectivePitchBlack -> Color.Black
+                                            isDark -> Color(greetingState.accentHex).copy(alpha = 0.25f)
+                                            else -> MaterialTheme.colorScheme.primaryContainer
+                                        }
+                                        val badgeFg = when {
+                                            effectivePitchBlack || isDark -> Color.White
+                                            else -> MaterialTheme.colorScheme.onPrimaryContainer
+                                        }
+                                        val badgeBorder = if (effectivePitchBlack) BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)) else BorderStroke(1.dp, Color(greetingState.accentHex).copy(alpha = 0.40f))
                                         Surface(
                                             shape = CircleShape,
-                                            color = Color(greetingState.accentHex).copy(alpha = 0.20f),
-                                            border = BorderStroke(1.dp, Color(greetingState.accentHex).copy(alpha = 0.60f)),
+                                            color = badgeBg,
+                                            border = badgeBorder,
                                         ) {
                                             Text(
                                                 text = greetingState.badgeLabel,
@@ -470,7 +481,7 @@ fun FeedScreen(
                                                     fontWeight = FontWeight.Bold,
                                                     fontFeatureSettings = "tnum",
                                                 ),
-                                                color = Color(greetingState.accentHex),
+                                                color = badgeFg,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                             )
                                         }

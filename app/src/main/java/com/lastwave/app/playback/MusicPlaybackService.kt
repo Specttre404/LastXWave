@@ -168,7 +168,6 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
 
     override fun onCreate() {
         super.onCreate()
-        activeInstance = this
         displaySleepPowerGuard.register()
         val screenFilter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_OFF)
@@ -299,15 +298,6 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                     requestArtwork(state.current)
                     publishSystemState(state)
                     publishNotification(state)
-                    com.lastwave.app.ui.widget.WidgetStateBridge.updateState(
-                        context = this@MusicPlaybackService,
-                        scope = scope,
-                        title = state.current?.title,
-                        artist = state.current?.artist,
-                        isPlaying = state.isPlaying,
-                        qualityBadge = buildWidgetQualityBadge(state),
-                        artworkBitmap = artworkBitmap,
-                    )
                     detectTransition(state)
                 }
         }
@@ -523,7 +513,6 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     }
 
     override fun onDestroy() {
-        activeInstance = null
         displaySleepPowerGuard.unregister()
         runCatching { unregisterReceiver(screenStateReceiver) }
         shakeDetector?.stop()
@@ -949,25 +938,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             val state = musicPlayer.state.value
             publishSystemState(state)
             publishNotification(state, force = true)
-            com.lastwave.app.ui.widget.WidgetStateBridge.updateState(
-                context = this@MusicPlaybackService,
-                scope = scope,
-                title = state.current?.title,
-                artist = state.current?.artist,
-                isPlaying = state.isPlaying,
-                qualityBadge = buildWidgetQualityBadge(state),
-                artworkBitmap = artworkBitmap,
-            )
         }
-    }
-
-    private fun buildWidgetQualityBadge(state: MusicPlayerState): String = when {
-        state.isLossless && state.bitDepth != null -> "FLAC ${state.bitDepth}-bit"
-        state.isLossless -> "LOSSLESS"
-        state.audioCodec != null && state.bitrateKbps != null -> "${state.audioCodec} ${state.bitrateKbps}k"
-        state.audioCodec != null -> state.audioCodec
-        state.isPlaying -> "PLAYING"
-        else -> "PAUSED"
     }
 
 
@@ -1229,29 +1200,6 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     }
 
     companion object {
-        @Volatile
-        private var activeInstance: MusicPlaybackService? = null
-
-        fun handleWidgetCommand(action: String): Boolean {
-            val instance = activeInstance ?: return false
-            val handler = android.os.Handler(android.os.Looper.getMainLooper())
-            return when (action) {
-                ACTION_PREVIOUS, ACTION_SKIP_PREVIOUS -> {
-                    handler.post { instance.musicPlayer.previous() }
-                    true
-                }
-                ACTION_TOGGLE, ACTION_TOGGLE_PLAYBACK -> {
-                    handler.post { instance.musicPlayer.togglePlayPause() }
-                    true
-                }
-                ACTION_NEXT, ACTION_SKIP_NEXT -> {
-                    handler.post { instance.musicPlayer.next() }
-                    true
-                }
-                else -> false
-            }
-        }
-
         const val CONTENT_STYLE_BROWSABLE_HINT = "android.media.browse.CONTENT_STYLE_BROWSABLE_HINT"
         const val CONTENT_STYLE_PLAYABLE_HINT = "android.media.browse.CONTENT_STYLE_PLAYABLE_HINT"
         const val CONTENT_STYLE_LIST = 1

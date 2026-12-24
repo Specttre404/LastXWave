@@ -227,9 +227,20 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Equalizer
+import androidx.compose.material.icons.rounded.Lyrics
+import androidx.compose.material.icons.rounded.Nightlight
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SurroundSound
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -1369,6 +1380,9 @@ internal fun PlayerUtilityControls(
             }
         }
     }
+    val view = LocalView.current
+    var showSleepTimerSheet by remember { mutableStateOf(false) }
+
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1388,31 +1402,65 @@ internal fun PlayerUtilityControls(
             selectedBorderColor = chipAccent,
         )
 
+        // 1. Lyrics
         FilterChip(
             selected = false,
-            onClick = onOpenLyrics,
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                onOpenLyrics()
+            },
             colors = chipColors,
             border = chipBorder,
             label = {
                 if (iconOnly) {
-                    Icon(Icons.Filled.Lyrics, contentDescription = "Lyrics", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Lyrics, contentDescription = "Lyrics", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
-                    Text("Lyrics", style = MaterialTheme.typography.labelSmall)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.Lyrics, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Lyrics", style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             },
         )
 
-
+        // 2. Equalizer
         FilterChip(
-            selected = showAudioControlsSheet,
-            onClick = { showAudioControlsSheet = true },
+            selected = false,
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                showAudioControlsSheet = true
+            },
             colors = chipColors,
             border = chipBorder,
             label = {
                 if (iconOnly) {
-                    Icon(Icons.Filled.GraphicEq, contentDescription = "Audio & Speed", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Equalizer, contentDescription = "Equalizer", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
-                    Text("Audio & Speed", style = MaterialTheme.typography.labelSmall)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.Equalizer, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Equalizer", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            },
+        )
+
+        // 3. Audio & Speed
+        FilterChip(
+            selected = showAudioControlsSheet,
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                showAudioControlsSheet = true
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Rounded.Speed, contentDescription = "Audio & Speed", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.Speed, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Audio & Speed", style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             },
         )
@@ -1427,11 +1475,13 @@ internal fun PlayerUtilityControls(
             )
         }
 
+        // 4. Bass Haptics
         val context = LocalContext.current
         var bassHapticsEnabled by remember { mutableStateOf(false) }
         FilterChip(
             selected = bassHapticsEnabled,
             onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
                 bassHapticsEnabled = !bassHapticsEnabled
                 val driver = BassHapticDriver.getInstance(context)
                 driver.enabled = bassHapticsEnabled
@@ -1440,39 +1490,51 @@ internal fun PlayerUtilityControls(
             border = chipBorder,
             label = {
                 if (iconOnly) {
-                    Icon(Icons.Filled.Vibration, contentDescription = "Bass Haptics", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Vibration, contentDescription = "Bass Haptics", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
-                    Text("Bass Haptics", style = MaterialTheme.typography.labelSmall)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.Vibration, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Bass Haptics", style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             },
         )
 
+        // 5. Pitch & Key Lock
         val keyLockOn by player.keyLockEnabled.collectAsStateWithLifecycle()
         var pitchSemitones by remember { mutableFloatStateOf(0f) }
         var showPitchDialog by remember { mutableStateOf(false) }
 
         FilterChip(
             selected = pitchSemitones != 0f || keyLockOn,
-            onClick = { showPitchDialog = true },
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                showPitchDialog = true
+            },
             colors = chipColors,
             border = chipBorder,
             label = {
                 if (iconOnly) {
-                    Icon(Icons.Filled.Tune, contentDescription = "Pitch", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Tune, contentDescription = "Pitch", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
-                    Text(
-                        if (pitchSemitones == 0f) "Pitch: 0st" else "Pitch: ${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)}st",
-                        style = MaterialTheme.typography.labelSmall,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.Tune, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text(
+                            if (pitchSemitones == 0f) "Pitch: 0st" else "Pitch: ${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)}st",
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
                 }
             },
         )
 
+        // 6. 3D Spatial
         var spatialActive by remember { mutableStateOf(false) }
         var showSpatialPuckDialog by remember { mutableStateOf(false) }
         FilterChip(
             selected = spatialActive,
             onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
                 spatialActive = !spatialActive
                 player.setSpatialAudio(spatialActive, 0.6f, 0.5f, 18.0f, 1.3f)
                 if (spatialActive) showSpatialPuckDialog = true
@@ -1483,7 +1545,10 @@ internal fun PlayerUtilityControls(
                 if (iconOnly) {
                     Icon(Icons.Rounded.SurroundSound, contentDescription = "Surround Virtualizer", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
-                    Text("3D Spatial", style = MaterialTheme.typography.labelSmall)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.SurroundSound, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("3D Spatial", style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             },
         )
@@ -1495,10 +1560,12 @@ internal fun PlayerUtilityControls(
             )
         }
 
+        // 7. Lo-Fi
         var lofiActive by remember { mutableStateOf(false) }
         FilterChip(
             selected = lofiActive,
             onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
                 lofiActive = !lofiActive
                 player.setBitcrusher(lofiActive, 10, 4)
             },
@@ -1506,17 +1573,22 @@ internal fun PlayerUtilityControls(
             border = chipBorder,
             label = {
                 if (iconOnly) {
-                    Icon(Icons.Filled.GraphicEq, contentDescription = "Lo-Fi", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Album, contentDescription = "Lo-Fi", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
-                    Text("Lo-Fi", style = MaterialTheme.typography.labelSmall)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.Album, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Lo-Fi", style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             },
         )
 
+        // 8. Slowed + Reverb
         var slowedActive by remember { mutableStateOf(false) }
         FilterChip(
             selected = slowedActive,
             onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
                 slowedActive = !slowedActive
                 player.setSlowedReverb(slowedActive)
             },
@@ -1524,12 +1596,135 @@ internal fun PlayerUtilityControls(
             border = chipBorder,
             label = {
                 if (iconOnly) {
-                    Icon(Icons.Filled.Tune, contentDescription = "Slowed + Reverb", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Nightlight, contentDescription = "Slowed + Reverb", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
-                    Text("Slowed + Reverb", style = MaterialTheme.typography.labelSmall)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.Nightlight, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Slowed + Reverb", style = MaterialTheme.typography.labelSmall)
+                    }
                 }
             },
         )
+
+        // 9. Sleep Timer
+        val sleepTimerRemainingMs = state.sleepTimerRemainingMs
+        FilterChip(
+            selected = sleepTimerRemainingMs != null && sleepTimerRemainingMs > 0L,
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                showSleepTimerSheet = true
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Rounded.Bedtime, contentDescription = "Sleep Timer", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        val timerLabel = sleepTimerRemainingMs?.let { ms ->
+                            val mins = (ms / 60000L).coerceAtLeast(1)
+                            "Sleep: ${mins}m"
+                        } ?: "Sleep Timer"
+                        Text(timerLabel, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            },
+        )
+
+        // 10. Add to Playlist
+        val requestAddToPlaylist = LocalAddToPlaylist.current
+        FilterChip(
+            selected = false,
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                state.current?.let { requestAddToPlaylist(it) }
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = "Add to Playlist", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Add to Playlist", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            },
+        )
+
+        // 11. Share Track
+        FilterChip(
+            selected = false,
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                val activeTrack = state.current
+                if (activeTrack != null) {
+                    val shareText = buildString {
+                        append("${activeTrack.title} — ${activeTrack.artist}")
+                        if (!activeTrack.videoId.isNullOrBlank()) {
+                            append("\nhttps://music.youtube.com/watch?v=${activeTrack.videoId}")
+                        }
+                    }
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        putExtra(Intent.EXTRA_TEXT, shareText)
+                        type = "text/plain"
+                    }
+                    context.startActivity(Intent.createChooser(sendIntent, "Share Track"))
+                }
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Rounded.Share, contentDescription = "Share", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.Share, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Share", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            },
+        )
+
+        if (showSleepTimerSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showSleepTimerSheet = false },
+                containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Text("Sleep Timer", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+                    val options = listOf(
+                        "Off" to { player.clearSleepTimer() },
+                        "15 Minutes" to { player.setSleepTimerMinutes(15) },
+                        "30 Minutes" to { player.setSleepTimerMinutes(30) },
+                        "45 Minutes" to { player.setSleepTimerMinutes(45) },
+                        "60 Minutes" to { player.setSleepTimerMinutes(60) },
+                        "End of Current Track" to { player.setSleepTimerAfterCurrentTrack() },
+                    )
+                    options.forEach { (label, action) ->
+                        Surface(
+                            onClick = {
+                                action()
+                                showSleepTimerSheet = false
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp))
+                        }
+                    }
+                }
+            }
+        }
 
         if (showPitchDialog) {
             AlertDialog(
@@ -2922,12 +3117,6 @@ private fun FullPlayer(
                                 value = codecLabel,
                                 style = MicroBadgeStyle,
                                 color = if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF),
-                                maxLines = 1,
-                            )
-                            com.lastwave.app.ui.common.RollingMetricBadge(
-                                value = "${displayOptics.maxSupportedRefreshRateHz.toInt()}Hz · ${displayOptics.targetBitDepth}-bit",
-                                style = MicroBadgeStyle,
-                                color = if (pitchBlackMonochrome) Color.White else MaterialTheme.colorScheme.primary,
                                 maxLines = 1,
                             )
                             if (sessionBlockedCount > 0) {

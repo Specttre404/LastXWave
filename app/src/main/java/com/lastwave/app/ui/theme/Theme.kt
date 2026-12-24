@@ -1,6 +1,7 @@
 package com.lastwave.app.ui.theme
 
 import android.app.Activity
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -101,32 +102,54 @@ fun LastWaveTheme(
                 val tertiaryColor = boostedColorScheme.tertiary
                 val isPitchBlack = themeState.pitchBlackMonochrome && isDark
                 val reduceTransparency = themeState.reduceTransparency
+                val isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn()
+
+                val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "themeAmbientFlow")
+                val ambientPhaseState = if (!isReducedMotion) {
+                    infiniteTransition.animateFloat(
+                        initialValue = 0f,
+                        targetValue = (Math.PI * 2).toFloat(),
+                        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                            animation = androidx.compose.animation.core.tween(18000, easing = androidx.compose.animation.core.LinearEasing),
+                            repeatMode = androidx.compose.animation.core.RepeatMode.Restart,
+                        ),
+                        label = "themeAmbientPhase",
+                    )
+                } else {
+                    remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+                }
 
                 androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
-                    if (!isPitchBlack && !reduceTransparency) {
+                    if (!isPitchBlack && !reduceTransparency && isScreenOn) {
                         androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
                             val w = size.width
                             val h = size.height
                             if (w > 1f && h > 1f) {
-                                val alpha = if (isDark) 0.20f else 0.12f
+                                val phase = ambientPhaseState.value
+                                val alpha = if (isDark) 0.28f else 0.22f
+                                val ox1 = (kotlin.math.sin(phase.toDouble()) * (w * 0.15f)).toFloat()
+                                val oy1 = (kotlin.math.cos(phase.toDouble() * 0.7) * (h * 0.12f)).toFloat()
+                                val ox2 = (kotlin.math.cos(phase.toDouble() * 0.8 + 1.2) * (w * 0.18f)).toFloat()
+                                val oy2 = (kotlin.math.sin(phase.toDouble() * 0.6 + 0.5) * (h * 0.15f)).toFloat()
+
                                 drawCircle(
                                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                                         colors = listOf(primaryColor.copy(alpha = alpha), primaryColor.copy(alpha = 0f)),
-                                        center = androidx.compose.ui.geometry.Offset(w * 0.25f, h * 0.20f),
+                                        center = androidx.compose.ui.geometry.Offset(w * 0.25f + ox1, h * 0.20f + oy1),
                                         radius = maxOf(1f, w * 0.65f),
                                     ),
                                 )
                                 drawCircle(
                                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                                         colors = listOf(secondaryColor.copy(alpha = alpha * 0.85f), secondaryColor.copy(alpha = 0f)),
-                                        center = androidx.compose.ui.geometry.Offset(w * 0.80f, h * 0.55f),
+                                        center = androidx.compose.ui.geometry.Offset(w * 0.80f + ox2, h * 0.55f + oy2),
                                         radius = maxOf(1f, w * 0.55f),
                                     ),
                                 )
                                 drawCircle(
                                     brush = androidx.compose.ui.graphics.Brush.radialGradient(
                                         colors = listOf(tertiaryColor.copy(alpha = alpha * 0.70f), tertiaryColor.copy(alpha = 0f)),
-                                        center = androidx.compose.ui.geometry.Offset(w * 0.35f, h * 0.85f),
+                                        center = androidx.compose.ui.geometry.Offset(w * 0.35f - ox1 * 0.8f, h * 0.85f - oy2 * 0.8f),
                                         radius = maxOf(1f, w * 0.60f),
                                     ),
                                 )

@@ -1067,19 +1067,9 @@ fun SettingsScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel("Optics", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
-                    SettingsGroup(rowCount = 3) { index, position ->
+                    SettingsGroup(rowCount = 2) { index, position ->
                         when (index) {
                             0 -> SettingsToggleCard(
-                                icon = Icons.Filled.Contrast,
-                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = "Expanded Pitch-Black OLED / Monochrome",
-                                subtitle = "Nothing OS 5.0 true black background, 1dp hairline borders & zero blur overhead",
-                                checked = misc.pitchBlackMonochrome,
-                                onCheckedChange = viewModel::setPitchBlackMonochrome,
-                                position = position,
-                            )
-                            1 -> SettingsToggleCard(
                                 icon = Icons.Filled.Dashboard,
                                 iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -1089,7 +1079,7 @@ fun SettingsScreen(
                                 onCheckedChange = viewModel::setCompactFourColumnGrid,
                                 position = position,
                             )
-                            2 -> SettingsToggleCard(
+                            1 -> SettingsToggleCard(
                                 icon = Icons.Filled.Tune,
                                 iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onTertiaryContainer,

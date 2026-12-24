@@ -244,11 +244,10 @@ fun LiquidGlassOpticsCard(
                             .padding(horizontal = 14.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        val isLiquidGlassSupported = com.lastwave.app.ui.theme.isLiquidGlassBackdropSupported()
-                        val clarityLabel = if (isLiquidGlassSupported && !reduceTransparency) {
-                            "${translucentMaterialStyle.title} · Glass (${(sliderClarity * 100).toInt()}%)"
+                        val clarityLabel = if (!reduceTransparency) {
+                            "${translucentMaterialStyle.title} · Glass (${((1f - sliderClarity) * 100).toInt()}% Clarity)"
                         } else {
-                            "Opaque M3 Mode Active"
+                            "Opaque M3 Surfaces Active"
                         }
                         Text(
                             clarityLabel,

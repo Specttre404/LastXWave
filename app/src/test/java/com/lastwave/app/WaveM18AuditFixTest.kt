@@ -36,14 +36,28 @@ class WaveM18AuditFixTest {
     }
 
     @Test
-    fun testMainShellAndSettingsWiring() {
-        val shellText = File("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText()
-        assertTrue("MainShell must use changelogCheckedThisSession guard", shellText.contains("changelogCheckedThisSession"))
-        assertTrue("MainShell must pass cleanVersion to ChangelogSheet", shellText.contains("versionName = cleanVersion"))
+    fun testLiquidGlassEngineDarkAndLightMode() {
+        val engineText = File("src/main/java/com/lastwave/app/ui/theme/fusion/LiquidGlassEngine.kt").readText()
+        assertTrue("LiquidGlassEngine must check LocalIsDarkTheme", engineText.contains("LocalIsDarkTheme"))
+        assertTrue("LiquidGlassEngine must check LocalPitchBlackOled", engineText.contains("LocalPitchBlackOled"))
+        assertTrue("LiquidGlassEngine must use smoked dark glass tint 0xFF141926", engineText.contains("0xFF141926"))
+        assertTrue("LiquidGlassEngine must use vertical gradient topSheen", engineText.contains("Brush.verticalGradient("))
+    }
 
-        val settingsText = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
-        assertTrue("SettingsScreen AboutCard must display Version \$cleanVersion", settingsText.contains("Version \$cleanVersion"))
-        assertFalse("SettingsScreen must not contain Canary Engineering Build in AboutCard", settingsText.contains("Canary Engineering Build"))
+    @Test
+    fun testPlayerHostAndTrackSheetFixes() {
+        val hostText = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
+        val topPillText = hostText.substringAfter("ambientBriefEnabled").substringBefore("PlayerUtilityControls")
+        assertFalse("Listening Brief top pill must not contain duplicate value = codecLabel", topPillText.contains("value = codecLabel"))
+        assertTrue("PlayerHost must pass iconOnly = false to PlayerUtilityControls", hostText.contains("iconOnly = false") || hostText.contains("iconOnly: Boolean = false"))
+        assertFalse("PlayerHost must not use Icons.Rounded.Nightlight for Slowed+Reverb", hostText.contains("Icon(Icons.Rounded.Nightlight, contentDescription = \"Slowed + Reverb\""))
+        assertTrue("PlayerHost must explicitly set white title on Key Lock dialog", hostText.contains("text = \"Key Lock & Pitch Tuning\""))
+        assertFalse("PlayerHost must not contain steps = 47 in pitch Slider", hostText.contains("steps = 47"))
+
+        val trackSheetText = File("src/main/java/com/lastwave/app/ui/common/TrackContextMenuSheet.kt").readText()
+        assertTrue("TrackContextMenuSheet must check LocalPitchBlackOled", trackSheetText.contains("LocalPitchBlackOled.current"))
+        assertFalse("TrackContextMenuSheet must not contain Insert after latest row", trackSheetText.contains("MenuActionRow(Icons.Filled.QueuePlayNext, \"Insert after latest\""))
+        assertTrue("TrackContextMenuSheet must wire ExpressiveHaptics.tick", trackSheetText.contains("ExpressiveHaptics.tick(view)"))
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }

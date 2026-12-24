@@ -149,9 +149,17 @@ fun liquidGlassContainerColor(
     color: Color,
     enabled: Boolean = LocalLiquidGlass.current,
     backdrop: Backdrop? = LocalLiquidGlassBackdrop.current,
-): Color = if (enabled) {
-    color.copy(alpha = minOf(color.alpha, 0.74f))
-} else color
+): Color {
+    val isDark = LocalIsDarkTheme.current
+    val isPitchBlack = LocalPitchBlackOled.current
+    val reduceTransparency = LocalReduceTransparency.current
+    return when {
+        isPitchBlack -> Color.Black
+        reduceTransparency -> color
+        enabled -> color.copy(alpha = if (isDark) 0.64f else 0.78f)
+        else -> color
+    }
+}
 
 @Composable
 fun isLiquidGlassEnabled(): Boolean = LocalLiquidGlass.current

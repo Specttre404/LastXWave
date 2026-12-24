@@ -85,6 +85,7 @@
 | **Wave M17D** | Added in-app APK updater, inbuilt overall app health checker, v1.7.0-to-current popup changelogs, exquisite About with Canary tech & true audio quality + verified onPlayerError retry safety | **VERIFIED & SEALED** | 2026-12-24 |
 | **Wave M17E** | Wired in-app update banner & live health telemetry, polished MiniPlayer haptics & Lockscreen/Notification player + elevated modern terminology across Settings & About | **VERIFIED & SEALED** | 2026-12-24 |
 | **Wave M18A** | Fixed continuous changelog popup loop, upgraded ExpressiveHaptics to real Vibrator API, purged static background & optics circles, displayed clean Version 1.8.0, deduplicated Appearance toggles & fixed ghosting nav transitions | **VERIFIED & SEALED** | 2026-12-24 |
+| **Wave M18B** | Fixed Dark/Light LiquidGlassEngine, removed duplicate OPUS player pill, added labeled unique-icon Player dock, fixed Pitch dialog contrast & overhauled TrackContextMenuSheet | **VERIFIED & SEALED** | 2026-12-24 |
 
 ---
 

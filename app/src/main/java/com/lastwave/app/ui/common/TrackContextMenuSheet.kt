@@ -22,6 +22,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Info
@@ -547,17 +550,20 @@ fun TrackContextMenuSheet(
         )
     }
 
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val view = LocalView.current
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         scrimColor = Color.Black.copy(alpha = 0.48f),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
         dragHandle = {
             Surface(
                 shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                color = if (isPitchBlack) Color.White.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                 modifier = Modifier
                     .padding(top = 12.dp, bottom = 8.dp)
                     .size(width = 36.dp, height = 4.dp),
@@ -565,6 +571,49 @@ fun TrackContextMenuSheet(
         },
     ) {
         EdgeToEdgeDialogWindow()
+        if (target is TrackMenuTarget.Track) {
+            val t = target
+            val playable = playableTrack ?: PlayableTrack(title = t.name, artist = t.artist)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .adaptiveContentWidth(maxWidth = 600.dp)
+                    .padding(horizontal = 20.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))) {
+                    ArtworkImage(
+                        name = t.name,
+                        artist = t.artist,
+                        embeddedUrl = playable.artworkUrl,
+                        fallbackIcon = Icons.Filled.MusicNote,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        t.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        t.artist,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            HorizontalDivider(
+                color = if (isPitchBlack) Color.White.copy(alpha = 0.22f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -597,7 +646,6 @@ fun TrackContextMenuSheet(
 
                 // 1. PLAYBACK & QUEUE
                 val playbackRows = buildList<@Composable (GroupPosition) -> Unit> {
-                    add { pos -> MenuActionRow(Icons.Filled.QueuePlayNext, "Insert after latest", position = pos) { musicPlayer.insertAfterLatest(listOf(playable)); onDismiss() } }
                     add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.QueueMusic, "Add to queue", position = pos) { musicPlayer.addToQueue(playable); onDismiss() } }
                     add { pos -> MenuActionRow(Icons.Filled.GraphicEq, "Equalizer & Sound FX", position = pos) { showEqualizerSheet = true } }
                     add { pos -> MenuActionRow(Icons.Filled.Speed, "Playback Speed", position = pos) { showPlaybackSpeedDialog = true } }
@@ -758,6 +806,7 @@ fun TrackContextMenuSheet(
  */
 @Composable
 private fun StartMixCard(onClick: () -> Unit) {
+    val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
@@ -767,7 +816,10 @@ private fun StartMixCard(onClick: () -> Unit) {
     )
 
     Card(
-        onClick = onClick,
+        onClick = {
+            ExpressiveHaptics.tick(view)
+            onClick()
+        },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary),
         // 0dp deliberately — see ModeCard/SettingsToggleCard for why a
         // nonzero tonalElevation would blend a second tinted layer on top
@@ -832,11 +884,17 @@ private fun QuickActionCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
+    val view = LocalView.current
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val interactionSource = remember { MutableInteractionSource() }
     val scale = rememberGroupPressScale(interactionSource)
     Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        onClick = {
+            ExpressiveHaptics.tick(view)
+            onClick()
+        },
+        colors = CardDefaults.cardColors(containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.22f) else Color.Transparent),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = RoundedCornerShape(22.dp),
         interactionSource = interactionSource,
@@ -848,7 +906,7 @@ private fun QuickActionCard(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
-            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -866,15 +924,21 @@ private fun MenuActionRow(
     position: GroupPosition = GroupPosition.SINGLE,
     onClick: () -> Unit,
 ) {
+    val view = LocalView.current
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val interactionSource = remember { MutableInteractionSource() }
     val scale = rememberGroupPressScale(interactionSource)
-    val contentColor = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    val badgeColor = if (danger) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer
-    val badgeContentColor = if (danger) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer
+    val contentColor = if (danger) MaterialTheme.colorScheme.error else if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface
+    val badgeColor = if (danger) MaterialTheme.colorScheme.errorContainer else if (isPitchBlack) Color(0xFF1E293B) else MaterialTheme.colorScheme.primaryContainer
+    val badgeContentColor = if (danger) MaterialTheme.colorScheme.onErrorContainer else if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onPrimaryContainer
 
     Card(
-        onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        onClick = {
+            ExpressiveHaptics.tick(view)
+            onClick()
+        },
+        colors = CardDefaults.cardColors(containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh),
+        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.22f) else Color.Transparent),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         shape = groupShape(position),
         interactionSource = interactionSource,

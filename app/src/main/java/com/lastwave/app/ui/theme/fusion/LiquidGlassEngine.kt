@@ -87,20 +87,19 @@ object LiquidGlassEngine {
 
         val baseAlpha = computeGlassBodyAlpha(clarity, reduceTransparency, highContrast)
         val bodyAlpha = (baseAlpha * optics.tintAlpha).coerceIn(0.08f, 0.95f)
-        val defaultTint = if (isDark) Color(0xFF0C1220) else Color(0xFFFFFFFF)
-        val bodyColor = (tint ?: defaultTint).copy(alpha = bodyAlpha)
+        val defaultTint = if (isDark) Color(0xFF141926) else Color(0xFFFFFFFF)
+        val defaultAlpha = if (isDark) (0.46f + (1f - clarity) * 0.28f).coerceIn(0.42f, 0.76f) else (0.58f + (1f - clarity) * 0.24f).coerceIn(0.55f, 0.84f)
+        val bodyColor = (tint ?: defaultTint).copy(alpha = bodyAlpha.coerceIn(0.10f, defaultAlpha))
 
         val rimColors = if (isDark) {
             listOf(
-                Color.White.copy(alpha = if (highContrast) 0.60f else 0.42f),
-                Color(0xFF7F52FF).copy(alpha = if (highContrast) 0.65f else 0.38f),
-                Color.Black.copy(alpha = 0.18f),
+                Color.White.copy(alpha = if (highContrast) 0.40f else 0.24f),
+                Color.White.copy(alpha = if (highContrast) 0.18f else 0.08f),
             )
         } else {
             listOf(
-                Color.White.copy(alpha = 0.92f),
-                Color(0xFF00E5FF).copy(alpha = if (highContrast) 0.70f else 0.45f),
-                Color(0xFF0F172A).copy(alpha = if (highContrast) 0.35f else 0.16f),
+                Color.White.copy(alpha = 0.80f),
+                Color(0xFF0F172A).copy(alpha = 0.12f),
             )
         }
 
@@ -109,8 +108,9 @@ object LiquidGlassEngine {
             .drawWithCache {
                 val outline = shape.createOutline(size, layoutDirection, this)
                 val topSheen = Brush.verticalGradient(
-                    0f to Color.White.copy(alpha = if (isDark) 0.14f * (1f - clarity * 0.5f) else 0.55f),
-                    0.42f to Color.Transparent,
+                    0f to Color.White.copy(alpha = if (isDark) 0.14f * (0.4f + clarity * 0.6f) else 0.80f),
+                    0.42f to Color.White.copy(alpha = if (isDark) 0.03f else 0.15f),
+                    1f to Color.Transparent,
                     startY = 0f,
                     endY = size.height * 0.42f,
                 )

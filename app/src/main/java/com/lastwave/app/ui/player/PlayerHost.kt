@@ -233,10 +233,12 @@ import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Nightlight
 import androidx.compose.material.icons.rounded.Share
+import kotlin.math.roundToInt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SurroundSound
 import androidx.compose.material.icons.rounded.Tune
@@ -1705,10 +1707,10 @@ internal fun PlayerUtilityControls(
             border = chipBorder,
             label = {
                 if (iconOnly) {
-                    Icon(Icons.Rounded.Nightlight, contentDescription = "Slowed + Reverb", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.BlurOn, contentDescription = "Slowed + Reverb", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Icon(Icons.Rounded.Nightlight, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.BlurOn, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                         Text("Slowed + Reverb", style = MaterialTheme.typography.labelSmall)
                     }
                 }
@@ -1842,6 +1844,7 @@ internal fun PlayerUtilityControls(
                 title = {
                     Text(
                         text = "Key Lock & Pitch Tuning",
+                        color = Color.White,
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
                         ),
@@ -1874,11 +1877,10 @@ internal fun PlayerUtilityControls(
                         Slider(
                             value = pitchSemitones,
                             onValueChange = {
-                                pitchSemitones = it
-                                player.setPlaybackPitch(it)
+                                pitchSemitones = (it * 2f).roundToInt() / 2f
+                                player.setPlaybackPitch(pitchSemitones)
                             },
                             valueRange = -12f..12f,
-                            steps = 47,
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             OutlinedButton(onClick = { pitchSemitones = 0f; player.setPlaybackPitch(0f) }, modifier = Modifier.weight(1f)) {
@@ -3221,12 +3223,6 @@ private fun FullPlayer(
                                 color = if (pitchBlackMonochrome) Color.White else sensing.foregroundColor,
                                 maxLines = 1,
                                 softWrap = false,
-                            )
-                            com.lastwave.app.ui.common.RollingMetricBadge(
-                                value = codecLabel,
-                                style = MicroBadgeStyle,
-                                color = if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF),
-                                maxLines = 1,
                             )
                             if (sessionBlockedCount > 0) {
                                 com.lastwave.app.ui.common.RollingMetricBadge(

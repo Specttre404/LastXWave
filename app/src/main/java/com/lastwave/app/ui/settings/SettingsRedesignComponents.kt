@@ -164,14 +164,17 @@ fun LiquidGlassOpticsCard(
                 contentAlignment = Alignment.Center,
             ) {
                 val primaryAccent = MaterialTheme.colorScheme.primary
+                val secondaryAccent = MaterialTheme.colorScheme.secondary
                 val tertiaryAccent = MaterialTheme.colorScheme.tertiary
-                val bgBrush = if (isPitchBlack) {
-                    Brush.linearGradient(listOf(Color.Black, Color.Black))
-                } else if (reduceTransparency) {
-                    Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.surfaceContainerHighest))
-                } else {
-                    Brush.linearGradient(
-                        listOf(primaryAccent.copy(alpha = 0.22f), tertiaryAccent.copy(alpha = 0.16f)),
+                val bgBrush = when {
+                    isPitchBlack -> Brush.linearGradient(listOf(Color.Black, Color.Black))
+                    reduceTransparency -> Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.surfaceContainerHighest))
+                    else -> Brush.linearGradient(
+                        listOf(
+                            primaryAccent.copy(alpha = if (isDark) 0.45f else 0.28f),
+                            secondaryAccent.copy(alpha = if (isDark) 0.35f else 0.20f),
+                            tertiaryAccent.copy(alpha = if (isDark) 0.45f else 0.28f),
+                        ),
                     )
                 }
                 // Sibling sampled background layer

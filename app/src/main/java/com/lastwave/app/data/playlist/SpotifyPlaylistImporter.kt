@@ -203,7 +203,7 @@ class SpotifyPlaylistImporter @Inject constructor(
         const val SPOTIFY_TRACK_URI = "spotify:track:"
         const val SPOTIFY_PLAYLIST_URI = "spotify:playlist:"
         const val DESKTOP_USER_AGENT =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
         val NEXT_DATA = Regex(
             """<script[^>]*\bid=["']__NEXT_DATA__["'][^>]*>(.*?)</script>""",
             RegexOption.DOT_MATCHES_ALL,

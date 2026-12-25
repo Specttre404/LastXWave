@@ -304,7 +304,14 @@ class ArchitectureGuardrailTest {
                 "iconOnlyPlayerActions reference found in ${file.path}",
                 content.contains("iconOnlyPlayerActions"),
             )
+            assertFalse(
+                "com.kyant.backdrop reference found in ${file.path}",
+                content.contains("com.kyant.backdrop"),
+            )
         }
+
+        val liquidGlassText = findFile("src/main/java/com/lastwave/app/ui/theme/LiquidGlass.kt").readText()
+        assertTrue("LiquidGlass.kt must use style = Stroke( in drawOutline", liquidGlassText.contains("style = Stroke("))
 
         val appText = findFile("src/main/java/com/lastwave/app/LastWaveApplication.kt").readText()
         assertTrue("LastWaveApplication must wire Coil PrivacyAndAdShield interceptor", appText.contains("PrivacyAndAdShield"))
@@ -323,5 +330,21 @@ class ArchitectureGuardrailTest {
         assertTrue("README.md must link omniforge-8bf.pages.dev", readmeText.contains("omniforge-8bf.pages.dev"))
         assertTrue("README.md must reference hero-dark.svg", readmeText.contains("hero-dark.svg"))
         assertTrue("README.md must reference hero-light.svg", readmeText.contains("hero-light.svg"))
+        assertTrue("README.md must link Ishan's X handle Ishan____404", readmeText.contains("https://x.com/Ishan____404"))
+        assertFalse("README.md must not contain New Year 2026", readmeText.contains("New Year 2026"))
+
+        val heroDarkText = findFile(".github/assets/hero-dark.svg").readText()
+        assertFalse("hero-dark.svg must not contain #F2FFFFFF", heroDarkText.contains("#F2FFFFFF"))
+        assertFalse("hero-dark.svg must not contain #D9FFFFFF", heroDarkText.contains("#D9FFFFFF"))
+        assertTrue("hero-dark.svg must contain transform-box: fill-box", heroDarkText.contains("transform-box: fill-box"))
+
+        val heroLightText = findFile(".github/assets/hero-light.svg").readText()
+        assertFalse("hero-light.svg must not contain #F2FFFFFF", heroLightText.contains("#F2FFFFFF"))
+        assertFalse("hero-light.svg must not contain #D9FFFFFF", heroLightText.contains("#D9FFFFFF"))
+        assertTrue("hero-light.svg must contain transform-box: fill-box", heroLightText.contains("transform-box: fill-box"))
+
+        val festiveText = findFile(".github/assets/festive-banner.svg").readText()
+        assertTrue("festive-banner.svg must contain New Year 2027", festiveText.contains("New Year 2027"))
+        assertFalse("festive-banner.svg must not contain New Year 2026", festiveText.contains("New Year 2026"))
     }
 }

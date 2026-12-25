@@ -24,7 +24,7 @@
     &nbsp;
     <a href="https://github.com/Specttre404"><img src="https://img.shields.io/badge/Author-Ishan%20(%40Specttre404)-0F172A?style=for-the-badge&logo=github&logoColor=white" alt="Ishan on GitHub"></a>
     &nbsp;
-    <a href="https://x.com/Specttre404"><img src="https://img.shields.io/badge/X-@Specttre404-000000?style=for-the-badge&logo=x&logoColor=white" alt="Ishan on X"></a>
+    <a href="https://x.com/Ishan____404"><img src="https://img.shields.io/badge/X-@Ishan____404-000000?style=for-the-badge&logo=x&logoColor=white" alt="Ishan on X"></a>
   </p>
 
   <br />
@@ -46,7 +46,7 @@
 > **LastXWave v2.0** represents a ground-up architectural evolution from **v1.7.0**, built natively on the Android Canary, Nightly, and Developer stack (AGP 9.7 Canary, Gradle 9.10-M3, Kotlin 2.5.20-Beta1, Compose Alpha BOM 2026.12.01, Room 3.1-rc01, Media3 1.12-rc02, Navigation 3 1.3 Alpha, Ktor 3.6.3, and Coil 3.7.0 HTTP/3 QUIC). **v2.0 is currently undergoing an extensive testing phase** across Android 10 through Android 17 devices, custom ROMs, and external USB DACs. Field feedback, telemetry reports, and issue contributions are warmly welcomed as we harden the v2.0 release line.
 
 <div align="center">
-  <img src=".github/assets/festive-banner.svg" alt="Merry Christmas &amp; Happy New Year 2026 from Ishan" width="100%">
+  <img src=".github/assets/festive-banner.svg" alt="Merry Christmas &amp; Happy New Year 2027 from Ishan" width="100%">
 </div>
 
 <br />

@@ -210,7 +210,7 @@ android {
     }
 
     lint {
-        checkReleaseBuilds = false
+        checkReleaseBuilds = true
         abortOnError = false
         ignoreWarnings = true
     }
@@ -259,7 +259,6 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
-    implementation(libs.kyant.backdrop)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.navigation3.runtime)
@@ -353,16 +352,15 @@ kotlin {
     }
 }
 
+// Pinned quickjs-kt line (1.0.18 compiles with 16 KB ELF page alignment on libquickjs.so).
 configurations.all {
     resolutionStrategy {
-        cacheChangingModulesFor(0, "seconds")
-        cacheDynamicVersionsFor(0, "seconds")
         eachDependency {
             if (requested.group == "org.jetbrains.kotlin") {
                 useVersion(libs.versions.kotlin.get())
             }
             if (requested.group == "io.github.dokar3" && requested.name.startsWith("quickjs-kt")) {
-                useVersion("1.0.12")
+                useVersion("1.0.18")
             }
         }
     }

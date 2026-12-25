@@ -280,19 +280,15 @@ import com.lastwave.app.ui.common.TrackContextMenuSheet
 import com.lastwave.app.ui.common.TrackMenuCapabilities
 import com.lastwave.app.ui.common.TrackMenuTarget
 import com.lastwave.app.ui.common.expressivePressScale
-import com.lastwave.app.ui.theme.liquidGlassSurface
 import com.lastwave.app.ui.theme.LocalLiquidGlass
 import com.lastwave.app.ui.theme.LiquidGlassSurface
 import com.lastwave.app.ui.theme.liquidGlassChrome
 import com.lastwave.app.ui.theme.liquidGlassContainerColor
 import com.lastwave.app.ui.theme.liquidGlassSource
-import com.lastwave.app.ui.theme.isLiquidGlassBackdropSupported
 import com.lastwave.app.ui.theme.LocalLiquidGlassBackdrop
 import com.lastwave.app.ui.theme.LocalLiquidGlassOverlayBackdrop
 import com.lastwave.app.ui.theme.LiquidGlassPreset
 import com.lastwave.app.ui.theme.BackdropBlur
-import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.lastwave.app.util.runCatchingCancellable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -2940,39 +2936,9 @@ private fun FullPlayer(
     }
 
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    val playerBackdrop = if (isLiquidGlassBackdropSupported()) rememberLayerBackdrop() else null
-    var activeCanvasUrl by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(track.videoId) {
-        activeCanvasUrl = null
-        val current = track
-        activeCanvasUrl = runCatching {
-            com.lastwave.app.data.canvas.CanvasRepository(okhttp3.OkHttpClient()).fetchCanvasLoop(current.title, current.artist)?.canvasUrl
-        }.getOrNull()
-    }
-
-    val canvasPlayer = remember {
-        androidx.media3.exoplayer.ExoPlayer.Builder(context).build().apply {
-            volume = 0f
-            repeatMode = androidx.media3.common.Player.REPEAT_MODE_ALL
-        }
-    }
-    DisposableEffect(canvasPlayer) {
-        onDispose { canvasPlayer.release() }
-    }
-    LaunchedEffect(activeCanvasUrl) {
-        if (!activeCanvasUrl.isNullOrBlank()) {
-            canvasPlayer.setMediaItem(androidx.media3.common.MediaItem.fromUri(activeCanvasUrl!!))
-            canvasPlayer.prepare()
-            canvasPlayer.play()
-        } else {
-            canvasPlayer.stop()
-            canvasPlayer.clearMediaItems()
-        }
-    }
-
     CompositionLocalProvider(
-        LocalLiquidGlassBackdrop provides playerBackdrop,
-        LocalLiquidGlassOverlayBackdrop provides playerBackdrop,
+        LocalLiquidGlassBackdrop provides null,
+        LocalLiquidGlassOverlayBackdrop provides null,
         androidx.compose.material3.LocalContentColor provides Color.White,
     ) {
     Surface(

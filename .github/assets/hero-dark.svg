@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#05060A"/>
+      <stop offset="45%" stop-color="#0F101D"/>
+      <stop offset="100%" stop-color="#060913"/>
+    </linearGradient>
+
+    <linearGradient id="launcherBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14103B"/>
+      <stop offset="50%" stop-color="#4C1D95"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+
+    <radialGradient id="auraCyan" cx="20%" cy="30%" r="50%">
+      <stop offset="0%" stop-color="#00D4FF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#00D4FF" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="auraPink" cx="80%" cy="80%" r="50%">
+      <stop offset="0%" stop-color="#EC4899" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#EC4899" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="glassBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#00D4FF" stop-opacity="0.30"/>
+    </linearGradient>
+
+    <linearGradient id="glint" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.60"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <pattern id="dotGrid" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.2" fill="#FFFFFF" fill-opacity="0.06"/>
+    </pattern>
+
+    <style>
+      .glow-pulse { animation: pulse 6s ease-in-out infinite alternate; }
+      .float-icon { animation: float 5s ease-in-out infinite; }
+      .glint-sweep { animation: sweep 7s ease-in-out infinite; }
+      .wave-bar { transform-origin: bottom; animation: wave 1.4s ease-in-out infinite alternate; }
+      @keyframes pulse { 0% { opacity: 0.6; } 100% { opacity: 1; } }
+      @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
+      @keyframes sweep { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(200%); } }
+      @keyframes wave { 0% { transform: scaleY(0.3); } 100% { transform: scaleY(1.0); } }
+    </style>
+  </defs>
+
+  <!-- Background Layer -->
+  <rect width="1280" height="440" rx="24" fill="url(#bgDark)"/>
+  <rect width="1280" height="440" rx="24" fill="url(#dotGrid)"/>
+
+  <!-- Ambient Glow Orbs -->
+  <circle cx="240" cy="180" r="280" fill="url(#auraCyan)" class="glow-pulse"/>
+  <circle cx="1040" cy="260" r="300" fill="url(#auraPink)" class="glow-pulse"/>
+
+  <!-- Hero Card Frosted Glass Container -->
+  <rect x="40" y="40" width="1200" height="360" rx="20" fill="#FFFFFF" fill-opacity="0.03" stroke="url(#glassBorder)" stroke-width="1.5"/>
+
+  <!-- Specular Glint Line -->
+  <g clip-path="url(#heroClip)">
+    <clipPath id="heroClip"><rect x="40" y="40" width="1200" height="360" rx="20"/></clipPath>
+    <rect x="40" y="40" width="400" height="360" fill="url(#glint)" class="glint-sweep" opacity="0.4"/>
+  </g>
+
+  <!-- App Launcher Icon (Embedded Official App Graphic) -->
+  <g transform="translate(90, 110)" class="float-icon">
+    <!-- Icon Glass Prism Container -->
+    <rect x="0" y="0" width="220" height="220" rx="48" fill="url(#launcherBg)" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2"/>
+    <circle cx="36" cy="36" r="100" fill="#00D4FF" fill-opacity="0.25"/>
+    <circle cx="180" cy="180" r="110" fill="#EC4899" fill-opacity="0.25"/>
+
+    <!-- Vector Foreground Path (Scales 108dp viewport to 220px) -->
+    <g transform="scale(2.037)">
+      <!-- Play Triangle -->
+      <path d="M 30,44.3 C 30,40.8 33.8,38.7 36.8,40.5 L 52.6,50.1 C 55.5,51.9 55.5,56.1 52.6,57.9 L 36.8,67.5 C 33.8,69.3 30,67.2 30,63.7 Z" fill="#FFFFFF"/>
+      <!-- Sonic Wave Arcs -->
+      <path d="M 59,46.5 Q 64,54 59,61.5" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+      <path d="M 65.5,41 Q 73,54 65.5,67" stroke="#F2FFFFFF" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+      <path d="M 72,36 Q 81.5,54 72,72" stroke="#D9FFFFFF" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+
+  <!-- Typography & Copy -->
+  <g transform="translate(360, 125)">
+    <!-- Title -->
+    <text x="0" y="48" font-family="Geist, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-weight="900" font-size="54" fill="#FFFFFF" letter-spacing="-1.5">LastXWave</text>
+
+    <!-- Subtitle -->
+    <text x="0" y="86" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="600" font-size="20" fill="#A78BFA" letter-spacing="-0.2">by Ishan (@Specttre404) · Built with Gemini 4 Neon</text>
+
+    <!-- Description -->
+    <text x="0" y="125" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="400" font-size="16" fill="#94A3B8">High-Fidelity Android Audio Workstation · C++20 Oboe DSP · Zero-Retrofit Ktor 3 HTTP/3</text>
+    <text x="0" y="150" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="400" font-size="16" fill="#94A3B8">100% Free Offline Anti-AI Music Shield · 16 KB ELF Page-Size Compliant · 9-OS Liquid Glass</text>
+
+    <!-- Status Badges Row -->
+    <g transform="translate(0, 180)">
+      <!-- Version Badge -->
+      <rect x="0" y="0" width="90" height="32" rx="16" fill="#38BDF8" fill-opacity="0.15" stroke="#38BDF8" stroke-width="1"/>
+      <text x="45" y="21" font-family="system-ui, sans-serif" font-weight="700" font-size="13" fill="#38BDF8" text-anchor="middle">v2.0</text>
+
+      <!-- Canary/Dev Badge -->
+      <rect x="102" y="0" width="410" height="32" rx="16" fill="#A855F7" fill-opacity="0.15" stroke="#A855F7" stroke-width="1"/>
+      <text x="307" y="21" font-family="system-ui, sans-serif" font-weight="700" font-size="13" fill="#C084FC" text-anchor="middle">CANARY / NIGHTLY / DEV · EXTENSIVE TESTING PHASE</text>
+
+      <!-- 16 KB Aligned Badge -->
+      <rect x="524" y="0" width="130" height="32" rx="16" fill="#34D399" fill-opacity="0.15" stroke="#34D399" stroke-width="1"/>
+      <text x="589" y="21" font-family="system-ui, sans-serif" font-weight="700" font-size="13" fill="#34D399" text-anchor="middle">16 KB ALIGNED</text>
+    </g>
+  </g>
+
+  <!-- Animated Audio Waveform Graphic (Right Side) -->
+  <g transform="translate(1080, 200)">
+    <rect x="0" y="0" width="8" height="70" rx="4" fill="#00D4FF" class="wave-bar" style="animation-delay: 0.1s"/>
+    <rect x="16" y="0" width="8" height="110" rx="4" fill="#8B5CF6" class="wave-bar" style="animation-delay: 0.3s"/>
+    <rect x="32" y="0" width="8" height="150" rx="4" fill="#EC4899" class="wave-bar" style="animation-delay: 0.5s"/>
+    <rect x="48" y="0" width="8" height="90" rx="4" fill="#38BDF8" class="wave-bar" style="animation-delay: 0.2s"/>
+    <rect x="64" y="0" width="8" height="130" rx="4" fill="#A855F7" class="wave-bar" style="animation-delay: 0.4s"/>
+    <rect x="80" y="0" width="8" height="60" rx="4" fill="#34D399" class="wave-bar" style="animation-delay: 0.6s"/>
+  </g>
+</svg>

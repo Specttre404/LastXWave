@@ -177,6 +177,11 @@ fun PlayerBackgroundBackdrop(
                         com.lastwave.app.ui.theme.fusion.AgslShaderEngine.createFluidMeshShader()
                     } else null
                 }
+                val fluidBrush = remember(fluidShader) {
+                    if (fluidShader != null && com.lastwave.app.ui.theme.fusion.AgslShaderEngine.isAgslSupported()) {
+                        com.lastwave.app.ui.theme.fusion.AgslShaderEngine.createBrushFromShader(fluidShader)
+                    } else null
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -186,12 +191,12 @@ fun PlayerBackgroundBackdrop(
                         val phase = phaseState.value
                         val cw = size.width
                         val ch = size.height
-                        if (fluidShader != null) {
-                            val agslBrush = com.lastwave.app.ui.theme.fusion.AgslShaderEngine.updateFluidMeshBrush(
+                        if (fluidShader != null && fluidBrush != null) {
+                            val isOk = com.lastwave.app.ui.theme.fusion.AgslShaderEngine.updateFluidMeshUniforms(
                                 fluidShader, cw, ch, phase, dominantColor, accentColor, Color(0xFF060709)
                             )
-                            if (agslBrush != null) {
-                                drawRect(brush = agslBrush)
+                            if (isOk) {
+                                drawRect(brush = fluidBrush)
                                 return@Canvas
                             }
                         }

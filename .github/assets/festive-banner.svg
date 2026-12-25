@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 110" width="100%" height="100%">
+  <defs>
+    <linearGradient id="festiveBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="35%" stop-color="#1E1B4B"/>
+      <stop offset="70%" stop-color="#31103F"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <linearGradient id="festiveBorder" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F43F5E" stop-opacity="0.6"/>
+      <stop offset="50%" stop-color="#10B981" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#F43F5E" stop-opacity="0.6"/>
+    </linearGradient>
+
+    <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FDE047" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#FDE047" stop-opacity="0"/>
+    </radialGradient>
+
+    <style>
+      .twinkle { animation: blink 3s ease-in-out infinite alternate; }
+      @keyframes blink { 0% { opacity: 0.2; } 100% { opacity: 0.9; } }
+    </style>
+  </defs>
+
+  <rect width="1280" height="110" rx="16" fill="url(#festiveBg)" stroke="url(#festiveBorder)" stroke-width="1.2"/>
+
+  <!-- Festive Star / Snow Sparkles -->
+  <circle cx="80" cy="30" r="3" fill="#FDE047" class="twinkle"/>
+  <circle cx="180" cy="80" r="2" fill="#FFFFFF" class="twinkle" style="animation-delay: 1s"/>
+  <circle cx="320" cy="25" r="2.5" fill="#38BDF8" class="twinkle" style="animation-delay: 0.5s"/>
+  <circle cx="1100" cy="35" r="3" fill="#FDE047" class="twinkle" style="animation-delay: 1.2s"/>
+  <circle cx="1200" cy="75" r="2" fill="#FFFFFF" class="twinkle" style="animation-delay: 0.7s"/>
+  <circle cx="960" cy="20" r="2.5" fill="#F43F5E" class="twinkle" style="animation-delay: 0.3s"/>
+
+  <!-- Center Copy -->
+  <g transform="translate(640, 48)">
+    <text x="0" y="0" font-family="Geist, 'Plus Jakarta Sans', system-ui, sans-serif" font-weight="800" font-size="22" fill="#F8FAFC" letter-spacing="-0.3" text-anchor="middle"> Merry Christmas &amp; Happy New Year 2026</text>
+    <text x="0" y="28" font-family="Geist, 'Inter', system-ui, sans-serif" font-weight="500" font-size="14" fill="#CBD5E1" text-anchor="middle">Wishing you pure, uncompressed sound &amp; joy. — Ishan (@Specttre404)</text>
+  </g>
+</svg>

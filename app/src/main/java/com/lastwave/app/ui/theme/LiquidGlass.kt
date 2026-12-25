@@ -4,64 +4,38 @@ import android.os.Build
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.kyant.backdrop.Backdrop
-import com.kyant.backdrop.backdrops.LayerBackdrop
-import com.kyant.backdrop.backdrops.layerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
-import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
-import com.kyant.backdrop.effects.colorControls
-import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.highlight.Highlight
-import com.kyant.backdrop.highlight.HighlightStyle
-import com.kyant.backdrop.shadow.Shadow
-
-import androidx.compose.ui.draw.blur
 
 /** Shared opt-in flag for Settings > Experimental > Liquid Glass. */
 val LocalLiquidGlass = staticCompositionLocalOf { false }
 
 // Background-only source for surfaces inside the captured scrolling content.
-val LocalLiquidGlassBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+val LocalLiquidGlassBackdrop = staticCompositionLocalOf<Any?> { null }
 // Separate source for overlays; never attach it to a parent of its consumers.
-val LocalLiquidGlassOverlayBackdrop = staticCompositionLocalOf<Backdrop?> { null }
+val LocalLiquidGlassOverlayBackdrop = staticCompositionLocalOf<Any?> { null }
 
 /** Keeps glass inside Material's visual bounds while retaining its outer touch target. */
 @Composable
@@ -141,14 +115,14 @@ fun isLiquidGlassBackdropSupported(): Boolean = false
 
 @Composable
 fun Modifier.liquidGlassSource(
-    backdrop: LayerBackdrop?,
+    backdrop: Any? = null,
 ): Modifier = this
 
 @Composable
 fun liquidGlassContainerColor(
     color: Color,
     enabled: Boolean = LocalLiquidGlass.current,
-    backdrop: Backdrop? = LocalLiquidGlassBackdrop.current,
+    backdrop: Any? = LocalLiquidGlassBackdrop.current,
 ): Color {
     val isDark = LocalIsDarkTheme.current
     val isPitchBlack = LocalPitchBlackOled.current
@@ -170,7 +144,7 @@ fun Modifier.liquidGlassChrome(
     shape: Shape,
     enabled: Boolean,
     preset: LiquidGlassPreset = LiquidGlassPreset.Card,
-    backdrop: Backdrop? = LocalLiquidGlassBackdrop.current,
+    backdrop: Any? = LocalLiquidGlassBackdrop.current,
 ): Modifier {
     if (!enabled) return this
     val isDark = LocalIsDarkTheme.current
@@ -178,185 +152,26 @@ fun Modifier.liquidGlassChrome(
 }
 
 fun Modifier.canvasLiquidGlassChrome(shape: Shape, isDark: Boolean = true): Modifier = drawWithCache {
-    if (!size.width.isFinite() || !size.height.isFinite() || size.width <= 0f || size.height <= 0f) {
-        return@drawWithCache onDrawWithContent { drawContent() }
-    }
-    val outline = shape.createOutline(size, layoutDirection, this)
-    val substrate = if (isDark) Color(0xFF0C0E14).copy(alpha = 0.42f) else Color(0xFFFFFFFF).copy(alpha = 0.55f)
-    val reflection = if (isDark) {
-        Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.20f),
-            0.15f to Color.White.copy(alpha = 0.075f),
-            0.50f to Color.Transparent,
-            1f to Color.Black.copy(alpha = 0.14f),
-            startY = 0f,
-            endY = size.height,
-        )
-    } else {
-        Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.60f),
-            0.15f to Color.White.copy(alpha = 0.25f),
-            0.50f to Color.Transparent,
-            1f to Color(0xFF808080).copy(alpha = 0.08f),
-            startY = 0f,
-            endY = size.height,
-        )
-    }
-    val refraction = if (isDark) {
-        Brush.linearGradient(
-            0f to Color(0xFFB8D8FF).copy(alpha = 0.075f),
-            0.48f to Color.Transparent,
-            1f to Color(0xFFFFD8F0).copy(alpha = 0.055f),
-            start = Offset.Zero,
-            end = Offset(size.width, size.height),
-        )
-    } else {
-        Brush.linearGradient(
-            0f to Color(0xFF90CAFF).copy(alpha = 0.09f),
-            0.48f to Color.Transparent,
-            1f to Color(0xFFFFB4E6).copy(alpha = 0.07f),
-            start = Offset.Zero,
-            end = Offset(size.width, size.height),
-        )
-    }
-    val strokeWidth = 1.dp.toPx()
-    val borderBrush = if (isDark) {
-        Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.16f),
-            0.5f to Color.White.copy(alpha = 0.05f),
-            1f to Color.Transparent,
-            startY = 0f,
-            endY = size.height,
-        )
-    } else {
-        Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.80f),
-            0.5f to Color.White.copy(alpha = 0.35f),
-            1f to Color(0xFFE0E0E0).copy(alpha = 0.50f),
-            startY = 0f,
-            endY = size.height,
-        )
-    }
-
     onDrawWithContent {
-        drawOutline(outline, substrate)
-        drawOutline(outline, reflection)
-        drawOutline(outline, refraction)
         drawContent()
-        drawOutline(outline, borderBrush, style = Stroke(width = strokeWidth))
-    }
-}
-
-/**
- * Convenience container wrapping arbitrary content in a liquid-glass surface.
- * Consumers must be siblings of the composable carrying the layerBackdrop source.
- */
-@Composable
-fun LiquidGlassContainer(
-    backdrop: Backdrop?,
-    modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(24.dp),
-    preset: LiquidGlassPreset = LiquidGlassPreset.Card,
-    contentAlignment: Alignment = Alignment.Center,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    Box(
-        modifier = modifier.liquidGlassChrome(shape, enabled = true, preset = preset, backdrop = backdrop),
-        contentAlignment = contentAlignment,
-        content = content,
-    )
-}
-
-/**
- * Floating action pill hosting icon buttons in a liquid glass shell.
- */
-@Composable
-fun LiquidGlassActionPill(
-    backdrop: Backdrop?,
-    modifier: Modifier = Modifier,
-    preset: LiquidGlassPreset = LiquidGlassPreset.FloatingControls,
-    shape: Shape = RoundedCornerShape(24.dp),
-    content: @Composable RowScope.() -> Unit,
-) {
-    Row(
-        modifier = modifier
-            .height(48.dp)
-            .liquidGlassChrome(shape, enabled = true, preset = preset, backdrop = backdrop),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content,
-    )
-}
-
-/**
- * Circular liquid glass button for action icons and back navigation.
- */
-@Composable
-fun LiquidGlassIconButton(
-    backdrop: Backdrop?,
-    painter: Painter,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier.size(48.dp),
-    shape: Shape = CircleShape,
-    tint: Color = MaterialTheme.colorScheme.onSurface,
-    contentDescription: String? = null,
-) {
-    Box(
-        modifier = modifier
-            .liquidGlassChrome(shape, enabled = true, preset = LiquidGlassPreset.FloatingControls, backdrop = backdrop)
-            .clip(shape)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painter,
-            contentDescription = contentDescription,
-            tint = tint,
-            modifier = Modifier.size(24.dp),
+        val highlightColor = if (isDark) {
+            Color.White.copy(alpha = 0.16f)
+        } else {
+            Color.White.copy(alpha = 0.45f)
+        }
+        val shadowColor = if (isDark) {
+            Color.Black.copy(alpha = 0.35f)
+        } else {
+            Color.Black.copy(alpha = 0.12f)
+        }
+        val borderBrush = Brush.linearGradient(
+            colors = listOf(highlightColor, Color.Transparent, shadowColor),
+            start = Offset(0f, 0f),
+            end = Offset(size.width, size.height),
+        )
+        drawOutline(
+            outline = shape.createOutline(size, layoutDirection, this),
+            brush = borderBrush,
         )
     }
 }
-
-/**
- * iOS Liquid Glass container architecture inspired by Lelonio/Square.
- * Blends frosted translucent backdrop refraction with a dual-stop specular reflection border.
- */
-fun Modifier.liquidGlassSurface(
-    shape: Shape = RoundedCornerShape(24.dp),
-    blurRadius: Dp = 20.dp,
-    tintColor: Color = Color(0xFF0B0F1A),
-    borderWidth: Dp = 1.dp,
-    specularAlpha: Float = 0.55f,
-): Modifier = this
-    .graphicsLayer {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurRadius > 0.dp) {
-            val blurPx = blurRadius.toPx()
-            renderEffect = android.graphics.RenderEffect.createBlurEffect(
-                blurPx,
-                blurPx,
-                android.graphics.Shader.TileMode.CLAMP
-            ).asComposeRenderEffect()
-        }
-        clip = true
-        this.shape = shape
-    }
-    .background(
-        color = tintColor.copy(alpha = 0.75f),
-        shape = shape
-    )
-    .border(
-        BorderStroke(
-            width = borderWidth,
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = specularAlpha),
-                    Color(0xFF00F0FF).copy(alpha = specularAlpha * 0.73f),
-                    Color(0xFFFF2E93).copy(alpha = specularAlpha * 0.45f)
-                )
-            )
-        ),
-        shape = shape
-    )

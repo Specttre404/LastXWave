@@ -68,6 +68,7 @@ jobs:
         run: |
           mkdir -p final_apk
           TAG="${{ inputs.tag_name }}"
+          TAG="${TAG#v}"
           if [ -f "app/build/outputs/apk/release/app-release-signed.apk" ]; then
             cp app/build/outputs/apk/release/app-release-signed.apk final_apk/LastWave-v${TAG}-universal.apk
           else

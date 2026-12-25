@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.lastwave.app.data.repository.ThemeUiState
-import com.kyant.backdrop.backdrops.rememberCanvasBackdrop
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.remember
@@ -99,20 +98,7 @@ fun LastWaveTheme(
                 com.lastwave.app.ui.theme.fusion.LocalGlassTintBalance provides themeState.glassTintBalance,
             ) {
                 androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
-                    if (isLiquidGlassBackdropSupported()) {
-                        val backgroundColor = MaterialTheme.colorScheme.background
-                        val backgroundBackdrop = rememberCanvasBackdrop {
-                            drawRect(backgroundColor)
-                        }
-                        CompositionLocalProvider(
-                            LocalLiquidGlassBackdrop provides backgroundBackdrop,
-                            LocalLiquidGlassOverlayBackdrop provides backgroundBackdrop,
-                        ) {
-                            content()
-                        }
-                    } else {
-                        content()
-                    }
+                    content()
                 }
             }
         }

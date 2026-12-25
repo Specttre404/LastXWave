@@ -76,8 +76,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import com.kyant.backdrop.backdrops.LayerBackdrop
-import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.lastwave.app.ui.common.ExpressiveMotion
 import com.lastwave.app.ui.common.PredictiveBackScreen
 import com.lastwave.app.ui.discover.DiscoverScreen
@@ -87,7 +85,6 @@ import com.lastwave.app.ui.player.LocalMusicPlayer
 import com.lastwave.app.ui.playlist.PlaylistScreen
 import com.lastwave.app.ui.theme.LiquidGlassPreset
 import com.lastwave.app.ui.theme.LocalLiquidGlass
-import com.lastwave.app.ui.theme.isLiquidGlassBackdropSupported
 import com.lastwave.app.ui.theme.liquidGlassChrome
 import com.lastwave.app.ui.theme.liquidGlassSource
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -161,7 +158,6 @@ fun MainShell(
     }
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
-    val navigationBackdrop = if (isLiquidGlassBackdropSupported()) rememberLayerBackdrop() else null
 
     LaunchedEffect(tabs.size) {
         if (pagerState.currentPage >= tabs.size) {
@@ -220,7 +216,7 @@ fun MainShell(
         HorizontalPager(
             state = pagerState,
             beyondViewportPageCount = 0,
-            modifier = Modifier.fillMaxSize().liquidGlassSource(navigationBackdrop),
+            modifier = Modifier.fillMaxSize(),
         ) { page ->
             val isCurrent = page == pagerState.currentPage
             PredictiveBackScreen(
@@ -335,7 +331,6 @@ fun MainShell(
         }
 
         FloatingNavBar(
-            backdrop = navigationBackdrop,
             tabs = tabs,
             selectedIndex = pagerState.currentPage,
             isPlaying = chromeState.isPlaying,
@@ -352,7 +347,6 @@ fun MainShell(
 
 @Composable
 private fun FloatingNavBar(
-    backdrop: LayerBackdrop?,
     tabs: List<MainTab>,
     selectedIndex: Int,
     isPlaying: Boolean,

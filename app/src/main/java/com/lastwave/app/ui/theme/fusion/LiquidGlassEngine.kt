@@ -68,6 +68,11 @@ object LiquidGlassEngine {
         val gpuGlassShader = remember {
             if (AgslShaderEngine.isAgslSupported()) AgslShaderEngine.createLiquidGlassShader() else null
         }
+        val gpuGlassBrush = remember(gpuGlassShader) {
+            if (gpuGlassShader != null && AgslShaderEngine.isAgslSupported()) {
+                AgslShaderEngine.createBrushFromShader(gpuGlassShader)
+            } else null
+        }
 
         if (isPitchBlack) {
             return this
@@ -123,12 +128,12 @@ object LiquidGlassEngine {
                     end = Offset(size.width, size.height),
                 )
                 val strokeWidthPx = borderWidth.toPx()
-                val gpuGlassBrush = if (gpuGlassShader != null) {
-                    AgslShaderEngine.updateLiquidGlassBrush(gpuGlassShader, size.width, size.height, clarity, isDark, bodyColor)
-                } else null
+                val isGpuOk = if (gpuGlassShader != null && AgslShaderEngine.isAgslSupported()) {
+                    AgslShaderEngine.updateLiquidGlassUniforms(gpuGlassShader, size.width, size.height, clarity, isDark, bodyColor)
+                } else false
 
                 onDrawWithContent {
-                    if (gpuGlassBrush != null) {
+                    if (isGpuOk && gpuGlassBrush != null) {
                         drawOutline(outline, gpuGlassBrush)
                     } else {
                         drawOutline(outline, bodyColor)

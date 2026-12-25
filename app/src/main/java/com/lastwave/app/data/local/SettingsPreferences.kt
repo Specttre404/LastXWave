@@ -233,7 +233,6 @@ data class MiscSettings(
     val rememberLastFeedFilter: Boolean = true,
     val lastFeedFilter: String = "ALL",
     val disableDynamicPlayerColor: Boolean = false,
-    val iconOnlyPlayerActions: Boolean = false,
     val disableSwipeToChangeTrack: Boolean = false,
     val permanentRepeatMode: Int = 0,
     val rememberRepeatMode: Boolean = true,
@@ -506,7 +505,6 @@ class SettingsPreferences @Inject constructor(
         val REMEMBER_LAST_FEED_FILTER = booleanPreferencesKey("lw_remember_last_feed_filter")
         val LAST_FEED_FILTER = stringPreferencesKey("lw_last_feed_filter")
         val DISABLE_DYNAMIC_PLAYER_COLOR = booleanPreferencesKey("lw_disable_dynamic_player_color")
-        val ICON_ONLY_PLAYER_ACTIONS = booleanPreferencesKey("lw_icon_only_player_actions")
         val DISABLE_SWIPE_TO_CHANGE_TRACK = booleanPreferencesKey("lw_disable_swipe_to_change_track")
         val PERMANENT_REPEAT_MODE = intPreferencesKey("lw_permanent_repeat_mode")
         val REMEMBER_REPEAT_MODE = booleanPreferencesKey("lw_remember_repeat_mode")
@@ -611,7 +609,6 @@ class SettingsPreferences @Inject constructor(
                 rememberLastFeedFilter = p.readSafely(Keys.REMEMBER_LAST_FEED_FILTER) ?: true,
                 lastFeedFilter = p.readSafely(Keys.LAST_FEED_FILTER) ?: "ALL",
                 disableDynamicPlayerColor = p.readSafely(Keys.DISABLE_DYNAMIC_PLAYER_COLOR) ?: false,
-                iconOnlyPlayerActions = p.readSafely(Keys.ICON_ONLY_PLAYER_ACTIONS) ?: false,
                 disableSwipeToChangeTrack = p.readSafely(Keys.DISABLE_SWIPE_TO_CHANGE_TRACK) ?: false,
                 permanentRepeatMode = p.readSafely(Keys.PERMANENT_REPEAT_MODE) ?: 0,
                 rememberRepeatMode = p.readSafely(Keys.REMEMBER_REPEAT_MODE) ?: true,
@@ -1118,10 +1115,6 @@ class SettingsPreferences @Inject constructor(
             it[Keys.DISABLE_DYNAMIC_PLAYER_COLOR] = disabled
             it[Keys.DYNAMIC_NOW_PLAYING] = !disabled
         }
-    }
-
-    suspend fun setIconOnlyPlayerActions(iconOnly: Boolean) {
-        dataStore.edit { it[Keys.ICON_ONLY_PLAYER_ACTIONS] = iconOnly }
     }
 
     suspend fun setDisableSwipeToChangeTrack(disabled: Boolean) {

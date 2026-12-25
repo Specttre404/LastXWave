@@ -93,6 +93,7 @@
 | **Wave V3-Polish** | Fixed offline scrobble IOException handling in Ktor, AGSL premultiplied alpha compositing, R8 rules for Coil 3 & Room 3, IO disk cache walk, removed dead icon-only toggle & hardened updater | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V3-Release-Prep** | Fixed Coil 3 & Ktor OkHttp R8 rules, restored TrackContextMenuSheet drag handle & header layout, atomic/cancellation-safe updater, lazy OkHttp fallback, CI YAML fix & sealed 160 test locks | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.0-Release** | Bumped version to V2.0 (versionCode 22, versionName "2.0"), updated ChangelogRegistry, GitHub release workflow & sealed 160 test locks | **VERIFIED & SEALED** | 2026-12-25 |
+| **Wave V2.0.1** | Release asset double-v fix, Coil HTTP/3 privacy shield, zero-alloc AGSL ShaderBrush caching, NetworkModule Retry-After backoff & Chrome 143 UA, quickjs-kt 1.0.18 & release lint, iconOnly & kyant-backdrop purges, Dec 2026 9-OS SVG showcase revamp & SECURITY.md | **VERIFIED & SEALED** | 2026-12-25 |
 
 ---
 

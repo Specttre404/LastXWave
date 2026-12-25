@@ -60,9 +60,35 @@ object AgslShaderEngine {
     """
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun createBrushFromShader(shader: RuntimeShader): ShaderBrush = ShaderBrush(shader)
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     fun createFluidMeshShader(): RuntimeShader? {
         if (!isAgslSupported()) return null
         return runCatching { RuntimeShader(FLUID_MESH_AGSL) }.getOrNull()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun updateFluidMeshUniforms(
+        shader: RuntimeShader,
+        width: Float,
+        height: Float,
+        phase: Float,
+        primary: Color,
+        accent: Color,
+        base: Color,
+        intensity: Float = 1f,
+    ): Boolean {
+        if (width <= 0f || height <= 0f) return false
+        return runCatching {
+            shader.setFloatUniform("iResolution", width, height)
+            shader.setFloatUniform("iPhase", phase)
+            shader.setColorUniform("iPrimary", primary.toArgb())
+            shader.setColorUniform("iAccent", accent.toArgb())
+            shader.setColorUniform("iBase", base.toArgb())
+            shader.setFloatUniform("iIntensity", intensity)
+            true
+        }.getOrDefault(false)
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -76,16 +102,8 @@ object AgslShaderEngine {
         base: Color,
         intensity: Float = 1f,
     ): ShaderBrush? {
-        if (width <= 0f || height <= 0f) return null
-        return runCatching {
-            shader.setFloatUniform("iResolution", width, height)
-            shader.setFloatUniform("iPhase", phase)
-            shader.setColorUniform("iPrimary", primary.toArgb())
-            shader.setColorUniform("iAccent", accent.toArgb())
-            shader.setColorUniform("iBase", base.toArgb())
-            shader.setFloatUniform("iIntensity", intensity)
-            ShaderBrush(shader)
-        }.getOrNull()
+        if (!updateFluidMeshUniforms(shader, width, height, phase, primary, accent, base, intensity)) return null
+        return runCatching { ShaderBrush(shader) }.getOrNull()
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -109,6 +127,25 @@ object AgslShaderEngine {
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun updateLiquidGlassUniforms(
+        shader: RuntimeShader,
+        width: Float,
+        height: Float,
+        clarity: Float,
+        isDark: Boolean,
+        tint: Color,
+    ): Boolean {
+        if (width <= 0f || height <= 0f) return false
+        return runCatching {
+            shader.setFloatUniform("iResolution", width, height)
+            shader.setFloatUniform("iClarity", clarity)
+            shader.setFloatUniform("iIsDark", if (isDark) 1f else 0f)
+            shader.setColorUniform("iTint", tint.toArgb())
+            true
+        }.getOrDefault(false)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     fun updateLiquidGlassBrush(
         shader: RuntimeShader,
         width: Float,
@@ -117,14 +154,8 @@ object AgslShaderEngine {
         isDark: Boolean,
         tint: Color,
     ): ShaderBrush? {
-        if (width <= 0f || height <= 0f) return null
-        return runCatching {
-            shader.setFloatUniform("iResolution", width, height)
-            shader.setFloatUniform("iClarity", clarity)
-            shader.setFloatUniform("iIsDark", if (isDark) 1f else 0f)
-            shader.setColorUniform("iTint", tint.toArgb())
-            ShaderBrush(shader)
-        }.getOrNull()
+        if (!updateLiquidGlassUniforms(shader, width, height, clarity, isDark, tint)) return null
+        return runCatching { ShaderBrush(shader) }.getOrNull()
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)

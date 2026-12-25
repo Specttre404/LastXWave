@@ -9,6 +9,14 @@ class ArchitectureGuardrailTest {
 
     private val mainSourceDir = File("src/main/java")
 
+    private fun findFile(path: String): File {
+        val f1 = File(path)
+        if (f1.exists()) return f1
+        val f2 = File("../$path")
+        if (f2.exists()) return f2
+        return f1
+    }
+
     @Test
     fun `no source file imports forbidden trackers, firebase or cast`() {
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
@@ -285,5 +293,35 @@ class ArchitectureGuardrailTest {
         val bText = bFile.readText()
         assertTrue("enableV1Signing = false expected", bText.contains("enableV1Signing = false"))
         assertTrue("cmake 4.1.2 expected", bText.contains("version = \"4.1.2\""))
+    }
+
+    @Test
+    fun `testWaveV201ShowcaseGuardrails`() {
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse(
+                "iconOnlyPlayerActions reference found in ${file.path}",
+                content.contains("iconOnlyPlayerActions"),
+            )
+        }
+
+        val appText = findFile("src/main/java/com/lastwave/app/LastWaveApplication.kt").readText()
+        assertTrue("LastWaveApplication must wire Coil PrivacyAndAdShield interceptor", appText.contains("PrivacyAndAdShield"))
+
+        val netText = findFile("src/main/java/com/lastwave/app/di/NetworkModule.kt").readText()
+        assertFalse("NetworkModule must not contain Chrome/124", netText.contains("Chrome/124"))
+        assertFalse("NetworkModule must not contain unconditional Thread.sleep(1500L)", netText.contains("Thread.sleep(1500L)"))
+
+        val workflowText = findFile(".github/workflows/release.yml").readText()
+        assertTrue("release.yml must strip leading v from TAG", workflowText.contains("TAG=\"\${TAG#v}\""))
+
+        val readmeText = findFile("README.md").readText()
+        val hdrPattern = Regex("""\bHDR\b""", RegexOption.IGNORE_CASE)
+        assertFalse("README.md must contain ZERO standalone HDR tokens", hdrPattern.containsMatchIn(readmeText))
+        assertTrue("README.md must mention Gemini 4 Neon", readmeText.contains("Gemini 4 Neon"))
+        assertTrue("README.md must link omniforge-8bf.pages.dev", readmeText.contains("omniforge-8bf.pages.dev"))
+        assertTrue("README.md must reference hero-dark.svg", readmeText.contains("hero-dark.svg"))
+        assertTrue("README.md must reference hero-light.svg", readmeText.contains("hero-light.svg"))
     }
 }

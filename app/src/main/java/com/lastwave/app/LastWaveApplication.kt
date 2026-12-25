@@ -157,6 +157,24 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
 
         val builder = ImageLoader.Builder(context)
             .components {
+                add(coil3.intercept.Interceptor { chain ->
+                    val dataStr = when (val data = chain.request.data) {
+                        is String -> data
+                        is coil3.Uri -> data.toString()
+                        else -> null
+                    }
+                    if (dataStr != null && (dataStr.startsWith("http://", ignoreCase = true) || dataStr.startsWith("https://", ignoreCase = true))) {
+                        if (com.lastwave.app.util.PrivacyAndAdShield.isBlockedAdOrTrackerUrl(dataStr)) {
+                            com.lastwave.app.util.PrivacyAndAdShield.incrementBlockedCount()
+                            return@Interceptor coil3.request.ErrorResult(
+                                image = null,
+                                request = chain.request,
+                                throwable = java.io.IOException("Blocked by PrivacyAndAdShield"),
+                            )
+                        }
+                    }
+                    chain.proceed()
+                })
                 if (isHttpEngineSupported()) {
                     runCatching {
                         val httpEngine = android.net.http.HttpEngine.Builder(context)

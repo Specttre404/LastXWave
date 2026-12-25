@@ -14,6 +14,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.defaultRequest
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 import okhttp3.Cache
 import okhttp3.ConnectionPool
@@ -29,7 +30,7 @@ object NetworkModule {
 
     private const val HTTP_CACHE_SIZE = 8L * 1024 * 1024
     private const val BROWSER_USER_AGENT =
-        "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36 LastWave/1.0"
+        "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36"
 
     @Provides
     @Singleton
@@ -80,9 +81,28 @@ object NetworkModule {
                 } else {
                     val response = chain.proceed(request)
                     if (response.code == 429 || response.code == 503) {
+                        val retryAfterHeader = response.header("Retry-After")
+                        val backoffMs = (retryAfterHeader?.toLongOrNull()?.times(1000L) ?: 1000L).coerceIn(250L, 5000L)
                         response.closeQuietly()
                         rateGuard.onRequestLimited()
-                        runCatching { Thread.sleep(1500L) }
+
+                        val sliceMs = 100L
+                        var elapsed = 0L
+                        while (elapsed < backoffMs) {
+                            if (chain.call().isCanceled()) {
+                                throw IOException("Canceled")
+                            }
+                            try {
+                                Thread.sleep(sliceMs.coerceAtMost(backoffMs - elapsed))
+                            } catch (e: InterruptedException) {
+                                Thread.currentThread().interrupt()
+                                throw IOException("Interrupted", e)
+                            }
+                            elapsed += sliceMs
+                        }
+                        if (chain.call().isCanceled()) {
+                            throw IOException("Canceled")
+                        }
                         chain.proceed(request)
                     } else {
                         if (response.isSuccessful) rateGuard.onRequestSucceeded()

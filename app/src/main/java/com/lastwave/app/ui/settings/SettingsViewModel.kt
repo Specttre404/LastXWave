@@ -636,10 +636,6 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setDisableDynamicPlayerColor(disabled)
     }
 
-    fun setIconOnlyPlayerActions(iconOnly: Boolean) = launchSettingsAction("update icon only player actions") {
-        settingsPreferences.setIconOnlyPlayerActions(iconOnly)
-    }
-
     fun setDisableSwipeToChangeTrack(disabled: Boolean) = launchSettingsAction("update disable swipe to change track") {
         settingsPreferences.setDisableSwipeToChangeTrack(disabled)
     }

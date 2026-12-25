@@ -114,42 +114,32 @@
     </g>
   </g>
 
-  <!-- Pure SMIL Animated Equalizer Waveform Graphic (Right Side, Bottom-Aligned to y=170) -->
-  <g transform="translate(1072, 130)">
-    <!-- Bar 1 -->
-    <rect x="0" y="130" width="8" height="40" rx="4" fill="#00D4FF">
-      <animate attributeName="height" values="40;90;40" dur="2.1s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-      <animate attributeName="y" values="130;80;130" dur="2.1s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-    </rect>
-    <!-- Bar 2 -->
-    <rect x="16" y="100" width="8" height="70" rx="4" fill="#8B5CF6">
-      <animate attributeName="height" values="70;130;70" dur="1.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-      <animate attributeName="y" values="100;40;100" dur="1.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-    </rect>
-    <!-- Bar 3 -->
-    <rect x="32" y="60" width="8" height="110" rx="4" fill="#EC4899">
-      <animate attributeName="height" values="110;160;110" dur="2.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-      <animate attributeName="y" values="60;10;60" dur="2.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-    </rect>
-    <!-- Bar 4 -->
-    <rect x="48" y="110" width="8" height="60" rx="4" fill="#38BDF8">
-      <animate attributeName="height" values="60;110;60" dur="1.9s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-      <animate attributeName="y" values="110;60;110" dur="1.9s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-    </rect>
-    <!-- Bar 5 -->
-    <rect x="64" y="80" width="8" height="90" rx="4" fill="#A855F7">
-      <animate attributeName="height" values="90;140;90" dur="2.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-      <animate attributeName="y" values="80;30;80" dur="2.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-    </rect>
-    <!-- Bar 6 -->
-    <rect x="80" y="120" width="8" height="50" rx="4" fill="#34D399">
-      <animate attributeName="height" values="50;95;50" dur="1.7s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-      <animate attributeName="y" values="120;75;120" dur="1.7s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-    </rect>
-    <!-- Bar 7 -->
-    <rect x="96" y="135" width="8" height="35" rx="4" fill="#0284C7">
-      <animate attributeName="height" values="35;75;35" dur="2.0s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-      <animate attributeName="y" values="135;95;135" dur="2.0s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-    </rect>
+  <!-- 9-OS Ambient Acoustic Orb & Concentric Sonar Rings (Right Side: cx=1128, cy=220) -->
+  <g transform="translate(1128, 220)">
+    <!-- Expanding Concentric Ripple Rings (Pure SMIL Animation) -->
+    <circle cx="0" cy="0" fill="none" stroke="#00D4FF" stroke-width="1.5">
+      <animate attributeName="r" values="32;96" dur="3.9s" begin="0s" repeatCount="indefinite"/>
+      <animate attributeName="stroke-opacity" values="0.7;0" dur="3.9s" begin="0s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="0" cy="0" fill="none" stroke="#A855F7" stroke-width="1.5">
+      <animate attributeName="r" values="32;96" dur="3.9s" begin="1.3s" repeatCount="indefinite"/>
+      <animate attributeName="stroke-opacity" values="0.7;0" dur="3.9s" begin="1.3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="0" cy="0" fill="none" stroke="#EC4899" stroke-width="1.5">
+      <animate attributeName="r" values="32;96" dur="3.9s" begin="2.6s" repeatCount="indefinite"/>
+      <animate attributeName="stroke-opacity" values="0.7;0" dur="3.9s" begin="2.6s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Frosted Glass Central Lens -->
+    <circle cx="0" cy="0" r="54" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.2"/>
+    <circle cx="0" cy="0" r="42" fill="url(#launcherBg)" fill-opacity="0.4"/>
+
+    <!-- Breathing Core Dot -->
+    <circle cx="0" cy="-10" r="9" fill="#00D4FF">
+      <animate attributeName="opacity" values="0.5;1.0;0.5" dur="2.5s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Micro Tech Label -->
+    <text x="0" y="18" font-family="system-ui, sans-serif" font-weight="800" font-size="10" fill="#FFFFFF" fill-opacity="0.9" text-anchor="middle" letter-spacing="1">BIT-PERFECT</text>
   </g>
 </svg>

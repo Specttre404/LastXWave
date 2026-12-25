@@ -7,55 +7,41 @@
 
   <br /><br />
 
-  <!-- Categorized Technology Stack Badge Showcase -->
+  <!-- Categorized Technology Stack Badge Showcase (Zero Duplicate Badges) -->
   <p align="center">
-    <img src="https://img.shields.io/badge/Kotlin-2.5.20--Beta1-7F52FF?style=flat-square&amp;logo=kotlin&amp;logoColor=white" alt="Kotlin 2.5.20-Beta1">
+    <img src="https://img.shields.io/badge/Kotlin-2.5.20--Beta1-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.5.20-Beta1">
     &nbsp;
-    <img src="https://img.shields.io/badge/C%2B%2B20-NDK%2031-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++20 NDK 31">
+    <img src="https://img.shields.io/badge/C%2B%2B20-NDK%2031-00599C?style=flat-square&logo=cplusplus&logoColor=white" alt="C++20 NDK 31">
     &nbsp;
-    <img src="https://img.shields.io/badge/AGSL-RuntimeShader-38BDF8?style=flat-square&amp;logo=opengl&amp;logoColor=white" alt="AGSL Shaders">
+    <img src="https://img.shields.io/badge/AGSL-GPU%20Shaders-0284C7?style=flat-square" alt="AGSL GPU Shaders">
     &nbsp;
-    <img src="https://img.shields.io/badge/SQL-Bundled%20SQLite-003B57?style=flat-square&amp;logo=sqlite&amp;logoColor=white" alt="Bundled SQLite">
-    &nbsp;
-    <img src="https://img.shields.io/badge/Gradle-Kotlin%20DSL-02303A?style=flat-square&amp;logo=gradle&amp;logoColor=white" alt="Gradle Kotlin DSL">
+    <img src="https://img.shields.io/badge/SQL-Bundled%20SQLite%202.8.0--rc01-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="Bundled SQLite">
   </p>
 
   <p align="center">
-    <img src="https://img.shields.io/badge/AGP-9.7.0--alpha01-3DDC84?style=flat-square&amp;logo=android&amp;logoColor=white" alt="AGP 9.7">
+    <img src="https://img.shields.io/badge/AGP-9.7.0--alpha01-3DDC84?style=flat-square&logo=android&logoColor=white" alt="AGP 9.7">
     &nbsp;
-    <img src="https://img.shields.io/badge/Gradle-9.10.0--M3-02303A?style=flat-square&amp;logo=gradle&amp;logoColor=white" alt="Gradle 9.10-M3">
+    <img src="https://img.shields.io/badge/Compose%20BOM-2026.12.01-4285F4?style=flat-square" alt="Compose BOM 2026.12.01">
     &nbsp;
-    <img src="https://img.shields.io/badge/Compose-BOM%202026.12.01-4285F4?style=flat-square&amp;logo=jetpackcompose&amp;logoColor=white" alt="Compose BOM 2026.12.01">
+    <img src="https://img.shields.io/badge/M3%20Expressive-1.6.0--alpha03-6750A4?style=flat-square" alt="M3 Expressive">
     &nbsp;
-    <img src="https://img.shields.io/badge/M3-Expressive%201.6-6750A4?style=flat-square&amp;logo=materialdesign&amp;logoColor=white" alt="M3 Expressive">
+    <img src="https://img.shields.io/badge/Media3-1.12.0--rc02-EA4335?style=flat-square" alt="Media3 1.12.0-rc02">
     &nbsp;
-    <img src="https://img.shields.io/badge/Media3-1.12.0--rc02-EA4335?style=flat-square&amp;logo=youtube&amp;logoColor=white" alt="Media3 1.12.0-rc02">
+    <img src="https://img.shields.io/badge/Room%203-3.1.0--rc01-2563EB?style=flat-square&logo=android&logoColor=white" alt="Room 3.1.0-rc01">
     &nbsp;
-    <img src="https://img.shields.io/badge/Room%203-3.1.0--rc01-38BDF8?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Room 3.1.0-rc01">
-    &nbsp;
-    <img src="https://img.shields.io/badge/Nav%203-1.3.0--alpha07-4285F4?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Navigation 3">
-    &nbsp;
-    <img src="https://img.shields.io/badge/Ktor-3.6.3-7F52FF?style=flat-square&amp;logo=ktor&amp;logoColor=white" alt="Ktor 3.6.3">
-    &nbsp;
-    <img src="https://img.shields.io/badge/Coil%203-3.7.0-059669?style=flat-square&amp;logo=kotlin&amp;logoColor=white" alt="Coil 3.7.0">
-    &nbsp;
-    <img src="https://img.shields.io/badge/Oboe-1.11.2-4285F4?style=flat-square&amp;logo=google&amp;logoColor=white" alt="Oboe 1.11.2">
+    <img src="https://img.shields.io/badge/Ktor%203.6.3-Oboe%201.11.2-7C3AED?style=flat-square" alt="Ktor &amp; Oboe">
   </p>
 
   <p align="center">
-    <img src="https://img.shields.io/badge/Track-Canary%20%7C%20Nightly%20%7C%20Dev-7C3AED?style=flat-square&amp;logo=git&amp;logoColor=white" alt="Canary Track">
+    <img src="https://img.shields.io/badge/Track-Canary%20%7C%20Nightly%20%7C%20Dev-7C3AED?style=flat-square&logo=git&logoColor=white" alt="Canary Track">
     &nbsp;
-    <img src="https://img.shields.io/badge/ABI-arm64--v8a-0F172A?style=flat-square&amp;logo=arm&amp;logoColor=white" alt="arm64-v8a">
+    <img src="https://img.shields.io/badge/Target-arm64--v8a%20%7C%20API%2029--37.2-059669?style=flat-square&logo=android&logoColor=white" alt="Target Platform">
     &nbsp;
-    <img src="https://img.shields.io/badge/Platform-Android%2010--17-059669?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 10-17">
+    <img src="https://img.shields.io/badge/Runtime-Java%2021%20%7C%20R8%20Full-1E293B?style=flat-square" alt="Runtime Standards">
     &nbsp;
-    <img src="https://img.shields.io/badge/16%20KB%20ELF-Align%200x4000-2563EB?style=flat-square&amp;logo=linux&amp;logoColor=white" alt="16 KB ELF Aligned">
+    <img src="https://img.shields.io/badge/16%20KB%20ELF-Align%200x4000-2563EB?style=flat-square&logo=linux&logoColor=white" alt="16 KB ELF Aligned">
     &nbsp;
-    <img src="https://img.shields.io/badge/APK%20Sig-v3-0284C7?style=flat-square&amp;logo=android&amp;logoColor=white" alt="APK Sig v3">
-    &nbsp;
-    <img src="https://img.shields.io/badge/Security-SLSA%20%2B%20CycloneDX-10B981?style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="SLSA CycloneDX">
-    &nbsp;
-    <img src="https://img.shields.io/badge/Tests-161%2B%20Passing-10B981?style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="161+ Tests Passing">
+    <img src="https://img.shields.io/badge/Release-APK%20Sig%20v3%20%7C%20SLSA-10B981?style=flat-square&logo=githubactions&logoColor=white" alt="Release Standards">
   </p>
 
   <br />
@@ -225,15 +211,17 @@ graph LR
 
 | Architecture Domain | Legacy Release (`v1.7.0`) | Canary Release (`v2.0` & `v2.0.1`) |
 | :--- | :--- | :--- |
-| **Build & Toolchain** | AGP 8.x / Gradle 8.x / Kotlin 1.9 | AGP `9.7 Canary` / Gradle `9.10-M3` / Kotlin `2.5.20-Beta1` |
-| **Networking Core** | Legacy Retrofit 2 + OkHttp 4 | **Zero-Retrofit Ktor 3.6.3** + OkHttp `5.5.1` HTTP/3 QUIC |
-| **Database Engine** | Room 2.6 (Platform SQLite) | **Room 3 `3.1-rc01`** + `BundledSQLiteDriver` (`libsqliteJni.so`) |
-| **Navigation** | Navigation 2 (XML/Compose Destinations) | **Navigation 3 `1.3 Alpha`** Scene Architecture |
-| **Native Audio C++** | TagLib 2.0.2 / CMake 3.22 | **TagLib 2.3.2** / CMake `4.1.2` / 16 KB ELF Alignment (`0x4000`) |
-| **Shaders & Optics** | Legacy CPU backdrop blurs | **AGSL Premultiplied Shaders** + Zero-Alloc `ShaderBrush` |
-| **Anti-AI Shield** | Basic keyword matching | **3-Layer Offline Anti-AI Shield** (CennoxX + AiSList + Whitelist) |
-| **Unused Dependencies** | Legacy Glance, Retrofit, Rust stubs | **100% Purged** (~450 KB lighter APK size) |
-| **Unit Test Suite** | ~85 basic tests | **161+ Non-Bypassable Unit & Guardrail Tests Passing** |
+| **Build & Toolchain** | AGP 8.x / Gradle 8.x / Kotlin 1.9 / CMake 3.22 | AGP `9.7.0-alpha01` / Gradle `9.10-M3` / Kotlin `2.5.20-Beta1` / KSP `2.3.16` / NDK 31 / CMake `4.1.2` / Java 21 |
+| **Networking & Transport** | Legacy Retrofit 2 + OkHttp 4 | **Zero-Retrofit Ktor 3.6.3** + OkHttp `5.5.1` + Android `HttpEngine` HTTP/3 QUIC + `Retry-After` backoff + offline scrobble `IOException` preservation |
+| **Database & Local Storage** | Room 2.6 (Platform SQLite) | **Room 3 `3.1.0-rc01`** + `BundledSQLiteDriver` (`libsqliteJni.so`) + DataStore `1.4.0-alpha01` + explicit schema migrations 4→14 |
+| **Navigation & Architecture** | Navigation 2 (XML/Compose Destinations) | **Jetpack Navigation 3 `1.3.0-alpha07`** Scene Architecture, 100% Android-only `arm64-v8a` |
+| **Audio, DSP & Native Engine** | Basic ExoPlayer / TagLib 2.0.2 | **Media3 `1.12.0-rc02`** + Jellyfin FFmpeg `1.9.0+1` (LinkageError fallback) + C++20 Oboe `1.11.2` + `libsoxr 0.1.3` + TagLib `2.3.2` + 31-band EQ + 3-band MBC Night Mode + AutoEQ + BS2B/HRTF + USB DAC routing + 16 KB ELF Align `0x4000` across all 9 `.so`s |
+| **Anti-AI Protection** | None / basic keyword matching | **Default-ON 3-Layer Offline Anti-AI Shield** (CennoxX + flow-tube/AiSList UC channel IDs + word-boundary regexes + human whitelist + Settings manager + iterative AI-skip loop) |
+| **Visual System & Shaders** | CPU blur / kyant-backdrop / static accents | **9-OS Visual Design Synthesis** + premultiplied GPU AGSL `RuntimeShader` + zero-alloc cached `ShaderBrush` + Haze `2.2.0` + continuous `0%–100%` clarity slider + OLED Pitch-Black bypass + real Vibrator `ExpressiveHaptics` |
+| **Player, Sheets & Seekbars** | Legacy controls / icon-only toggle / vinyl clutter | Labeled unique-icon Player dock + **Quick Player Equalizer Sheet** + overhauled `TrackContextMenuSheet` with drag handle & pinned artwork + 7 expressive seekbar styles + HTTP 403/410 self-healing playback + zero rotating vinyl |
+| **Power Tweaks & Customization** | Minimal settings | Start Page selector, floating pill dock & optional Downloads tab, Privacy Link Sanitizer, Permanent Repeat persistence, List Cover sizing, Disable Dynamic Player Color, Disable Artwork Swipe-to-Skip, Force Portrait lock |
+| **Privacy, Security & Maintenance** | No updater / basic OkHttp | `PrivacyAndAdShield` across OkHttp & Coil 3 HTTP/3, Tink AEAD-256 local key vault, crash log secret redaction, atomic In-App GitHub Updater, Inbuilt App Health Checker & IO disk cache telemetry, APK Sig v3, SLSA + CycloneDX SBOM |
+| **Legacy Purges & Verification** | ~85 tests + legacy bloat | Purged Retrofit, Glance, Cast, Rust/JNI, `AiMusicDetector`, `kyant-backdrop`, `iconOnlyPlayerActions` & JAR v1; 20.78 MB single APK; **161/161 unit & guardrail tests passing** |
 
 ### 🔧 `v2.0.1` Hardening Patch Ledger
 - **Coil 3 HTTP/3 Privacy Shield:** Added a lightweight Coil 3 `Interceptor` in `LastWaveApplication.kt` that routes all artwork network requests through `PrivacyAndAdShield` before fetcher dispatch.

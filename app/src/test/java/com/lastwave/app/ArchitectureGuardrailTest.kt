@@ -326,6 +326,9 @@ class ArchitectureGuardrailTest {
         val readmeText = findFile("README.md").readText()
         val hdrPattern = Regex("""\bHDR\b""", RegexOption.IGNORE_CASE)
         assertFalse("README.md must contain ZERO standalone HDR tokens", hdrPattern.containsMatchIn(readmeText))
+        assertFalse("README.md must not contain broken &amp;logo= in badge URLs", readmeText.contains("&amp;logo="))
+        assertFalse("README.md must not contain broken logo=opengl slug", readmeText.contains("logo=opengl"))
+        assertFalse("README.md must not contain broken logo=arm slug", readmeText.contains("logo=arm"))
         assertTrue("README.md must mention Gemini 4 Neon", readmeText.contains("Gemini 4 Neon"))
         assertTrue("README.md must link omniforge-8bf.pages.dev", readmeText.contains("omniforge-8bf.pages.dev"))
         assertTrue("README.md must reference hero-dark.svg", readmeText.contains("hero-dark.svg"))
@@ -337,6 +340,8 @@ class ArchitectureGuardrailTest {
         assertTrue("README.md must credit Metrolist", readmeText.contains("Metrolist"))
         assertTrue("README.md must credit BitChord", readmeText.contains("BitChord"))
         assertTrue("README.md must credit Vivi", readmeText.contains("Vivi"))
+        assertTrue("README.md comparison must cover Anti-AI Protection", readmeText.contains("Anti-AI Protection"))
+        assertTrue("README.md comparison must cover Power Tweaks", readmeText.contains("Power Tweaks"))
 
         val heroDarkText = findFile(".github/assets/hero-dark.svg").readText()
         assertFalse("hero-dark.svg must not contain #F2FFFFFF", heroDarkText.contains("#F2FFFFFF"))
@@ -344,7 +349,7 @@ class ArchitectureGuardrailTest {
         assertFalse("hero-dark.svg must not use .float-icon CSS class", heroDarkText.contains(".float-icon"))
         assertFalse("hero-dark.svg must not use .wave-bar CSS class", heroDarkText.contains(".wave-bar"))
         assertTrue("hero-dark.svg must use animateTransform for float motion", heroDarkText.contains("<animateTransform"))
-        assertTrue("hero-dark.svg must use animate for height animation", heroDarkText.contains("attributeName=\"height\""))
+        assertTrue("hero-dark.svg must use animate attributeName=r for sonar ripple", heroDarkText.contains("attributeName=\"r\""))
 
         val heroLightText = findFile(".github/assets/hero-light.svg").readText()
         assertFalse("hero-light.svg must not contain #F2FFFFFF", heroLightText.contains("#F2FFFFFF"))
@@ -352,7 +357,7 @@ class ArchitectureGuardrailTest {
         assertFalse("hero-light.svg must not use .float-icon CSS class", heroLightText.contains(".float-icon"))
         assertFalse("hero-light.svg must not use .wave-bar CSS class", heroLightText.contains(".wave-bar"))
         assertTrue("hero-light.svg must use animateTransform for float motion", heroLightText.contains("<animateTransform"))
-        assertTrue("hero-light.svg must use animate for height animation", heroLightText.contains("attributeName=\"height\""))
+        assertTrue("hero-light.svg must use animate attributeName=r for sonar ripple", heroLightText.contains("attributeName=\"r\""))
 
         val festiveText = findFile(".github/assets/festive-banner.svg").readText()
         assertTrue("festive-banner.svg must contain New Year 2027", festiveText.contains("New Year 2027"))

@@ -1,0 +1,63 @@
+package com.lastwave.app
+
+import com.lastwave.app.playback.PlaybackSkipCircuitBreaker
+import com.lastwave.app.ui.player.LyricsSafety
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class StabilityAndPlaybackGuardrailTest {
+
+    private fun findFile(path: String): File {
+        val f1 = File(path)
+        if (f1.exists()) return f1
+        val f2 = File("../$path")
+        if (f2.exists()) return f2
+        return f1
+    }
+
+    @Test
+    fun testLyricsSafetyTargetIndexBounds() {
+        assertNull("Empty lines should return null index", LyricsSafety.safeTargetIndex(0, 0))
+        assertNull("Negative index should return null", LyricsSafety.safeTargetIndex(-1, 10))
+        assertNull("Index beyond size should return null", LyricsSafety.safeTargetIndex(10, 10))
+        assertEquals("Valid index should be returned", Integer.valueOf(5), LyricsSafety.safeTargetIndex(5, 10))
+    }
+
+    @Test
+    fun testLyricsSafetySeekPositionMsBounds() {
+        assertEquals("Negative seek ms should coerce to 0L", 0L, LyricsSafety.safeSeekPositionMs(-500L, 200000L))
+        assertEquals("Seek ms beyond duration should coerce to duration", 200000L, LyricsSafety.safeSeekPositionMs(250000L, 200000L))
+        assertEquals("Zero duration should coerce to 0L", 0L, LyricsSafety.safeSeekPositionMs(10000L, 0L))
+        assertEquals("Valid seek ms within duration should be preserved", 45000L, LyricsSafety.safeSeekPositionMs(45000L, 200000L))
+    }
+
+    @Test
+    fun testPlaybackSkipCircuitBreakerLimitsConsecutiveSkips() {
+        PlaybackSkipCircuitBreaker.recordManualPlay()
+        assertTrue("Skip 1 should be allowed", PlaybackSkipCircuitBreaker.shouldAllowSkip())
+        assertTrue("Skip 2 should be allowed", PlaybackSkipCircuitBreaker.shouldAllowSkip())
+        assertTrue("Skip 3 should be allowed", PlaybackSkipCircuitBreaker.shouldAllowSkip())
+        assertFalse("Skip 4 should trip circuit breaker and pause", PlaybackSkipCircuitBreaker.shouldAllowSkip())
+
+        PlaybackSkipCircuitBreaker.recordSuccess()
+        assertTrue("After recording success, skip 1 should be allowed again", PlaybackSkipCircuitBreaker.shouldAllowSkip())
+    }
+
+    @Test
+    fun testStabilitySourceGuardrails() {
+        val appModuleText = findFile("src/main/java/com/lastwave/app/di/AppModule.kt").readText()
+        assertTrue("AppModule must wire CoroutineExceptionHandler in provideApplicationScope", appModuleText.contains("CoroutineExceptionHandler"))
+
+        val playerText = findFile("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").readText()
+        assertFalse("MusicPlayer must not use CoroutineStart.LAZY in resolutionRequests", playerText.contains("CoroutineStart.LAZY"))
+        assertTrue("MusicPlayer must reference PlaybackSkipCircuitBreaker", playerText.contains("PlaybackSkipCircuitBreaker"))
+
+        val shellText = findFile("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText()
+        assertFalse("MainShell must not contain ACTION_INSTALL_PACKAGE", shellText.contains("ACTION_INSTALL_PACKAGE"))
+        assertFalse("MainShell must not contain canRequestPackageInstalls", shellText.contains("canRequestPackageInstalls"))
+    }
+}

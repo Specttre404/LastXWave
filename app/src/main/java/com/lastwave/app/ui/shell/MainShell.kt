@@ -1,5 +1,7 @@
 package com.lastwave.app.ui.shell
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -282,13 +284,9 @@ fun MainShell(
             Surface(
                 onClick = {
                     com.lastwave.app.ui.common.ExpressiveHaptics.confirm(view)
-                    scope.launch {
-                        com.lastwave.app.util.AppUpdateChecker.downloadAndInstallApk(
-                            context,
-                            com.lastwave.app.util.AppUpdateChecker.sharedHttpClient,
-                            status.apkDownloadUrl,
-                            status.tag,
-                        )
+                    runCatching {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Specttre404/LastXWave/releases/latest")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(intent)
                     }
                 },
                 shape = RoundedCornerShape(20.dp),
@@ -313,7 +311,7 @@ fun MainShell(
                     ) {
                         Icon(Icons.Filled.SystemUpdate, contentDescription = null, modifier = Modifier.size(20.dp))
                         Text(
-                            "Update ${status.tag} Ready · Install In-App",
+                            "Update ${status.tag} Available · Open on GitHub",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,

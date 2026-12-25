@@ -102,6 +102,7 @@
 | **Wave V2.1-Hotfix** | Generated authentic KSP Room 3 schema 14.json (identityHash 51ea6e94), wired real production code into Migration/FFmpeg/Ktor tests & hardened coroutine cancellation | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.1-Hotfix-2** | Guarded LastWaveRenderersFactory against duplicate renderers on catch, exposed NetworkModule parseRetryAfterBackoffMs & expanded KtorNetworkBehaviorTest to 173 passing tests | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.1-Release** | Fixed lyrics/sheet/playback crashes, eager Deferred resolution & HTTP 403/410 retry safety, added free ListenBrainz scrobbling, purged REQUEST_INSTALL_PACKAGES & cut v2.1 (versionCode 23) | **VERIFIED & SEALED** | 2026-12-25 |
+| **Wave V2.1-Stability** | Attached CoroutineExceptionHandler to AppModule, hardened LyricsView auto-scroll & seek bounds, eager Deferred resolution in MusicPlayer, PlaybackSkipCircuitBreaker & browser update banner in MainShell | **VERIFIED & SEALED** | 2026-12-25 |
 
 ---
 

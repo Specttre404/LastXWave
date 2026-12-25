@@ -107,6 +107,18 @@ sealed interface LyricsUiState {
     data class Error(val message: String) : LyricsUiState
 }
 
+internal object LyricsSafety {
+    fun safeTargetIndex(activeIndex: Int, size: Int): Int? {
+        if (size <= 0 || activeIndex !in 0 until size) return null
+        return activeIndex.coerceIn(0, size - 1)
+    }
+
+    fun safeSeekPositionMs(lineTimeMs: Long, durationMs: Long): Long {
+        if (durationMs <= 0L) return 0L
+        return lineTimeMs.coerceIn(0L, durationMs)
+    }
+}
+
 @Composable
 fun LyricsPanel(
     state: MusicPlayerState,

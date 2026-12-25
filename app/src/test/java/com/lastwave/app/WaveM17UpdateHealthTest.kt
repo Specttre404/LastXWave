@@ -69,7 +69,7 @@ class WaveM17UpdateHealthTest {
         val shellText = File("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText()
         assertTrue("MainShell must wire ChangelogSheet", shellText.contains("ChangelogSheet"))
         assertTrue("MainShell must wire AppUpdateChecker", shellText.contains("AppUpdateChecker"))
-        assertTrue("MainShell must render in-app update banner", shellText.contains("Install In-App"))
+        assertTrue("MainShell must render in-app update banner", shellText.contains("Open on GitHub"))
 
         val updaterText = File("src/main/java/com/lastwave/app/util/AppUpdateAndHealth.kt").readText()
         assertTrue("AppUpdateAndHealth must define sharedHttpClient", updaterText.contains("sharedHttpClient"))

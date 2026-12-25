@@ -100,6 +100,24 @@ import javax.inject.Singleton
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.random.Random
 
+internal object PlaybackSkipCircuitBreaker {
+    private const val MAX_CONSECUTIVE_SKIPS = 3
+    @Volatile private var consecutiveSkipCount = 0
+
+    fun recordSuccess() {
+        consecutiveSkipCount = 0
+    }
+
+    fun recordManualPlay() {
+        consecutiveSkipCount = 0
+    }
+
+    fun shouldAllowSkip(): Boolean {
+        consecutiveSkipCount++
+        return consecutiveSkipCount <= MAX_CONSECUTIVE_SKIPS
+    }
+}
+
 @Serializable
 data class PlayableTrack(
     val title: String,
@@ -3056,9 +3074,9 @@ class MusicPlayer @Inject constructor(
         allowAutoSkip: Boolean = true,
     ) {
         if (failure is CancellationException || expectedGeneration != playRequestGeneration.get()) return
-        if (!allowAutoSkip) {
+        if (!allowAutoSkip || !PlaybackSkipCircuitBreaker.shouldAllowSkip()) {
             player.pause()
-            _state.update { it.copy(isPlaying = false, isBuffering = false, error = "Playback interrupted. Tap play to retry.") }
+            _state.update { it.copy(isPlaying = false, isBuffering = false, error = "Multiple tracks unavailable. Playback paused.") }
             return
         }
         if (failedIndex == C.INDEX_UNSET || failedMediaId == null) return
@@ -3520,19 +3538,27 @@ class MusicPlayer @Inject constructor(
         if (resolutionRequests.size >= 64) {
             resolutionRequests.entries.removeIf { it.value.second.isCompleted }
         }
+        resolutionRequests[key]?.let { existing ->
+            if (existing.second.isCancelled || existing.second.isCompleted || (now - existing.first > 50_000L)) {
+                resolutionRequests.remove(key, existing)
+            }
+        }
+
         val request = resolutionRequests.computeIfAbsent(key) {
-            now to applicationScope.async(Dispatchers.IO, start = CoroutineStart.LAZY) {
+            now to applicationScope.async(Dispatchers.IO) {
                 resolveRemoteTrackAudioStream(track, videoId, allowLossless, misc, excludedLosslessUrls)
             }
         }
         try {
-            request.second.await().also {
-                if (it.isExpired()) throw java.io.IOException("Prepared stream expired")
-            }
-        } catch (error: Exception) {
-            if (error !is CancellationException || request.second.isCancelled) {
+            val resolved = request.second.await()
+            if (resolved.isExpired()) {
                 resolutionRequests.remove(key, request)
+                throw java.io.IOException("Prepared stream expired")
             }
+            resolved
+        } catch (error: Throwable) {
+            if (error is CancellationException) throw error
+            resolutionRequests.remove(key, request)
             throw error
         }
     }

@@ -107,4 +107,28 @@ class WaveV3CanaryStackTest {
         val apiText = findFile("src/main/java/com/lastwave/app/data/network/LastFmApiService.kt").readText()
         assertTrue("LastFmApiService must rethrow CancellationException", apiText.contains("CancellationException"))
     }
+
+    @Test
+    fun testV3PolishGuardrails() {
+        val apiText = findFile("src/main/java/com/lastwave/app/data/network/LastFmApiService.kt").readText()
+        assertTrue("LastFmApiService must rethrow IOException", apiText.contains("catch (e: IOException)"))
+
+        val agslText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/AgslShaderEngine.kt").readText()
+        assertTrue("AgslShaderEngine must use highlightPremul", agslText.contains("highlightPremul"))
+
+        val proguardText = findFile("app/proguard-rules.pro").readText()
+        assertTrue("proguard-rules.pro must keep io.coil_kt.coil3", proguardText.contains("io.coil_kt.coil3"))
+        assertTrue("proguard-rules.pro must keep androidx.room3", proguardText.contains("androidx.room3"))
+
+        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        assertTrue("SettingsScreen must use produceState for diskCacheBytes", settingsText.contains("produceState"))
+        assertFalse("SettingsScreen must not contain Icon-Only Player Buttons switch", settingsText.contains("Icon-Only Player Buttons"))
+
+        val sheetText = findFile("src/main/java/com/lastwave/app/ui/common/TrackContextMenuSheet.kt").readText()
+        assertTrue("TrackContextMenuSheet must retain statusBarsPadding", sheetText.contains("statusBarsPadding()"))
+        assertTrue("TrackContextMenuSheet must set dragHandle = null", sheetText.contains("dragHandle = null"))
+
+        val updateText = findFile("src/main/java/com/lastwave/app/util/AppUpdateAndHealth.kt").readText()
+        assertTrue("AppUpdateAndHealth must check apkFile.length()", updateText.contains("apkFile.length() <= 0L"))
+    }
 }

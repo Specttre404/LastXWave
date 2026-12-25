@@ -160,6 +160,11 @@ object AppUpdateChecker {
                         }
                     }
 
+                    if (!apkFile.exists() || apkFile.length() <= 0L) {
+                        _updateStatus.value = UpdateStatus.Error("Downloaded APK is empty or invalid")
+                        return@use
+                    }
+
                     _updateStatus.value = UpdateStatus.ReadyToInstall(apkFile, tag)
 
                     withContext(Dispatchers.Main) {

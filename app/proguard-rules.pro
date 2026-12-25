@@ -25,7 +25,9 @@
 # 4. Coil Image Loader
 -keep class coil.ImageLoader { *; }
 -keep class coil.request.ImageRequest { *; }
+-keep class io.coil_kt.coil3.** { *; }
 -dontwarn coil.**
+-dontwarn io.coil_kt.coil3.**
 
 # 5. OkHttp / Retrofit / Room / Hilt / NewPipe / InnerTubeX
 -dontwarn okhttp3.**
@@ -37,6 +39,8 @@
 -keep @androidx.room.Entity class * { *; }
 -keep @androidx.room.Dao interface * { *; }
 -keep class * extends androidx.room.RoomDatabase { *; }
+-keep class androidx.room3.** { *; }
+-dontwarn androidx.room3.**
 
 -keep class dagger.hilt.internal.aggregatedroot.codegen.** { *; }
 -keep class hilt_aggregated_deps.** { *; }

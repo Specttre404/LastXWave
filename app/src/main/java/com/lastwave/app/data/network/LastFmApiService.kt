@@ -1,13 +1,19 @@
 package com.lastwave.app.data.network
 
 import io.ktor.client.HttpClient
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.network.sockets.SocketTimeoutException
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.request.forms.submitForm
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
-import io.ktor.client.request.forms.submitForm
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.Parameters
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
+import java.nio.channels.UnresolvedAddressException
 
 data class LastFmResponseBody(val text: String) {
     fun string(): String = text
@@ -54,8 +60,18 @@ class KtorLastFmApiService(
                 statusCode = response.status.value,
                 responseBody = LastFmResponseBody(text),
             )
-        } catch (e: kotlinx.coroutines.CancellationException) {
+        } catch (e: CancellationException) {
             throw e
+        } catch (e: IOException) {
+            throw e
+        } catch (e: ConnectTimeoutException) {
+            throw IOException(e.message ?: "Network unreachable", e)
+        } catch (e: SocketTimeoutException) {
+            throw IOException(e.message ?: "Network unreachable", e)
+        } catch (e: HttpRequestTimeoutException) {
+            throw IOException(e.message ?: "Network unreachable", e)
+        } catch (e: UnresolvedAddressException) {
+            throw IOException(e.message ?: "Network unreachable", e)
         } catch (e: Exception) {
             LastFmResponse(
                 isSuccessful = false,
@@ -81,6 +97,18 @@ class KtorLastFmApiService(
                 statusCode = response.status.value,
                 responseBody = LastFmResponseBody(text),
             )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            throw e
+        } catch (e: ConnectTimeoutException) {
+            throw IOException(e.message ?: "Network unreachable", e)
+        } catch (e: SocketTimeoutException) {
+            throw IOException(e.message ?: "Network unreachable", e)
+        } catch (e: HttpRequestTimeoutException) {
+            throw IOException(e.message ?: "Network unreachable", e)
+        } catch (e: UnresolvedAddressException) {
+            throw IOException(e.message ?: "Network unreachable", e)
         } catch (e: Exception) {
             LastFmResponse(
                 isSuccessful = false,

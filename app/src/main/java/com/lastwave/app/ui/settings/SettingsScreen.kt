@@ -108,6 +108,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.Wifi
 import com.lastwave.app.playback.server.LocalMediaWebServer
@@ -1190,21 +1192,6 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Icon-Only Player Buttons", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                Text("Collapse utility labels into compact icon pills", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Switch(
-                                checked = misc.iconOnlyPlayerActions,
-                                onCheckedChange = viewModel::setIconOnlyPlayerActions,
-                            )
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
                                 Text("Disable Artwork Swipe-to-Skip", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                                 Text("Prevent accidental track skips when touching cover", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -2062,8 +2049,10 @@ fun SettingsScreen(
                     if (showHealthSheet) {
                         val adBlocked = com.lastwave.app.util.PrivacyAndAdShield.blockedCount.collectAsStateWithLifecycle().value
                         val aiBlocked = viewModel.aiMusicShield.sessionBlockedCount.collectAsStateWithLifecycle().value
-                        val realDiskCacheBytes = remember(context) {
-                            runCatching { context.cacheDir.walkTopDown().filter { it.isFile }.sumOf { it.length() } }.getOrDefault(0L)
+                        val realDiskCacheBytes by produceState(initialValue = 0L, context) {
+                            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                runCatching { context.cacheDir.walkTopDown().filter { it.isFile }.sumOf { it.length() } }.getOrDefault(0L)
+                            }
                         }
                         val report = remember(adBlocked, aiBlocked, realDiskCacheBytes, misc.cacheQuotaMb) {
                             com.lastwave.app.util.AppHealthChecker.runFullCheck(

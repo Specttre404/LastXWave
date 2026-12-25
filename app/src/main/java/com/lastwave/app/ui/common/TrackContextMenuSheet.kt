@@ -559,16 +559,8 @@ fun TrackContextMenuSheet(
         scrimColor = Color.Black.copy(alpha = 0.48f),
         containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
-        dragHandle = {
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = if (isPitchBlack) Color.White.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                modifier = Modifier
-                    .padding(top = 12.dp, bottom = 8.dp)
-                    .size(width = 36.dp, height = 4.dp),
-            ) {}
-        },
+        contentWindowInsets = { WindowInsets(0) },
+        dragHandle = null,
     ) {
         EdgeToEdgeDialogWindow()
         if (target is TrackMenuTarget.Track) {

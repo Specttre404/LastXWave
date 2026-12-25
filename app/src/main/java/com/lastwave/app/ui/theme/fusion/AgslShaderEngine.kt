@@ -47,15 +47,14 @@ object AgslShaderEngine {
         half4 main(float2 fragCoord) {
             float2 uv = fragCoord / iResolution;
             float sheenStrength = mix(0.48, 0.14 * (0.4 + iClarity * 0.6), step(0.5, iIsDark));
-            float topHighlight = smoothstep(0.35, 0.0, uv.y) * sheenStrength;
-            float bottomShadow = smoothstep(0.65, 1.0, uv.y) * 0.12;
-            
-            half4 baseColor = iTint;
-            half4 highlightColor = half4(1.0, 1.0, 1.0, topHighlight);
-            half4 shadowColor = half4(0.0, 0.0, 0.0, bottomShadow);
-            
-            half4 col = mix(baseColor, highlightColor, topHighlight);
-            col = mix(col, shadowColor, bottomShadow);
+            half h = half(smoothstep(0.35, 0.0, uv.y) * sheenStrength);
+            half s = half(smoothstep(0.65, 1.0, uv.y) * 0.12);
+
+            // Premultiplied Porter-Duff SrcOver: highlight over iTint, then subtle bottom shade
+            half4 highlightPremul = half4(h, h, h, h);
+            half4 col = highlightPremul + iTint * (1.0 - h);
+            col.rgb *= (1.0 - s);
+            col.rgb = min(col.rgb, half3(col.a));
             return col;
         }
     """

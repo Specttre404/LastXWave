@@ -13,7 +13,7 @@ import androidx.room3.RoomDatabase
         TrackAudioPresetEntity::class,
     ],
     version = 14,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun artworkCacheDao(): ArtworkCacheDao

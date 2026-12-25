@@ -10,13 +10,18 @@ import androidx.media3.exoplayer.drm.DrmSessionManager
 import androidx.media3.exoplayer.drm.ExoMediaDrm
 import androidx.media3.exoplayer.drm.FrameworkMediaDrm
 import androidx.media3.exoplayer.drm.MediaDrmCallback
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.util.UUID
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -43,7 +48,7 @@ class ModuleDrmFactory @Inject constructor(
     /** Concrete manager (also used for offline license acquisition). */
     fun managerFor(descriptor: SegmentedStreamDescriptor): DefaultDrmSessionManager {
         val handle = runCatching {
-            runBlocking { manager.findHandleById(descriptor.provider) }
+            runSuspendingOnDrmThread { manager.findHandleById(descriptor.provider) }
         }.getOrNull()
         val callback = ModuleEnvelopeCallback(okHttp, runner, descriptor, handle)
         return DefaultDrmSessionManager.Builder()
@@ -51,8 +56,26 @@ class ModuleDrmFactory @Inject constructor(
             .build(callback)
     }
 
+    private fun <T> runSuspendingOnDrmThread(block: suspend () -> T): T {
+        val future = CompletableFuture<T>()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                future.complete(block())
+            } catch (e: Throwable) {
+                future.completeExceptionally(e)
+            }
+        }
+        return try {
+            future.get(30, TimeUnit.SECONDS)
+        } catch (e: java.util.concurrent.ExecutionException) {
+            val cause = e.cause ?: e
+            if (cause is CancellationException) throw cause
+            throw cause
+        }
+    }
+
     @UnstableApi
-    private class ModuleEnvelopeCallback(
+    private inner class ModuleEnvelopeCallback(
         private val okHttp: OkHttpClient,
         private val runner: ModuleRunner,
         private val descriptor: SegmentedStreamDescriptor,
@@ -79,7 +102,7 @@ class ModuleDrmFactory @Inject constructor(
                 // Module authority: build envelope -> POST -> parse (blocking
                 // CDM thread; engine lock lives on IO threads, no deadlock).
                 val challengeB64 = Base64.encodeToString(request.data, Base64.NO_WRAP)
-                val built = JSONObject(runBlocking {
+                val built = JSONObject(runSuspendingOnDrmThread {
                     runner.buildLicenseRequest(h, challengeB64, url, descriptor.headers)
                 })
                 val respBytes = postBytes(
@@ -87,7 +110,7 @@ class ModuleDrmFactory @Inject constructor(
                     headers = jsonToMap(built.optJSONObject("headers")) + descriptor.headers,
                     body = Base64.decode(built.getString("bodyB64"), Base64.DEFAULT),
                 )
-                val parsed = JSONObject(runBlocking {
+                val parsed = JSONObject(runSuspendingOnDrmThread {
                     runner.parseLicenseResponse(h, Base64.encodeToString(respBytes, Base64.NO_WRAP))
                 })
                 Base64.decode(parsed.getString("licenseB64"), Base64.DEFAULT)

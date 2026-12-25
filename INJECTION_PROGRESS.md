@@ -98,6 +98,7 @@
 | **Wave V2.0.1-Hotfix-2** | Pure SMIL launcher icon float & bottom-aligned waveform bar animations in hero-dark/light SVGs, tech-stack-only top badge ribbon & expanded credits to LastWave-Native, BitChord, ArchiveTune, Metrolist, Vivi, OuterTune, InnerTune, MeeTube, Cider, Nuvia, Morphe | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.0.1-Hotfix-3** | Replaced hero vertical equalizer bars with 9-OS Ambient Acoustic Orb & Concentric Sonar Rings in hero-dark/light SVGs, fixed & deduplicated top tech badge ribbon (all HTTP 200 verified) & expanded v1.7.0 vs v2.0 feature/tweak comparison | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.0.1-Hotfix-4** | Added step-by-step How to Install guide & SHA-256 verification to README.md & sealed 161 test locks | **VERIFIED & SEALED** | 2026-12-25 |
+| **Wave V2.1** | Eliminated runBlocking in MusicPlayer & ModuleDrmFactory, enabled Room 3 exportSchema = true with v10->14 migration tests & added Ktor MockEngine + FfmpegAudioRenderer LinkageError tests | **VERIFIED & SEALED** | 2026-12-25 |
 
 ---
 

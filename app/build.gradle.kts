@@ -339,6 +339,9 @@ dependencies {
     testImplementation("io.mockk:mockk:1.14.12")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("app.cash.turbine:turbine:1.2.1")
+    testImplementation(libs.sqlite.bundled)
+    testImplementation("org.xerial:sqlite-jdbc:3.49.1.0")
+    testImplementation(libs.ktor.mock)
 }
 
 kotlin {
@@ -364,6 +367,10 @@ configurations.all {
             }
         }
     }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 tasks.withType<Test> {

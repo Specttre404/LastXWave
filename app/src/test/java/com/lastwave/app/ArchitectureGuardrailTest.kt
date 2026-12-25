@@ -366,4 +366,19 @@ class ArchitectureGuardrailTest {
         assertTrue("festive-banner.svg must contain New Year 2027", festiveText.contains("New Year 2027"))
         assertFalse("festive-banner.svg must not contain New Year 2026", festiveText.contains("New Year 2026"))
     }
+
+    @Test
+    fun `testWaveV21Guardrails`() {
+        val playerText = findFile("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").readText()
+        assertFalse("MusicPlayer.kt must contain ZERO runBlocking calls", playerText.contains("runBlocking"))
+
+        val drmText = findFile("src/main/java/com/lastwave/app/data/plugin/ModuleDrmFactory.kt").readText()
+        assertFalse("ModuleDrmFactory.kt must contain ZERO runBlocking calls", drmText.contains("runBlocking"))
+
+        val dbText = findFile("src/main/java/com/lastwave/app/data/local/db/AppDatabase.kt").readText()
+        assertTrue("AppDatabase.kt must set exportSchema = true", dbText.contains("exportSchema = true"))
+
+        val schemaFile = findFile("schemas/com.lastwave.app.data.local.db.AppDatabase/14.json")
+        assertTrue("Exported Room schema 14.json must exist", schemaFile.exists())
+    }
 }

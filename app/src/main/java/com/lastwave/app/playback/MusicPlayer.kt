@@ -86,8 +86,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import java.util.concurrent.CompletableFuture
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.withContext
@@ -228,6 +228,8 @@ class MusicPlayer @Inject constructor(
 
     private val _resolvedStreamTelemetry = MutableStateFlow(ResolvedStreamTelemetry())
     val resolvedStreamTelemetry: StateFlow<ResolvedStreamTelemetry> = _resolvedStreamTelemetry.asStateFlow()
+
+    @Volatile private var cachedMiscSettings: MiscSettings = MiscSettings()
 
     private var rememberRepeatMode: Boolean = true
     private var restoredPermanentRepeat: Boolean = false
@@ -381,7 +383,7 @@ class MusicPlayer @Inject constructor(
 
     private val mediaCache: Cache by lazy {
         val cacheDir = java.io.File(appContext.cacheDir, "media_stream_cache")
-        val quotaMb = runCatching { kotlinx.coroutines.runBlocking { settingsPreferences.settings.first().cacheQuotaMb } }.getOrDefault(2048L)
+        val quotaMb = cachedMiscSettings.cacheQuotaMb.toLong()
         val maxBytes = if (quotaMb < 0) Long.MAX_VALUE else (quotaMb * 1024 * 1024).coerceAtLeast(100 * 1024 * 1024)
         val evictor = LeastRecentlyUsedCacheEvictor(maxBytes)
         val dbProvider = StandaloneDatabaseProvider(appContext)
@@ -420,7 +422,7 @@ class MusicPlayer @Inject constructor(
      * counted as a skip.
      */
     private fun recordLocalListenSignal(reason: Int) {
-        val currentMisc = runCatching { kotlinx.coroutines.runBlocking { settingsPreferences.settings.first() } }.getOrNull()
+        val currentMisc = cachedMiscSettings
         if (currentMisc?.isIncognitoMode == true) return
         val previousTrack = _state.value.current ?: return
         val previousPositionMs = _state.value.positionMs
@@ -749,11 +751,26 @@ class MusicPlayer @Inject constructor(
                 } ?: PlayableTrack(title = title, artist = artist, videoId = videoId)
                 // Media3 can open the next item before its transition callback.
                 // Resolve queue placeholders on its loader thread as well.
-                runBlocking(Dispatchers.IO) {
-                    resolveTrackAudioStreamWithRetry(track, track.videoId, allowLossless = true).also { resolved ->
-                        applicationScope.launch(Dispatchers.Main.immediate) { registerPreparedStream(resolved) }
+                val future = CompletableFuture<ResolvedStream>()
+                applicationScope.launch(Dispatchers.IO) {
+                    try {
+                        val resolved = resolveTrackAudioStreamWithRetry(track, track.videoId, allowLossless = true)
+                        future.complete(resolved)
+                    } catch (cancellation: CancellationException) {
+                        future.completeExceptionally(cancellation)
+                    } catch (e: Throwable) {
+                        future.completeExceptionally(e)
                     }
                 }
+                val resolvedStream = try {
+                    future.get(30, java.util.concurrent.TimeUnit.SECONDS)
+                } catch (e: java.util.concurrent.ExecutionException) {
+                    val cause = e.cause ?: e
+                    if (cause is CancellationException) throw cause
+                    throw cause
+                }
+                applicationScope.launch(Dispatchers.Main.immediate) { registerPreparedStream(resolvedStream) }
+                resolvedStream
             }
             val stream = resolvedPlaceholder ?: dataSpec.key?.let(preparedStreams::get)
                 ?: preparedStreams.values.firstOrNull { it.url == dataSpec.uri.toString() }
@@ -973,6 +990,11 @@ class MusicPlayer @Inject constructor(
         get() = activePlayer ?: playerDelegate.value
 
     init {
+        applicationScope.launch(Dispatchers.IO) {
+            settingsPreferences.settings.collect { misc ->
+                cachedMiscSettings = misc
+            }
+        }
         applicationScope.launch(Dispatchers.IO) {
             runCatching {
                 val shield = aiMusicShield.get()
@@ -2373,7 +2395,7 @@ class MusicPlayer @Inject constructor(
     }
 
     fun isBlacklisted(track: PlayableTrack): Boolean {
-        val misc = runCatching { kotlinx.coroutines.runBlocking { settingsPreferences.settings.first() } }.getOrNull() ?: return false
+        val misc = cachedMiscSettings
         val isMuted = track.videoId != null && track.videoId in misc.mutedTrackIds
         val isBlocked = misc.blockedArtists.any { it.equals(track.artist.trim(), ignoreCase = true) }
         return isMuted || isBlocked

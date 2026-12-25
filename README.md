@@ -7,24 +7,55 @@
 
   <br /><br />
 
+  <!-- Categorized Technology Stack Badge Showcase -->
   <p align="center">
-    <a href="https://github.com/Specttre404/LastXWave/releases"><img src="https://img.shields.io/badge/Release-v2.0-0284C7?style=for-the-badge&logo=android&logoColor=white" alt="Release v2.0"></a>
+    <img src="https://img.shields.io/badge/Kotlin-2.5.20--Beta1-7F52FF?style=flat-square&amp;logo=kotlin&amp;logoColor=white" alt="Kotlin 2.5.20-Beta1">
     &nbsp;
-    <a href="https://github.com/Specttre404/LastXWave"><img src="https://img.shields.io/badge/Track-Canary%20%7C%20Nightly%20%7C%20Dev-7C3AED?style=for-the-badge&logo=git&logoColor=white" alt="Canary Track"></a>
+    <img src="https://img.shields.io/badge/C%2B%2B20-NDK%2031-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++20 NDK 31">
     &nbsp;
-    <a href="https://github.com/Specttre404/LastXWave"><img src="https://img.shields.io/badge/Platform-Android%2010--17%20(API%2029--37.2)-059669?style=for-the-badge&logo=android&logoColor=white" alt="Android Platform"></a>
+    <img src="https://img.shields.io/badge/AGSL-RuntimeShader-38BDF8?style=flat-square&amp;logo=opengl&amp;logoColor=white" alt="AGSL Shaders">
     &nbsp;
-    <a href="https://github.com/Specttre404/LastXWave"><img src="https://img.shields.io/badge/Compliance-16%20KB%20ELF%20Page--Aligned-2563EB?style=for-the-badge&logo=linux&logoColor=white" alt="16 KB Aligned"></a>
+    <img src="https://img.shields.io/badge/SQL-Bundled%20SQLite-003B57?style=flat-square&amp;logo=sqlite&amp;logoColor=white" alt="Bundled SQLite">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Gradle-Kotlin%20DSL-02303A?style=flat-square&amp;logo=gradle&amp;logoColor=white" alt="Gradle Kotlin DSL">
   </p>
 
   <p align="center">
-    <a href="https://github.com/Specttre404/LastXWave/actions"><img src="https://img.shields.io/badge/Tests-160%2B%20Passing-10B981?style=for-the-badge&logo=githubactions&logoColor=white" alt="160+ Tests Passing"></a>
+    <img src="https://img.shields.io/badge/AGP-9.7.0--alpha01-3DDC84?style=flat-square&amp;logo=android&amp;logoColor=white" alt="AGP 9.7">
     &nbsp;
-    <a href="https://github.com/Specttre404/LastXWave"><img src="https://img.shields.io/badge/Engineered%20With-Gemini%204%20Neon-4F46E5?style=for-the-badge&logo=google&logoColor=white" alt="Engineered with Gemini 4 Neon"></a>
+    <img src="https://img.shields.io/badge/Gradle-9.10.0--M3-02303A?style=flat-square&amp;logo=gradle&amp;logoColor=white" alt="Gradle 9.10-M3">
     &nbsp;
-    <a href="https://github.com/Specttre404"><img src="https://img.shields.io/badge/Author-Ishan%20(%40Specttre404)-0F172A?style=for-the-badge&logo=github&logoColor=white" alt="Ishan on GitHub"></a>
+    <img src="https://img.shields.io/badge/Compose-BOM%202026.12.01-4285F4?style=flat-square&amp;logo=jetpackcompose&amp;logoColor=white" alt="Compose BOM 2026.12.01">
     &nbsp;
-    <a href="https://x.com/Ishan____404"><img src="https://img.shields.io/badge/X-@Ishan____404-000000?style=for-the-badge&logo=x&logoColor=white" alt="Ishan on X"></a>
+    <img src="https://img.shields.io/badge/M3-Expressive%201.6-6750A4?style=flat-square&amp;logo=materialdesign&amp;logoColor=white" alt="M3 Expressive">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Media3-1.12.0--rc02-EA4335?style=flat-square&amp;logo=youtube&amp;logoColor=white" alt="Media3 1.12.0-rc02">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Room%203-3.1.0--rc01-38BDF8?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Room 3.1.0-rc01">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Nav%203-1.3.0--alpha07-4285F4?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Navigation 3">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Ktor-3.6.3-7F52FF?style=flat-square&amp;logo=ktor&amp;logoColor=white" alt="Ktor 3.6.3">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Coil%203-3.7.0-059669?style=flat-square&amp;logo=kotlin&amp;logoColor=white" alt="Coil 3.7.0">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Oboe-1.11.2-4285F4?style=flat-square&amp;logo=google&amp;logoColor=white" alt="Oboe 1.11.2">
+  </p>
+
+  <p align="center">
+    <img src="https://img.shields.io/badge/Track-Canary%20%7C%20Nightly%20%7C%20Dev-7C3AED?style=flat-square&amp;logo=git&amp;logoColor=white" alt="Canary Track">
+    &nbsp;
+    <img src="https://img.shields.io/badge/ABI-arm64--v8a-0F172A?style=flat-square&amp;logo=arm&amp;logoColor=white" alt="arm64-v8a">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Platform-Android%2010--17-059669?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 10-17">
+    &nbsp;
+    <img src="https://img.shields.io/badge/16%20KB%20ELF-Align%200x4000-2563EB?style=flat-square&amp;logo=linux&amp;logoColor=white" alt="16 KB ELF Aligned">
+    &nbsp;
+    <img src="https://img.shields.io/badge/APK%20Sig-v3-0284C7?style=flat-square&amp;logo=android&amp;logoColor=white" alt="APK Sig v3">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Security-SLSA%20%2B%20CycloneDX-10B981?style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="SLSA CycloneDX">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Tests-161%2B%20Passing-10B981?style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="161+ Tests Passing">
   </p>
 
   <br />
@@ -182,7 +213,7 @@ graph LR
 - **Architecture Target:** `arm64-v8a` pure native compilation (`minSdk = 29`, `targetSdk = 37`, `compileSdk = 37.2`).
 - **Java Standard:** Java 21 (`JavaVersion.VERSION_21`).
 - **Security & Integrity:** APK Signature Scheme `v3`, CycloneDX Software Bill of Materials (`bom.json`), and SLSA Build Provenance attestations.
-- **Verification Gates:** `160+` passing unit tests, architectural guardrail tests, and static lint checks.
+- **Verification Gates:** `161+` passing unit tests, architectural guardrail tests, and static lint checks.
 
 <br />
 
@@ -202,7 +233,7 @@ graph LR
 | **Shaders & Optics** | Legacy CPU backdrop blurs | **AGSL Premultiplied Shaders** + Zero-Alloc `ShaderBrush` |
 | **Anti-AI Shield** | Basic keyword matching | **3-Layer Offline Anti-AI Shield** (CennoxX + AiSList + Whitelist) |
 | **Unused Dependencies** | Legacy Glance, Retrofit, Rust stubs | **100% Purged** (~450 KB lighter APK size) |
-| **Unit Test Suite** | ~85 basic tests | **160+ Non-Bypassable Unit & Guardrail Tests Passing** |
+| **Unit Test Suite** | ~85 basic tests | **161+ Non-Bypassable Unit & Guardrail Tests Passing** |
 
 ### 🔧 `v2.0.1` Hardening Patch Ledger
 - **Coil 3 HTTP/3 Privacy Shield:** Added a lightweight Coil 3 `Interceptor` in `LastWaveApplication.kt` that routes all artwork network requests through `PrivacyAndAdShield` before fetcher dispatch.
@@ -220,7 +251,7 @@ graph LR
 ## 🌟 Philosophy, Ecosystem & About
 
 ### LastXWave by Ishan
-LastXWave is maintained by [**Ishan (@Specttre404)**](https://github.com/Specttre404). Built on the principles of local-first ownership, open-source transparency, and zero telemetry, LastXWave stands as a proof-of-concept for high-craft Android audio engineering.
+LastXWave is maintained by [**Ishan (@Specttre404)**](https://github.com/Specttre404) (Connect on X: [**@Ishan____404**](https://x.com/Ishan____404)). Engineered with **Gemini 4 Neon** and built on the principles of local-first ownership, open-source transparency, and zero telemetry, LastXWave stands as a proof-of-concept for high-craft Android audio engineering.
 
 ### Explore Ishan's Open-Source Ecosystem
 
@@ -262,10 +293,19 @@ A curated selection of high-quality, open-source and privacy-first Android appli
 
 LastXWave stands on the shoulders of the global open-source community:
 
-- **Upstream Project:** [**LastWave-Native** (`Clash-Projects/LastWave-Native`)](https://github.com/Clash-Projects/LastWave-Native) — Foundational music player architecture upon which LastXWave was forked and evolved.
+- **Upstream Project:** [**LastWave / LastWave-Native** (`Clash-Projects/LastWave-Native`)](https://github.com/Clash-Projects/LastWave-Native) — Foundational music player architecture upon which LastXWave was forked and re-engineered.
+- **Open-Source Music Clients & References:**
+  - **BitChord** — Audio &amp; UI architecture references.
+  - **ArchiveTune** — Open-source Android music client design &amp; library management inspiration.
+  - **Metrolist (`MetrolistGroup/Metrolist` &amp; `innertubex`)** — InnerTube extraction &amp; Material 3 music UX patterns.
+  - **Vivi Music / ViVi** — Seekbar &amp; expressive Android player UX inspiration (`ViVi Capsule Stadium`).
+  - **OuterTune / InnerTune** — Open-source YouTube Music client architecture &amp; local/remote library patterns.
+  - **MeeTube** — Ad-free YouTube Music client &amp; frosted glass UX inspiration.
+  - **Cider &amp; Nuvia** — Seekbar &amp; acoustic waveform visual references (`Cider Minimal Needle`, `Nuvia Live Waveform`).
+  - **Morphe (`MorpheApp/morphe-patches`), `southstar21`, &amp; `PatchLab`** — Navigation &amp; privacy power-tweak UX inspiration.
 - **Music Extraction & Metadata:** `TeamNewPipe/NewPipeExtractor`, `MetrolistGroup/innertubex`, `MeeTube`, `MorpheApp`.
 - **Audio & DSP Core:** `Google Oboe`, `AndroidX Media3`, `Jellyfin media3-ffmpeg-decoder`, `libsoxr` (Rob Sykes / chirlu), `TagLib`, `utfcpp`, `AutoEq` (Jaakko Pasanen).
-- **Lyrics & Anti-AI Community:** `LRCLIB`, `SyncLRC`, `SponsorBlock`, `CennoxX/spotify-ai-blocker`, `Override92/AiSList` & `flow-tube`, `MochaRealm/accompanist`.
+- **Lyrics & Anti-AI Community:** `LRCLIB`, `SyncLRC`, `SponsorBlock`, `CennoxX/spotify-ai-blocker`, `Override92/AiSList` &amp; `flow-tube`, `MochaRealm/accompanist`.
 - **UI, Runtime & Security Foundations:** `Chris Banes (Haze)`, `dokar3 (quickjs-kt)`, `JetBrains (Kotlin & Ktor)`, `Coil 3`, `Square (OkHttp & LeakCanary)`, `Google Tink`, `NanoHTTPD`.
 
 <br />

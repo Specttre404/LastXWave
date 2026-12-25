@@ -95,6 +95,7 @@
 | **Wave V2.0-Release** | Bumped version to V2.0 (versionCode 22, versionName "2.0"), updated ChangelogRegistry, GitHub release workflow & sealed 160 test locks | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.0.1** | Release asset double-v fix, Coil HTTP/3 privacy shield, zero-alloc AGSL ShaderBrush caching, NetworkModule Retry-After backoff & Chrome 143 UA, quickjs-kt 1.0.18 & release lint, iconOnly & kyant-backdrop purges, Dec 2026 9-OS SVG showcase revamp & SECURITY.md | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.0.1-Hotfix** | Restored LiquidGlass border Stroke(1dp), fixed Ishan's X handle (@Ishan____404), New Year 2027, SVG wave opacity/transform-box & remaining Chrome/143 User-Agents | **VERIFIED & SEALED** | 2026-12-25 |
+| **Wave V2.0.1-Hotfix-2** | Pure SMIL launcher icon float & bottom-aligned waveform bar animations in hero-dark/light SVGs, tech-stack-only top badge ribbon & expanded credits to LastWave-Native, BitChord, ArchiveTune, Metrolist, Vivi, OuterTune, InnerTune, MeeTube, Cider, Nuvia, Morphe | **VERIFIED & SEALED** | 2026-12-25 |
 
 ---
 

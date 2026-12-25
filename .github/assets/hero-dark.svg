@@ -40,13 +40,9 @@
 
     <style>
       .glow-pulse { animation: pulse 6s ease-in-out infinite alternate; }
-      .float-icon { animation: float 5s ease-in-out infinite; }
       .glint-sweep { animation: sweep 7s ease-in-out infinite; }
-      .wave-bar { transform-box: fill-box; transform-origin: bottom; animation: wave 1.4s ease-in-out infinite alternate; }
       @keyframes pulse { 0% { opacity: 0.6; } 100% { opacity: 1; } }
-      @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
       @keyframes sweep { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(200%); } }
-      @keyframes wave { 0% { transform: scaleY(0.3); } 100% { transform: scaleY(1.0); } }
     </style>
   </defs>
 
@@ -67,21 +63,26 @@
     <rect x="40" y="40" width="400" height="360" fill="url(#glint)" class="glint-sweep" opacity="0.4"/>
   </g>
 
-  <!-- App Launcher Icon (Embedded Official App Graphic) -->
-  <g transform="translate(90, 110)" class="float-icon">
-    <!-- Icon Glass Prism Container -->
-    <rect x="0" y="0" width="220" height="220" rx="48" fill="url(#launcherBg)" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2"/>
-    <circle cx="36" cy="36" r="100" fill="#00D4FF" fill-opacity="0.25"/>
-    <circle cx="180" cy="180" r="110" fill="#EC4899" fill-opacity="0.25"/>
+  <!-- Outer Static Group (Positions Launcher Icon at x=90, y=110) -->
+  <g transform="translate(90, 110)">
+    <!-- Inner Animated Group (SMIL Float Motion) -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0; 0 -7; 0 0" dur="4.5s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
 
-    <!-- Vector Foreground Path (Scales 108dp viewport to 220px) -->
-    <g transform="scale(2.037)">
-      <!-- Play Triangle -->
-      <path d="M 30,44.3 C 30,40.8 33.8,38.7 36.8,40.5 L 52.6,50.1 C 55.5,51.9 55.5,56.1 52.6,57.9 L 36.8,67.5 C 33.8,69.3 30,67.2 30,63.7 Z" fill="#FFFFFF"/>
-      <!-- Sonic Wave Arcs -->
-      <path d="M 59,46.5 Q 64,54 59,61.5" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" fill="none"/>
-      <path d="M 65.5,41 Q 73,54 65.5,67" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="5.2" stroke-linecap="round" fill="none"/>
-      <path d="M 72,36 Q 81.5,54 72,72" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+      <!-- Icon Glass Prism Container -->
+      <rect x="0" y="0" width="220" height="220" rx="48" fill="url(#launcherBg)" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2"/>
+      <circle cx="36" cy="36" r="100" fill="#00D4FF" fill-opacity="0.25"/>
+      <circle cx="180" cy="180" r="110" fill="#EC4899" fill-opacity="0.25"/>
+
+      <!-- Vector Foreground Path (Scales 108dp viewport to 220px) -->
+      <g transform="scale(2.037)">
+        <!-- Play Triangle -->
+        <path d="M 30,44.3 C 30,40.8 33.8,38.7 36.8,40.5 L 52.6,50.1 C 55.5,51.9 55.5,56.1 52.6,57.9 L 36.8,67.5 C 33.8,69.3 30,67.2 30,63.7 Z" fill="#FFFFFF"/>
+        <!-- Sonic Wave Arcs -->
+        <path d="M 59,46.5 Q 64,54 59,61.5" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+        <path d="M 65.5,41 Q 73,54 65.5,67" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+        <path d="M 72,36 Q 81.5,54 72,72" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+      </g>
     </g>
   </g>
 
@@ -93,9 +94,9 @@
     <!-- Subtitle -->
     <text x="0" y="86" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="600" font-size="20" fill="#A78BFA" letter-spacing="-0.2">by Ishan (@Specttre404) · Built with Gemini 4 Neon</text>
 
-    <!-- Description -->
-    <text x="0" y="125" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="400" font-size="16" fill="#94A3B8">High-Fidelity Android Audio Workstation · C++20 Oboe DSP · Zero-Retrofit Ktor 3 HTTP/3</text>
-    <text x="0" y="150" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="400" font-size="16" fill="#94A3B8">100% Free Offline Anti-AI Music Shield · 16 KB ELF Page-Size Compliant · 9-OS Liquid Glass</text>
+    <!-- Refined Description Lines -->
+    <text x="0" y="125" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="400" font-size="16" fill="#94A3B8">Native C++20 Oboe DSP · Zero-Retrofit Ktor 3 HTTP/3 · Bit-Perfect USB DAC</text>
+    <text x="0" y="150" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="400" font-size="16" fill="#94A3B8">Offline Anti-AI Music Shield · 16 KB ELF Page-Aligned · 9-OS Liquid Glass</text>
 
     <!-- Status Badges Row -->
     <g transform="translate(0, 180)">
@@ -113,13 +114,42 @@
     </g>
   </g>
 
-  <!-- Animated Audio Waveform Graphic (Right Side) -->
-  <g transform="translate(1080, 200)">
-    <rect x="0" y="0" width="8" height="70" rx="4" fill="#00D4FF" class="wave-bar" style="animation-delay: 0.1s"/>
-    <rect x="16" y="0" width="8" height="110" rx="4" fill="#8B5CF6" class="wave-bar" style="animation-delay: 0.3s"/>
-    <rect x="32" y="0" width="8" height="150" rx="4" fill="#EC4899" class="wave-bar" style="animation-delay: 0.5s"/>
-    <rect x="48" y="0" width="8" height="90" rx="4" fill="#38BDF8" class="wave-bar" style="animation-delay: 0.2s"/>
-    <rect x="64" y="0" width="8" height="130" rx="4" fill="#A855F7" class="wave-bar" style="animation-delay: 0.4s"/>
-    <rect x="80" y="0" width="8" height="60" rx="4" fill="#34D399" class="wave-bar" style="animation-delay: 0.6s"/>
+  <!-- Pure SMIL Animated Equalizer Waveform Graphic (Right Side, Bottom-Aligned to y=170) -->
+  <g transform="translate(1072, 130)">
+    <!-- Bar 1 -->
+    <rect x="0" y="130" width="8" height="40" rx="4" fill="#00D4FF">
+      <animate attributeName="height" values="40;90;40" dur="2.1s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+      <animate attributeName="y" values="130;80;130" dur="2.1s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>
+    <!-- Bar 2 -->
+    <rect x="16" y="100" width="8" height="70" rx="4" fill="#8B5CF6">
+      <animate attributeName="height" values="70;130;70" dur="1.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+      <animate attributeName="y" values="100;40;100" dur="1.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>
+    <!-- Bar 3 -->
+    <rect x="32" y="60" width="8" height="110" rx="4" fill="#EC4899">
+      <animate attributeName="height" values="110;160;110" dur="2.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+      <animate attributeName="y" values="60;10;60" dur="2.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>
+    <!-- Bar 4 -->
+    <rect x="48" y="110" width="8" height="60" rx="4" fill="#38BDF8">
+      <animate attributeName="height" values="60;110;60" dur="1.9s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+      <animate attributeName="y" values="110;60;110" dur="1.9s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>
+    <!-- Bar 5 -->
+    <rect x="64" y="80" width="8" height="90" rx="4" fill="#A855F7">
+      <animate attributeName="height" values="90;140;90" dur="2.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+      <animate attributeName="y" values="80;30;80" dur="2.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>
+    <!-- Bar 6 -->
+    <rect x="80" y="120" width="8" height="50" rx="4" fill="#34D399">
+      <animate attributeName="height" values="50;95;50" dur="1.7s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+      <animate attributeName="y" values="120;75;120" dur="1.7s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>
+    <!-- Bar 7 -->
+    <rect x="96" y="135" width="8" height="35" rx="4" fill="#0284C7">
+      <animate attributeName="height" values="35;75;35" dur="2.0s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+      <animate attributeName="y" values="135;95;135" dur="2.0s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
+    </rect>
   </g>
 </svg>

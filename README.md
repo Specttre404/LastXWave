@@ -120,7 +120,7 @@ sha256sum LastWave-v2.0-universal.apk
 ```
 
 **Verified v2.0 Release Hash:**  
-`D03A3241B825BF922DD1E636FA270E4F6F05BA18B8B15A99187D71676C48B519`
+`10293408211618C43398EEECAEF9DE43B51552B0824874150FDD418DD1A7FE62`
 
 *Remember to turn "Scan apps with Play Protect" back ON in Play Store settings once installation finishes.*
 </details>

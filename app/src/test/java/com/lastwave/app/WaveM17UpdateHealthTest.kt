@@ -60,7 +60,7 @@ class WaveM17UpdateHealthTest {
     @Test
     fun testManifestAndSettingsWiring() {
         val manifestText = File("src/main/AndroidManifest.xml").readText()
-        assertTrue("AndroidManifest must declare REQUEST_INSTALL_PACKAGES", manifestText.contains("REQUEST_INSTALL_PACKAGES"))
+        assertFalse("AndroidManifest must NOT declare REQUEST_INSTALL_PACKAGES", manifestText.contains("REQUEST_INSTALL_PACKAGES"))
 
         val settingsText = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
         assertTrue("SettingsScreen must render Overall App Health Check", settingsText.contains("Overall App Health Check"))

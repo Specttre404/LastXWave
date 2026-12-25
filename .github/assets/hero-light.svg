@@ -102,7 +102,7 @@
     <g transform="translate(0, 180)">
       <!-- Version Badge -->
       <rect x="0" y="0" width="90" height="32" rx="16" fill="#0284C7" fill-opacity="0.12" stroke="#0284C7" stroke-width="1.2"/>
-      <text x="45" y="21" font-family="system-ui, sans-serif" font-weight="700" font-size="13" fill="#0369A1" text-anchor="middle">v2.0</text>
+      <text x="45" y="21" font-family="system-ui, sans-serif" font-weight="700" font-size="13" fill="#0369A1" text-anchor="middle">v2.1</text>
 
       <!-- Canary/Dev Badge -->
       <rect x="102" y="0" width="410" height="32" rx="16" fill="#7C3AED" fill-opacity="0.12" stroke="#7C3AED" stroke-width="1.2"/>

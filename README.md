@@ -80,7 +80,7 @@
 │                                5-STAGE INSTALLATION PATH                                 │
 ├─────────────┬─────────────────┬───────────────────┬───────────────────┬──────────────────┤
 │ 1. Releases │ 2. Download APK │ 3. Pause Protect  │ 4. Package Inst.  │ 5. First Launch  │
-│  GitHub v2.0│  LastWave v2.0  │  Play Store Settings│  Allow Unknown  │  Notification &  │
+│  GitHub v2.1│  LastWave v2.1  │  Play Store Settings│  Allow Unknown  │  Notification &  │
 │  Assets tab │  universal.apk  │  (If blocked)     │  & Tap Install   │  Guest / Sign-in │
 └─────────────┴─────────────────┴───────────────────┴───────────────────┴──────────────────┘
 ```
@@ -88,39 +88,39 @@
 > [!NOTE]
 > **System Requirements & Upgrade Guidance**  
 > - **Requirements:** Android 10 through Android 17 (`minSdk = 29`, `targetSdk = 37`), 64-bit `arm64-v8a` device.  
-> - **Upgrading from v1.7.0:** Because **v2.0** features Room 3 native SQLite migrations and a rebuilt database schema, users upgrading from **v1.7.0** should export their saved playlists (`M3U8` or `CSV`) under **Settings → Storage & Database**, then uninstall **v1.7.0** before installing **v2.0** for a clean setup.
+> - **Upgrading from v1.7.0 / v2.0:** **v2.1** features Room 3 native SQLite migrations. Users can install **v2.1** directly as an in-place upgrade or perform a clean install after exporting saved playlists (`M3U8` or `CSV`) under **Settings → Storage & Database**.
 
 ### 📖 Step-by-Step Walkthrough
 
 1. **Open the Latest Release:**  
-   Navigate to [**Releases** on `Specttre404/LastXWave`](https://github.com/Specttre404/LastXWave/releases/latest) and select **`LastXWave v2.0`** (`v2.0`).
+   Navigate to [**Releases** on `Specttre404/LastXWave`](https://github.com/Specttre404/LastXWave/releases/latest) and select **`LastXWave v2.1`** (`v2.1`).
 2. **Download the APK:**  
-   Scroll down to the **Assets** section at the bottom of the release, tap **`LastWave-v2.0-universal.apk`** (`~20.8 MB`), and when your web browser displays *"File might be harmful"*, tap **Download anyway**. *(This is standard Android notification behavior for any APK downloaded outside the Google Play Store.)*
+   Scroll down to the **Assets** section at the bottom of the release, tap **`LastWave-v2.1-universal.apk`** (`~20.8 MB`), and when your web browser displays *"File might be harmful"*, tap **Download anyway**. *(This is standard Android notification behavior for any APK downloaded outside the Google Play Store.)*
 3. **Temporarily Pause Play Protect (If Blocked):**  
    Because LastXWave is an independent open-source sideloaded APK, Google Play Protect may block installation. Open **Google Play Store → Profile icon (top-right) → Play Protect → ⚙️ Settings (top-right)**, and toggle **Scan apps with Play Protect** off (confirming with your screen lock/biometrics). *Be sure to re-enable Play Protect right after installation completes.*
 4. **Install via Android Package Installer:**  
-   Open your browser's **Downloads** list, tap **`LastWave-v2.0-universal.apk`**, select **Open with Package installer** (*Just once*), allow *"Install unknown apps"* for your browser if prompted, then tap **Install** and wait for **App installed → Open**.
+   Open your browser's **Downloads** list, tap **`LastWave-v2.1-universal.apk`**, select **Open with Package installer** (*Just once*), allow *"Install unknown apps"* for your browser if prompted, then tap **Install** and wait for **App installed → Open**.
 5. **Grant Media Notification Permission:**  
    On first launch, tap **Allow** when prompted with *"Allow LastXWave to send you notifications?"* so lockscreen controls, notification player shade, and background playback operate seamlessly.
 6. **Start Listening:**  
-   On the welcome screen, tap **Login with YouTube Music** to sync your library or **Continue as Guest** for zero-login local playback and discovery (you can also connect Last.fm scrobbling anytime under Settings). Dismiss the **What's New Since v1.7.0** changelog popup to land straight in your **Feed**.
+   On the welcome screen, tap **Login with YouTube Music** to sync your library or **Continue as Guest** for zero-login local playback and discovery (you can also connect free ListenBrainz or optional Last.fm scrobbling anytime under Settings). Dismiss the **What's New** changelog popup to land straight in your **Feed**.
 
 <details>
 <summary>🔐 <b>Optional: Verify Your Downloaded APK (SHA-256)</b></summary>
 <br />
 
-You can verify the cryptographic integrity of your downloaded `LastWave-v2.0-universal.apk` file using PowerShell (Windows) or terminal (Linux/macOS):
+You can verify the cryptographic integrity of your downloaded `LastWave-v2.1-universal.apk` file using PowerShell (Windows) or terminal (Linux/macOS):
 
 ```bash
 # Windows PowerShell
-Get-FileHash -Path .\LastWave-v2.0-universal.apk -Algorithm SHA256
+Get-FileHash -Path .\LastWave-v2.1-universal.apk -Algorithm SHA256
 
 # Linux / macOS Terminal
-sha256sum LastWave-v2.0-universal.apk
+sha256sum LastWave-v2.1-universal.apk
 ```
 
-**Verified v2.0 Release Hash:**  
-`10293408211618C43398EEECAEF9DE43B51552B0824874150FDD418DD1A7FE62`
+**Verified v2.1 Release Hash:**  
+Check the verified SHA-256 digest listed under the [**v2.1 Release Notes**](https://github.com/Specttre404/LastXWave/releases/tag/v2.1).
 
 *Remember to turn "Scan apps with Play Protect" back ON in Play Store settings once installation finishes.*
 </details>

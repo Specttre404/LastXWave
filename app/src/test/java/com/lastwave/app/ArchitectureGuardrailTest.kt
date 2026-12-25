@@ -342,6 +342,9 @@ class ArchitectureGuardrailTest {
         assertTrue("README.md must credit Vivi", readmeText.contains("Vivi"))
         assertTrue("README.md comparison must cover Anti-AI Protection", readmeText.contains("Anti-AI Protection"))
         assertTrue("README.md comparison must cover Power Tweaks", readmeText.contains("Power Tweaks"))
+        assertTrue("README.md must contain How to Install section", readmeText.contains("## 📲 How to Install"))
+        assertTrue("README.md must specify LastWave-v2.0-universal.apk", readmeText.contains("LastWave-v2.0-universal.apk"))
+        assertTrue("README.md must mention Package installer", readmeText.contains("Package installer"))
 
         val heroDarkText = findFile(".github/assets/hero-dark.svg").readText()
         assertFalse("hero-dark.svg must not contain #F2FFFFFF", heroDarkText.contains("#F2FFFFFF"))

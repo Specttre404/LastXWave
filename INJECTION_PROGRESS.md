@@ -100,6 +100,7 @@
 | **Wave V2.0.1-Hotfix-4** | Added step-by-step How to Install guide & SHA-256 verification to README.md & sealed 161 test locks | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.1** | Eliminated runBlocking in MusicPlayer & ModuleDrmFactory, enabled Room 3 exportSchema = true with v10->14 migration tests & added Ktor MockEngine + FfmpegAudioRenderer LinkageError tests | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.1-Hotfix** | Generated authentic KSP Room 3 schema 14.json (identityHash 51ea6e94), wired real production code into Migration/FFmpeg/Ktor tests & hardened coroutine cancellation | **VERIFIED & SEALED** | 2026-12-25 |
+| **Wave V2.1-Hotfix-2** | Guarded LastWaveRenderersFactory against duplicate renderers on catch, exposed NetworkModule parseRetryAfterBackoffMs & expanded KtorNetworkBehaviorTest to 173 passing tests | **VERIFIED & SEALED** | 2026-12-25 |
 
 ---
 

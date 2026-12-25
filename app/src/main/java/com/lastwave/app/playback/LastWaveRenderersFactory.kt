@@ -49,6 +49,7 @@ internal open class LastWaveRenderersFactory(
         eventListener: AudioRendererEventListener,
         out: ArrayList<Renderer>,
     ) {
+        val initialSize = out.size
         try {
             if (ffmpegProvider != null) {
                 val custom = ffmpegProvider.invoke(context, eventHandler, eventListener, audioSink)
@@ -69,17 +70,19 @@ internal open class LastWaveRenderersFactory(
         } catch (t: Throwable) {
             if (t is kotlinx.coroutines.CancellationException) throw t
             android.util.Log.w("LastWaveRenderersFactory", "FFmpeg extension renderer ABI mismatch on Media3 1.12; falling back to platform MediaCodec", t)
-            runCatching {
-                super.buildAudioRenderers(
-                    context,
-                    EXTENSION_RENDERER_MODE_OFF,
-                    mediaCodecSelector,
-                    enableDecoderFallback,
-                    audioSink,
-                    eventHandler,
-                    eventListener,
-                    out,
-                )
+            if (out.size == initialSize) {
+                runCatching {
+                    super.buildAudioRenderers(
+                        context,
+                        EXTENSION_RENDERER_MODE_OFF,
+                        mediaCodecSelector,
+                        enableDecoderFallback,
+                        audioSink,
+                        eventHandler,
+                        eventListener,
+                        out,
+                    )
+                }
             }
         }
     }

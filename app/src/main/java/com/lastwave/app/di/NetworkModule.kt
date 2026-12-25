@@ -29,8 +29,12 @@ import javax.inject.Singleton
 object NetworkModule {
 
     private const val HTTP_CACHE_SIZE = 8L * 1024 * 1024
-    private const val BROWSER_USER_AGENT =
+    internal const val BROWSER_USER_AGENT =
         "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36"
+
+    internal fun parseRetryAfterBackoffMs(retryAfterHeader: String?): Long {
+        return (retryAfterHeader?.toLongOrNull()?.times(1000L) ?: 1000L).coerceIn(250L, 5000L)
+    }
 
     @Provides
     @Singleton
@@ -82,7 +86,7 @@ object NetworkModule {
                     val response = chain.proceed(request)
                     if (response.code == 429 || response.code == 503) {
                         val retryAfterHeader = response.header("Retry-After")
-                        val backoffMs = (retryAfterHeader?.toLongOrNull()?.times(1000L) ?: 1000L).coerceIn(250L, 5000L)
+                        val backoffMs = parseRetryAfterBackoffMs(retryAfterHeader)
                         response.closeQuietly()
                         rateGuard.onRequestLimited()
 

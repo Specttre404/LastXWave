@@ -95,8 +95,8 @@ android {
         applicationId = "com.specttre404.lastwavex"
         minSdk = 29
         targetSdk = 37
-        versionCode = 21
-        versionName = "1.8.0-HDR"
+        versionCode = 22
+        versionName = "2.0"
         resourceConfigurations += listOf("en")
 
         ndk {

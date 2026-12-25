@@ -147,10 +147,10 @@ class WaveV3CanaryStackTest {
 
     @Test
     fun testAppUpdateVersionComparisonLogic() {
-        assertTrue("v1.8.1 should be newer than 1.8.0-HDR", AppUpdateChecker.isNewerVersion("v1.8.1", "1.8.0-HDR"))
-        assertFalse("v1.8.0 should not be newer than 1.8.0-HDR", AppUpdateChecker.isNewerVersion("v1.8.0", "1.8.0-HDR"))
-        assertFalse("v1.7.0 should not be newer than 1.8.0", AppUpdateChecker.isNewerVersion("v1.7.0", "1.8.0"))
-        assertTrue("v2.0.0 should be newer than 1.8.0", AppUpdateChecker.isNewerVersion("v2.0.0", "1.8.0"))
+        assertTrue("v2.1 should be newer than 2.0", AppUpdateChecker.isNewerVersion("v2.1", "2.0"))
+        assertFalse("v2.0 should not be newer than 2.0", AppUpdateChecker.isNewerVersion("v2.0", "2.0"))
+        assertTrue("v2.0 should be newer than 1.7.0", AppUpdateChecker.isNewerVersion("v2.0", "1.7.0"))
+        assertFalse("v1.7.0 should not be newer than 2.0", AppUpdateChecker.isNewerVersion("v1.7.0", "2.0"))
     }
 
     @Test

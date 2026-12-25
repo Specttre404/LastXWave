@@ -92,6 +92,7 @@
 | **Wave V3-Final** | Sealed clean Android-only V3 Canary stack (AGP 9.7, Gradle 9.10-M3, Kotlin 2.5.20-Beta1, Compose 2026.12 Alpha, Ktor 3.6.3, Room 3.1-rc01, Media3 1.12-rc02, Nav3 1.3, Coil 3.7 HTTP/3, GPU AGSL, Ktor CancellationException safety & real cache telemetry) | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V3-Polish** | Fixed offline scrobble IOException handling in Ktor, AGSL premultiplied alpha compositing, R8 rules for Coil 3 & Room 3, IO disk cache walk, removed dead icon-only toggle & hardened updater | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V3-Release-Prep** | Fixed Coil 3 & Ktor OkHttp R8 rules, restored TrackContextMenuSheet drag handle & header layout, atomic/cancellation-safe updater, lazy OkHttp fallback, CI YAML fix & sealed 160 test locks | **VERIFIED & SEALED** | 2026-12-25 |
+| **Wave V2.0-Release** | Bumped version to V2.0 (versionCode 22, versionName "2.0"), updated ChangelogRegistry, GitHub release workflow & sealed 160 test locks | **VERIFIED & SEALED** | 2026-12-25 |
 
 ---
 

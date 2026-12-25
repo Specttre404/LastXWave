@@ -42,9 +42,9 @@ data class ChangelogCategory(
 
 object ChangelogRegistry {
 
-    const val CURRENT_VERSION_TAG = "1.8.0"
+    const val CURRENT_VERSION_TAG = "2.0"
 
-    fun cleanDisplayVersion(rawVersion: String): String = rawVersion.trim().removePrefix("v").removePrefix("V").substringBefore("-").substringBefore("+").trim().ifBlank { "1.8.0" }
+    fun cleanDisplayVersion(rawVersion: String): String = rawVersion.trim().removePrefix("v").removePrefix("V").substringBefore("-").substringBefore("+").trim().ifBlank { "2.0" }
 
     val UPGRADES_SINCE_V1_7_0 = listOf(
         ChangelogCategory(
@@ -108,7 +108,7 @@ object ChangelogRegistry {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangelogSheet(
-    versionName: String = "1.8.0",
+    versionName: String = "2.0",
     onDismiss: () -> Unit,
 ) {
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current

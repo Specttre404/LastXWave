@@ -11,9 +11,9 @@ class WaveM18AuditFixTest {
 
     @Test
     fun testCleanDisplayVersionLogic() {
-        assertEquals("1.8.0", ChangelogRegistry.cleanDisplayVersion("1.8.0-HDR"))
-        assertEquals("1.8.0", ChangelogRegistry.cleanDisplayVersion("v1.8.0+build.42"))
-        assertEquals("2.0.0", ChangelogRegistry.cleanDisplayVersion("2.0.0"))
+        assertEquals("2.0", ChangelogRegistry.cleanDisplayVersion("2.0"))
+        assertEquals("2.0", ChangelogRegistry.cleanDisplayVersion("v2.0+build.42"))
+        assertEquals("2.0", ChangelogRegistry.cleanDisplayVersion("2.0-HDR"))
     }
 
     @Test

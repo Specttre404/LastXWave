@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Git Tag (e.g., 1.8.0-HDR)'
+        description: 'Git Tag (e.g., v2.0)'
         required: true
-        default: '1.8.0-HDR'
+        default: 'v2.0'
       release_name:
-        description: 'Release Title (e.g., LastWave 1.8.0-HDR)'
+        description: 'Release Title (e.g., LastXWave — VERSION- V2.0)'
         required: true
-        default: 'LastWave 1.8.0-HDR'
+        default: 'LastXWave — VERSION- V2.0'
       release_notes:
         description: 'Changelog / Release Notes'
         required: false

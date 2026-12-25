@@ -86,6 +86,10 @@
 | **Wave M17E** | Wired in-app update banner & live health telemetry, polished MiniPlayer haptics & Lockscreen/Notification player + elevated modern terminology across Settings & About | **VERIFIED & SEALED** | 2026-12-24 |
 | **Wave M18A** | Fixed continuous changelog popup loop, upgraded ExpressiveHaptics to real Vibrator API, purged static background & optics circles, displayed clean Version 1.8.0, deduplicated Appearance toggles & fixed ghosting nav transitions | **VERIFIED & SEALED** | 2026-12-24 |
 | **Wave M18B** | Fixed Dark/Light LiquidGlassEngine, removed duplicate OPUS player pill, added labeled unique-icon Player dock, fixed Pitch dialog contrast & overhauled TrackContextMenuSheet | **VERIFIED & SEALED** | 2026-12-24 |
+| **Wave V3-1** | Upgraded to AGP 9.7.0-alpha01, Gradle 9.10.0-milestone-3, Kotlin 2.5.20-Beta1, Compose Alpha BOM 2026.12.01, Media3 1.12.0-rc02, Navigation3 1.3.0-alpha07, DataStore 1.4.0-alpha01, Coil 3.7.0 HTTP/3 & purged Glance deps | **VERIFIED & SEALED** | 2026-12-24 |
+| **Wave V3-2** | Upgraded Room 3 to 3.1.0-rc01 & SQLite to 2.8.0-rc01, built GPU AGSL RuntimeShader engine for backdrops & liquid glass + aligned Ktor 3.6.3 OkHttp client | **VERIFIED & SEALED** | 2026-12-24 |
+| **Wave V3-3** | 100% purged legacy Retrofit -> pure Ktor 3.6.3 (OkHttp 5.5.1 engine), optimized GPU AGSL shaders for zero-allocation 2pi 120Hz rendering & locked V3-3 guardrails | **VERIFIED & SEALED** | 2026-12-24 |
+| **Wave V3-Final** | Sealed clean Android-only V3 Canary stack (AGP 9.7, Gradle 9.10-M3, Kotlin 2.5.20-Beta1, Compose 2026.12 Alpha, Ktor 3.6.3, Room 3.1-rc01, Media3 1.12-rc02, Nav3 1.3, Coil 3.7 HTTP/3, GPU AGSL, Ktor CancellationException safety & real cache telemetry) | **VERIFIED & SEALED** | 2026-12-25 |
 
 ---
 

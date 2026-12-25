@@ -126,6 +126,11 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
      *    seen rows are pure in-memory hits.
      *  - Hardware acceleration enabled for fast GPU texture uploading.
      */
+    private fun isHttpEngineSupported(): Boolean {
+        return (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ||
+            (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && android.os.ext.SdkExtensions.getExtensionVersion(android.os.Build.VERSION_CODES.S) >= 7)
+    }
+
     override fun newImageLoader(context: Context): ImageLoader {
         val lowRamDevice = runCatching {
             (getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
@@ -150,7 +155,19 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
 
         val builder = ImageLoader.Builder(context)
             .components {
-                add(OkHttpNetworkFetcherFactory(callFactory = { imageClient }))
+                if (isHttpEngineSupported()) {
+                    runCatching {
+                        val httpEngine = android.net.http.HttpEngine.Builder(context)
+                            .setEnableHttp2(true)
+                            .setEnableQuic(true)
+                            .build()
+                        add(coil3.network.httpengine.HttpEngineNetworkFetcherFactory(httpEngine = httpEngine))
+                    }.onFailure {
+                        add(OkHttpNetworkFetcherFactory(callFactory = { imageClient }))
+                    }
+                } else {
+                    add(OkHttpNetworkFetcherFactory(callFactory = { imageClient }))
+                }
             }
             .memoryCache {
                 MemoryCache.Builder()

@@ -172,6 +172,11 @@ fun PlayerBackgroundBackdrop(
             }
 
             PlayerBackgroundStyle.FLUID_GRADIENT -> {
+                val fluidShader = remember {
+                    if (com.lastwave.app.ui.theme.fusion.AgslShaderEngine.isAgslSupported()) {
+                        com.lastwave.app.ui.theme.fusion.AgslShaderEngine.createFluidMeshShader()
+                    } else null
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -181,6 +186,15 @@ fun PlayerBackgroundBackdrop(
                         val phase = phaseState.value
                         val cw = size.width
                         val ch = size.height
+                        if (fluidShader != null) {
+                            val agslBrush = com.lastwave.app.ui.theme.fusion.AgslShaderEngine.updateFluidMeshBrush(
+                                fluidShader, cw, ch, phase, dominantColor, accentColor, Color(0xFF060709)
+                            )
+                            if (agslBrush != null) {
+                                drawRect(brush = agslBrush)
+                                return@Canvas
+                            }
+                        }
                         val cMaxDim = maxOf(cw, ch, 1f)
                         val offsetX1 = sin(phase) * (cw * 0.25f)
                         val offsetY1 = kotlin.math.cos(phase) * (ch * 0.20f)

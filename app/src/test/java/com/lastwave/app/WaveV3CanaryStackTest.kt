@@ -1,0 +1,110 @@
+package com.lastwave.app
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class WaveV3CanaryStackTest {
+
+    private fun findFile(path: String): File {
+        val f1 = File(path)
+        if (f1.exists()) return f1
+        val f2 = File("../$path")
+        if (f2.exists()) return f2
+        return f1
+    }
+
+    @Test
+    fun testGradleWrapperAndVersionsToml() {
+        val wrapperText = findFile("gradle/wrapper/gradle-wrapper.properties").readText()
+        assertTrue("gradle-wrapper must target gradle-9.10.0-milestone-3", wrapperText.contains("gradle-9.10.0-milestone-3"))
+
+        val tomlText = findFile("gradle/libs.versions.toml").readText()
+        assertTrue("libs.versions.toml must pin agp = 9.7.0-alpha01", tomlText.contains("agp = \"9.7.0-alpha01\""))
+        assertTrue("libs.versions.toml must pin kotlin = 2.5.20-Beta1", tomlText.contains("kotlin = \"2.5.20-Beta1\""))
+        assertTrue("libs.versions.toml must pin composeBom = 2026.12.01", tomlText.contains("composeBom = \"2026.12.01\""))
+        assertTrue("libs.versions.toml must pin media3 = 1.12.0-rc02", tomlText.contains("media3 = \"1.12.0-rc02\""))
+        assertTrue("libs.versions.toml must pin navigation3 = 1.3.0-alpha07", tomlText.contains("navigation3 = \"1.3.0-alpha07\""))
+        assertTrue("libs.versions.toml must pin datastore = 1.4.0-alpha01", tomlText.contains("datastore = \"1.4.0-alpha01\""))
+        assertTrue("libs.versions.toml must pin coil3 = 3.7.0", tomlText.contains("coil3 = \"3.7.0\""))
+        assertTrue("libs.versions.toml must declare coil-network-httpengine", tomlText.contains("coil-network-httpengine"))
+        assertTrue("libs.versions.toml must pin room = 3.1.0-rc01", tomlText.contains("room = \"3.1.0-rc01\""))
+        assertTrue("libs.versions.toml must pin sqlite = 2.8.0-rc01", tomlText.contains("sqlite = \"2.8.0-rc01\""))
+        assertTrue("libs.versions.toml must pin ktor = 3.6.3", tomlText.contains("ktor = \"3.6.3\""))
+        assertTrue("libs.versions.toml must declare ktor-client-okhttp", tomlText.contains("ktor-client-okhttp"))
+        assertFalse("libs.versions.toml must not contain glance-appwidget", tomlText.contains("glance-appwidget"))
+        assertFalse("libs.versions.toml must not contain com.squareup.retrofit2", tomlText.contains("com.squareup.retrofit2"))
+    }
+
+    @Test
+    fun testAppBuildGradleGuardrails() {
+        val buildText = findFile("app/build.gradle.kts").readText()
+        assertTrue("app/build.gradle.kts must lock VERSION_21 for sourceCompatibility", buildText.contains("sourceCompatibility = JavaVersion.VERSION_21"))
+        assertTrue("app/build.gradle.kts must lock VERSION_21 for targetCompatibility", buildText.contains("targetCompatibility = JavaVersion.VERSION_21"))
+        assertTrue("app/build.gradle.kts must lock minSdk = 29", buildText.contains("minSdk = 29"))
+        assertTrue("app/build.gradle.kts must implement coil-network-httpengine", buildText.contains("libs.coil.network.httpengine"))
+        assertFalse("app/build.gradle.kts must not implement libs.retrofit", buildText.contains("libs.retrofit"))
+    }
+
+    @Test
+    fun testCoilHttpEngineWiring() {
+        val appText = findFile("src/main/java/com/lastwave/app/LastWaveApplication.kt").readText()
+        assertTrue("LastWaveApplication must wire HttpEngineNetworkFetcherFactory", appText.contains("HttpEngineNetworkFetcherFactory"))
+        assertTrue("LastWaveApplication must enable QUIC", appText.contains("setEnableQuic(true)"))
+        assertTrue("LastWaveApplication must check UPSIDE_DOWN_CAKE", appText.contains("UPSIDE_DOWN_CAKE"))
+    }
+
+    @Test
+    fun testAgslEngineAndNoRetrofitImports() {
+        val agslText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/AgslShaderEngine.kt").readText()
+        assertTrue("AgslShaderEngine must use RuntimeShader", agslText.contains("RuntimeShader"))
+        assertTrue("AgslShaderEngine must use ShaderBrush", agslText.contains("ShaderBrush"))
+        assertTrue("AgslShaderEngine must check TIRAMISU", agslText.contains("TIRAMISU"))
+        assertTrue("AgslShaderEngine must define createFluidMeshShader", agslText.contains("createFluidMeshShader"))
+        assertTrue("AgslShaderEngine must import androidx.compose.ui.graphics.toArgb", agslText.contains("import androidx.compose.ui.graphics.toArgb"))
+        assertTrue("AgslShaderEngine LIQUID_GLASS_AGSL must use step(0.5, iIsDark)", agslText.contains("step(0.5, iIsDark)"))
+        assertFalse("AgslShaderEngine must not contain private fun Color.toArgb()", agslText.contains("private fun Color.toArgb()"))
+        assertFalse("AgslShaderEngine must not contain non-integer p * 0.7", agslText.contains("p * 0.7"))
+        assertFalse("AgslShaderEngine must not contain non-integer p * 0.8", agslText.contains("p * 0.8"))
+
+        val backdropText = findFile("src/main/java/com/lastwave/app/ui/player/PlayerBackgroundBackdrop.kt").readText()
+        assertTrue("PlayerBackgroundBackdrop must call AgslShaderEngine", backdropText.contains("AgslShaderEngine"))
+
+        val liquidGlassEngineText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/LiquidGlassEngine.kt").readText()
+        assertTrue("LiquidGlassEngine must call AgslShaderEngine", liquidGlassEngineText.contains("AgslShaderEngine"))
+
+        val extractorText = findFile("src/main/java/com/lastwave/app/data/music/YouTubeStreamExtractor.kt").readText()
+        assertFalse("YouTubeStreamExtractor must have zero RustJsEngineBridge references", extractorText.contains("RustJsEngineBridge"))
+
+        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        assertTrue("SettingsScreen AboutCard must display AGSL GPU", settingsText.contains("AGSL GPU"))
+        assertTrue("SettingsScreen AboutCard must display Room3 3.1-rc01", settingsText.contains("Room3 3.1-rc01"))
+        assertTrue("SettingsScreen AboutCard must display Ktor 3.6.3", settingsText.contains("Ktor 3.6.3"))
+        assertFalse("SettingsScreen must compute real diskCacheBytes (no hardcoded 10 MB)", settingsText.contains("diskCacheBytes = 10 * 1024 * 1024L"))
+        assertFalse("SettingsScreen AboutCard must contain ZERO Rust rquickjs chips", settingsText.contains("Rust rquickjs"))
+        assertFalse("SettingsScreen AboutCard must contain ZERO Rust UniFFI chips", settingsText.contains("Rust UniFFI"))
+
+        val mainSourceDir = findFile("src/main/java")
+        val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }
+        for (file in files) {
+            val content = file.readText()
+            assertFalse("No file in main source can import retrofit2: ${file.path}", content.contains("import retrofit2."))
+            assertFalse(
+                "Forbidden AIGC/AI SDK string found in ${file.path}",
+                content.contains("import com.google.ai.client.generativeai") ||
+                    content.contains("import com.openai") ||
+                    content.contains("import com.anthropic") ||
+                    content.contains("import com.google.mlkit") ||
+                    content.contains("AIGC") ||
+                    content.contains("Generative AI"),
+            )
+        }
+    }
+
+    @Test
+    fun testLastFmApiServiceCancellationSafety() {
+        val apiText = findFile("src/main/java/com/lastwave/app/data/network/LastFmApiService.kt").readText()
+        assertTrue("LastFmApiService must rethrow CancellationException", apiText.contains("CancellationException"))
+    }
+}

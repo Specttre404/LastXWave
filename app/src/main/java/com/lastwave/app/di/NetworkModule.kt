@@ -2,6 +2,7 @@ package com.lastwave.app.di
 
 import android.content.Context
 import com.lastwave.app.BuildConfig
+import com.lastwave.app.data.network.KtorLastFmApiService
 import com.lastwave.app.data.network.LastFmApiService
 import com.lastwave.app.data.network.LastFmRateGuard
 import dagger.Module
@@ -9,27 +10,23 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.defaultRequest
 import java.io.File
 import java.util.concurrent.TimeUnit
 import okhttp3.Cache
 import okhttp3.ConnectionPool
 import okhttp3.Dispatcher
-import okhttp3.Interceptor
 import okhttp3.OkHttpClient
-import okhttp3.Protocol
-import okhttp3.Request
 import okhttp3.Response
-import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Retrofit
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    // Metadata/JSON responses are small; a large HTTP cache only duplicates
-    // data already held by Room and the dedicated artwork/media caches.
     private const val HTTP_CACHE_SIZE = 8L * 1024 * 1024
     private const val BROWSER_USER_AGENT =
         "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36 LastWave/1.0"
@@ -41,8 +38,6 @@ object NetworkModule {
         rateGuard: LastFmRateGuard,
     ): OkHttpClient {
         val logging = HttpLoggingInterceptor().apply {
-            // Release logging still formats every request and writes logcat
-            // on the networking threads. Keep it for diagnostics only.
             level = if (BuildConfig.DEBUG) {
                 HttpLoggingInterceptor.Level.BASIC
             } else {
@@ -50,9 +45,6 @@ object NetworkModule {
             }
         }
 
-        // Keep enough parallelism for Home's batched metadata calls without
-        // allowing a slow network to retain dozens of response buffers and
-        // coroutines on low-memory devices. Artwork uses its own dispatcher.
         val dispatcher = Dispatcher().apply {
             maxRequests = 24
             maxRequestsPerHost = 8
@@ -108,14 +100,21 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(client: OkHttpClient): Retrofit =
-        Retrofit.Builder()
-            .baseUrl(LastFmApiService.BASE_URL)
-            .client(client)
-            .build()
+    fun provideKtorHttpClient(
+        okHttpClient: OkHttpClient,
+    ): HttpClient {
+        return HttpClient(OkHttp) {
+            engine {
+                preconfigured = okHttpClient
+            }
+            defaultRequest {
+                url(LastFmApiService.BASE_URL)
+            }
+        }
+    }
 
     @Provides
     @Singleton
-    fun provideLastFmApiService(retrofit: Retrofit): LastFmApiService =
-        retrofit.create(LastFmApiService::class.java)
+    fun provideLastFmApiService(client: HttpClient): LastFmApiService =
+        KtorLastFmApiService(client)
 }

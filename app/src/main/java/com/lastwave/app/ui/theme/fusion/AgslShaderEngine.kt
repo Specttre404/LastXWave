@@ -1,0 +1,142 @@
+package com.lastwave.app.ui.theme.fusion
+
+import android.graphics.RuntimeShader
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.toArgb
+import org.intellij.lang.annotations.Language
+
+object AgslShaderEngine {
+
+    fun isAgslSupported(): Boolean {
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    }
+
+    @Language("AGSL")
+    const val FLUID_MESH_AGSL = """
+        uniform float2 iResolution;
+        uniform float iPhase;
+        uniform half4 iPrimary;
+        uniform half4 iAccent;
+        uniform half4 iBase;
+        uniform float iIntensity;
+
+        half4 main(float2 fragCoord) {
+            float2 uv = fragCoord / iResolution;
+            float p = iPhase;
+            
+            float wave1 = sin(uv.x * 3.14159 + p) * cos(uv.y * 3.14159 + p);
+            float wave2 = cos(uv.x * 6.28318 - p) * sin(uv.y * 6.28318 + p * 2.0);
+            float mixFactor = clamp(0.5 + 0.5 * (wave1 + wave2 * 0.5), 0.0, 1.0);
+            
+            half4 col = mix(iPrimary, iAccent, mixFactor * iIntensity);
+            col = mix(iBase, col, clamp(col.a * iIntensity, 0.0, 0.85));
+            return col;
+        }
+    """
+
+    @Language("AGSL")
+    const val LIQUID_GLASS_AGSL = """
+        uniform float2 iResolution;
+        uniform float iClarity;
+        uniform float iIsDark;
+        uniform half4 iTint;
+
+        half4 main(float2 fragCoord) {
+            float2 uv = fragCoord / iResolution;
+            float sheenStrength = mix(0.48, 0.14 * (0.4 + iClarity * 0.6), step(0.5, iIsDark));
+            float topHighlight = smoothstep(0.35, 0.0, uv.y) * sheenStrength;
+            float bottomShadow = smoothstep(0.65, 1.0, uv.y) * 0.12;
+            
+            half4 baseColor = iTint;
+            half4 highlightColor = half4(1.0, 1.0, 1.0, topHighlight);
+            half4 shadowColor = half4(0.0, 0.0, 0.0, bottomShadow);
+            
+            half4 col = mix(baseColor, highlightColor, topHighlight);
+            col = mix(col, shadowColor, bottomShadow);
+            return col;
+        }
+    """
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun createFluidMeshShader(): RuntimeShader? {
+        if (!isAgslSupported()) return null
+        return runCatching { RuntimeShader(FLUID_MESH_AGSL) }.getOrNull()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun updateFluidMeshBrush(
+        shader: RuntimeShader,
+        width: Float,
+        height: Float,
+        phase: Float,
+        primary: Color,
+        accent: Color,
+        base: Color,
+        intensity: Float = 1f,
+    ): ShaderBrush? {
+        if (width <= 0f || height <= 0f) return null
+        return runCatching {
+            shader.setFloatUniform("iResolution", width, height)
+            shader.setFloatUniform("iPhase", phase)
+            shader.setColorUniform("iPrimary", primary.toArgb())
+            shader.setColorUniform("iAccent", accent.toArgb())
+            shader.setColorUniform("iBase", base.toArgb())
+            shader.setFloatUniform("iIntensity", intensity)
+            ShaderBrush(shader)
+        }.getOrNull()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun createFluidMeshBrush(
+        width: Float,
+        height: Float,
+        phase: Float,
+        primary: Color,
+        accent: Color,
+        base: Color,
+        intensity: Float = 1f,
+    ): ShaderBrush? {
+        val shader = createFluidMeshShader() ?: return null
+        return updateFluidMeshBrush(shader, width, height, phase, primary, accent, base, intensity)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun createLiquidGlassShader(): RuntimeShader? {
+        if (!isAgslSupported()) return null
+        return runCatching { RuntimeShader(LIQUID_GLASS_AGSL) }.getOrNull()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun updateLiquidGlassBrush(
+        shader: RuntimeShader,
+        width: Float,
+        height: Float,
+        clarity: Float,
+        isDark: Boolean,
+        tint: Color,
+    ): ShaderBrush? {
+        if (width <= 0f || height <= 0f) return null
+        return runCatching {
+            shader.setFloatUniform("iResolution", width, height)
+            shader.setFloatUniform("iClarity", clarity)
+            shader.setFloatUniform("iIsDark", if (isDark) 1f else 0f)
+            shader.setColorUniform("iTint", tint.toArgb())
+            ShaderBrush(shader)
+        }.getOrNull()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun createLiquidGlassBrush(
+        width: Float,
+        height: Float,
+        clarity: Float,
+        isDark: Boolean,
+        tint: Color,
+    ): ShaderBrush? {
+        val shader = createLiquidGlassShader() ?: return null
+        return updateLiquidGlassBrush(shader, width, height, clarity, isDark, tint)
+    }
+}

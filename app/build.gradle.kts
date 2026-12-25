@@ -245,8 +245,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.browser)
-    implementation(libs.glance.appwidget)
-    implementation(libs.glance.material3)
     implementation(libs.haze)
     implementation(libs.haze.glass)
     implementation(libs.androidx.palette)
@@ -275,8 +273,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
-    implementation(libs.retrofit.core)
-    implementation(libs.retrofit.kotlinx.serialization)
     implementation(libs.okhttp.core)
     implementation(libs.okhttp.logging)
 
@@ -288,6 +284,7 @@ dependencies {
     implementation(libs.tink.android)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.network.httpengine)
     implementation(libs.lyrics.ui)
     implementation(libs.lyrics.core)
     // Installs the baseline profiles bundled inside Compose (and other
@@ -298,10 +295,9 @@ dependencies {
 
     // Native in-app audio playback, background service, system media
     // controls, Bluetooth/headset controls and a MediaController-backed UI.
-    val media3Version = "1.12.0-rc01"
-    implementation("androidx.media3:media3-exoplayer-hls:$media3Version")
+    implementation(libs.media3.hls)
     // Segmented provider-module path: DASH chunk source + CDM decryption.
-    implementation("androidx.media3:media3-exoplayer-dash:$media3Version")
+    implementation(libs.media3.dash)
     // MediaBrowserServiceCompat/MediaSessionCompat bridge used by Android
     // Auto to browse the LastWave library and control the same player.
     implementation("androidx.media:media:1.8.0")
@@ -320,7 +316,7 @@ dependencies {
 
     // Low-latency native output. Version 1.10 remains API-compatible with the
     // requested Oboe 1.8+ baseline and exposes its CMake target through Prefab.
-    implementation("com.google.oboe:oboe:1.11.2")
+    implementation(libs.oboe)
 
     // Metadata/search remains local InnerTube/NewPipe functionality; playback
     // resolves through InnerTubeX first and retains NewPipe as a fallback.
@@ -330,7 +326,9 @@ dependencies {
     // current release is built with a newer Kotlin metadata version than the
     // app. Runtime-only keeps the app compiler on its existing Kotlin line.
     runtimeOnly(libs.innertubex)
-    runtimeOnly("io.ktor:ktor-client-cio:3.6.2")
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.okhttp)
+    runtimeOnly(libs.ktor.client.cio)
 
     // Debug-only LeakCanary memory leak detector
     debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")

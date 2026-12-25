@@ -1,36 +1,92 @@
 package com.lastwave.app.data.network
 
-import okhttp3.ResponseBody
-import retrofit2.Response
-import retrofit2.http.FieldMap
-import retrofit2.http.FormUrlEncoded
-import retrofit2.http.GET
-import retrofit2.http.POST
-import retrofit2.http.QueryMap
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.client.request.forms.submitForm
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.Parameters
+import io.ktor.http.isSuccess
+
+data class LastFmResponseBody(val text: String) {
+    fun string(): String = text
+}
+
+data class LastFmResponse(
+    val isSuccessful: Boolean,
+    val statusCode: Int,
+    val responseBody: LastFmResponseBody?,
+) {
+    fun code(): Int = statusCode
+    fun body(): LastFmResponseBody? = responseBody
+}
 
 /**
- * Last.fm exposes every method (auth, user, track, artist, chart, tag...)
- * through the same endpoint with a `method` query/form param, rather than
- * one REST path per resource — so a single generic GET/POST pair mirrors
- * lfmCall()/lfmCallSigned() from app.js. Feature modules add typed request
- * builders + response DTOs on top of this as they're migrated (Home, Discover,
- * etc.) rather than each needing a new Retrofit method here.
+ * Ktor 3.6.3 backed Last.fm API service (OkHttp 5.5.1 engine).
+ * Exposes generic GET/POST matching Last.fm's method parameter routing with 0 retrofit dependencies.
  */
 interface LastFmApiService {
 
-    /** Unsigned GET — used for reads that don't require a session (search,
-     *  chart, artist/track info, auth.getToken). */
-    @GET("2.0/")
-    suspend fun get(@QueryMap params: Map<String, String>): Response<ResponseBody>
+    suspend fun get(params: Map<String, String>): LastFmResponse
 
-    /** Signed POST — used for auth.getSession and any authenticated write
-     *  (scrobble and love/unlove). Params must already include
-     *  api_sig and format, added by the caller after signing. */
-    @FormUrlEncoded
-    @POST("2.0/")
-    suspend fun post(@FieldMap params: Map<String, String>): Response<ResponseBody>
+    suspend fun post(params: Map<String, String>): LastFmResponse
 
     companion object {
         const val BASE_URL = "https://ws.audioscrobbler.com/"
+    }
+}
+
+class KtorLastFmApiService(
+    private val httpClient: HttpClient,
+) : LastFmApiService {
+
+    override suspend fun get(params: Map<String, String>): LastFmResponse {
+        return try {
+            val response: HttpResponse = httpClient.get("2.0/") {
+                params.forEach { (key, value) ->
+                    parameter(key, value)
+                }
+            }
+            val text = response.bodyAsText()
+            LastFmResponse(
+                isSuccessful = response.status.isSuccess(),
+                statusCode = response.status.value,
+                responseBody = LastFmResponseBody(text),
+            )
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            LastFmResponse(
+                isSuccessful = false,
+                statusCode = 500,
+                responseBody = null,
+            )
+        }
+    }
+
+    override suspend fun post(params: Map<String, String>): LastFmResponse {
+        return try {
+            val response: HttpResponse = httpClient.submitForm(
+                url = "2.0/",
+                formParameters = Parameters.build {
+                    params.forEach { (key, value) ->
+                        append(key, value)
+                    }
+                },
+            )
+            val text = response.bodyAsText()
+            LastFmResponse(
+                isSuccessful = response.status.isSuccess(),
+                statusCode = response.status.value,
+                responseBody = LastFmResponseBody(text),
+            )
+        } catch (e: Exception) {
+            LastFmResponse(
+                isSuccessful = false,
+                statusCode = 500,
+                responseBody = null,
+            )
+        }
     }
 }

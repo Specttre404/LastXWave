@@ -74,3 +74,5 @@
 -keep class com.lastwave.app.ui.widget.** { *; }
 -keep class com.lastwave.app.service.SongRecognitionTileService { *; }
 -keep class androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }
+
+

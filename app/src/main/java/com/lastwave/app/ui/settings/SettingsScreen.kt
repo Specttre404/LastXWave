@@ -2062,15 +2062,18 @@ fun SettingsScreen(
                     if (showHealthSheet) {
                         val adBlocked = com.lastwave.app.util.PrivacyAndAdShield.blockedCount.collectAsStateWithLifecycle().value
                         val aiBlocked = viewModel.aiMusicShield.sessionBlockedCount.collectAsStateWithLifecycle().value
-                        val report = remember(adBlocked, aiBlocked) {
+                        val realDiskCacheBytes = remember(context) {
+                            runCatching { context.cacheDir.walkTopDown().filter { it.isFile }.sumOf { it.length() } }.getOrDefault(0L)
+                        }
+                        val report = remember(adBlocked, aiBlocked, realDiskCacheBytes, misc.cacheQuotaMb) {
                             com.lastwave.app.util.AppHealthChecker.runFullCheck(
                                 context = context,
                                 nativeDspReady = true,
                                 adShieldBlockedCount = adBlocked,
                                 aiShieldEnabled = misc.aiMusicShieldEnabled,
                                 aiBlockedCount = aiBlocked,
-                                diskCacheBytes = 10 * 1024 * 1024L,
-                                diskCacheQuotaBytes = 100 * 1024 * 1024L,
+                                diskCacheBytes = realDiskCacheBytes,
+                                diskCacheQuotaBytes = misc.cacheQuotaMb.toLong() * 1024L * 1024L,
                             )
                         }
                         val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
@@ -5116,8 +5119,10 @@ private fun AboutCard(versionName: String) {
                     )
 
                     val techChips = listOf(
-                        "AGP 9.6 Alpha", "Gradle 9.9.4", "Kotlin 2.5.0",
-                        "Compose M3", "C++20 Oboe", "Media3", "API 37 Ready", "16 KB Aligned"
+                        "AGP 9.7 Canary", "Gradle 9.10-M3", "Kotlin 2.5.20-Beta1",
+                        "Compose 2026.12 Alpha", "AGSL GPU", "Media3 1.12-rc02",
+                        "Nav3 1.3 Alpha", "Room3 3.1-rc01", "Ktor 3.6.3",
+                        "Coil 3.7 HTTP/3", "C++20 Oboe", "16 KB Aligned"
                     )
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),

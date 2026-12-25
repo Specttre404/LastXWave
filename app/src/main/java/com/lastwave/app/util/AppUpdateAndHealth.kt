@@ -3,6 +3,7 @@ package com.lastwave.app.util
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,6 +14,7 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.TimeUnit
 
 sealed interface UpdateStatus {
     object Idle : UpdateStatus
@@ -33,7 +35,12 @@ object AppUpdateChecker {
 
     const val GITHUB_RELEASES_API = "https://api.github.com/repos/Specttre404/LastXWave/releases/latest"
 
-    val sharedHttpClient: OkHttpClient by lazy { OkHttpClient() }
+    val sharedHttpClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .build()
+    }
 
     private val _updateStatus = MutableStateFlow<UpdateStatus>(UpdateStatus.Idle)
     val updateStatus: StateFlow<UpdateStatus> = _updateStatus.asStateFlow()
@@ -112,6 +119,8 @@ object AppUpdateChecker {
                         status
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 val status = UpdateStatus.Error(e.message ?: "Update check failed")
                 _updateStatus.value = status
@@ -126,7 +135,13 @@ object AppUpdateChecker {
         apkUrl: String,
         tag: String,
     ) {
+        val safeTag = tag.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "latest" }
         withContext(Dispatchers.IO) {
+            val updateDir = File(context.cacheDir, "updates")
+            if (!updateDir.exists()) updateDir.mkdirs()
+            val tmpFile = File(updateDir, "lastxwave-$safeTag.apk.tmp")
+            val apkFile = File(updateDir, "lastxwave-$safeTag.apk")
+
             try {
                 _updateStatus.value = UpdateStatus.Downloading(0f, tag)
                 val req = Request.Builder().url(apkUrl).build()
@@ -137,15 +152,11 @@ object AppUpdateChecker {
                         return@use
                     }
 
-                    val updateDir = File(context.cacheDir, "updates")
-                    if (!updateDir.exists()) updateDir.mkdirs()
-                    val apkFile = File(updateDir, "lastxwave-$tag.apk")
-
                     val totalBytes = responseBody.contentLength()
                     var readBytes = 0L
 
                     responseBody.byteStream().use { input ->
-                        FileOutputStream(apkFile).use { output ->
+                        FileOutputStream(tmpFile).use { output ->
                             val buffer = ByteArray(8192)
                             var read = input.read(buffer)
                             while (read != -1) {
@@ -160,9 +171,16 @@ object AppUpdateChecker {
                         }
                     }
 
-                    if (!apkFile.exists() || apkFile.length() <= 0L) {
+                    if (!tmpFile.exists() || tmpFile.length() <= 0L) {
+                        tmpFile.delete()
                         _updateStatus.value = UpdateStatus.Error("Downloaded APK is empty or invalid")
                         return@use
+                    }
+
+                    if (apkFile.exists()) apkFile.delete()
+                    if (!tmpFile.renameTo(apkFile)) {
+                        tmpFile.copyTo(apkFile, overwrite = true)
+                        tmpFile.delete()
                     }
 
                     _updateStatus.value = UpdateStatus.ReadyToInstall(apkFile, tag)
@@ -171,7 +189,11 @@ object AppUpdateChecker {
                         installApk(context, apkFile)
                     }
                 }
+            } catch (e: CancellationException) {
+                runCatching { if (tmpFile.exists()) tmpFile.delete() }
+                throw e
             } catch (e: Exception) {
+                runCatching { if (tmpFile.exists()) tmpFile.delete() }
                 _updateStatus.value = UpdateStatus.Error(e.message ?: "APK download failed")
             }
         }
@@ -242,7 +264,16 @@ object AppHealthChecker {
         val usedHeapMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024)
         val maxHeapMb = runtime.maxMemory() / (1024 * 1024)
         val cacheMb = diskCacheBytes / (1024 * 1024)
-        items.add(HealthCheckItem("Memory & Disk Cache Quota", "JVM Heap: $usedHeapMb/$maxHeapMb MB · Disk Cache: $cacheMb MB used", HealthLevel.OPTIMAL))
+        val quotaMb = (diskCacheQuotaBytes / (1024L * 1024L)).coerceAtLeast(1L)
+        val isOverQuota = diskCacheQuotaBytes > 0L && diskCacheBytes > diskCacheQuotaBytes
+        val cacheLevel = if (isOverQuota) HealthLevel.ADVISORY else HealthLevel.OPTIMAL
+        items.add(
+            HealthCheckItem(
+                "Memory & Disk Cache Quota",
+                "JVM Heap: $usedHeapMb/$maxHeapMb MB · Disk Cache: $cacheMb / $quotaMb MB",
+                cacheLevel,
+            ),
+        )
 
         // 6. Playback Failover & Stream Guard
         items.add(HealthCheckItem("Playback Failover & Stream Guard", "12s fast failover active · HTTP 403/410 auto-recovery enabled", HealthLevel.OPTIMAL))

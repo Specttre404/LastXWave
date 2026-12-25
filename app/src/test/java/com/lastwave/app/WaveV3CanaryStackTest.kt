@@ -1,5 +1,9 @@
 package com.lastwave.app
 
+import com.lastwave.app.util.AppHealthChecker
+import com.lastwave.app.util.AppUpdateChecker
+import com.lastwave.app.util.HealthLevel
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -53,6 +57,7 @@ class WaveV3CanaryStackTest {
         assertTrue("LastWaveApplication must wire HttpEngineNetworkFetcherFactory", appText.contains("HttpEngineNetworkFetcherFactory"))
         assertTrue("LastWaveApplication must enable QUIC", appText.contains("setEnableQuic(true)"))
         assertTrue("LastWaveApplication must check UPSIDE_DOWN_CAKE", appText.contains("UPSIDE_DOWN_CAKE"))
+        assertTrue("LastWaveApplication must use fallbackImageClient by lazy", appText.contains("fallbackImageClient by lazy"))
     }
 
     @Test
@@ -117,8 +122,13 @@ class WaveV3CanaryStackTest {
         assertTrue("AgslShaderEngine must use highlightPremul", agslText.contains("highlightPremul"))
 
         val proguardText = findFile("app/proguard-rules.pro").readText()
-        assertTrue("proguard-rules.pro must keep io.coil_kt.coil3", proguardText.contains("io.coil_kt.coil3"))
+        assertTrue("proguard-rules.pro must keep coil3.ImageLoader", proguardText.contains("coil3.ImageLoader"))
+        assertTrue("proguard-rules.pro must keep coil3.network", proguardText.contains("coil3.network"))
+        assertTrue("proguard-rules.pro must keep io.ktor.client.engine.okhttp", proguardText.contains("io.ktor.client.engine.okhttp"))
         assertTrue("proguard-rules.pro must keep androidx.room3", proguardText.contains("androidx.room3"))
+        assertTrue("proguard-rules.pro must keep com.lastwave.app.service.tiles", proguardText.contains("com.lastwave.app.service.tiles"))
+        assertFalse("proguard-rules.pro must not contain io.coil_kt.coil3", proguardText.contains("io.coil_kt.coil3"))
+        assertFalse("proguard-rules.pro must not contain androidx.glance", proguardText.contains("androidx.glance"))
 
         val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
         assertTrue("SettingsScreen must use produceState for diskCacheBytes", settingsText.contains("produceState"))
@@ -126,9 +136,37 @@ class WaveV3CanaryStackTest {
 
         val sheetText = findFile("src/main/java/com/lastwave/app/ui/common/TrackContextMenuSheet.kt").readText()
         assertTrue("TrackContextMenuSheet must retain statusBarsPadding", sheetText.contains("statusBarsPadding()"))
-        assertTrue("TrackContextMenuSheet must set dragHandle = null", sheetText.contains("dragHandle = null"))
+        assertTrue("TrackContextMenuSheet must restore dragHandle = {", sheetText.contains("dragHandle = {"))
+        assertFalse("TrackContextMenuSheet must not set dragHandle = null", sheetText.contains("dragHandle = null"))
 
         val updateText = findFile("src/main/java/com/lastwave/app/util/AppUpdateAndHealth.kt").readText()
-        assertTrue("AppUpdateAndHealth must check apkFile.length()", updateText.contains("apkFile.length() <= 0L"))
+        assertTrue("AppUpdateAndHealth must check tmpFile.length()", updateText.contains("tmpFile.length() <= 0L"))
+        assertTrue("AppUpdateAndHealth must write via .apk.tmp", updateText.contains("lastxwave-\$safeTag.apk.tmp"))
+        assertTrue("AppUpdateAndHealth must rethrow CancellationException", updateText.contains("catch (e: CancellationException)"))
+    }
+
+    @Test
+    fun testAppUpdateVersionComparisonLogic() {
+        assertTrue("v1.8.1 should be newer than 1.8.0-HDR", AppUpdateChecker.isNewerVersion("v1.8.1", "1.8.0-HDR"))
+        assertFalse("v1.8.0 should not be newer than 1.8.0-HDR", AppUpdateChecker.isNewerVersion("v1.8.0", "1.8.0-HDR"))
+        assertFalse("v1.7.0 should not be newer than 1.8.0", AppUpdateChecker.isNewerVersion("v1.7.0", "1.8.0"))
+        assertTrue("v2.0.0 should be newer than 1.8.0", AppUpdateChecker.isNewerVersion("v2.0.0", "1.8.0"))
+    }
+
+    @Test
+    fun testAppHealthCheckerQuotaEvaluation() {
+        val optimalReport = AppHealthChecker.runFullCheck(
+            diskCacheBytes = 50L * 1024 * 1024,
+            diskCacheQuotaBytes = 100L * 1024 * 1024,
+        )
+        assertEquals("Optimal report score should be 100%", 100, optimalReport.scorePercent)
+
+        val advisoryReport = AppHealthChecker.runFullCheck(
+            diskCacheBytes = 150L * 1024 * 1024,
+            diskCacheQuotaBytes = 100L * 1024 * 1024,
+        )
+        assertTrue("Over-quota report score should be < 100%", advisoryReport.scorePercent < 100)
+        val cacheItem = advisoryReport.items.first { it.title.contains("Memory & Disk Cache Quota") }
+        assertEquals("Over-quota item should be ADVISORY", HealthLevel.ADVISORY, cacheItem.level)
     }
 }

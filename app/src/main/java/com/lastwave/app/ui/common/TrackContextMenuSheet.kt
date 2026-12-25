@@ -560,63 +560,75 @@ fun TrackContextMenuSheet(
         containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         contentWindowInsets = { WindowInsets(0) },
-        dragHandle = null,
-    ) {
-        EdgeToEdgeDialogWindow()
-        if (target is TrackMenuTarget.Track) {
-            val t = target
-            val playable = playableTrack ?: PlayableTrack(title = t.name, artist = t.artist)
-            Row(
+        dragHandle = {
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = if (isPitchBlack) Color.White.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .adaptiveContentWidth(maxWidth = 600.dp)
-                    .padding(horizontal = 20.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))) {
-                    ArtworkImage(
-                        name = t.name,
-                        artist = t.artist,
-                        embeddedUrl = playable.artworkUrl,
-                        fallbackIcon = Icons.Filled.MusicNote,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        t.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        t.artist,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            HorizontalDivider(
-                color = if (isPitchBlack) Color.White.copy(alpha = 0.22f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
-            )
-        }
+                    .padding(top = 12.dp, bottom = 8.dp)
+                    .size(width = 36.dp, height = 4.dp),
+            ) {}
+        },
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
-                .adaptiveContentWidth(maxWidth = 600.dp)
-                .align(Alignment.CenterHorizontally)
-                .padding(horizontal = 14.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 24.dp + safeDrawingBottomPadding()),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+                .statusBarsPadding(),
         ) {
+            EdgeToEdgeDialogWindow()
+            if (target is TrackMenuTarget.Track) {
+                val t = target
+                val playable = playableTrack ?: PlayableTrack(title = t.name, artist = t.artist)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .adaptiveContentWidth(maxWidth = 600.dp)
+                        .padding(horizontal = 20.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))) {
+                        ArtworkImage(
+                            name = t.name,
+                            artist = t.artist,
+                            embeddedUrl = playable.artworkUrl,
+                            fallbackIcon = Icons.Filled.MusicNote,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            t.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            t.artist,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                HorizontalDivider(
+                    color = if (isPitchBlack) Color.White.copy(alpha = 0.22f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .adaptiveContentWidth(maxWidth = 600.dp)
+                    .align(Alignment.CenterHorizontally)
+                    .padding(horizontal = 14.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(bottom = 24.dp + safeDrawingBottomPadding()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
             if (target is TrackMenuTarget.Track) {
                 val t = target
                 val playable = playableTrack ?: PlayableTrack(title = t.name, artist = t.artist)
@@ -782,6 +794,7 @@ fun TrackContextMenuSheet(
             }
         }
     }
+}
 }
 
 /**

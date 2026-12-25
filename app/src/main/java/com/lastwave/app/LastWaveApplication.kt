@@ -135,22 +135,24 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
         val lowRamDevice = runCatching {
             (getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
         }.getOrDefault(false)
-        val imageClient = try {
-            okHttpClient.get().newBuilder()
-            .dispatcher(okhttp3.Dispatcher().apply {
-                maxRequests = if (lowRamDevice) 16 else 48
-                maxRequestsPerHost = if (lowRamDevice) 4 else 8
-            })
-            .connectionPool(okhttp3.ConnectionPool(if (lowRamDevice) 8 else 16, 5, java.util.concurrent.TimeUnit.MINUTES))
-            .connectTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
-            .readTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
-            .build()
-        } catch (error: Exception) {
-            android.util.Log.e("LastWaveStartup", "Shared artwork client unavailable; using isolated client", error)
-            okhttp3.OkHttpClient.Builder().build()
-        } catch (error: LinkageError) {
-            android.util.Log.e("LastWaveStartup", "Shared artwork client unsupported; using isolated client", error)
-            okhttp3.OkHttpClient.Builder().build()
+        val fallbackImageClient by lazy {
+            try {
+                okHttpClient.get().newBuilder()
+                    .dispatcher(okhttp3.Dispatcher().apply {
+                        maxRequests = if (lowRamDevice) 16 else 48
+                        maxRequestsPerHost = if (lowRamDevice) 4 else 8
+                    })
+                    .connectionPool(okhttp3.ConnectionPool(if (lowRamDevice) 8 else 16, 5, java.util.concurrent.TimeUnit.MINUTES))
+                    .connectTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+                    .readTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+                    .build()
+            } catch (error: Exception) {
+                android.util.Log.e("LastWaveStartup", "Shared artwork client unavailable; using isolated client", error)
+                okhttp3.OkHttpClient.Builder().build()
+            } catch (error: LinkageError) {
+                android.util.Log.e("LastWaveStartup", "Shared artwork client unsupported; using isolated client", error)
+                okhttp3.OkHttpClient.Builder().build()
+            }
         }
 
         val builder = ImageLoader.Builder(context)
@@ -163,10 +165,10 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
                             .build()
                         add(coil3.network.httpengine.HttpEngineNetworkFetcherFactory(httpEngine = httpEngine))
                     }.onFailure {
-                        add(OkHttpNetworkFetcherFactory(callFactory = { imageClient }))
+                        add(OkHttpNetworkFetcherFactory(callFactory = { fallbackImageClient }))
                     }
                 } else {
-                    add(OkHttpNetworkFetcherFactory(callFactory = { imageClient }))
+                    add(OkHttpNetworkFetcherFactory(callFactory = { fallbackImageClient }))
                 }
             }
             .memoryCache {

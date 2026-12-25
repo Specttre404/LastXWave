@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Git Tag (e.g., 1.7.0-HDR)'
+        description: 'Git Tag (e.g., 1.8.0-HDR)'
         required: true
-        default: '1.7.0-HDR'
+        default: '1.8.0-HDR'
       release_name:
-        description: 'Release Title (e.g., LastWave 1.7.0-HDR)'
+        description: 'Release Title (e.g., LastWave 1.8.0-HDR)'
         required: true
-        default: 'LastWave 1.7.0-HDR'
+        default: 'LastWave 1.8.0-HDR'
       release_notes:
         description: 'Changelog / Release Notes'
         required: false
@@ -89,8 +89,8 @@ jobs:
           name: ${{ inputs.release_name }}
           body: ${{ inputs.release_notes }}
           files: |
-          final_apk/*.apk
-          final_apk/bom.json
+            final_apk/*.apk
+            final_apk/bom.json
           draft: false
           prerelease: false
         env:

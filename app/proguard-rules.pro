@@ -10,9 +10,6 @@
     @kotlinx.serialization.SerialName <fields>;
 }
 -keep @kotlinx.serialization.Serializable class * { *; }
--keepclassmembers class * {
-    @com.google.gson.annotations.SerializedName <fields>;
-}
 
 # 3. AndroidX Media3 / ExoPlayer Services & Renderers
 -keep class androidx.media3.exoplayer.MediaLibraryService { *; }
@@ -22,23 +19,22 @@
 -keep class androidx.media3.exoplayer.audio.DefaultAudioSink { *; }
 -dontwarn androidx.media3.**
 
-# 4. Coil Image Loader
--keep class coil.ImageLoader { *; }
--keep class coil.request.ImageRequest { *; }
--keep class io.coil_kt.coil3.** { *; }
--dontwarn coil.**
--dontwarn io.coil_kt.coil3.**
+# 4. Coil 3 Image Loader
+-keep class coil3.ImageLoader { *; }
+-keep class coil3.request.ImageRequest { *; }
+-keep class coil3.network.** { *; }
+-dontwarn coil3.**
 
-# 5. OkHttp / Retrofit / Room / Hilt / NewPipe / InnerTubeX
+# 5. OkHttp / Room 3 / Hilt / NewPipe / InnerTubeX / Ktor
 -dontwarn okhttp3.**
 -dontwarn okio.**
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 
--keep @androidx.room.Entity class * { *; }
--keep @androidx.room.Dao interface * { *; }
--keep class * extends androidx.room.RoomDatabase { *; }
+-keep @androidx.room3.Entity class * { *; }
+-keep @androidx.room3.Dao interface * { *; }
+-keep class * extends androidx.room3.RoomDatabase { *; }
 -keep class androidx.room3.** { *; }
 -dontwarn androidx.room3.**
 
@@ -56,6 +52,7 @@
 -keep class com.metrolist.innertubex.** { *; }
 -keep class io.ktor.client.HttpClientJvmKt { *; }
 -keep class io.ktor.client.HttpClientKt { *; }
+-keep class io.ktor.client.engine.okhttp.** { *; }
 -keep class io.ktor.client.engine.cio.** { *; }
 
 -dontwarn kotlin.**
@@ -74,9 +71,6 @@
     public static int i(...);
 }
 
-# 6. Glance AppWidgets & Quick Settings TileService
--keep class com.lastwave.app.ui.widget.** { *; }
+# 6. Quick Settings TileService
 -keep class com.lastwave.app.service.SongRecognitionTileService { *; }
--keep class androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }
-
-
+-keep class com.lastwave.app.service.tiles.** { *; }

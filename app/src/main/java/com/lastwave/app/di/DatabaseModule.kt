@@ -226,21 +226,21 @@ object DatabaseModule {
         }
     }
 
-    private val migration10To11 = object : Migration(10, 11) {
+    internal val migration10To11 = object : Migration(10, 11) {
         override suspend fun migrate(connection: SQLiteConnection) {
             migrateDownloadedTracksToLosslessAndUniqueKey(connection)
             verifyAndRepairSavedPlaylists(connection)
         }
     }
 
-    private val migration11To12 = object : Migration(11, 12) {
+    internal val migration11To12 = object : Migration(11, 12) {
         override suspend fun migrate(connection: SQLiteConnection) {
             migrateDownloadedTracksToLosslessAndUniqueKey(connection)
             verifyAndRepairSavedPlaylists(connection)
         }
     }
 
-    private val migration12To13 = object : Migration(12, 13) {
+    internal val migration12To13 = object : Migration(12, 13) {
         override suspend fun migrate(connection: SQLiteConnection) {
             connection.execSQL(
                 """
@@ -260,7 +260,7 @@ object DatabaseModule {
         }
     }
 
-    private val migration13To14 = object : Migration(13, 14) {
+    internal val migration13To14 = object : Migration(13, 14) {
         override suspend fun migrate(connection: SQLiteConnection) {
             connection.execSQL(
                 """

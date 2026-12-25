@@ -392,7 +392,7 @@ class MusicPlayer @Inject constructor(
 
     private val cacheDataSourceFactory: CacheDataSource.Factory by lazy {
         val httpUpstream = DefaultHttpDataSource.Factory()
-            .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+            .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36")
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15000)
             .setReadTimeoutMs(20000)
@@ -752,7 +752,7 @@ class MusicPlayer @Inject constructor(
                 // Media3 can open the next item before its transition callback.
                 // Resolve queue placeholders on its loader thread as well.
                 val future = CompletableFuture<ResolvedStream>()
-                applicationScope.launch(Dispatchers.IO) {
+                val job = applicationScope.launch(Dispatchers.IO) {
                     try {
                         val resolved = resolveTrackAudioStreamWithRetry(track, track.videoId, allowLossless = true)
                         future.complete(resolved)
@@ -768,6 +768,8 @@ class MusicPlayer @Inject constructor(
                     val cause = e.cause ?: e
                     if (cause is CancellationException) throw cause
                     throw cause
+                } finally {
+                    if (!future.isDone) job.cancel()
                 }
                 applicationScope.launch(Dispatchers.Main.immediate) { registerPreparedStream(resolvedStream) }
                 resolvedStream
@@ -814,7 +816,7 @@ class MusicPlayer @Inject constructor(
             .setBackBuffer(15_000, true)
             .build()
         val renderersFactory = try {
-            object : DefaultRenderersFactory(appContext) {
+            object : LastWaveRenderersFactory(appContext) {
                 override fun buildAudioRenderers(
                     context: Context,
                     extensionRendererMode: Int,
@@ -825,32 +827,16 @@ class MusicPlayer @Inject constructor(
                     eventListener: androidx.media3.exoplayer.audio.AudioRendererEventListener,
                     out: ArrayList<androidx.media3.exoplayer.Renderer>,
                 ) {
-                    try {
-                        super.buildAudioRenderers(
-                            context,
-                            extensionRendererMode,
-                            mediaCodecSelector,
-                            enableDecoderFallback,
-                            audioSink,
-                            eventHandler,
-                            eventListener,
-                            out,
-                        )
-                    } catch (t: Throwable) {
-                        if (t is CancellationException) throw t
-                        android.util.Log.w("MusicPlayer", "FFmpeg extension renderer ABI mismatch on Media3 1.12; falling back to platform MediaCodec", t)
-                        out.clear()
-                        super.buildAudioRenderers(
-                            context,
-                            EXTENSION_RENDERER_MODE_OFF,
-                            mediaCodecSelector,
-                            enableDecoderFallback,
-                            audioSink,
-                            eventHandler,
-                            eventListener,
-                            out,
-                        )
-                    }
+                    super.buildAudioRenderers(
+                        context,
+                        extensionRendererMode,
+                        mediaCodecSelector,
+                        enableDecoderFallback,
+                        audioSink,
+                        eventHandler,
+                        eventListener,
+                        out,
+                    )
                 }
 
                 override fun buildAudioSink(

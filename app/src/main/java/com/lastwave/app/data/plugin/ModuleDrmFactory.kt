@@ -13,6 +13,7 @@ import androidx.media3.exoplayer.drm.MediaDrmCallback
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
@@ -40,6 +41,8 @@ class ModuleDrmFactory @Inject constructor(
     private val manager: ModuleManager,
     private val runner: ModuleRunner,
 ) {
+    private val drmScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     fun sessionManagerFor(descriptor: SegmentedStreamDescriptor): DrmSessionManager {
         val drm = descriptor.drm ?: return DrmSessionManager.DRM_UNSUPPORTED
         return managerFor(descriptor)
@@ -58,7 +61,7 @@ class ModuleDrmFactory @Inject constructor(
 
     private fun <T> runSuspendingOnDrmThread(block: suspend () -> T): T {
         val future = CompletableFuture<T>()
-        CoroutineScope(Dispatchers.IO).launch {
+        val job = drmScope.launch {
             try {
                 future.complete(block())
             } catch (e: Throwable) {
@@ -71,6 +74,8 @@ class ModuleDrmFactory @Inject constructor(
             val cause = e.cause ?: e
             if (cause is CancellationException) throw cause
             throw cause
+        } finally {
+            if (!future.isDone) job.cancel()
         }
     }
 

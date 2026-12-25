@@ -371,6 +371,7 @@ class ArchitectureGuardrailTest {
     fun `testWaveV21Guardrails`() {
         val playerText = findFile("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").readText()
         assertFalse("MusicPlayer.kt must contain ZERO runBlocking calls", playerText.contains("runBlocking"))
+        assertFalse("MusicPlayer.kt must contain ZERO Chrome/120 strings", playerText.contains("Chrome/120"))
 
         val drmText = findFile("src/main/java/com/lastwave/app/data/plugin/ModuleDrmFactory.kt").readText()
         assertFalse("ModuleDrmFactory.kt must contain ZERO runBlocking calls", drmText.contains("runBlocking"))
@@ -380,5 +381,9 @@ class ArchitectureGuardrailTest {
 
         val schemaFile = findFile("schemas/com.lastwave.app.data.local.db.AppDatabase/14.json")
         assertTrue("Exported Room schema 14.json must exist", schemaFile.exists())
+        val schemaContent = schemaFile.readText()
+        assertFalse("Exported Room schema must NOT contain bogus identityHash 0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d", schemaContent.contains("0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d"))
+        assertTrue("Exported Room schema must contain version 14", schemaContent.contains("\"version\": 14"))
+        assertTrue("Exported Room schema must contain track_audio_presets table", schemaContent.contains("track_audio_presets"))
     }
 }

@@ -229,12 +229,14 @@ fun ExpressiveMiniPlayer(
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Artwork container
+                // Artwork container with Harmonic Glass concentric inner geometry
+                val innerCornerRadius = com.lastwave.app.ui.theme.fusion.SyncreticThemeTokens.concentricRadius(28.dp, 14.dp)
+                val innerArtworkShape = RoundedCornerShape(innerCornerRadius)
                 Box(
                     modifier = Modifier
                         .size(52.dp)
-                        .shadow(6.dp, RoundedCornerShape(14.dp))
-                        .clip(RoundedCornerShape(14.dp)),
+                        .shadow(6.dp, innerArtworkShape)
+                        .clip(innerArtworkShape),
                 ) {
                     ArtworkImage(
                         name = track.title,

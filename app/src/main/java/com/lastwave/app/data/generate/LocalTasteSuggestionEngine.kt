@@ -6,15 +6,12 @@ import com.lastwave.app.data.local.db.SongPlayStatsEntity
 import com.lastwave.app.data.music.InnerTubeMusicApi
 import com.lastwave.app.data.music.YouTubeMusicTrack
 import com.lastwave.app.data.playlist.PlaylistRepository
+import com.lastwave.app.util.runCatchingCancellable
 import java.time.LocalTime
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private const val MAX_SUGGESTIONS = 50
-private const val PLAY_WEIGHT = 2.0f
-private const val SKIP_PENALTY = 3.0f
-private const val LIKED_BONUS = 5.0f
-private const val RECENCY_BONUS = 1.5f
 private const val TIME_OF_DAY_BONUS = 1.3f
 private val MORNING = 6..11
 private val AFTERNOON = 12..17
@@ -144,7 +141,7 @@ class LocalTasteSuggestionEngine @Inject constructor(
         )
         if (recentStats.isEmpty()) return emptyList()
 
-        val likedSongs = runCatching { playlistRepository.getLikedSongs()?.tracks.orEmpty() }
+        val likedSongs = runCatchingCancellable { playlistRepository.getLikedSongs()?.tracks.orEmpty() }
             .getOrDefault(emptyList())
         val likedKeys = likedSongs.map { it.key }.toSet()
         val recentKeys = songPlayStatsDao.recentlyPlayed(20).map { it.trackKey }.toSet()
@@ -160,7 +157,7 @@ class LocalTasteSuggestionEngine @Inject constructor(
 
         for (seedVideoId in seedVideoIds) {
             if (suggestions.size >= total) break
-            val related = runCatching {
+            val related = runCatchingCancellable {
                 innerTube.fetchRelatedSongs(seedVideoId, limit = 30, prefetchStreams = false)
             }.getOrDefault(emptyList())
             val filtered = related
@@ -175,7 +172,7 @@ class LocalTasteSuggestionEngine @Inject constructor(
         if (suggestions.size < total && likedSongs.isNotEmpty()) {
             val likedSeedVideoId = likedSongs.shuffled().firstNotNullOfOrNull { it.youtubeVideoIdOrNull() }
             if (likedSeedVideoId != null) {
-                val related = runCatching {
+                val related = runCatchingCancellable {
                     innerTube.fetchRelatedSongs(likedSeedVideoId, limit = 30, prefetchStreams = false)
                 }.getOrDefault(emptyList())
                 val filtered = related

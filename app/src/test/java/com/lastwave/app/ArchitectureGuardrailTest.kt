@@ -478,4 +478,24 @@ class ArchitectureGuardrailTest {
         val mainActivityText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
         assertTrue("MainActivity must configure COLOR_MODE_HDR or COLOR_MODE_WIDE_COLOR_GAMUT", mainActivityText.contains("COLOR_MODE_HDR") || mainActivityText.contains("COLOR_MODE_WIDE_COLOR_GAMUT"))
     }
+
+    @Test
+    fun `testWaveV22MigratePolish2AGuardrails`() {
+        val agslText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/AgslShaderEngine.kt").readText()
+        assertTrue("AgslShaderEngine must check isFinite()", agslText.contains("isFinite()"))
+
+        val serviceText = findFile("src/main/java/com/lastwave/app/playback/MusicPlaybackService.kt").readText()
+        assertTrue("MusicPlaybackService must distinctUntilChanged on current track", serviceText.contains("map { it.current }.distinctUntilChanged()"))
+        assertFalse("MusicPlaybackService must contain zero WIFI_MODE_FULL_HIGH_PERF", serviceText.contains("WIFI_MODE_FULL_HIGH_PERF"))
+
+        val tokens = com.lastwave.app.ui.theme.fusion.SyncreticThemeTokens
+        val clampRadius = tokens.concentricRadius(androidx.compose.ui.unit.Dp(6f), androidx.compose.ui.unit.Dp(8f))
+        assertEquals(4.0f, clampRadius.value, 0.001f)
+
+        val statsRepoText = findFile("src/main/java/com/lastwave/app/data/repository/SongPlayStatsRepository.kt").readText()
+        assertTrue("SongPlayStatsRepository must use runCatchingCancellable", statsRepoText.contains("runCatchingCancellable"))
+
+        val miniPlayerText = findFile("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt").readText()
+        assertTrue("ExpressiveMiniPlayer must call concentricRadius", miniPlayerText.contains("concentricRadius("))
+    }
 }

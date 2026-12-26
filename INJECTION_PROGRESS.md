@@ -117,6 +117,7 @@
 | **Wave V2.2-Purge-1F-1** | Added ic_favorite_outline.xml for distinct lockscreen/notification heart toggle, fixed scrubber snap-back, wired LocalTasteSuggestionEngine into live recommendations & consolidated MiniPlayer/Backdrop/LyricsView | **VERIFIED & SEALED** | 2026-12-26 |
 | **Wave V2.2-Purge-1F-2** | Consolidated LiquidGlass & ExpressiveMotion into ui/theme/fusion/, wired Harmonic Glass v1.0 (240Hz zero-alloc, wide-gamut HDR & 9-OS weighted matrix) & sealed 193 test locks | **VERIFIED & SEALED** | 2026-12-26 |
 | **Wave V2.2-Purge-1F-2-SEAL** | Eliminated split LocalLiquidGlass & deleted LiquidGlass.kt + ExpressiveMotion.kt, optimized MusicPlaybackService liked collector & sealed 193 test locks | **VERIFIED & SEALED** | 2026-12-26 |
+| **Wave V2.2-Migrate-Polish-2A** | Added AGSL anti-banding dither, 240Hz zero-alloc draw loops, minSdk 29 & cancellation hygiene, and wired Harmonic Glass concentric geometry | **VERIFIED & SEALED** | 2026-12-27 |
 
 ---
 

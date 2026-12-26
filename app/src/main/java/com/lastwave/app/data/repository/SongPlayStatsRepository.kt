@@ -28,9 +28,9 @@ class SongPlayStatsRepository @Inject constructor(
     )
 
     suspend fun loadLocalStats(): LocalStats {
-        val playlists = runCatching { playlistRepository.getAll() }.getOrDefault(emptyList())
-        val liked = runCatching { playlistRepository.getLikedSongs()?.tracks.orEmpty() }.getOrDefault(emptyList())
-        val downloaded = runCatching { downloadedTrackDao.getAllList() }.getOrDefault(emptyList())
+        val playlists = com.lastwave.app.util.runCatchingCancellable { playlistRepository.getAll() }.getOrDefault(emptyList())
+        val liked = com.lastwave.app.util.runCatchingCancellable { playlistRepository.getLikedSongs()?.tracks.orEmpty() }.getOrDefault(emptyList())
+        val downloaded = com.lastwave.app.util.runCatchingCancellable { downloadedTrackDao.getAllList() }.getOrDefault(emptyList())
 
         val allTracks = (playlists.flatMap { it.tracks } + liked)
             .filter { it.name.isNotBlank() && it.artist.isNotBlank() }

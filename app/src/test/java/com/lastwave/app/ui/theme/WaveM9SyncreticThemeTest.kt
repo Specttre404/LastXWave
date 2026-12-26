@@ -20,14 +20,9 @@ class WaveM9SyncreticThemeTest {
         val totalWeight = SyncreticThemeTokens.totalWeightSum()
         assertEquals(100.00f, totalWeight, 0.001f)
 
-        val nothingOsPillar = pillars.first { it.name.contains("Nothing OS") }
-        assertEquals(11.12f, nothingOsPillar.weightPercent, 0.001f)
-
-        val otherPillars = pillars.filter { !it.name.contains("Nothing OS") }
-        assertEquals(8, otherPillars.size)
-        for (p in otherPillars) {
-            assertEquals(11.11f, p.weightPercent, 0.001f)
-        }
+        assertEquals("Harmonic Glass", SyncreticThemeTokens.DESIGN_LANGUAGE_NAME)
+        assertEquals(240, SyncreticThemeTokens.TARGET_FRAME_RATE_HZ)
+        assertEquals(4.16f, SyncreticThemeTokens.FRAME_BUDGET_MS, 0.001f)
     }
 
     @Test

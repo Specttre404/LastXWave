@@ -6,17 +6,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * 9-System Syncretic Theme Engine balancing 9 mobile OS design pillars:
- * 1. Nothing OS 5.0 (Monochrome Minimalism): 11.12%
- * 2. MagicOS 11 (Dynamic Liquid Glass): 11.11%
- * 3. Material 3 Expressive (Android 18): 11.11%
- * 4. iOS 27.4 (Liquid Glass): 11.11%
- * 5. HarmonyOS 26.0.1 (Light Sensing): 11.11%
- * 6. ColorOS 17 (Living Flow Physics): 11.11%
- * 7. HyperOS 4.1 (Soft Light Glass): 11.11%
- * 8. OriginOS 7 (Dynamic Translucent): 11.11%
- * 9. One UI 9.5 (Ergonomic Ambient): 11.11%
- * Total = 8 x 11.11% + 11.12% = 100.00%
+ * Harmonic Glass v1.0 — 9-System Syncretic Theme Engine
+ * 240Hz zero-allocation 32-bit float AGSL ambient lighting matrix
+ * Wide-Gamut HDR & 9-OS Weighted Matrix (Sum == 100%):
+ * 1. Android 18 / Material 3 Expressive: 28% (Core Spine: components, dynamic HCT tonal palettes, shape morphs, Nav3)
+ * 2. iOS 27.4 Liquid Glass: 17% (Selective .hazeGlass() optical refraction on floating chrome)
+ * 3. One UI 9.5: 12% (Thumb-zone ergonomics: top 35% glanceable, bottom 65% reachable)
+ * 4. ColorOS 17: 11% (Interruptible 240Hz spring physics, swipe gestures, 3-tier USAGE_TOUCH haptics)
+ * 5. Nothing OS 5.0: 10% (Instrument telemetry, #000000 Pitch-Black OLED, tabular numerals)
+ * 6. HarmonyOS 7.1: 8% (Audio- & artwork-reactive 32-bit float AGSL ambient light field)
+ * 7. HyperOS 4.1: 5% (3-tier glass legibility contrast scrims & chromatic ambient shadows)
+ * 8. OriginOS 7: 5% (Concentric corner geometry, comfort typography, optical lyrics blur)
+ * 9. MagicOS 11: 4% (Directional 1dp HDR-ready luminous glass rims & anti-banding micro-grain texture)
+ * Total = 28 + 17 + 12 + 11 + 10 + 8 + 5 + 5 + 4 = 100%
  */
 
 @Immutable
@@ -26,19 +28,36 @@ data class SyncreticOsWeight(
 )
 
 object SyncreticThemeTokens {
+    const val DESIGN_LANGUAGE_NAME = "Harmonic Glass"
+    const val TARGET_FRAME_RATE_HZ = 240
+    const val FRAME_BUDGET_MS = 4.16f
+
     val OsPillars: List<SyncreticOsWeight> = listOf(
-        SyncreticOsWeight("Nothing OS 5.0 (Monochrome Minimalism)", 11.12f),
-        SyncreticOsWeight("MagicOS 11 (Dynamic Liquid Glass)", 11.11f),
-        SyncreticOsWeight("Material 3 Expressive (Android 18)", 11.11f),
-        SyncreticOsWeight("iOS 27.4 (Liquid Glass)", 11.11f),
-        SyncreticOsWeight("HarmonyOS 26.0.1 (Light Sensing)", 11.11f),
-        SyncreticOsWeight("ColorOS 17 (Living Flow Physics)", 11.11f),
-        SyncreticOsWeight("HyperOS 4.1 (Soft Light Glass)", 11.11f),
-        SyncreticOsWeight("OriginOS 7 (Dynamic Translucent)", 11.11f),
-        SyncreticOsWeight("One UI 9.5 (Ergonomic Ambient)", 11.11f),
+        SyncreticOsWeight("Android 18 / Material 3 Expressive", 28.0f),
+        SyncreticOsWeight("iOS 27.4 Liquid Glass", 17.0f),
+        SyncreticOsWeight("One UI 9.5 Ergonomics", 12.0f),
+        SyncreticOsWeight("ColorOS 17 Living Flow", 11.0f),
+        SyncreticOsWeight("Nothing OS 5.0 Monochrome", 10.0f),
+        SyncreticOsWeight("HarmonyOS 7.1 Light Field", 8.0f),
+        SyncreticOsWeight("HyperOS 4.1 Scrims & Shadows", 5.0f),
+        SyncreticOsWeight("OriginOS 7 Concentric Geometry", 5.0f),
+        SyncreticOsWeight("MagicOS 11 Luminous Rim", 4.0f),
     )
 
     fun totalWeightSum(): Float = OsPillars.sumOf { it.weightPercent.toDouble() }.toFloat()
+
+    fun concentricRadius(outerDp: Dp, paddingDp: Dp): Dp = (outerDp - paddingDp).coerceAtLeast(4.dp)
+
+    fun harmonicScrimAlphas(isDark: Boolean, isPitchBlack: Boolean): Triple<Float, Float, Float> = when {
+        isPitchBlack -> Triple(0.0f, 0.0f, 0.0f)
+        isDark -> Triple(0.68f, 0.42f, 0.18f)
+        else -> Triple(0.82f, 0.58f, 0.28f)
+    }
+
+    fun harmonicShadowColor(vibrantColor: Color, isPitchBlackOled: Boolean): Color {
+        if (isPitchBlackOled) return Color.Transparent
+        return vibrantColor.copy(alpha = 0.24f)
+    }
 }
 
 /**

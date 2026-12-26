@@ -66,6 +66,20 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             .getOrNull()
         super.onCreate(savedInstanceState)
         displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                if (resources.configuration.isScreenHdr) {
+                    window.colorMode = android.content.pm.ActivityInfo.COLOR_MODE_HDR
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                        window.desiredHdrHeadroom = 1.45f
+                    }
+                } else if (resources.configuration.isScreenWideColorGamut) {
+                    window.colorMode = android.content.pm.ActivityInfo.COLOR_MODE_WIDE_COLOR_GAMUT
+                }
+            } else if (resources.configuration.isScreenWideColorGamut) {
+                window.colorMode = android.content.pm.ActivityInfo.COLOR_MODE_WIDE_COLOR_GAMUT
+            }
+        }
 
         val displayManager = getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager
         displayListener = object : android.hardware.display.DisplayManager.DisplayListener {

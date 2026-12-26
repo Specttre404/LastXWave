@@ -1,5 +1,6 @@
 package com.lastwave.app
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -310,9 +311,6 @@ class ArchitectureGuardrailTest {
             )
         }
 
-        val liquidGlassText = findFile("src/main/java/com/lastwave/app/ui/theme/LiquidGlass.kt").readText()
-        assertTrue("LiquidGlass.kt must use style = Stroke( in drawOutline", liquidGlassText.contains("style = Stroke("))
-
         val appText = findFile("src/main/java/com/lastwave/app/LastWaveApplication.kt").readText()
         assertTrue("LastWaveApplication must wire Coil PrivacyAndAdShield interceptor", appText.contains("PrivacyAndAdShield"))
 
@@ -442,5 +440,39 @@ class ArchitectureGuardrailTest {
         assertFalse("AutomixEngine.kt must be purged", findFile("src/main/java/com/lastwave/app/playback/automix/AutomixEngine.kt").exists())
         assertTrue("YouTubeStreamExtractor.kt must exist", findFile("src/main/java/com/lastwave/app/data/music/YouTubeStreamExtractor.kt").exists())
         assertTrue("SmartAutomixEngine.kt must exist", findFile("src/main/java/com/lastwave/app/playback/automix/SmartAutomixEngine.kt").exists())
+    }
+
+    @Test
+    fun `testWaveV22Purge1F1Guardrails`() {
+        assertFalse("MiniPlayer.kt must be purged", findFile("src/main/java/com/lastwave/app/ui/player/MiniPlayer.kt").exists())
+        assertFalse("AnimatedCanvasBackdrop.kt must be purged", findFile("src/main/java/com/lastwave/app/ui/player/AnimatedCanvasBackdrop.kt").exists())
+        assertFalse("ModernLyricsView.kt must be purged", findFile("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt").exists())
+        assertTrue("ExpressiveMiniPlayer.kt must exist", findFile("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt").exists())
+        assertTrue("PlayerBackgroundBackdrop.kt must exist", findFile("src/main/java/com/lastwave/app/ui/player/PlayerBackgroundBackdrop.kt").exists())
+        assertTrue("LyricsView.kt must exist", findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").exists())
+        assertTrue("ic_favorite_outline.xml must exist", findFile("src/main/res/drawable/ic_favorite_outline.xml").exists())
+    }
+
+    @Test
+    fun `testWaveV22Purge1F2HarmonicGlassGuardrails`() {
+        val tokens = com.lastwave.app.ui.theme.fusion.SyncreticThemeTokens
+        assertEquals("Harmonic Glass", tokens.DESIGN_LANGUAGE_NAME)
+        assertEquals(240, tokens.TARGET_FRAME_RATE_HZ)
+        assertEquals(4.16f, tokens.FRAME_BUDGET_MS, 0.001f)
+        assertEquals(100.0f, tokens.totalWeightSum(), 0.001f)
+
+        val radius = tokens.concentricRadius(androidx.compose.ui.unit.Dp(28f), androidx.compose.ui.unit.Dp(8f))
+        assertEquals(20.0f, radius.value, 0.001f)
+
+        val engineText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/LiquidGlassEngine.kt").readText()
+        assertTrue("LiquidGlassEngine must expose harmonicGlassSurface", engineText.contains("harmonicGlassSurface"))
+        assertTrue("LiquidGlassEngine must use hazeGlass", engineText.contains(".hazeGlass("))
+        assertTrue("LiquidGlassEngine must use style = Stroke(", engineText.contains("style = Stroke("))
+
+        val agslText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/AgslShaderEngine.kt").readText()
+        assertTrue("AgslShaderEngine must check isFinite()", agslText.contains("isFinite()"))
+
+        val mainActivityText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
+        assertTrue("MainActivity must configure COLOR_MODE_HDR or COLOR_MODE_WIDE_COLOR_GAMUT", mainActivityText.contains("COLOR_MODE_HDR") || mainActivityText.contains("COLOR_MODE_WIDE_COLOR_GAMUT"))
     }
 }

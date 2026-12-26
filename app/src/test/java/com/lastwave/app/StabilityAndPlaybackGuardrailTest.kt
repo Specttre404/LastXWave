@@ -52,9 +52,24 @@ class StabilityAndPlaybackGuardrailTest {
         val appModuleText = findFile("src/main/java/com/lastwave/app/di/AppModule.kt").readText()
         assertTrue("AppModule must wire CoroutineExceptionHandler in provideApplicationScope", appModuleText.contains("CoroutineExceptionHandler"))
 
+        val lyricsViewText = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").readText()
+        assertTrue("LyricsView must call LyricsSafety.safeTargetIndex", lyricsViewText.contains("LyricsSafety.safeTargetIndex("))
+        assertTrue("LyricsView must call LyricsSafety.safeSeekPositionMs", lyricsViewText.contains("LyricsSafety.safeSeekPositionMs("))
+
         val playerText = findFile("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").readText()
         assertFalse("MusicPlayer must not use CoroutineStart.LAZY in resolutionRequests", playerText.contains("CoroutineStart.LAZY"))
         assertTrue("MusicPlayer must reference PlaybackSkipCircuitBreaker", playerText.contains("PlaybackSkipCircuitBreaker"))
+        assertTrue("MusicPlayer must call PlaybackSkipCircuitBreaker.recordSuccess()", playerText.contains("PlaybackSkipCircuitBreaker.recordSuccess()"))
+        assertTrue("MusicPlayer must call PlaybackSkipCircuitBreaker.recordManualPlay()", playerText.contains("PlaybackSkipCircuitBreaker.recordManualPlay()"))
+        assertTrue("MusicPlayer must log Ticker loop recovered from error", playerText.contains("Ticker loop recovered from error"))
+        assertTrue("MusicPlayer must catch TimeoutException in ResolvingDataSource", playerText.contains("TimeoutException"))
+
+        val agslText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/AgslShaderEngine.kt").readText()
+        assertTrue("AgslShaderEngine must check isFinite()", agslText.contains("isFinite()"))
+
+        val updaterText = findFile("src/main/java/com/lastwave/app/util/AppUpdateAndHealth.kt").readText()
+        assertFalse("AppUpdateAndHealth must not contain ACTION_INSTALL_PACKAGE", updaterText.contains("ACTION_INSTALL_PACKAGE"))
+        assertFalse("AppUpdateAndHealth must not contain canRequestPackageInstalls", updaterText.contains("canRequestPackageInstalls"))
 
         val shellText = findFile("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText()
         assertFalse("MainShell must not contain ACTION_INSTALL_PACKAGE", shellText.contains("ACTION_INSTALL_PACKAGE"))

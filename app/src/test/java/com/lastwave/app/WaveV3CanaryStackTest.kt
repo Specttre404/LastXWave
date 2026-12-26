@@ -140,8 +140,7 @@ class WaveV3CanaryStackTest {
         assertFalse("TrackContextMenuSheet must not set dragHandle = null", sheetText.contains("dragHandle = null"))
 
         val updateText = findFile("src/main/java/com/lastwave/app/util/AppUpdateAndHealth.kt").readText()
-        assertTrue("AppUpdateAndHealth must check tmpFile.length()", updateText.contains("tmpFile.length() <= 0L"))
-        assertTrue("AppUpdateAndHealth must write via .apk.tmp", updateText.contains("lastxwave-\$safeTag.apk.tmp"))
+        assertTrue("AppUpdateAndHealth must define openReleasePage", updateText.contains("openReleasePage"))
         assertTrue("AppUpdateAndHealth must rethrow CancellationException", updateText.contains("catch (e: CancellationException)"))
     }
 

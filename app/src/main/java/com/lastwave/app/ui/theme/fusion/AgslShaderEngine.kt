@@ -79,7 +79,7 @@ object AgslShaderEngine {
         base: Color,
         intensity: Float = 1f,
     ): Boolean {
-        if (width <= 0f || height <= 0f) return false
+        if (width <= 0f || height <= 0f || !width.isFinite() || !height.isFinite()) return false
         return runCatching {
             shader.setFloatUniform("iResolution", width, height)
             shader.setFloatUniform("iPhase", phase)
@@ -135,7 +135,7 @@ object AgslShaderEngine {
         isDark: Boolean,
         tint: Color,
     ): Boolean {
-        if (width <= 0f || height <= 0f) return false
+        if (width <= 0f || height <= 0f || !width.isFinite() || !height.isFinite()) return false
         return runCatching {
             shader.setFloatUniform("iResolution", width, height)
             shader.setFloatUniform("iClarity", clarity)

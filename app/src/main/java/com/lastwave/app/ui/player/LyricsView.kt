@@ -1,5 +1,7 @@
 package com.lastwave.app.ui.player
 
+import kotlinx.coroutines.CancellationException
+
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -221,7 +223,11 @@ fun LyricsPanel(
                                 lines = targetState.lines,
                                 currentPositionMs = smoothedPositionMs,
                                 isPlaying = state.isPlaying,
-                                onSeek = player::seekTo,
+                                onSeek = { lineTimeMs ->
+                                    val totalDurationMs = if (progress.durationMs > 0) progress.durationMs else state.durationMs
+                                    val safeMs = LyricsSafety.safeSeekPositionMs(lineTimeMs, totalDurationMs)
+                                    player.seekTo(safeMs)
+                                },
                                 animationStyle = lyricsAnimation,
                                 liquidGlass = liquidGlass,
                                 modifier = Modifier.fillMaxSize(),
@@ -312,15 +318,21 @@ private fun SyncedLyricsList(
 
     LaunchedEffect(activeIndex, isPlaying) {
         val timeSinceUserScroll = System.currentTimeMillis() - userScrolledTime
-        if (timeSinceUserScroll > 2200L && activeIndex in lines.indices) {
+        if (timeSinceUserScroll > 2200L && lines.isNotEmpty() && activeIndex in lines.indices) {
+            val safeIndex = LyricsSafety.safeTargetIndex(activeIndex, lines.size) ?: return@LaunchedEffect
             val scrollOffset = when (animationStyle) {
                 LyricsAnimation.CINEMATIC_BLUR -> -190
                 else -> -180
             }
-            listState.animateScrollToItem(
-                index = activeIndex,
-                scrollOffset = scrollOffset,
-            )
+            try {
+                listState.animateScrollToItem(
+                    index = safeIndex,
+                    scrollOffset = scrollOffset,
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+            }
         }
     }
 

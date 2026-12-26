@@ -1968,19 +1968,16 @@ fun SettingsScreen(
                                         is com.lastwave.app.util.UpdateStatus.ReadyToInstall -> "v${s.tag} Downloaded · Tap to install"
                                         is com.lastwave.app.util.UpdateStatus.UpToDate -> "LastXWave is up-to-date (v${s.currentVersion})"
                                         is com.lastwave.app.util.UpdateStatus.Error -> s.message
-                                        else -> "Check latest GitHub release & install directly in-app"
+                                        else -> "Check latest GitHub release & install directly in browser"
                                     },
                                     onClick = {
                                         com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
-                                        scope.launch {
-                                            when (val s = updateStatus) {
-                                                is com.lastwave.app.util.UpdateStatus.Available -> {
-                                                    com.lastwave.app.util.AppUpdateChecker.downloadAndInstallApk(context, com.lastwave.app.util.AppUpdateChecker.sharedHttpClient, s.apkDownloadUrl, s.tag)
-                                                }
-                                                is com.lastwave.app.util.UpdateStatus.ReadyToInstall -> {
-                                                    com.lastwave.app.util.AppUpdateChecker.installApk(context, s.apkFile)
-                                                }
-                                                else -> {
+                                        when (val s = updateStatus) {
+                                            is com.lastwave.app.util.UpdateStatus.Available -> {
+                                                com.lastwave.app.util.AppUpdateChecker.openReleasePage(context, s.apkDownloadUrl)
+                                            }
+                                            else -> {
+                                                scope.launch {
                                                     com.lastwave.app.util.AppUpdateChecker.checkForUpdate(com.lastwave.app.util.AppUpdateChecker.sharedHttpClient, appVersionName(context))
                                                 }
                                             }

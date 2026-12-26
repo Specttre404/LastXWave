@@ -479,6 +479,7 @@ class MusicPlayer @Inject constructor(
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             outgoingPlayer?.playWhenReady = isPlaying
             if (isPlaying) {
+                PlaybackSkipCircuitBreaker.recordSuccess()
                 cancelTransitionWatchdog()
                 unavailableSkipJob?.cancel()
                 unavailableSkipJob = null
@@ -1015,98 +1016,95 @@ class MusicPlayer @Inject constructor(
         }
         ticker = applicationScope.launch(Dispatchers.Main.immediate) {
             var lastTickerPersistMs = 0L
-            while (true) {
+            while (isActive) {
+                try {
+                    if (_state.value.current != null && playerDelegate.isInitialized()) {
+                        val remaining = sleepTimerDeadlineMs?.minus(SystemClock.elapsedRealtime())
+                        if (remaining != null && remaining <= 0) {
+                            sleepTimerDeadlineMs = null
+                            sleepTimerStep = 0
+                            if (playerDelegate.isInitialized()) player.volume = 1f
+                            player.pause()
+                        } else if (remaining != null && remaining in 1..30_000L) {
+                            val linearFactor = (remaining / 30_000f).coerceIn(0f, 1f)
+                            val fadeFactor = (kotlin.math.expm1(linearFactor * 2f) / kotlin.math.expm1(2f)).coerceIn(0f, 1f)
+                            if (playerDelegate.isInitialized()) player.volume = fadeFactor
+                        } else if (remaining != null && remaining > 30_000L) {
+                            if (playerDelegate.isInitialized() && player.volume < 1f) player.volume = 1f
+                        }
+                        if (player.currentMediaItem?.mediaId != _state.value.current?.mediaIdKey()) {
+                            if (isLooping) exitLoop()
+                            _state.update { it.copy(sleepTimerRemainingMs = remaining?.coerceAtLeast(0), sleepTimerRemainingTracks = sleepTimerRemainingTracks) }
+                            delay(60L)
+                            continue
+                        }
+                        val dur = player.duration.takeIf { value -> value > 0 } ?: _state.value.durationMs
+                        val rawPos = player.currentPosition.coerceAtLeast(0)
+                        val pos = if (dur > 0) rawPos.coerceIn(0L, dur) else rawPos
+                        if (isLooping && loopEndMs > loopStartMs && pos >= loopEndMs) {
+                            val now = android.os.SystemClock.elapsedRealtime()
+                            if (now - lastLoopSeekTimeMs > 600L) {
+                                lastLoopSeekTimeMs = now
+                                player.seekTo(loopStartMs)
+                            }
+                        }
+                        val buf = player.bufferedPosition.coerceAtLeast(0)
+                        val sleepRemaining = remaining?.coerceAtLeast(0)
 
-                if (_state.value.current != null && playerDelegate.isInitialized()) {
-                    val remaining = sleepTimerDeadlineMs?.minus(SystemClock.elapsedRealtime())
-                    if (remaining != null && remaining <= 0) {
-                        sleepTimerDeadlineMs = null
-                        sleepTimerStep = 0
-                        if (playerDelegate.isInitialized()) player.volume = 1f
-                        player.pause()
-                    } else if (remaining != null && remaining in 1..30_000L) {
-                        val linearFactor = (remaining / 30_000f).coerceIn(0f, 1f)
-                        val fadeFactor = (kotlin.math.expm1(linearFactor * 2f) / kotlin.math.expm1(2f)).coerceIn(0f, 1f)
-                        if (playerDelegate.isInitialized()) player.volume = fadeFactor
-                    } else if (remaining != null && remaining > 30_000L) {
-                        if (playerDelegate.isInitialized() && player.volume < 1f) player.volume = 1f
-                    }
-                    if (player.currentMediaItem?.mediaId != _state.value.current?.mediaIdKey()) {
-                        if (isLooping) exitLoop()
-                        _state.update { it.copy(sleepTimerRemainingMs = remaining?.coerceAtLeast(0), sleepTimerRemainingTracks = sleepTimerRemainingTracks) }
-                        delay(60L)
-                        continue
-                    }
-                    val dur = player.duration.takeIf { value -> value > 0 } ?: _state.value.durationMs
-                    val rawPos = player.currentPosition.coerceAtLeast(0)
-                    val pos = if (dur > 0) rawPos.coerceIn(0L, dur) else rawPos
-                    if (isLooping && loopEndMs > loopStartMs && pos >= loopEndMs) {
-                        val now = android.os.SystemClock.elapsedRealtime()
-                        if (now - lastLoopSeekTimeMs > 600L) {
-                            lastLoopSeekTimeMs = now
-                            player.seekTo(loopStartMs)
+                        if (sponsorBlockEnabled && currentSkipSegments.isNotEmpty() && player.isPlaying) {
+                            val segmentToSkip = currentSkipSegments.firstOrNull { segment ->
+                                pos >= segment.startMs && pos < segment.endMs - 300L && segment.startMs != lastSkippedSegmentStartMs
+                            }
+                            if (segmentToSkip != null) {
+                                lastSkippedSegmentStartMs = segmentToSkip.startMs
+                                android.util.Log.d("MusicPlayer", "SponsorBlock: skipping ${segmentToSkip.category} [${segmentToSkip.startMs}ms -> ${segmentToSkip.endMs}ms]")
+                                player.seekTo(segmentToSkip.endMs)
+                            }
+                        }
+
+                        if (updateCrossfade(pos, dur)) continue
+
+                        val tickerNow = SystemClock.elapsedRealtime()
+                        if (player.isPlaying && tickerNow - lastSignalPathMs >= SIGNAL_PATH_TICK_MS) {
+                            lastSignalPathMs = tickerNow
+                            healthTracker.sample(pos, tickerNow, true)
+                            updateSignalPath()
+                        }
+
+                        val previous = _state.value
+                        val loopA = previous.loopA
+                        val loopB = previous.loopB
+                        if (loopA != null && loopB != null && pos >= loopB && player.isPlaying) {
+                            player.seekTo(loopA)
+                        }
+                        val unchanged = !player.isPlaying &&
+                            previous.positionMs == pos &&
+                            previous.bufferedPositionMs == buf &&
+                            previous.durationMs == dur &&
+                            previous.sleepTimerRemainingMs == sleepRemaining &&
+                            previous.sleepTimerRemainingTracks == sleepTimerRemainingTracks
+                        if (!unchanged) {
+                            _state.update {
+                                it.copy(
+                                    positionMs = pos,
+                                    bufferedPositionMs = buf,
+                                    durationMs = dur,
+                                    sleepTimerRemainingMs = sleepRemaining,
+                                    sleepTimerRemainingTracks = sleepTimerRemainingTracks,
+                                )
+                            }
+                            val now = SystemClock.elapsedRealtime()
+                            if (now - lastTickerPersistMs >= TICKER_PERSIST_INTERVAL_MS) {
+                                lastTickerPersistMs = now
+                                persistPlaybackSession()
+                            }
                         }
                     }
-                    val buf = player.bufferedPosition.coerceAtLeast(0)
-                    val sleepRemaining = remaining?.coerceAtLeast(0)
-
-                    if (sponsorBlockEnabled && currentSkipSegments.isNotEmpty() && player.isPlaying) {
-                        val segmentToSkip = currentSkipSegments.firstOrNull { segment ->
-                            pos >= segment.startMs && pos < segment.endMs - 300L && segment.startMs != lastSkippedSegmentStartMs
-                        }
-                        if (segmentToSkip != null) {
-                            lastSkippedSegmentStartMs = segmentToSkip.startMs
-                            android.util.Log.d("MusicPlayer", "SponsorBlock: skipping ${segmentToSkip.category} [${segmentToSkip.startMs}ms -> ${segmentToSkip.endMs}ms]")
-                            player.seekTo(segmentToSkip.endMs)
-                        }
-                    }
-
-                    if (updateCrossfade(pos, dur)) continue
-
-                    // Stream-health sampling: effective clock drift + glitch
-                    // watch, 1 Hz while playing. Feeds the signal-path popup.
-                    val tickerNow = SystemClock.elapsedRealtime()
-                    if (player.isPlaying && tickerNow - lastSignalPathMs >= SIGNAL_PATH_TICK_MS) {
-                        lastSignalPathMs = tickerNow
-                        healthTracker.sample(pos, tickerNow, true)
-                        updateSignalPath()
-                    }
-
-                    val previous = _state.value
-                    val loopA = previous.loopA
-                    val loopB = previous.loopB
-                    if (loopA != null && loopB != null && pos >= loopB && player.isPlaying) {
-                        player.seekTo(loopA)
-                    }
-                    val unchanged = !player.isPlaying &&
-                        previous.positionMs == pos &&
-                        previous.bufferedPositionMs == buf &&
-                        previous.durationMs == dur &&
-                        previous.sleepTimerRemainingMs == sleepRemaining &&
-                        previous.sleepTimerRemainingTracks == sleepTimerRemainingTracks
-                    if (!unchanged) {
-                        _state.update {
-                            it.copy(
-                                positionMs = pos,
-                                bufferedPositionMs = buf,
-                                durationMs = dur,
-                                sleepTimerRemainingMs = sleepRemaining,
-                                sleepTimerRemainingTracks = sleepTimerRemainingTracks,
-                            )
-                        }
-                        // Session persistence rebuilds a queue slice every call —
-                        // throttling it from every tick to 2s removes constant
-                        // main-thread allocation with zero UX difference (the
-                        // signature already buckets positions at 5s).
-                        val now = SystemClock.elapsedRealtime()
-                        if (now - lastTickerPersistMs >= TICKER_PERSIST_INTERVAL_MS) {
-                            lastTickerPersistMs = now
-                            persistPlaybackSession()
-                        }
-                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (t: Throwable) {
+                    android.util.Log.w("MusicPlayer", "Ticker loop recovered from error", t)
                 }
-                // Preserve lazy player startup when there is no restored or
-                // active queue. The short-circuit avoids touching ExoPlayer.
                 delay(
                     if (_state.value.current != null &&
                         playerDelegate.isInitialized() &&
@@ -1185,6 +1183,7 @@ class MusicPlayer @Inject constructor(
         sourceLabel: String = "LastWave",
         startRadio: Boolean = true,
     ) {
+        PlaybackSkipCircuitBreaker.recordManualPlay()
         pendingRestoredSession = null
         disableDiscoverQueue()
         disableRadioQueue()
@@ -1228,6 +1227,7 @@ class MusicPlayer @Inject constructor(
         startShuffled: Boolean = false,
     ) {
         if (tracks.isEmpty()) return
+        PlaybackSkipCircuitBreaker.recordManualPlay()
         pendingRestoredSession = null
         discoverQueueLoadJob?.cancel()
         discoverQueueActive = endlessDiscover

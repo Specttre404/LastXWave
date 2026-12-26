@@ -2,7 +2,7 @@ package com.lastwave.app.playback
 
 import com.google.common.truth.Truth.assertThat
 import com.lastwave.app.data.dsp.LiveprogScriptEngine
-import com.lastwave.app.data.eq.AutoEqParser
+import com.lastwave.app.data.eq.AutoEqProfileParser
 import com.lastwave.app.data.local.db.TrackAudioPresetEntity
 import org.junit.Test
 
@@ -11,7 +11,7 @@ class Phase2AudioEngineTest {
     @Test
     fun testAutoEqParserWaveletFormat() {
         val waveletInput = "GraphicEQ: 20 2.5; 100 4.0; 1000 -1.5; 10000 3.0"
-        val parsed = AutoEqParser.parse(waveletInput, "Sennheiser HD 600")
+        val parsed = AutoEqProfileParser.parse(waveletInput, "Sennheiser HD 600")
 
         assertThat(parsed.targetName).isEqualTo("Sennheiser HD 600")
         assertThat(parsed.preampDb).isEqualTo(-4.0f) // Combined headroom preamp -4dB for max boost 4dB
@@ -26,7 +26,7 @@ class Phase2AudioEngineTest {
             Filter 2: ON PK Fc 1000 Hz Gain -2.0 dB Q 1.0
         """.trimIndent()
 
-        val parsed = AutoEqParser.parse(apoInput, "Beyerdynamic DT 770")
+        val parsed = AutoEqProfileParser.parse(apoInput, "Beyerdynamic DT 770")
 
         assertThat(parsed.targetName).isEqualTo("Beyerdynamic DT 770")
         assertThat(parsed.preampDb).isEqualTo(-3.5f)

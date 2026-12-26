@@ -75,9 +75,9 @@ class StabilityAndPlaybackGuardrailTest {
         val agslText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/AgslShaderEngine.kt").readText()
         assertTrue("AgslShaderEngine must check isFinite()", agslText.contains("isFinite()"))
 
-        val updaterText = findFile("src/main/java/com/lastwave/app/util/AppUpdateAndHealth.kt").readText()
-        assertFalse("AppUpdateAndHealth must not contain ACTION_INSTALL_PACKAGE", updaterText.contains("ACTION_INSTALL_PACKAGE"))
-        assertFalse("AppUpdateAndHealth must not contain canRequestPackageInstalls", updaterText.contains("canRequestPackageInstalls"))
+        val updaterText = findFile("src/main/java/com/lastwave/app/data/update/AppUpdateManager.kt").readText()
+        assertFalse("AppUpdateManager must not contain ACTION_INSTALL_PACKAGE", updaterText.contains("ACTION_INSTALL_PACKAGE"))
+        assertFalse("AppUpdateManager must not contain canRequestPackageInstalls", updaterText.contains("canRequestPackageInstalls"))
 
         val shellText = findFile("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText()
         assertFalse("MainShell must not contain ACTION_INSTALL_PACKAGE", shellText.contains("ACTION_INSTALL_PACKAGE"))

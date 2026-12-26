@@ -399,4 +399,31 @@ class ArchitectureGuardrailTest {
         assertTrue("Exported Room schema must contain version 14", schemaContent.contains("\"version\": 14"))
         assertTrue("Exported Room schema must contain track_audio_presets table", schemaContent.contains("track_audio_presets"))
     }
+
+    @Test
+    fun `testWaveV22Purge1AGuardrails`() {
+        assertFalse("OreoNotificationDecorator.kt must be purged", findFile("src/main/java/com/lastwave/app/playback/notification/OreoNotificationDecorator.kt").exists())
+        assertFalse("CastStreamServer.kt must be purged", findFile("src/main/java/com/lastwave/app/playback/cast/CastStreamServer.kt").exists())
+        assertFalse("BatteryOptimizationHelper.kt must be purged", findFile("src/main/java/com/lastwave/app/util/BatteryOptimizationHelper.kt").exists())
+        assertTrue("PowerTweaksHelper.kt must exist", findFile("src/main/java/com/lastwave/app/util/PowerTweaksHelper.kt").exists())
+    }
+
+    @Test
+    fun `testWaveV22Purge1BGuardrails`() {
+        assertFalse("LocalMediaWebServer.kt must be purged", findFile("src/main/java/com/lastwave/app/playback/server/LocalMediaWebServer.kt").exists())
+        val appBuildText = findFile("app/build.gradle.kts").readText()
+        assertFalse("app/build.gradle.kts must contain ZERO nanohttpd references", appBuildText.contains("nanohttpd"))
+        assertFalse("AutoEqParser.kt must be purged", findFile("src/main/java/com/lastwave/app/data/eq/AutoEqParser.kt").exists())
+        assertTrue("SongRecognitionTileService.kt in service/tiles must exist", findFile("src/main/java/com/lastwave/app/service/tiles/SongRecognitionTileService.kt").exists())
+        assertFalse("Old SongRecognitionTileService.kt in service/ must be moved", findFile("src/main/java/com/lastwave/app/service/SongRecognitionTileService.kt").exists())
+    }
+
+    @Test
+    fun `testWaveV22Purge1CGuardrails`() {
+        assertFalse("ListenBrainzManager.kt must be purged", findFile("src/main/java/com/lastwave/app/data/scrobble/ListenBrainzManager.kt").exists())
+        assertFalse("AppUpdateAndHealth.kt must be purged", findFile("src/main/java/com/lastwave/app/util/AppUpdateAndHealth.kt").exists())
+        assertFalse("LocalCrashLogger.kt must be purged", findFile("src/main/java/com/lastwave/app/util/LocalCrashLogger.kt").exists())
+        assertTrue("AppUpdateManager.kt must exist", findFile("src/main/java/com/lastwave/app/data/update/AppUpdateManager.kt").exists())
+        assertTrue("LocalCrashDiagnostics.kt must exist", findFile("src/main/java/com/lastwave/app/util/LocalCrashDiagnostics.kt").exists())
+    }
 }

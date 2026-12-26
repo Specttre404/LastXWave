@@ -1,9 +1,9 @@
 package com.lastwave.app
 
 import com.lastwave.app.ui.common.ChangelogRegistry
-import com.lastwave.app.util.AppHealthChecker
-import com.lastwave.app.util.AppUpdateChecker
-import com.lastwave.app.util.HealthLevel
+import com.lastwave.app.data.update.AppHealthChecker
+import com.lastwave.app.data.update.AppUpdateChecker
+import com.lastwave.app.data.update.HealthLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -71,9 +71,9 @@ class WaveM17UpdateHealthTest {
         assertTrue("MainShell must wire AppUpdateChecker", shellText.contains("AppUpdateChecker"))
         assertTrue("MainShell must render in-app update banner", shellText.contains("Open on GitHub"))
 
-        val updaterText = File("src/main/java/com/lastwave/app/util/AppUpdateAndHealth.kt").readText()
-        assertTrue("AppUpdateAndHealth must define sharedHttpClient", updaterText.contains("sharedHttpClient"))
-        assertTrue("AppUpdateAndHealth must close HTTP responses with use", updaterText.contains(".use {"))
+        val updaterText = File("src/main/java/com/lastwave/app/data/update/AppUpdateManager.kt").readText()
+        assertTrue("AppUpdateManager must define sharedHttpClient", updaterText.contains("sharedHttpClient"))
+        assertTrue("AppUpdateManager must close HTTP responses with use", updaterText.contains(".use {"))
 
         val miniPlayerText = File("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt").readText()
         assertTrue("ExpressiveMiniPlayer must wire ExpressiveHaptics confirm", miniPlayerText.contains("ExpressiveHaptics.confirm("))

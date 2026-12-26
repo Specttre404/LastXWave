@@ -1,8 +1,6 @@
-package com.lastwave.app
-
-import com.lastwave.app.util.AppHealthChecker
-import com.lastwave.app.util.AppUpdateChecker
-import com.lastwave.app.util.HealthLevel
+import com.lastwave.app.data.update.AppHealthChecker
+import com.lastwave.app.data.update.AppUpdateChecker
+import com.lastwave.app.data.update.HealthLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -139,9 +137,9 @@ class WaveV3CanaryStackTest {
         assertTrue("TrackContextMenuSheet must restore dragHandle = {", sheetText.contains("dragHandle = {"))
         assertFalse("TrackContextMenuSheet must not set dragHandle = null", sheetText.contains("dragHandle = null"))
 
-        val updateText = findFile("src/main/java/com/lastwave/app/util/AppUpdateAndHealth.kt").readText()
-        assertTrue("AppUpdateAndHealth must define openReleasePage", updateText.contains("openReleasePage"))
-        assertTrue("AppUpdateAndHealth must rethrow CancellationException", updateText.contains("catch (e: CancellationException)"))
+        val updateText = findFile("src/main/java/com/lastwave/app/data/update/AppUpdateManager.kt").readText()
+        assertTrue("AppUpdateManager must define openReleasePage", updateText.contains("openReleasePage"))
+        assertTrue("AppUpdateManager must rethrow CancellationException", updateText.contains("catch (e: CancellationException)"))
     }
 
     @Test

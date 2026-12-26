@@ -184,7 +184,7 @@
 
         <!-- Quick Settings Song Recognition Tile Service -->
         <service
-            android:name=".service.SongRecognitionTileService"
+            android:name=".service.tiles.SongRecognitionTileService"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:label="Identify Song"

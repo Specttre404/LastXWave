@@ -231,7 +231,7 @@ fun DiagnosticsScreen(
                     DiagnosticItem("Active Engine Threads", Thread.activeCount().toString())
                 }
 
-                val savedCrashLog = remember { com.lastwave.app.util.LocalCrashLogger.readCrashLog(context) }
+                val savedCrashLog = remember { com.lastwave.app.util.LocalCrashDiagnostics.readCrashLog(context) }
                 var crashLogState by remember { mutableStateOf(savedCrashLog) }
                 if (!crashLogState.isNullOrBlank()) {
                     DiagnosticSection(
@@ -263,7 +263,7 @@ fun DiagnosticsScreen(
                             ) { Text("Copy Log", style = MaterialTheme.typography.labelSmall) }
                             OutlinedButton(
                                 onClick = {
-                                    com.lastwave.app.util.LocalCrashLogger.clearCrashLog(context)
+                                    com.lastwave.app.util.LocalCrashDiagnostics.clearCrashLog(context)
                                     crashLogState = null
                                     Toast.makeText(context, "Crash log cleared", Toast.LENGTH_SHORT).show()
                                 },

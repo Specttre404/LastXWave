@@ -194,7 +194,7 @@ fun MainShell(
             showChangelogSheet = true
         }
         runCatching {
-            com.lastwave.app.util.AppUpdateChecker.checkForUpdate(com.lastwave.app.util.AppUpdateChecker.sharedHttpClient, cleanVersion)
+            com.lastwave.app.data.update.AppUpdateChecker.checkForUpdate(com.lastwave.app.data.update.AppUpdateChecker.sharedHttpClient, cleanVersion)
         }
     }
 
@@ -209,7 +209,7 @@ fun MainShell(
     val chromeState by musicPlayer.chromeState.collectAsStateWithLifecycle()
     val currentTrack = chromeState.current
 
-    val updateStatus by com.lastwave.app.util.AppUpdateChecker.updateStatus.collectAsStateWithLifecycle()
+    val updateStatus by com.lastwave.app.data.update.AppUpdateChecker.updateStatus.collectAsStateWithLifecycle()
     var updateBannerDismissed by remember { mutableStateOf(false) }
     val view = LocalView.current
 
@@ -278,8 +278,8 @@ fun MainShell(
 
         val view = LocalView.current
 
-        if (updateStatus is com.lastwave.app.util.UpdateStatus.Available && !updateBannerDismissed) {
-            val status = updateStatus as com.lastwave.app.util.UpdateStatus.Available
+        if (updateStatus is com.lastwave.app.data.update.UpdateStatus.Available && !updateBannerDismissed) {
+            val status = updateStatus as com.lastwave.app.data.update.UpdateStatus.Available
             val isPitchBlack = misc.pitchBlackMonochrome && com.lastwave.app.ui.theme.LocalIsDarkTheme.current
             Surface(
                 onClick = {

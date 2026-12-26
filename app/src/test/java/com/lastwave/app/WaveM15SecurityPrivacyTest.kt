@@ -47,11 +47,11 @@ class WaveM15SecurityPrivacyTest {
 
     @Test
     fun testCrashLoggerAndDiWiring() {
-        val loggerFile = File("src/main/java/com/lastwave/app/util/LocalCrashLogger.kt")
-        assertTrue("LocalCrashLogger.kt must exist", loggerFile.exists())
+        val loggerFile = File("src/main/java/com/lastwave/app/util/LocalCrashDiagnostics.kt")
+        assertTrue("LocalCrashDiagnostics.kt must exist", loggerFile.exists())
         val loggerText = loggerFile.readText()
-        assertTrue("LocalCrashLogger must redact sensitive data", loggerText.contains("PrivacyAndAdShield.redactSensitiveData("))
-        assertFalse("LocalCrashLogger must not contain deprecated thread.id", loggerText.contains("thread.id"))
+        assertTrue("LocalCrashDiagnostics must redact sensitive data", loggerText.contains("PrivacyAndAdShield.redactSensitiveData("))
+        assertFalse("LocalCrashDiagnostics must not contain deprecated thread.id", loggerText.contains("thread.id"))
 
         val diFile = File("src/main/java/com/lastwave/app/di/NetworkModule.kt")
         assertTrue("NetworkModule.kt must exist", diFile.exists())

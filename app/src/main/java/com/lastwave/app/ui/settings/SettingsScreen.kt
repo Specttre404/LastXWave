@@ -100,7 +100,7 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Link
-import com.lastwave.app.util.BatteryOptimizationHelper
+import com.lastwave.app.util.PowerTweaksHelper
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.filled.Code
@@ -112,7 +112,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.Wifi
-import com.lastwave.app.playback.server.LocalMediaWebServer
 import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.Delete
@@ -1547,7 +1546,7 @@ fun SettingsScreen(
                                     position = position,
                                 )
                             } else {
-                                val isIgnored = BatteryOptimizationHelper.isIgnoringBatteryOptimizations(context)
+                                val isIgnored = PowerTweaksHelper.isIgnoringBatteryOptimizations(context)
                                 SettingsActionCard(
                                     icon = Icons.Filled.Bolt,
                                     iconContainer = if (isIgnored) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer,
@@ -1558,12 +1557,12 @@ fun SettingsScreen(
                                     } else {
                                         "Optimized — Android may restrict playback when screen is locked"
                                     },
-                                    onClick = { BatteryOptimizationHelper.requestIgnoreBatteryOptimizations(context) },
+                                    onClick = { PowerTweaksHelper.requestIgnoreBatteryOptimizations(context) },
                                     position = position,
                                 )
                             }
                             10 -> {
-                                val isIgnored = BatteryOptimizationHelper.isIgnoringBatteryOptimizations(context)
+                                val isIgnored = PowerTweaksHelper.isIgnoringBatteryOptimizations(context)
                                 SettingsActionCard(
                                     icon = Icons.Filled.Bolt,
                                     iconContainer = if (isIgnored) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer,
@@ -1574,7 +1573,7 @@ fun SettingsScreen(
                                     } else {
                                         "Optimized — Android may restrict playback when screen is locked"
                                     },
-                                    onClick = { BatteryOptimizationHelper.requestIgnoreBatteryOptimizations(context) },
+                                    onClick = { PowerTweaksHelper.requestIgnoreBatteryOptimizations(context) },
                                     position = position,
                                 )
                             }
@@ -1944,7 +1943,7 @@ fun SettingsScreen(
             item {
                 var showHealthSheet by remember { mutableStateOf(false) }
                 var showChangelogSheet by remember { mutableStateOf(false) }
-                val updateStatus by com.lastwave.app.util.AppUpdateChecker.updateStatus.collectAsStateWithLifecycle()
+                val updateStatus by com.lastwave.app.data.update.AppUpdateChecker.updateStatus.collectAsStateWithLifecycle()
                 val view = LocalView.current
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -1967,31 +1966,31 @@ fun SettingsScreen(
                                     iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                                     title = "Check & Install Update In-App",
                                     subtitle = when (val s = updateStatus) {
-                                        is com.lastwave.app.util.UpdateStatus.Checking -> "Checking GitHub for updates..."
-                                        is com.lastwave.app.util.UpdateStatus.Available -> "v${s.tag} Available · Tap to download in-app"
-                                        is com.lastwave.app.util.UpdateStatus.Downloading -> "Downloading v${s.tag}... ${(s.progress * 100).toInt()}%"
-                                        is com.lastwave.app.util.UpdateStatus.ReadyToInstall -> "v${s.tag} Downloaded · Tap to install"
-                                        is com.lastwave.app.util.UpdateStatus.UpToDate -> "LastXWave is up-to-date (v${s.currentVersion})"
-                                        is com.lastwave.app.util.UpdateStatus.Error -> s.message
+                                        is com.lastwave.app.data.update.UpdateStatus.Checking -> "Checking GitHub for updates..."
+                                        is com.lastwave.app.data.update.UpdateStatus.Available -> "v${s.tag} Available · Tap to download in-app"
+                                        is com.lastwave.app.data.update.UpdateStatus.Downloading -> "Downloading v${s.tag}... ${(s.progress * 100).toInt()}%"
+                                        is com.lastwave.app.data.update.UpdateStatus.ReadyToInstall -> "v${s.tag} Downloaded · Tap to install"
+                                        is com.lastwave.app.data.update.UpdateStatus.UpToDate -> "LastXWave is up-to-date (v${s.currentVersion})"
+                                        is com.lastwave.app.data.update.UpdateStatus.Error -> s.message
                                         else -> "Check latest GitHub release & install directly in browser"
                                     },
                                     onClick = {
                                         com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
                                         when (val s = updateStatus) {
-                                            is com.lastwave.app.util.UpdateStatus.Available -> {
-                                                com.lastwave.app.util.AppUpdateChecker.openReleasePage(context, s.apkDownloadUrl)
+                                            is com.lastwave.app.data.update.UpdateStatus.Available -> {
+                                                com.lastwave.app.data.update.AppUpdateChecker.openReleasePage(context, s.apkDownloadUrl)
                                             }
                                             else -> {
                                                 scope.launch {
-                                                    com.lastwave.app.util.AppUpdateChecker.checkForUpdate(com.lastwave.app.util.AppUpdateChecker.sharedHttpClient, appVersionName(context))
+                                                    com.lastwave.app.data.update.AppUpdateChecker.checkForUpdate(com.lastwave.app.data.update.AppUpdateChecker.sharedHttpClient, appVersionName(context))
                                                 }
                                             }
                                         }
                                     },
                                     position = position,
                                 )
-                                if (updateStatus is com.lastwave.app.util.UpdateStatus.Downloading) {
-                                    val prog = (updateStatus as com.lastwave.app.util.UpdateStatus.Downloading).progress
+                                if (updateStatus is com.lastwave.app.data.update.UpdateStatus.Downloading) {
+                                    val prog = (updateStatus as com.lastwave.app.data.update.UpdateStatus.Downloading).progress
                                     LinearProgressIndicator(
                                         progress = { prog },
                                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
@@ -2057,7 +2056,7 @@ fun SettingsScreen(
                             }
                         }
                         val report = remember(adBlocked, aiBlocked, realDiskCacheBytes, misc.cacheQuotaMb) {
-                            com.lastwave.app.util.AppHealthChecker.runFullCheck(
+                            com.lastwave.app.data.update.AppHealthChecker.runFullCheck(
                                 context = context,
                                 nativeDspReady = true,
                                 adShieldBlockedCount = adBlocked,
@@ -2111,9 +2110,9 @@ fun SettingsScreen(
                                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 Icon(
-                                                    if (check.level == com.lastwave.app.util.HealthLevel.OPTIMAL) Icons.Filled.CheckCircle else Icons.Filled.Warning,
+                                                    if (check.level == com.lastwave.app.data.update.HealthLevel.OPTIMAL) Icons.Filled.CheckCircle else Icons.Filled.Warning,
                                                     contentDescription = null,
-                                                    tint = if (check.level == com.lastwave.app.util.HealthLevel.OPTIMAL) Color(0xFF10B981) else Color(0xFFF59E0B),
+                                                    tint = if (check.level == com.lastwave.app.data.update.HealthLevel.OPTIMAL) Color(0xFF10B981) else Color(0xFFF59E0B),
                                                     modifier = Modifier.size(18.dp),
                                                 )
                                                 Spacer(Modifier.width(8.dp))
@@ -2328,7 +2327,7 @@ fun SettingsScreen(
                         Text("Paste Target Curve / GraphicEQ Text", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
                         if (pasteInput.isNotBlank()) {
                             TextButton(onClick = {
-                                val result = com.lastwave.app.data.eq.AutoEqParser.parse(pasteInput)
+                                val result = com.lastwave.app.data.eq.AutoEqProfileParser.parse(pasteInput)
                                 val hasNonZeroGain = result.gainsDb.any { it != 0f } || result.preampDb != 0f
                                 if (hasNonZeroGain) {
                                     pasteError = null

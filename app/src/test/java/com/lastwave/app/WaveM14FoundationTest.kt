@@ -86,13 +86,13 @@ class WaveM14FoundationTest {
         assertTrue("colors.xml must exist", colorsFile.exists())
         assertTrue("colors.xml must set splash_background to #0D1126", colorsFile.readText().contains("#0D1126"))
 
-        val crashLoggerFile = File("src/main/java/com/lastwave/app/util/LocalCrashLogger.kt")
-        assertTrue("LocalCrashLogger.kt must exist", crashLoggerFile.exists())
+        val crashLoggerFile = File("src/main/java/com/lastwave/app/util/LocalCrashDiagnostics.kt")
+        assertTrue("LocalCrashDiagnostics.kt must exist", crashLoggerFile.exists())
 
         val appFile = File("src/main/java/com/lastwave/app/LastWaveApplication.kt")
         assertTrue("LastWaveApplication.kt must exist", appFile.exists())
         val appText = appFile.readText()
-        assertTrue("LastWaveApplication must install LocalCrashLogger", appText.contains("LocalCrashLogger.install(this)"))
+        assertTrue("LastWaveApplication must install LocalCrashDiagnostics", appText.contains("LocalCrashDiagnostics.install(this)"))
         assertTrue("LastWaveApplication must preserve MemorySnapshot.capture()", appText.contains("MemorySnapshot.capture()"))
         assertTrue("LastWaveApplication must preserve memoryCacheMaxSizePercentWhileInBackground", appText.contains("memoryCacheMaxSizePercentWhileInBackground(0.25)"))
 

@@ -1,4 +1,4 @@
-package com.lastwave.app.service
+package com.lastwave.app.service.tiles
 
 import android.app.PendingIntent
 import android.content.Intent

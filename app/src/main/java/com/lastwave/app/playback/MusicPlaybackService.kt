@@ -99,8 +99,6 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     @Inject lateinit var artworkRepository: com.lastwave.app.data.artwork.ArtworkRepository
     @Inject lateinit var settingsPreferences: com.lastwave.app.data.local.SettingsPreferences
     @Inject lateinit var playlistRepository: com.lastwave.app.data.playlist.PlaylistRepository
-    @Inject lateinit var listenBrainzManager: com.lastwave.app.data.scrobble.ListenBrainzManager
-    @Inject lateinit var oreoNotificationDecorator: com.lastwave.app.playback.notification.OreoNotificationDecorator
     @Inject lateinit var displaySleepPowerGuard: com.lastwave.app.playback.power.DisplaySleepPowerGuard
 
     // SupervisorJob stops sibling failure propagation; the handler below
@@ -397,17 +395,6 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                 putExtra("position", (state.positionMs / 1000L).toInt())
             }
             sendBroadcast(panoIntent)
-
-            if (track != null && playing) {
-                scope.launch(Dispatchers.IO) {
-                    runCatching {
-                        val token = settingsPreferences.settings.first().listenBrainzToken
-                        if (token.isNotBlank()) {
-                            listenBrainzManager.submitListen(token, track)
-                        }
-                    }
-                }
-            }
         }.onFailure { error ->
             android.util.Log.w("MusicPlaybackService", "Legacy player broadcast failed", error)
         }
@@ -952,7 +939,9 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     private fun buildNotification(state: MusicPlayerState, art: Bitmap?): Notification {
         val builder = Notification.Builder(this, CHANNEL_ID)
 
-        oreoNotificationDecorator.decorateNotification(builder, art, currentMiscSettings.expressiveNotificationEnabled)
+        if (currentMiscSettings.expressiveNotificationEnabled) {
+            decorateExpressiveNotification(builder, art)
+        }
 
         // On Android 13+ (API 33+, Tiramisu), SystemUI / Samsung One UI 5/6/7
         // hosts the media player natively via MediaStyle and SecMediaHost.
@@ -1203,6 +1192,22 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             )
         }.onFailure { error ->
             android.util.Log.w("MusicPlaybackService", "Notification channel unavailable", error)
+        }
+    }
+
+    private fun decorateExpressiveNotification(builder: Notification.Builder, artworkBitmap: Bitmap?) {
+        if (artworkBitmap == null) return
+        runCatching {
+            val palette = androidx.palette.graphics.Palette.from(artworkBitmap).generate()
+            val swatch = palette.vibrantSwatch ?: palette.dominantSwatch ?: palette.mutedSwatch
+            if (swatch != null) {
+                val hsv = FloatArray(3)
+                android.graphics.Color.colorToHSV(swatch.rgb, hsv)
+                hsv[1] = (hsv[1] + 0.20f).coerceIn(0.0f, 1.0f)
+                val saturatedColor = android.graphics.Color.HSVToColor(hsv)
+                builder.setColor(saturatedColor)
+                builder.setColorized(true)
+            }
         }
     }
 

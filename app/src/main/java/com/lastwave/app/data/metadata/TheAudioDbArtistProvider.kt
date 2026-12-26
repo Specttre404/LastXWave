@@ -5,6 +5,11 @@ import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -26,13 +31,8 @@ data class TheAudioDbArtistMetadata(
 class TheAudioDbArtistProvider @Inject constructor(
     private val client: HttpClient,
 ) {
+    private val json = Json { ignoreUnknownKeys = true }
     private val cache = ConcurrentHashMap<String, TheAudioDbArtistMetadata>()
-
-    private fun extractJsonField(json: String, fieldName: String): String? {
-        val pattern = Regex(""""$fieldName"\s*:\s*"([^"]+)"""")
-        val match = pattern.find(json)?.groupValues?.get(1)?.trim()
-        return match?.takeIf { it.isNotBlank() && it != "null" }
-    }
 
     suspend fun fetchArtistMetadata(
         artistName: String,
@@ -51,21 +51,28 @@ class TheAudioDbArtistProvider @Inject constructor(
             val response = client.get(requestUrl)
             if (!response.status.isSuccess()) return null
             val body = response.bodyAsText()
-            if (body.isBlank() || body == "null" || body.contains(""""artists":null""") || body.contains(""""artists": null""")) return null
+            if (body.isBlank() || body == "null") return null
 
-            val name = extractJsonField(body, "strArtist") ?: cleanArtist
-            val bio = extractJsonField(body, "strBiographyEN")
-            val genre = extractJsonField(body, "strGenre")
-            val style = extractJsonField(body, "strStyle")
-            val country = extractJsonField(body, "strCountry")
-            val formedYear = extractJsonField(body, "intFormedYear")
-            val thumbUrl = extractJsonField(body, "strArtistThumb")
-            val bannerUrl = extractJsonField(body, "strArtistBanner")
+            val rootObj = json.parseToJsonElement(body).jsonObject
+            val artistObj = rootObj["artists"]?.jsonArray?.firstOrNull()?.jsonObject ?: return null
+
+            fun getField(key: String): String? {
+                return artistObj[key]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotBlank() && it != "null" }
+            }
+
+            val name = getField("strArtist") ?: cleanArtist
+            val bio = getField("strBiographyEN")
+            val genre = getField("strGenre")
+            val style = getField("strStyle")
+            val country = getField("strCountry")
+            val formedYear = getField("intFormedYear")
+            val thumbUrl = getField("strArtistThumb")
+            val bannerUrl = getField("strArtistBanner")
 
             val fanart = buildList {
-                extractJsonField(body, "strArtistFanart")?.let { add(it) }
-                extractJsonField(body, "strArtistFanart2")?.let { add(it) }
-                extractJsonField(body, "strArtistFanart3")?.let { add(it) }
+                getField("strArtistFanart")?.let { add(it) }
+                getField("strArtistFanart2")?.let { add(it) }
+                getField("strArtistFanart3")?.let { add(it) }
             }
 
             val result = TheAudioDbArtistMetadata(
@@ -89,6 +96,6 @@ class TheAudioDbArtistProvider @Inject constructor(
     }
 
     companion object {
-        const val PUBLIC_API_KEY = "2"
+        const val PUBLIC_API_KEY = "123"
     }
 }

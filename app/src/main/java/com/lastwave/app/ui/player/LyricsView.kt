@@ -20,6 +20,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -321,14 +322,16 @@ private fun SyncedLyricsList(
 
     var isAutoScrollPaused by remember(lines) { mutableStateOf(false) }
 
-    if (listState.isScrollInProgress) {
-        userScrolledTime = System.currentTimeMillis()
-        isAutoScrollPaused = true
+    val isUserDragging by listState.interactionSource.collectIsDraggedAsState()
+    LaunchedEffect(isUserDragging) {
+        if (isUserDragging) {
+            userScrolledTime = System.currentTimeMillis()
+            isAutoScrollPaused = true
+        }
     }
 
     LaunchedEffect(activeIndex, isPlaying, isAutoScrollPaused) {
-        val timeSinceUserScroll = System.currentTimeMillis() - userScrolledTime
-        if (!isAutoScrollPaused && timeSinceUserScroll > 2200L && lines.isNotEmpty() && activeIndex in lines.indices) {
+        if (!isAutoScrollPaused && lines.isNotEmpty() && activeIndex in lines.indices) {
             val safeIndex = LyricsSafety.safeTargetIndex(activeIndex, lines.size) ?: return@LaunchedEffect
             val scrollOffset = when (animationStyle) {
                 LyricsAnimation.CINEMATIC_BLUR -> -190

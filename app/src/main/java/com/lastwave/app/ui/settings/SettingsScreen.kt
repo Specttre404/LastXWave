@@ -744,6 +744,11 @@ fun SettingsScreen(
                             }
                         },
                     )
+
+                    ListenBrainzIntegrationCard(
+                        currentToken = misc.listenBrainzToken,
+                        onSaveToken = viewModel::validateAndSaveListenBrainzToken,
+                    )
                 }
             }
 
@@ -3704,6 +3709,99 @@ private fun LastFmIntegrationCard(
             },
             dismissButton = { TextButton(onClick = { showDisconnectConfirm = false }) { Text("Cancel") } },
         )
+    }
+}
+
+@Composable
+private fun ListenBrainzIntegrationCard(
+    currentToken: String,
+    onSaveToken: (String) -> Unit,
+) {
+    var tokenInput by remember(currentToken) { mutableStateOf(currentToken) }
+    var isExpanded by remember { mutableStateOf(currentToken.isBlank()) }
+    val context = LocalContext.current
+
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "ListenBrainz (100% Free & Open Source)",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        if (currentToken.isNotBlank()) "Scrobbling active • Zero API key or subscription needed"
+                        else "Paste your free token from listenbrainz.org/settings/",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = { isExpanded = !isExpanded }) {
+                    Text(if (isExpanded) "Hide" else if (currentToken.isNotBlank()) "Change" else "Add Token")
+                }
+            }
+
+            if (isExpanded) {
+                androidx.compose.material3.OutlinedTextField(
+                    value = tokenInput,
+                    onValueChange = { tokenInput = it.trim() },
+                    label = { Text("User Token") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Button(
+                        onClick = {
+                            onSaveToken(tokenInput)
+                            isExpanded = false
+                        },
+                        enabled = tokenInput.isNotBlank(),
+                        shape = ExpressivePillShape,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Verify & Save Token")
+                    }
+                    if (currentToken.isNotBlank()) {
+                        OutlinedButton(
+                            onClick = {
+                                onSaveToken("")
+                                tokenInput = ""
+                                isExpanded = true
+                            },
+                            shape = ExpressivePillShape,
+                        ) {
+                            Text("Disconnect")
+                        }
+                    }
+                }
+                TextButton(
+                    onClick = {
+                        runCatching {
+                            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://listenbrainz.org/settings/")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(intent)
+                        }
+                    },
+                ) {
+                    Text("Get a free token at listenbrainz.org/settings/ →")
+                }
+            }
+        }
     }
 }
 

@@ -107,6 +107,7 @@
 | **Wave V2.1-ListenBrainz** | Wired 100% free ListenBrainz scrobbler & keyless TheAudioDB artist metadata, injected 150ms vocal lead & floating 'Resume auto-scroll' pill in LyricsView + sealed 183 unit test locks | **VERIFIED & SEALED** | 2026-12-26 |
 | **Wave V2.1-Fix-Part1** | Restored full 1109-line LyricsView from 5a5f317 with surgical auto-scroll pill & 150ms vocal lead, finished MusicPlayer SimpleCache/15s timeout/circuit-breaker resets & sealed 183 test locks | **VERIFIED & SEALED** | 2026-12-26 |
 | **Wave V2.1-Fix-Part2** | Fixed LyricsView drag detection with collectIsDraggedAsState, wired ListenBrainz into ScrobbleRepository & SettingsViewModel token validation, wired keyless TheAudioDbArtistProvider fallback in ArtistRepository & sealed 183 test locks | **VERIFIED & SEALED** | 2026-12-26 |
+| **Wave V2.1-Final-Polish** | Fixed LyricsView drag detection with collectIsDraggedAsState, deduplicated ListenBrainz updateNowPlaying, wired Settings token validation & upgraded TheAudioDB to key 123 + kotlinx.serialization | **VERIFIED & SEALED** | 2026-12-26 |
 
 ---
 

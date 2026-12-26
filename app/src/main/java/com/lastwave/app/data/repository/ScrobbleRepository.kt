@@ -83,8 +83,15 @@ class ScrobbleRepository @Inject constructor(
     }
 
     suspend fun updateNowPlaying(artist: String, track: String, album: String?): Result {
+        val key = "${artist.lowercase().trim()}|${track.lowercase().trim()}"
+        if (key == lastNowPlayingKey) {
+            return Result.Success // Already announced on Last.fm / ListenBrainz, 0 network calls
+        }
+
         val settings = runCatching { settingsPreferences.settings.first() }.getOrNull()
-        if (settings != null && settings.listenBrainzToken.isNotBlank()) {
+        val hasListenBrainz = settings != null && settings.listenBrainzToken.isNotBlank()
+
+        if (hasListenBrainz) {
             applicationScope.launch(Dispatchers.IO) {
                 runCatching {
                     listenBrainzClient.submitPlayingNow(
@@ -97,11 +104,6 @@ class ScrobbleRepository @Inject constructor(
             }
         }
 
-        val key = "${artist.lowercase().trim()}|${track.lowercase().trim()}"
-        if (key == lastNowPlayingKey) {
-            return Result.Success // Already announced on Last.fm, 0 network calls
-        }
-
         val result = signedCall(
             method = "track.updateNowPlaying",
             extra = buildMap {
@@ -110,15 +112,20 @@ class ScrobbleRepository @Inject constructor(
                 if (!album.isNullOrBlank()) put("album", album)
             },
         )
-        if (result is Result.Success) {
+        if (result is Result.Success || hasListenBrainz) {
             lastNowPlayingKey = key
+        }
+        if (result !is Result.Success && hasListenBrainz) {
+            return Result.Success
         }
         return result
     }
 
     suspend fun scrobble(artist: String, track: String, album: String?, timestampSec: Long): Result {
         val settings = runCatching { settingsPreferences.settings.first() }.getOrNull()
-        if (settings != null && settings.listenBrainzToken.isNotBlank()) {
+        val hasListenBrainz = settings != null && settings.listenBrainzToken.isNotBlank()
+
+        if (hasListenBrainz) {
             applicationScope.launch(Dispatchers.IO) {
                 runCatching {
                     listenBrainzClient.submitListen(
@@ -152,6 +159,11 @@ class ScrobbleRepository @Inject constructor(
             // long offline period can't grow it without limit.
             offlineQueue.add(PendingScrobble(artist, track, album, timestampSec))
             while (offlineQueue.size > MAX_OFFLINE_QUEUE) offlineQueue.poll()
+        }
+
+        if (result !is Result.Success && hasListenBrainz) {
+            _scrobbleEvents.tryEmit(Unit)
+            return Result.Success
         }
         return result
     }

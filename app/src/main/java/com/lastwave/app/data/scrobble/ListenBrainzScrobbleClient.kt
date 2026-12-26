@@ -7,10 +7,11 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
-import io.ktor.http.contentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.content.TextContent
+import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
-import org.json.JSONArray
-import org.json.JSONObject
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -18,20 +19,38 @@ import javax.inject.Singleton
 class ListenBrainzScrobbleClient @Inject constructor(
     private val client: HttpClient,
 ) {
+    private fun escapeJson(str: String): String {
+        return str.replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\n", "\\n")
+            .replace("\r", "\\r")
+            .replace("\t", "\\t")
+    }
+
     suspend fun validateToken(userToken: String): Result<String> {
         if (userToken.isBlank()) return Result.failure(IllegalArgumentException("Token is blank"))
         return try {
             val response = client.get("https://api.listenbrainz.org/1/validate-token") {
-                header("Authorization", "Token ${userToken.trim()}")
+                header(HttpHeaders.Authorization, "Token ${userToken.trim()}")
+                header(HttpHeaders.UserAgent, "LastXWave/2.1 (https://github.com/Specttre404/LastXWave)")
+            }
+            if (response.status.value == 401 || response.status.value == 403) {
+                return Result.failure(IllegalArgumentException("Invalid or revoked ListenBrainz token"))
+            }
+            if (response.status.value == 429 || response.status.value >= 500) {
+                return Result.failure(IOException("ListenBrainz transient HTTP ${response.status.value}"))
+            }
+            if (!response.status.isSuccess()) {
+                return Result.failure(IOException("ListenBrainz HTTP ${response.status.value}"))
             }
             val text = response.bodyAsText()
-            val json = JSONObject(text)
-            if (json.optBoolean("valid", false)) {
-                val user = json.optString("user_name", "ListenBrainz User")
-                Result.success(user)
+            val validMatch = Regex(""""valid"\s*:\s*true""").containsMatchIn(text)
+            if (validMatch) {
+                val nameMatch = Regex(""""user_name"\s*:\s*"([^"]+)"""").find(text)?.groupValues?.get(1)
+                Result.success(nameMatch ?: "ListenBrainz User")
             } else {
-                val message = json.optString("message", "Invalid ListenBrainz token")
-                Result.failure(IllegalArgumentException(message))
+                val msgMatch = Regex(""""message"\s*:\s*"([^"]+)"""").find(text)?.groupValues?.get(1)
+                Result.failure(IllegalArgumentException(msgMatch ?: "Invalid ListenBrainz token"))
             }
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
@@ -44,26 +63,28 @@ class ListenBrainzScrobbleClient @Inject constructor(
         track: String,
         artist: String,
         album: String? = null,
+        durationMs: Long? = null,
     ): Result<Unit> {
         if (userToken.isBlank() || track.isBlank() || artist.isBlank()) return Result.success(Unit)
         return try {
-            val payload = JSONObject().apply {
-                put("listen_type", "playing_now")
-                val trackMeta = JSONObject().apply {
-                    put("artist_name", artist.trim())
-                    put("track_name", track.trim())
-                    if (!album.isNullOrBlank()) put("release_name", album.trim())
-                }
-                val item = JSONObject().apply {
-                    put("track_metadata", trackMeta)
-                }
-                put("payload", JSONArray().put(item))
+            val albumJson = if (!album.isNullOrBlank()) ""","release_name":"${escapeJson(album.trim())}"""" else ""
+            val durationJson = if (durationMs != null && durationMs > 0L) ""","duration_ms":$durationMs""" else ""
+            val jsonPayload = """{"listen_type":"playing_now","payload":[{"track_metadata":{"artist_name":"${escapeJson(artist.trim())}","track_name":"${escapeJson(track.trim())}"$albumJson,"additional_info":{"media_player":"LastXWave","submission_client":"LastXWave","submission_client_version":"2.1"$durationJson}}}]}"""
+
+            val response = client.post("https://api.listenbrainz.org/1/submit-listens") {
+                header(HttpHeaders.Authorization, "Token ${userToken.trim()}")
+                header(HttpHeaders.UserAgent, "LastXWave/2.1 (https://github.com/Specttre404/LastXWave)")
+                setBody(TextContent(jsonPayload, ContentType.Application.Json))
             }
 
-            client.post("https://api.listenbrainz.org/1/submit-listens") {
-                header("Authorization", "Token ${userToken.trim()}")
-                contentType(ContentType.Application.Json)
-                setBody(payload.toString())
+            if (response.status.value == 401 || response.status.value == 403) {
+                return Result.failure(IllegalArgumentException("Invalid or revoked ListenBrainz token"))
+            }
+            if (response.status.value == 429 || response.status.value >= 500) {
+                return Result.failure(IOException("ListenBrainz transient HTTP ${response.status.value}"))
+            }
+            if (!response.status.isSuccess()) {
+                return Result.failure(IOException("ListenBrainz HTTP ${response.status.value}"))
             }
             Result.success(Unit)
         } catch (e: Throwable) {
@@ -78,27 +99,28 @@ class ListenBrainzScrobbleClient @Inject constructor(
         artist: String,
         album: String? = null,
         listenedAtEpochSec: Long = System.currentTimeMillis() / 1000L,
+        durationMs: Long? = null,
     ): Result<Unit> {
         if (userToken.isBlank() || track.isBlank() || artist.isBlank()) return Result.success(Unit)
         return try {
-            val payload = JSONObject().apply {
-                put("listen_type", "single")
-                val trackMeta = JSONObject().apply {
-                    put("artist_name", artist.trim())
-                    put("track_name", track.trim())
-                    if (!album.isNullOrBlank()) put("release_name", album.trim())
-                }
-                val item = JSONObject().apply {
-                    put("listened_at", listenedAtEpochSec)
-                    put("track_metadata", trackMeta)
-                }
-                put("payload", JSONArray().put(item))
+            val albumJson = if (!album.isNullOrBlank()) ""","release_name":"${escapeJson(album.trim())}"""" else ""
+            val durationJson = if (durationMs != null && durationMs > 0L) ""","duration_ms":$durationMs""" else ""
+            val jsonPayload = """{"listen_type":"single","payload":[{"listened_at":$listenedAtEpochSec,"track_metadata":{"artist_name":"${escapeJson(artist.trim())}","track_name":"${escapeJson(track.trim())}"$albumJson,"additional_info":{"media_player":"LastXWave","submission_client":"LastXWave","submission_client_version":"2.1"$durationJson}}}]}"""
+
+            val response = client.post("https://api.listenbrainz.org/1/submit-listens") {
+                header(HttpHeaders.Authorization, "Token ${userToken.trim()}")
+                header(HttpHeaders.UserAgent, "LastXWave/2.1 (https://github.com/Specttre404/LastXWave)")
+                setBody(TextContent(jsonPayload, ContentType.Application.Json))
             }
 
-            client.post("https://api.listenbrainz.org/1/submit-listens") {
-                header("Authorization", "Token ${userToken.trim()}")
-                contentType(ContentType.Application.Json)
-                setBody(payload.toString())
+            if (response.status.value == 401 || response.status.value == 403) {
+                return Result.failure(IllegalArgumentException("Invalid or revoked ListenBrainz token"))
+            }
+            if (response.status.value == 429 || response.status.value >= 500) {
+                return Result.failure(IOException("ListenBrainz transient HTTP ${response.status.value}"))
+            }
+            if (!response.status.isSuccess()) {
+                return Result.failure(IOException("ListenBrainz HTTP ${response.status.value}"))
             }
             Result.success(Unit)
         } catch (e: Throwable) {

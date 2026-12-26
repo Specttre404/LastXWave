@@ -104,6 +104,7 @@
 | **Wave V2.1-Release** | Fixed lyrics/sheet/playback crashes, eager Deferred resolution & HTTP 403/410 retry safety, added free ListenBrainz scrobbling, purged REQUEST_INSTALL_PACKAGES & cut v2.1 (versionCode 23) | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.1-Stability** | Attached CoroutineExceptionHandler to AppModule, hardened LyricsView auto-scroll & seek bounds, eager Deferred resolution in MusicPlayer, PlaybackSkipCircuitBreaker & browser update banner in MainShell | **VERIFIED & SEALED** | 2026-12-25 |
 | **Wave V2.1-Stability-Fix** | Wired LyricsSafety & PlaybackSkipCircuitBreaker resets into MusicPlayer, hardened ticker loop, 15s timeout & AGSL isFinite, cleaned dead in-app APK installer code in SettingsScreen | **VERIFIED & SEALED** | 2026-12-25 |
+| **Wave V2.1-ListenBrainz** | Wired 100% free ListenBrainz scrobbler & keyless TheAudioDB artist metadata, injected 150ms vocal lead & floating 'Resume auto-scroll' pill in LyricsView + sealed 183 unit test locks | **VERIFIED & SEALED** | 2026-12-26 |
 
 ---
 

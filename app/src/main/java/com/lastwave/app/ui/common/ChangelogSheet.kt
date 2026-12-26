@@ -48,6 +48,14 @@ object ChangelogRegistry {
 
     val UPGRADES_SINCE_V1_7_0 = listOf(
         ChangelogCategory(
+            title = "v2.1 — Stability, Free ListenBrainz & Keyless Metadata",
+            highlights = listOf(
+                "Integrated 100% free ListenBrainz scrobbling (zero developer API key needed) and keyless TheAudioDB & YouTube Music artist metadata fallbacks.",
+                "Hardened playback stability with eager stream resolution, 15s loader timeout, progress ticker self-healing, and consecutive auto-skip circuit breaker.",
+                "Injected synced lyrics ergonomics with 150ms vocal-onset lead, floating 'Resume auto-scroll' pill, and zero-idle frame battery optimization.",
+            ),
+        ),
+        ChangelogCategory(
             title = "Audio Engine & Playback",
             highlights = listOf(
                 "Upgraded C++20 Oboe DSP with 15-band EQ, AutoEQ, MBC Night Mode, 3D Spatial HRTF, WSOLA Pitch/Key Lock, Hearing Guard, and fast 12s stream failover with 403/410 recovery.",

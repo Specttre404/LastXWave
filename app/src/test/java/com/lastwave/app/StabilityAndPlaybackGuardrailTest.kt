@@ -52,15 +52,23 @@ class StabilityAndPlaybackGuardrailTest {
         val appModuleText = findFile("src/main/java/com/lastwave/app/di/AppModule.kt").readText()
         assertTrue("AppModule must wire CoroutineExceptionHandler in provideApplicationScope", appModuleText.contains("CoroutineExceptionHandler"))
 
-        val lyricsViewText = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").readText()
+        val lyricsViewFile = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt")
+        val lyricsViewText = lyricsViewFile.readText()
+        assertTrue("LyricsView must be over 1000 lines", lyricsViewFile.readLines().size > 1000)
+        assertTrue("LyricsView must use AnimatedPlayPauseIcon", lyricsViewText.contains("AnimatedPlayPauseIcon"))
         assertTrue("LyricsView must call LyricsSafety.safeTargetIndex", lyricsViewText.contains("LyricsSafety.safeTargetIndex("))
         assertTrue("LyricsView must call LyricsSafety.safeSeekPositionMs", lyricsViewText.contains("LyricsSafety.safeSeekPositionMs("))
 
         val playerText = findFile("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").readText()
+        assertTrue("MusicPlayer must contain nullable mediaCache", playerText.contains("private val mediaCache: Cache? by lazy"))
+        assertTrue("MusicPlayer must contain 15s timeout", playerText.contains("future.get(15,"))
         assertFalse("MusicPlayer must not use CoroutineStart.LAZY in resolutionRequests", playerText.contains("CoroutineStart.LAZY"))
         assertTrue("MusicPlayer must reference PlaybackSkipCircuitBreaker", playerText.contains("PlaybackSkipCircuitBreaker"))
         assertTrue("MusicPlayer must call PlaybackSkipCircuitBreaker.recordSuccess()", playerText.contains("PlaybackSkipCircuitBreaker.recordSuccess()"))
-        assertTrue("MusicPlayer must call PlaybackSkipCircuitBreaker.recordManualPlay()", playerText.contains("PlaybackSkipCircuitBreaker.recordManualPlay()"))
+
+        val recordManualPlayCount = playerText.split("PlaybackSkipCircuitBreaker.recordManualPlay()").size - 1
+        assertTrue("MusicPlayer must recordManualPlay at least 4 times", recordManualPlayCount >= 4)
+
         assertTrue("MusicPlayer must log Ticker loop recovered from error", playerText.contains("Ticker loop recovered from error"))
         assertTrue("MusicPlayer must catch TimeoutException in ResolvingDataSource", playerText.contains("TimeoutException"))
 

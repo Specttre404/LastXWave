@@ -399,13 +399,15 @@ class MusicPlayer @Inject constructor(
     private val resolvingMediaIds = ConcurrentHashMap<String, Long>()
     private val preparedStreams = ConcurrentHashMap<String, ResolvedStream>()
 
-    private val mediaCache: Cache by lazy {
+    private val mediaCache: Cache? by lazy {
         val cacheDir = java.io.File(appContext.cacheDir, "media_stream_cache")
         val quotaMb = cachedMiscSettings.cacheQuotaMb.toLong()
         val maxBytes = if (quotaMb < 0) Long.MAX_VALUE else (quotaMb * 1024 * 1024).coerceAtLeast(100 * 1024 * 1024)
         val evictor = LeastRecentlyUsedCacheEvictor(maxBytes)
         val dbProvider = StandaloneDatabaseProvider(appContext)
-        SimpleCache(cacheDir, evictor, dbProvider)
+        runCatching {
+            SimpleCache(cacheDir, evictor, dbProvider)
+        }.getOrNull()
     }
 
     private val cacheDataSourceFactory: CacheDataSource.Factory by lazy {
@@ -424,10 +426,18 @@ class MusicPlayer @Inject constructor(
                 ),
             )
         val defaultDataSourceFactory = androidx.media3.datasource.DefaultDataSource.Factory(appContext, httpUpstream)
-        CacheDataSource.Factory()
-            .setCache(mediaCache)
-            .setUpstreamDataSourceFactory(defaultDataSourceFactory)
-            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        val activeCache = mediaCache
+        if (activeCache != null) {
+            CacheDataSource.Factory()
+                .setCache(activeCache)
+                .setUpstreamDataSourceFactory(defaultDataSourceFactory)
+                .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        } else {
+            CacheDataSource.Factory()
+                .setCache(SimpleCache(java.io.File(appContext.cacheDir, "temp_fallback_cache"), LeastRecentlyUsedCacheEvictor(10 * 1024 * 1024L), StandaloneDatabaseProvider(appContext)))
+                .setUpstreamDataSourceFactory(defaultDataSourceFactory)
+                .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        }
     }
 
     /**
@@ -679,7 +689,7 @@ class MusicPlayer @Inject constructor(
                     var retryResolutionFailure: Throwable? = null
                     try {
                         rejectedStream?.cacheKey?.let { cacheKey ->
-                            runCatching { mediaCache.removeResource(cacheKey) }
+                            runCatching { mediaCache?.removeResource(cacheKey) }
                             preparedStreams.remove(cacheKey)
                         }
                         val retryDelayMs = if (failedLocalStream) 0L else playbackRetryDelayMs(error, retry)
@@ -782,11 +792,16 @@ class MusicPlayer @Inject constructor(
                     }
                 }
                 val resolvedStream = try {
-                    future.get(30, java.util.concurrent.TimeUnit.SECONDS)
+                    future.get(15, java.util.concurrent.TimeUnit.SECONDS)
                 } catch (e: java.util.concurrent.ExecutionException) {
                     val cause = e.cause ?: e
                     if (cause is CancellationException) throw cause
                     throw cause
+                } catch (e: java.util.concurrent.TimeoutException) {
+                    throw java.io.IOException("Stream resolution timed out", e)
+                } catch (e: java.lang.InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw java.io.IOException("Stream resolution interrupted", e)
                 } finally {
                     if (!future.isDone) job.cancel()
                 }
@@ -1935,6 +1950,7 @@ class MusicPlayer @Inject constructor(
         }
     }
     fun previous() = onMain {
+        PlaybackSkipCircuitBreaker.recordManualPlay()
         cancelCrossfade()
         val pendingState = _state.value
         if (player.currentPosition > 5_000) {
@@ -1949,6 +1965,7 @@ class MusicPlayer @Inject constructor(
         }
     }
     fun next() = onMain {
+        PlaybackSkipCircuitBreaker.recordManualPlay()
         val pendingState = _state.value
         val index = player.nextMediaItemIndex.takeIf { it != C.INDEX_UNSET }
             ?: nextQueueIndex(pendingState)
@@ -2285,14 +2302,15 @@ class MusicPlayer @Inject constructor(
     }
 
     fun getAudioCacheUsageMb(): Long {
-        return runCatching { mediaCache.cacheSpace / (1024 * 1024) }.getOrDefault(0L)
+        return runCatching { (mediaCache?.cacheSpace ?: 0L) / (1024 * 1024) }.getOrDefault(0L)
     }
 
     fun clearAudioCache() {
         applicationScope.launch(Dispatchers.IO) {
             runCatching {
-                mediaCache.keys.forEach { key ->
-                    mediaCache.removeResource(key)
+                val cache = mediaCache ?: return@launch
+                cache.keys.forEach { key ->
+                    cache.removeResource(key)
                 }
             }
         }
@@ -2740,7 +2758,7 @@ class MusicPlayer @Inject constructor(
                 // extend ahead of playback instead of re-downloading it.
                 var skippedWindows = 0
                 while (isActive && skippedWindows < CURRENT_TRACK_CACHE_MAX_SKIP_WINDOWS &&
-                    runCatching { mediaCache.isCached(cacheKey, offset, CURRENT_TRACK_CACHE_CHUNK_BYTES) }.getOrDefault(false)
+                    runCatching { mediaCache?.isCached(cacheKey, offset, CURRENT_TRACK_CACHE_CHUNK_BYTES) ?: false }.getOrDefault(false)
                 ) {
                     offset += CURRENT_TRACK_CACHE_CHUNK_BYTES
                     skippedWindows++

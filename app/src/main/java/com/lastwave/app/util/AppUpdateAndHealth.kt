@@ -2,7 +2,7 @@ package com.lastwave.app.util
 
 import android.content.Context
 import android.content.Intent
-import androidx.core.content.FileProvider
+import android.net.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,7 +13,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
-import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 
 sealed interface UpdateStatus {
@@ -129,83 +128,11 @@ object AppUpdateChecker {
         }
     }
 
-    suspend fun downloadAndInstallApk(
-        context: Context,
-        client: OkHttpClient,
-        apkUrl: String,
-        tag: String,
-    ) {
-        val safeTag = tag.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "latest" }
-        withContext(Dispatchers.IO) {
-            val updateDir = File(context.cacheDir, "updates")
-            if (!updateDir.exists()) updateDir.mkdirs()
-            val tmpFile = File(updateDir, "lastxwave-$safeTag.apk.tmp")
-            val apkFile = File(updateDir, "lastxwave-$safeTag.apk")
-
-            try {
-                _updateStatus.value = UpdateStatus.Downloading(0f, tag)
-                val req = Request.Builder().url(apkUrl).build()
-                client.newCall(req).execute().use { resp ->
-                    val responseBody = resp.body
-                    if (!resp.isSuccessful || responseBody == null) {
-                        _updateStatus.value = UpdateStatus.Error("Download failed: HTTP ${resp.code}")
-                        return@use
-                    }
-
-                    val totalBytes = responseBody.contentLength()
-                    var readBytes = 0L
-
-                    responseBody.byteStream().use { input ->
-                        FileOutputStream(tmpFile).use { output ->
-                            val buffer = ByteArray(8192)
-                            var read = input.read(buffer)
-                            while (read != -1) {
-                                output.write(buffer, 0, read)
-                                readBytes += read
-                                if (totalBytes > 0) {
-                                    val prog = readBytes.toFloat() / totalBytes.toFloat()
-                                    _updateStatus.value = UpdateStatus.Downloading(prog, tag)
-                                }
-                                read = input.read(buffer)
-                            }
-                        }
-                    }
-
-                    if (!tmpFile.exists() || tmpFile.length() <= 0L) {
-                        tmpFile.delete()
-                        _updateStatus.value = UpdateStatus.Error("Downloaded APK is empty or invalid")
-                        return@use
-                    }
-
-                    if (apkFile.exists()) apkFile.delete()
-                    if (!tmpFile.renameTo(apkFile)) {
-                        tmpFile.copyTo(apkFile, overwrite = true)
-                        tmpFile.delete()
-                    }
-
-                    _updateStatus.value = UpdateStatus.ReadyToInstall(apkFile, tag)
-
-                    withContext(Dispatchers.Main) {
-                        installApk(context, apkFile)
-                    }
-                }
-            } catch (e: CancellationException) {
-                runCatching { if (tmpFile.exists()) tmpFile.delete() }
-                throw e
-            } catch (e: Exception) {
-                runCatching { if (tmpFile.exists()) tmpFile.delete() }
-                _updateStatus.value = UpdateStatus.Error(e.message ?: "APK download failed")
-            }
-        }
-    }
-
-    fun installApk(context: Context, apkFile: File) {
+    fun openReleasePage(context: Context, releaseUrl: String = "https://github.com/Specttre404/LastXWave/releases/latest") {
+        val targetUrl = releaseUrl.ifBlank { "https://github.com/Specttre404/LastXWave/releases/latest" }
         runCatching {
-            val authority = "${context.packageName}.provider"
-            val apkUri = FileProvider.getUriForFile(context, authority, apkFile)
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(apkUri, "application/vnd.android.package-archive")
-                flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
             context.startActivity(intent)
         }

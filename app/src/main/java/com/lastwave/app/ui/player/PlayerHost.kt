@@ -274,21 +274,22 @@ import com.lastwave.app.playback.PlayableTrack
 import kotlinx.coroutines.isActive
 import com.lastwave.app.ui.common.ArtworkImage
 import com.lastwave.app.ui.common.ExpressiveInlineLoadingIndicator
-import com.lastwave.app.ui.common.ExpressiveMotion
+import com.lastwave.app.ui.theme.fusion.ExpressiveMotion
 import com.lastwave.app.ui.common.PlaylistCover
 import com.lastwave.app.ui.common.TrackContextMenuSheet
 import com.lastwave.app.ui.common.TrackMenuCapabilities
 import com.lastwave.app.ui.common.TrackMenuTarget
-import com.lastwave.app.ui.common.expressivePressScale
-import com.lastwave.app.ui.theme.LocalLiquidGlass
-import com.lastwave.app.ui.theme.LiquidGlassSurface
-import com.lastwave.app.ui.theme.liquidGlassChrome
-import com.lastwave.app.ui.theme.liquidGlassContainerColor
-import com.lastwave.app.ui.theme.liquidGlassSource
-import com.lastwave.app.ui.theme.LocalLiquidGlassBackdrop
-import com.lastwave.app.ui.theme.LocalLiquidGlassOverlayBackdrop
-import com.lastwave.app.ui.theme.LiquidGlassPreset
-import com.lastwave.app.ui.theme.BackdropBlur
+import com.lastwave.app.ui.theme.fusion.expressivePressScale
+import com.lastwave.app.ui.theme.fusion.rememberIsScreenOn
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlass
+import com.lastwave.app.ui.theme.fusion.LiquidGlassSurface
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
+import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
+import com.lastwave.app.ui.theme.fusion.liquidGlassSource
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlassOverlayBackdrop
+import com.lastwave.app.ui.theme.fusion.LiquidGlassPreset
+import com.lastwave.app.ui.theme.fusion.BackdropBlur
 import com.lastwave.app.util.runCatchingCancellable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -2249,7 +2250,7 @@ fun PlayingWaveBars(
         else -> Color.Black.copy(alpha = 0.62f)
     }
 
-    val isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn()
+    val isScreenOn = com.lastwave.app.ui.theme.fusion.rememberIsScreenOn()
     val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
     val shouldAnimate = isPlaying && isScreenOn && !isReducedMotion
 

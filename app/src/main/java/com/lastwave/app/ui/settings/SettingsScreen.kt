@@ -8,7 +8,7 @@ import com.lastwave.app.data.local.BitPerfectRoutingMode
 import com.lastwave.app.ui.theme.LocalReduceTransparency
 import com.lastwave.app.ui.common.SegmentPosition
 import com.lastwave.app.ui.common.rememberMagneticSegmentShape
-import com.lastwave.app.ui.common.expressivePressScale
+import com.lastwave.app.ui.theme.fusion.expressivePressScale
 import com.lastwave.app.ui.theme.TabularNumericStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -217,12 +217,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.input.pointer.pointerInput
-import com.lastwave.app.ui.theme.LocalLiquidGlass
-import com.lastwave.app.ui.theme.LocalLiquidGlassOverlayBackdrop
-import com.lastwave.app.ui.theme.LiquidGlassPreset
-import com.lastwave.app.ui.theme.liquidGlassContainerColor
-import com.lastwave.app.ui.theme.LiquidGlassSurface
-import com.lastwave.app.ui.theme.liquidGlassChrome
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlass
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlassOverlayBackdrop
+import com.lastwave.app.ui.theme.fusion.LiquidGlassPreset
+import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
+import com.lastwave.app.ui.theme.fusion.LiquidGlassSurface
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
 import com.lastwave.app.ui.player.LocalMiniPlayerScrollClearance
 import com.lastwave.app.R
 import com.lastwave.app.data.local.AccentMode

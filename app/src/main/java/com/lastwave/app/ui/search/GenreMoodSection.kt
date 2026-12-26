@@ -43,7 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.lastwave.app.ui.common.expressivePressScale
+import com.lastwave.app.ui.theme.fusion.expressivePressScale
 
 data class GenreItem(
     val name: String,

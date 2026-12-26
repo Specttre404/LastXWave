@@ -55,8 +55,8 @@ import com.lastwave.app.data.generate.GeneratedTrack
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.lastwave.app.ui.common.ArtworkImage
 import com.lastwave.app.ui.common.ExpressiveHeader
-import com.lastwave.app.ui.common.expressiveStaggeredEntrance
-import com.lastwave.app.ui.common.expressivePressScale
+import com.lastwave.app.ui.theme.fusion.expressiveStaggeredEntrance
+import com.lastwave.app.ui.theme.fusion.expressivePressScale
 import com.lastwave.app.ui.common.TrackContextMenuSheet
 import com.lastwave.app.ui.common.TrackMenuCapabilities
 import com.lastwave.app.ui.common.TrackMenuTarget
@@ -64,9 +64,9 @@ import com.lastwave.app.ui.common.safeDrawingBottomPadding
 import com.lastwave.app.ui.common.safeHorizontalContentPadding
 import com.lastwave.app.ui.common.adaptiveContentWidth
 import com.lastwave.app.ui.player.LocalMiniPlayerScrollClearance
-import com.lastwave.app.ui.theme.LocalLiquidGlass
-import com.lastwave.app.ui.theme.liquidGlassChrome
-import com.lastwave.app.ui.theme.liquidGlassContainerColor
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlass
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
+import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
 
 /**
  * Faithful port of genres.js (§5): bar-chart genre list with a period

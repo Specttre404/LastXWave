@@ -71,9 +71,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
-import com.lastwave.app.ui.theme.LiquidGlassSurface
-import com.lastwave.app.ui.theme.liquidGlassChrome
-import com.lastwave.app.ui.theme.liquidGlassContainerColor
+import com.lastwave.app.ui.theme.fusion.LiquidGlassSurface
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
+import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -93,8 +93,8 @@ import com.lastwave.app.playback.MusicPlayer
 import com.lastwave.app.playback.MusicPlayerState
 import com.lastwave.app.playback.PlaybackProgressState
 import com.lastwave.app.ui.common.ExpressiveInlineLoadingIndicator
-import com.lastwave.app.ui.common.ExpressiveMotion
-import com.lastwave.app.ui.theme.LocalLiquidGlass
+import com.lastwave.app.ui.theme.fusion.ExpressiveMotion
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlass
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 

@@ -72,9 +72,9 @@ import com.lastwave.app.ui.common.ArtworkImage
 import com.lastwave.app.ui.common.adaptiveContentWidth
 import com.lastwave.app.ui.common.safeDrawingBottomPadding
 import com.lastwave.app.ui.theme.ArtworkShape
-import com.lastwave.app.ui.theme.LocalLiquidGlass
-import com.lastwave.app.ui.theme.liquidGlassChrome
-import com.lastwave.app.ui.theme.liquidGlassContainerColor
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlass
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
+import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)

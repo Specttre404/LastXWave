@@ -1,6 +1,8 @@
 package com.lastwave.app.ui.common
 
 import androidx.compose.animation.AnimatedContent
+import com.lastwave.app.ui.theme.fusion.ExpressiveMotion
+import com.lastwave.app.ui.theme.fusion.rememberIsScreenOn
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState

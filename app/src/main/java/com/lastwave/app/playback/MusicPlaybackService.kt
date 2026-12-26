@@ -36,6 +36,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toBitmap
 import androidx.media.MediaBrowserServiceCompat
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -355,10 +358,16 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             }
         }
         scope.launch {
-            kotlinx.coroutines.flow.combine(musicPlayer.state, likedSongsManager.likedTrackKeys) { state, keys ->
-                val track = state.current
-                val key = if (track != null) "${track.title.trim()}|${track.artist.trim()}".lowercase() else null
-                key != null && key in keys
+            kotlinx.coroutines.flow.combine(
+                musicPlayer.state.map { it.current }.distinctUntilChanged(),
+                likedSongsManager.likedTrackKeys,
+            ) { track, keys ->
+                track != null && com.lastwave.app.data.generate.GeneratedTrack(
+                    name = track.title,
+                    artist = track.artist,
+                    artworkUrl = track.artworkUrl,
+                    url = "",
+                ).key in keys
             }.distinctUntilChanged().collect { liked ->
                 isCurrentTrackLiked = liked
                 systemStateSignature = ""

@@ -455,6 +455,9 @@ class ArchitectureGuardrailTest {
 
     @Test
     fun `testWaveV22Purge1F2HarmonicGlassGuardrails`() {
+        assertFalse("LiquidGlass.kt must be purged", findFile("src/main/java/com/lastwave/app/ui/theme/LiquidGlass.kt").exists())
+        assertFalse("ExpressiveMotion.kt must be purged", findFile("src/main/java/com/lastwave/app/ui/common/ExpressiveMotion.kt").exists())
+
         val tokens = com.lastwave.app.ui.theme.fusion.SyncreticThemeTokens
         assertEquals("Harmonic Glass", tokens.DESIGN_LANGUAGE_NAME)
         assertEquals(240, tokens.TARGET_FRAME_RATE_HZ)

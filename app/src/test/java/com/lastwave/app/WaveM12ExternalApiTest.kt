@@ -27,8 +27,8 @@ class WaveM12ExternalApiTest {
 
     @Test
     fun testWaveM12C_ExternalApiAndMotionGuardrails() {
-        val motionFile = File("src/main/java/com/lastwave/app/ui/common/ExpressiveMotion.kt")
-        assertTrue("ExpressiveMotion.kt must exist", motionFile.exists())
+        val motionFile = File("src/main/java/com/lastwave/app/ui/theme/fusion/ExpressiveMotionAndShapes.kt")
+        assertTrue("ExpressiveMotionAndShapes.kt must exist", motionFile.exists())
         val motionText = motionFile.readText()
         assertTrue("ExpressiveMotion must reset isScreenOn.value = true on ON_RESUME", motionText.contains("VisualizerStateHolder.isScreenOn.value = true"))
 

@@ -68,9 +68,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.lastwave.app.data.recognition.AudioRecognitionManager
 import com.lastwave.app.data.recognition.RecognizedSong
-import com.lastwave.app.ui.theme.LocalLiquidGlass
-import com.lastwave.app.ui.theme.liquidGlassChrome
-import com.lastwave.app.ui.theme.liquidGlassContainerColor
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlass
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
+import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
 import kotlinx.coroutines.launch
 
 enum class AudioAssistantTab {

@@ -79,7 +79,7 @@ fun PlayerBackgroundBackdrop(
     }
 
     val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
-    val isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn()
+    val isScreenOn = com.lastwave.app.ui.theme.fusion.rememberIsScreenOn()
     val shouldAnimate = isPlaying && isScreenOn && !isReducedMotion
 
     val infiniteTransition = rememberInfiniteTransition(label = "BackgroundAnimation")
@@ -102,7 +102,7 @@ fun PlayerBackgroundBackdrop(
             InternalCanvasBackdrop(
                 canvasUrl = canvasUrl,
                 isPlaying = isPlaying,
-                isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn(),
+                isScreenOn = com.lastwave.app.ui.theme.fusion.rememberIsScreenOn(),
                 modifier = Modifier.fillMaxSize(),
             )
         }

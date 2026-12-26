@@ -72,10 +72,10 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.lastwave.app.data.lyrics.LyricLine
-import com.lastwave.app.ui.theme.LiquidGlassPreset
-import com.lastwave.app.ui.theme.LocalLiquidGlass
-import com.lastwave.app.ui.theme.LocalLiquidGlassOverlayBackdrop
-import com.lastwave.app.ui.theme.liquidGlassChrome
+import com.lastwave.app.ui.theme.fusion.LiquidGlassPreset
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlass
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlassOverlayBackdrop
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

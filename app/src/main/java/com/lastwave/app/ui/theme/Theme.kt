@@ -87,7 +87,7 @@ fun LastWaveTheme(
             color = MaterialTheme.colorScheme.background,
         ) {
             CompositionLocalProvider(
-                LocalLiquidGlass provides themeState.liquidGlass,
+                com.lastwave.app.ui.theme.fusion.LocalLiquidGlass provides themeState.liquidGlass,
                 LocalIsDarkTheme provides isDark,
                 LocalPitchBlackOled provides (themeState.pitchBlackMonochrome && isDark),
                 LocalReduceTransparency provides themeState.reduceTransparency,

@@ -65,7 +65,7 @@ import com.lastwave.app.data.generate.GeneratedTrack
 import com.lastwave.app.playback.toPlayableTrack
 import com.lastwave.app.ui.common.ArtworkImage
 import com.lastwave.app.ui.common.ExpressiveHeader
-import com.lastwave.app.ui.common.ExpressiveMotion
+import com.lastwave.app.ui.theme.fusion.ExpressiveMotion
 import com.lastwave.app.ui.common.GroupGap
 import com.lastwave.app.ui.common.GroupPosition
 import com.lastwave.app.ui.common.HeaderActionIcon
@@ -76,8 +76,8 @@ import com.lastwave.app.ui.common.TrackContextMenuSheet
 import com.lastwave.app.ui.common.TrackMenuCapabilities
 import com.lastwave.app.ui.common.TrackMenuTarget
 import com.lastwave.app.ui.common.groupShape
-import com.lastwave.app.ui.common.expressiveStaggeredEntrance
-import com.lastwave.app.ui.common.expressivePressScale
+import com.lastwave.app.ui.theme.fusion.expressiveStaggeredEntrance
+import com.lastwave.app.ui.theme.fusion.expressivePressScale
 import com.lastwave.app.ui.player.LocalMiniPlayerScrollClearance
 import com.lastwave.app.ui.shell.FloatingNavDefaults
 import com.lastwave.app.ui.player.LocalMusicPlayer

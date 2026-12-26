@@ -5,8 +5,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.draw.clip
 import com.lastwave.app.ui.theme.*
-import com.lastwave.app.ui.common.vividFestiveGlow
-import com.lastwave.app.ui.common.expressiveStaggeredEntrance
+import com.lastwave.app.ui.theme.fusion.vividFestiveGlow
+import com.lastwave.app.ui.theme.fusion.expressiveStaggeredEntrance
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -84,7 +84,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.lastwave.app.ui.common.expressivePressScale
+import com.lastwave.app.ui.theme.fusion.expressivePressScale
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -139,11 +139,11 @@ import com.lastwave.app.ui.navigation.ArtistAlbumNavigator
 import com.lastwave.app.ui.player.LocalMusicPlayer
 import com.lastwave.app.ui.player.PlayingWaveBars
 import com.lastwave.app.ui.shell.FloatingNavDefaults
-import com.lastwave.app.ui.theme.LocalLiquidGlass
-import com.lastwave.app.ui.theme.LiquidGlassSurface
-import com.lastwave.app.ui.theme.liquidGlassChrome
-import com.lastwave.app.ui.theme.LiquidGlassPreset
-import com.lastwave.app.ui.theme.liquidGlassContainerColor
+import com.lastwave.app.ui.theme.fusion.LocalLiquidGlass
+import com.lastwave.app.ui.theme.fusion.LiquidGlassSurface
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
+import com.lastwave.app.ui.theme.fusion.LiquidGlassPreset
+import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
 
 enum class FeedCategoryFilter(val label: String) {
     ALL("All"),

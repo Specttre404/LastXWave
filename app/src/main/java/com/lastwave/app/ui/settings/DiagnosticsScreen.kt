@@ -6,7 +6,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import com.lastwave.app.ui.theme.liquidGlassChrome
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -322,13 +322,13 @@ private fun DiagnosticSection(
     content: @Composable () -> Unit,
 ) {
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
-    val liquidGlass = com.lastwave.app.ui.theme.LocalLiquidGlass.current
+    val liquidGlass = com.lastwave.app.ui.theme.fusion.LocalLiquidGlass.current
     val shape = RoundedCornerShape(18.dp)
 
     Card(
         shape = shape,
         colors = CardDefaults.cardColors(
-            containerColor = if (isPitchBlack) Color.Black else com.lastwave.app.ui.theme.liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            containerColor = if (isPitchBlack) Color.Black else com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
             contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
         ),
         border = BorderStroke(

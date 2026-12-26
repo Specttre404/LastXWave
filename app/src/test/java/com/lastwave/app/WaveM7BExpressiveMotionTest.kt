@@ -9,7 +9,7 @@ class WaveM7BExpressiveMotionTest {
 
     @Test
     fun testExpressiveMotion_ExposesCanonicalSpringPresets() {
-        val motionFile = File("src/main/java/com/lastwave/app/ui/common/ExpressiveMotion.kt")
+        val motionFile = File("src/main/java/com/lastwave/app/ui/theme/fusion/ExpressiveMotionAndShapes.kt")
         assertTrue(motionFile.exists())
         val text = motionFile.readText()
 

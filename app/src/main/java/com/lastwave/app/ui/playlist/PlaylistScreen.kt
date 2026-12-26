@@ -23,8 +23,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
-import com.lastwave.app.ui.common.expressivePressScale
-import com.lastwave.app.ui.common.expressiveStaggeredEntrance
+import com.lastwave.app.ui.theme.fusion.expressivePressScale
+import com.lastwave.app.ui.theme.fusion.expressiveStaggeredEntrance
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height

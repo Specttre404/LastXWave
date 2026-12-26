@@ -53,7 +53,7 @@ fun SignalPathDialog(
     bluetoothInfo: String? = null,
     getAudioMeters: () -> FloatArray = { floatArrayOf(-96f, -96f, -70f, 1f) },
 ) {
-    val isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn()
+    val isScreenOn = com.lastwave.app.ui.theme.fusion.rememberIsScreenOn()
     var meters by remember { mutableStateOf(floatArrayOf(-96f, -96f, -70f, 1f)) }
     LaunchedEffect(report.isPlaying, isScreenOn) {
         if (!report.isPlaying || !isScreenOn) return@LaunchedEffect

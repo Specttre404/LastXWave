@@ -1,6 +1,7 @@
 package com.lastwave.app.ui.common
 
 import androidx.compose.animation.animateColorAsState
+import com.lastwave.app.ui.theme.fusion.ExpressiveMotion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable

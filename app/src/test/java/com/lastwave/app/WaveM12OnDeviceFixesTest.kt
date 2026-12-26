@@ -89,8 +89,8 @@ class WaveM12OnDeviceFixesTest {
 
     @Test
     fun testWaveM12BFix_MotionAndDisplayOpticsGuardrails() {
-        val motionFile = File("src/main/java/com/lastwave/app/ui/common/ExpressiveMotion.kt")
-        assertTrue("ExpressiveMotion.kt must exist", motionFile.exists())
+        val motionFile = File("src/main/java/com/lastwave/app/ui/theme/fusion/ExpressiveMotionAndShapes.kt")
+        assertTrue("ExpressiveMotionAndShapes.kt must exist", motionFile.exists())
         val motionText = motionFile.readText()
         assertTrue("ExpressiveMotion must check POWER_SERVICE / isInteractive", motionText.contains("POWER_SERVICE") && motionText.contains("isInteractive"))
 

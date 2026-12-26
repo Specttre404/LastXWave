@@ -40,7 +40,7 @@ import com.lastwave.app.ui.genres.GenresScreen
 import com.lastwave.app.ui.shell.MainShell
 import com.lastwave.app.ui.common.PredictiveBackScreen
 import com.lastwave.app.ui.common.ExpressiveLoadingIndicator
-import com.lastwave.app.ui.common.ExpressiveMotion
+import com.lastwave.app.ui.theme.fusion.ExpressiveMotion
 import com.lastwave.app.ui.genres.GenreExplorer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

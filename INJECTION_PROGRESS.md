@@ -114,6 +114,7 @@
 | **Wave V2.2-Purge-1D** | Restored WaveV3CanaryStackTest package, unified LocalStatsRepository into SongPlayStatsRepository, routed AudioTagWriter through ScopedStorageTagWriter & sealed 184 test locks | **VERIFIED & SEALED** | 2026-12-26 |
 | **Wave V2.2-Purge-1E** | Hardened ScopedStorageTagWriter download safety, unified stream extractors into YouTubeStreamExtractor & merged AutomixEngine into SmartAutomixEngine | **VERIFIED & SEALED** | 2026-12-26 |
 | **Wave V2.2-Playback-Haptics-Recs** | Added lockscreen/notification Like+Shuffle+Repeat custom actions, 3-way progress sync (>1200ms jump / 0f speed on pause), multi-tier USAGE_TOUCH haptics, upgraded recommendation scoring & YouTubeStreamExtractor lazy runtime | **VERIFIED & SEALED** | 2026-12-26 |
+| **Wave V2.2-Purge-1F-1** | Added ic_favorite_outline.xml for distinct lockscreen/notification heart toggle, fixed scrubber snap-back, wired LocalTasteSuggestionEngine into live recommendations & consolidated MiniPlayer/Backdrop/LyricsView | **VERIFIED & SEALED** | 2026-12-26 |
 
 ---
 

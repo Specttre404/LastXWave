@@ -14,8 +14,8 @@ class WaveM13PlayerShowcaseTest {
 
     @Test
     fun testWaveM13C_PlayerShowcaseAndGuardrails() {
-        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt")
-        assertTrue("ModernLyricsView.kt must exist", modernLyricsFile.exists())
+        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/LyricsView.kt")
+        assertTrue("LyricsView.kt must exist", modernLyricsFile.exists())
         val modernText = modernLyricsFile.readText()
         assertTrue("ModernLyricsView must handle APPLE_FLUID", modernText.contains("APPLE_FLUID"))
         assertTrue("ModernLyricsView must handle KINETIC_SLIDE", modernText.contains("KINETIC_SLIDE"))

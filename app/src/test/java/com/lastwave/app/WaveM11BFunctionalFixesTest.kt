@@ -14,10 +14,10 @@ class WaveM11BFunctionalFixesTest {
         val glassText = glassFile.readText()
         assertTrue("LiquidGlassEngine must call opticsProfile inside liquidGlassSurface", glassText.contains("opticsProfile("))
 
-        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt")
-        assertTrue("ModernLyricsView.kt must exist", modernLyricsFile.exists())
+        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/LyricsView.kt")
+        assertTrue("LyricsView.kt must exist", modernLyricsFile.exists())
         val modernText = modernLyricsFile.readText()
-        assertTrue("ModernLyricsView must switch on lyricsAnimation", modernText.contains("when (lyricsAnimation)"))
+        assertTrue("LyricsView must switch on animationStyle", modernText.contains("animationStyle"))
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())

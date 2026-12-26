@@ -74,10 +74,10 @@ class WaveM11PlayerOpticsTest {
 
     @Test
     fun testWaveM11AFix_TightenedSourceGuardrails() {
-        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt")
-        assertTrue("ModernLyricsView.kt must exist", modernLyricsFile.exists())
+        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/LyricsView.kt")
+        assertTrue("LyricsView.kt must exist", modernLyricsFile.exists())
         val modernText = modernLyricsFile.readText()
-        assertTrue("ModernLyricsView must declare lyricsAnimation: LyricsAnimation", modernText.contains("lyricsAnimation: com.lastwave.app.data.local.LyricsAnimation"))
+        assertTrue("LyricsView must declare animationStyle: LyricsAnimation", modernText.contains("animationStyle: LyricsAnimation"))
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())

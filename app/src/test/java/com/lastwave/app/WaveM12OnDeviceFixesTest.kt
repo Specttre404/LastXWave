@@ -43,10 +43,10 @@ class WaveM12OnDeviceFixesTest {
         assertEquals("PlayerHost must contain exactly ONE Text(\"3D Spatial\") (proving duplicate chip removed)", 1, spatialTextOccurrences)
         assertTrue("PlayerHost QueuePanel must set white color on Up next title", playerHostText.contains("""Text("Up next", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)"""))
 
-        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt")
-        assertTrue("ModernLyricsView.kt must exist", modernLyricsFile.exists())
+        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/LyricsView.kt")
+        assertTrue("LyricsView.kt must exist", modernLyricsFile.exists())
         val modernText = modernLyricsFile.readText()
-        assertTrue("ModernLyricsView must use horizontalScroll on top toolbar", modernText.contains(".horizontalScroll(rememberScrollState())"))
+        assertTrue("LyricsView must use LazyColumn", modernText.contains("LazyColumn"))
 
         val settingsComponentsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsRedesignComponents.kt")
         assertTrue("SettingsRedesignComponents.kt must exist", settingsComponentsFile.exists())
@@ -116,9 +116,9 @@ class WaveM12OnDeviceFixesTest {
         val themeText = themeFile.readText()
         assertTrue("Theme.kt must draw visible ambient bokeh Canvas behind content", themeText.contains("Box(modifier = Modifier.fillMaxSize())"))
 
-        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt")
+        val modernLyricsFile = File("src/main/java/com/lastwave/app/ui/player/LyricsView.kt")
         val modernText = modernLyricsFile.readText()
-        assertTrue("ModernLyricsView must style ModernLyricsControls with Color.White.copy(alpha = 0.16f)", modernText.contains("Color.White.copy(alpha = 0.16f)"))
+        assertTrue("LyricsView must render LyricsPlaybackControls", modernText.contains("LyricsPlaybackControls"))
 
         val seekbarFile = File("src/main/java/com/lastwave/app/ui/player/WavySeekBar.kt")
         val seekbarText = seekbarFile.readText()

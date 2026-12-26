@@ -3268,7 +3268,7 @@ private fun FullPlayer(
                         Column(
                             modifier = Modifier.weight(0.55f).fillMaxHeight(),
                         ) {
-                            ModernLyricsPanel(
+                            LyricsPanel(
                                 state = state,
                                 player = player,
                                 lyricsState = lyricsState,
@@ -3305,41 +3305,24 @@ private fun FullPlayer(
                 ) { tab ->
                     when (tab) {
                         FullPlayerTab.LYRICS -> {
-                            if (lyricsUiVersion == LyricsUiVersion.MODERN) {
-                                ModernLyricsPanel(
-                                    state = state,
-                                    player = player,
-                                    lyricsState = lyricsState,
-                                    progressState = progressState,
-                                    lyricsAnimation = lyricsAnimation,
-                                    wavySeekbarEnabled = wavySeekbarEnabled,
-                                    showTranslation = showLyricsTranslation,
-                                    showPhonetic = showLyricsPhonetic,
-                                    onToggleTranslation = onToggleTranslation,
-                                    onTogglePhonetic = onTogglePhonetic,
-                                    onRetry = onRetryLyrics,
-                                    onToggleFullscreen = { lyricsFullscreen = !lyricsFullscreen },
-                                    isFullscreen = lyricsFullscreen,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .adaptiveContentWidth(maxWidth = 720.dp),
-                                )
-                            } else {
-                                LyricsPanel(
-                                    state = state,
-                                    progressState = progressState,
-                                    player = player,
-                                    lyricsState = lyricsState,
-                                    lyricsAnimation = lyricsAnimation,
-                                    wavySeekbarEnabled = wavySeekbarEnabled,
-                                    onRetry = onRetryLyrics,
-                                    onToggleFullscreen = { lyricsFullscreen = !lyricsFullscreen },
-                                    isFullscreen = lyricsFullscreen,
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .adaptiveContentWidth(maxWidth = 720.dp),
-                                )
-                            }
+                            LyricsPanel(
+                                state = state,
+                                player = player,
+                                lyricsState = lyricsState,
+                                progressState = progressState,
+                                lyricsAnimation = lyricsAnimation,
+                                wavySeekbarEnabled = wavySeekbarEnabled,
+                                showTranslation = showLyricsTranslation,
+                                showPhonetic = showLyricsPhonetic,
+                                onToggleTranslation = onToggleTranslation,
+                                onTogglePhonetic = onTogglePhonetic,
+                                onRetry = onRetryLyrics,
+                                onToggleFullscreen = { lyricsFullscreen = !lyricsFullscreen },
+                                isFullscreen = lyricsFullscreen,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .adaptiveContentWidth(maxWidth = 720.dp),
+                            )
                         }
 
                         FullPlayerTab.QUEUE -> {

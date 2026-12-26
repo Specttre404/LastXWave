@@ -32,6 +32,9 @@ class PlaybackSyncHapticsRecommendationsTest {
         assertTrue("MusicPlaybackService must set speed 0f when paused", serviceText.contains("if (state.isPlaying) state.speed else 0f"))
         assertTrue("MusicPlaybackService must publish METADATA_KEY_DURATION", serviceText.contains("MediaMetadataCompat.METADATA_KEY_DURATION"))
         assertTrue("MusicPlaybackService must check positionJumped > 1200ms", serviceText.contains("1200L"))
+        assertTrue("MusicPlaybackService must collect likedTrackKeys", serviceText.contains("likedSongsManager.likedTrackKeys"))
+        assertTrue("MusicPlaybackService must switch to ic_favorite_outline when unliked", serviceText.contains("ic_favorite_outline"))
+        assertTrue("MusicPlaybackService must pass copy positionMs = safePos onSeekTo", serviceText.contains("copy(positionMs = safePos)"))
     }
 
     @Test

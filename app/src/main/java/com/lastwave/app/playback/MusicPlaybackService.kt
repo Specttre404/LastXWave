@@ -211,7 +211,9 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                         val safePos = if (dur > 0L) pos.coerceIn(0L, dur) else pos.coerceAtLeast(0L)
                         musicPlayer.seekTo(safePos)
                         systemStateSignature = ""
-                        publishSystemState(musicPlayer.state.value)
+                        lastPublishedPosMs = safePos
+                        lastPublishedTimeMs = SystemClock.elapsedRealtime()
+                        publishSystemState(musicPlayer.state.value.copy(positionMs = safePos))
                     }
                     override fun onCustomAction(action: String?, extras: Bundle?) {
                         when (action) {
@@ -350,6 +352,18 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                 if (!resolvedUrl.isNullOrBlank() && resolvedUrl != artworkUrl) {
                     fetchArtwork(resolvedUrl)
                 }
+            }
+        }
+        scope.launch {
+            kotlinx.coroutines.flow.combine(musicPlayer.state, likedSongsManager.likedTrackKeys) { state, keys ->
+                val track = state.current
+                val key = if (track != null) "${track.title.trim()}|${track.artist.trim()}".lowercase() else null
+                key != null && key in keys
+            }.distinctUntilChanged().collect { liked ->
+                isCurrentTrackLiked = liked
+                systemStateSignature = ""
+                publishSystemState(musicPlayer.state.value)
+                publishNotification(musicPlayer.state.value, force = true)
             }
         }
         startDetector()
@@ -798,7 +812,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         lastPublishedSpeed = state.speed
 
         val artUri = artworkUrl ?: track?.artworkUrl.orEmpty()
-        val likeIcon = R.drawable.ic_favorite_tile
+        val likeIcon = if (isCurrentTrackLiked) R.drawable.ic_favorite_tile else R.drawable.ic_favorite_outline
         val likeLabel = if (isCurrentTrackLiked) "Unlike" else "Like"
         val shuffleLabel = if (state.shuffleEnabled) "Shuffle On" else "Shuffle Off"
         val shuffleIcon = R.drawable.ic_widget_shuffle

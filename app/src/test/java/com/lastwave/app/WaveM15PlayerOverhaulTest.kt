@@ -103,12 +103,12 @@ class WaveM15PlayerOverhaulTest {
         assertTrue("WavySeekBar must accept activeColor:", seekbarText.contains("activeColor:"))
         assertFalse("WavySeekBar must contain ZERO 0xFF00E5FF", seekbarText.contains("0xFF00E5FF"))
 
-        val lyricsFile = File("src/main/java/com/lastwave/app/ui/player/ModernLyricsView.kt")
-        assertTrue("ModernLyricsView.kt must exist", lyricsFile.exists())
+        val lyricsFile = File("src/main/java/com/lastwave/app/ui/player/LyricsView.kt")
+        assertTrue("LyricsView.kt must exist", lyricsFile.exists())
         val lyricsText = lyricsFile.readText()
-        assertTrue("ModernLyricsView must contain Modifier.blur", lyricsText.contains("Modifier.blur"))
-        assertTrue("ModernLyricsView must contain translationX", lyricsText.contains("translationX"))
-        assertTrue("ModernLyricsView must contain RoundedCornerShape(18.dp)", lyricsText.contains("RoundedCornerShape(18.dp)"))
+        assertTrue("LyricsView must contain LyricsSafety", lyricsText.contains("LyricsSafety"))
+        assertTrue("LyricsView must contain translationX", lyricsText.contains("translationX"))
+        assertTrue("LyricsView must contain WordByWordLyricLine", lyricsText.contains("WordByWordLyricLine"))
 
         val mainSourceDir = File("src/main/java")
         val files = mainSourceDir.walk().filter { it.isFile && it.extension == "kt" }

@@ -99,7 +99,7 @@ fun PlayerBackgroundBackdrop(
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         if (!canvasUrl.isNullOrBlank()) {
-            AnimatedCanvasBackdrop(
+            InternalCanvasBackdrop(
                 canvasUrl = canvasUrl,
                 isPlaying = isPlaying,
                 isScreenOn = com.lastwave.app.ui.common.rememberIsScreenOn(),
@@ -294,4 +294,49 @@ fun resolveLocalCanvasUrl(track: PlayableTrack?): String? {
     }
 
     return candidates.firstOrNull { it.exists() && it.length() > 0L }?.toURI()?.toString()
+}
+
+@Composable
+private fun InternalCanvasBackdrop(
+    canvasUrl: String?,
+    isPlaying: Boolean,
+    isScreenOn: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (canvasUrl.isNullOrBlank()) return
+
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val exoPlayer = remember(canvasUrl) {
+        androidx.media3.exoplayer.ExoPlayer.Builder(context).build().apply {
+            volume = 0f
+            repeatMode = androidx.media3.common.Player.REPEAT_MODE_ALL
+            setMediaItem(androidx.media3.common.MediaItem.fromUri(android.net.Uri.parse(canvasUrl)))
+            prepare()
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(isPlaying, isScreenOn) {
+        if (isPlaying && isScreenOn) {
+            exoPlayer.play()
+        } else {
+            exoPlayer.pause()
+        }
+    }
+
+    androidx.compose.runtime.DisposableEffect(canvasUrl) {
+        onDispose {
+            exoPlayer.release()
+        }
+    }
+
+    Box(modifier = modifier) {
+        androidx.compose.ui.viewinterop.AndroidView(
+            factory = { ctx ->
+                android.view.TextureView(ctx).apply {
+                    exoPlayer.setVideoTextureView(this)
+                }
+            },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }

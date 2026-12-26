@@ -50,6 +50,7 @@ class GenerateRepository @Inject constructor(
     private val playlistRepository: PlaylistRepository,
     private val viewingProfileState: com.lastwave.app.data.repository.ViewingProfileState,
     private val innerTube: com.lastwave.app.data.music.InnerTubeMusicApi,
+    private val localTasteSuggestionEngine: LocalTasteSuggestionEngine,
     private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -1337,8 +1338,10 @@ class GenerateRepository @Inject constructor(
         val blended = if (lastFmAvailable) {
             youtubeFirstBlend(youtube = youtubeFresh, lastFm = recommended)
         } else {
+            val localRecs = runCatching { localTasteSuggestionEngine.run(total) }.getOrDefault(emptyList())
+            val localDiversified = localTasteSuggestionEngine.diversifyByArtist(localRecs, maxPerArtist = 2)
             val charts = publicChartsFallback(total).filterNot { it.key in blacklist }
-            deduplicate(youtubeFresh + charts)
+            deduplicate(youtubeFresh + localDiversified + charts)
         }
         val result = filterPlayable(filterRecommendationExclusions(blended)).take(total)
         if (result.size < total) {

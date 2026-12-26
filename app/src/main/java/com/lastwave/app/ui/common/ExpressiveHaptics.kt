@@ -2,6 +2,7 @@ package com.lastwave.app.ui.common
 
 import android.content.Context
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -22,18 +23,61 @@ object ExpressiveHaptics {
         }.getOrNull()
     }
 
-    fun tick(view: View) {
-        val handled = runCatching {
-            val vibrator = getVibrator(view.context)
-            if (vibrator != null && vibrator.hasVibrator()) {
-                val effect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK)
-                vibrator.vibrate(effect)
-                true
-            } else {
-                false
-            }
-        }.getOrDefault(false)
+    private fun playVibration(
+        context: Context,
+        primitiveConstant: Int?,
+        durationMs: Long,
+        amplitude: Int,
+        waveformTimings: LongArray? = null,
+        waveformAmplitudes: IntArray? = null,
+    ): Boolean {
+        return runCatching {
+            val vibrator = getVibrator(context) ?: return false
+            if (!vibrator.hasVibrator()) return false
 
+            var effect: VibrationEffect? = null
+
+            // Tier 1: Composition primitives (Android 11+ / API 30+)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && primitiveConstant != null) {
+                if (vibrator.areAllPrimitivesSupported(primitiveConstant)) {
+                    effect = VibrationEffect.startComposition()
+                        .addPrimitive(primitiveConstant, (amplitude / 255f).coerceIn(0.1f, 1.0f))
+                        .compose()
+                }
+            }
+
+            // Tier 2: Predefined / Waveform / Amplitude
+            if (effect == null) {
+                if (waveformTimings != null && waveformAmplitudes != null) {
+                    if (vibrator.hasAmplitudeControl()) {
+                        effect = VibrationEffect.createWaveform(waveformTimings, waveformAmplitudes, -1)
+                    }
+                } else if (vibrator.hasAmplitudeControl()) {
+                    effect = VibrationEffect.createOneShot(durationMs, amplitude.coerceIn(1, 255))
+                }
+            }
+
+            // Tier 3: Default amplitude fallback
+            if (effect == null) {
+                effect = VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE)
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val attributes = VibrationAttributes.Builder()
+                    .setUsage(VibrationAttributes.USAGE_TOUCH)
+                    .build()
+                vibrator.vibrate(effect, attributes)
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(effect)
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    fun tick(view: View) {
+        val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_LOW_TICK else null
+        val handled = playVibration(view.context, primitive, durationMs = 12L, amplitude = 110)
         if (!handled) {
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -45,18 +89,14 @@ object ExpressiveHaptics {
         }
     }
 
-    fun confirm(view: View) {
-        val handled = runCatching {
-            val vibrator = getVibrator(view.context)
-            if (vibrator != null && vibrator.hasVibrator()) {
-                val effect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
-                vibrator.vibrate(effect)
-                true
-            } else {
-                false
-            }
-        }.getOrDefault(false)
+    fun tick(context: Context) {
+        val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_LOW_TICK else null
+        playVibration(context, primitive, durationMs = 12L, amplitude = 110)
+    }
 
+    fun confirm(view: View) {
+        val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_CLICK else null
+        val handled = playVibration(view.context, primitive, durationMs = 20L, amplitude = 180)
         if (!handled) {
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -68,18 +108,14 @@ object ExpressiveHaptics {
         }
     }
 
-    fun thud(view: View) {
-        val handled = runCatching {
-            val vibrator = getVibrator(view.context)
-            if (vibrator != null && vibrator.hasVibrator()) {
-                val effect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK)
-                vibrator.vibrate(effect)
-                true
-            } else {
-                false
-            }
-        }.getOrDefault(false)
+    fun confirm(context: Context) {
+        val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_CLICK else null
+        playVibration(context, primitive, durationMs = 20L, amplitude = 180)
+    }
 
+    fun thud(view: View) {
+        val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_THUD else null
+        val handled = playVibration(view.context, primitive, durationMs = 28L, amplitude = 230)
         if (!handled) {
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -91,18 +127,21 @@ object ExpressiveHaptics {
         }
     }
 
-    fun reject(view: View) {
-        val handled = runCatching {
-            val vibrator = getVibrator(view.context)
-            if (vibrator != null && vibrator.hasVibrator()) {
-                val effect = VibrationEffect.createPredefined(VibrationEffect.EFFECT_DOUBLE_CLICK)
-                vibrator.vibrate(effect)
-                true
-            } else {
-                false
-            }
-        }.getOrDefault(false)
+    fun thud(context: Context) {
+        val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_THUD else null
+        playVibration(context, primitive, durationMs = 28L, amplitude = 230)
+    }
 
+    fun reject(view: View) {
+        val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_SLOW_RISE else null
+        val handled = playVibration(
+            context = view.context,
+            primitiveConstant = primitive,
+            durationMs = 35L,
+            amplitude = 220,
+            waveformTimings = longArrayOf(0, 18, 40, 22),
+            waveformAmplitudes = intArrayOf(0, 190, 0, 220),
+        )
         if (!handled) {
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -112,5 +151,17 @@ object ExpressiveHaptics {
                 }
             }
         }
+    }
+
+    fun reject(context: Context) {
+        val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_SLOW_RISE else null
+        playVibration(
+            context = context,
+            primitiveConstant = primitive,
+            durationMs = 35L,
+            amplitude = 220,
+            waveformTimings = longArrayOf(0, 18, 40, 22),
+            waveformAmplitudes = intArrayOf(0, 190, 0, 220),
+        )
     }
 }

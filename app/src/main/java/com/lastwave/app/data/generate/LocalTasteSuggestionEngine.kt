@@ -27,12 +27,6 @@ private val EVENING = 18..21
  * skip count, recency, time-of-day) — no Last.fm account required — then
  * seeds YouTube Music's own "related songs" (watch-next) endpoint from the
  * top-scored local tracks via the existing InnerTubeMusicApi.fetchRelatedSongs.
- *
- * Much lighter than RecommendationEngine's 7-source Last.fm pipeline: no
- * diversity caps, no genre exploration, no multi-cycle refill. Good as the
- * default "For You" source when Last.fm isn't connected, or as a fast
- * alternative feed regardless — see integration notes at the bottom of this
- * file for where to wire it in.
  */
 @Singleton
 class LocalTasteSuggestionEngine @Inject constructor(
@@ -56,7 +50,63 @@ class LocalTasteSuggestionEngine @Inject constructor(
         else -> "night"
     }
 
-    /** Port of Nocturne's scoreSong() — same weights, same shape. */
+    fun scoreCandidate(
+        totalPlayTimeMs: Long,
+        playCount: Int,
+        skipCount: Int,
+        isLiked: Boolean,
+        isRecentlyPlayed24h: Boolean,
+        lastPlayedAtMs: Long = 0L,
+    ): Float {
+        if (skipCount >= 3 && playCount <= 1) return 0f
+
+        val hoursSinceLastPlayed = if (lastPlayedAtMs > 0L) {
+            (System.currentTimeMillis() - lastPlayedAtMs).toFloat() / 3_600_000f
+        } else 100f
+
+        val recencyDecay = kotlin.math.exp(-hoursSinceLastPlayed / 168f)
+
+        var score = (totalPlayTimeMs.toFloat() / 1000f) * 0.1f + (playCount * 2.5f)
+        score *= (0.5f + 0.5f * recencyDecay)
+        if (isLiked) score += 15.0f
+        if (skipCount > 0) {
+            val skipRatio = skipCount.toFloat() / (playCount + skipCount).toFloat()
+            score *= (1.0f - 0.7f * skipRatio).coerceAtLeast(0.1f)
+        }
+        if (isRecentlyPlayed24h) {
+            score *= 0.35f
+        }
+        return score.coerceAtLeast(0f)
+    }
+
+    fun diversifyByArtist(tracks: List<GeneratedTrack>, maxPerArtist: Int = 2): List<GeneratedTrack> {
+        if (tracks.isEmpty()) return emptyList()
+        val artistCounts = mutableMapOf<String, Int>()
+        val filtered = mutableListOf<GeneratedTrack>()
+
+        for (track in tracks) {
+            val cleanArtist = track.artist.trim().lowercase()
+            val count = artistCounts.getOrDefault(cleanArtist, 0)
+            if (count < maxPerArtist) {
+                artistCounts[cleanArtist] = count + 1
+                filtered.add(track)
+            }
+        }
+
+        val result = mutableListOf<GeneratedTrack>()
+        var lastArtist = ""
+        val remaining = filtered.toMutableList()
+
+        while (remaining.isNotEmpty()) {
+            val nextIdx = remaining.indexOfFirst { it.artist.trim().lowercase() != lastArtist }
+            val chosenIdx = if (nextIdx >= 0) nextIdx else 0
+            val chosen = remaining.removeAt(chosenIdx)
+            result.add(chosen)
+            lastArtist = chosen.artist.trim().lowercase()
+        }
+        return result
+    }
+
     private fun scoreStats(
         stats: SongPlayStatsEntity,
         likedKeys: Set<String>,
@@ -66,13 +116,15 @@ class LocalTasteSuggestionEngine @Inject constructor(
         val isLiked = stats.trackKey in likedKeys
         val isRecent = stats.trackKey in recentKeys
 
-        var score = stats.totalPlayTimeMs.toFloat() * PLAY_WEIGHT
-        score -= stats.skipCount.toFloat() * SKIP_PENALTY
-        if (isLiked) score += LIKED_BONUS
-        if (isRecent) score += RECENCY_BONUS
+        var score = scoreCandidate(
+            totalPlayTimeMs = stats.totalPlayTimeMs,
+            playCount = stats.playCount,
+            skipCount = stats.skipCount,
+            isLiked = isLiked,
+            isRecentlyPlayed24h = isRecent,
+            lastPlayedAtMs = stats.lastPlayedAtMillis,
+        )
 
-        // Same limitation Nocturne notes: no tempo detection from local
-        // data, so this just leans on recency/liked at the edges of the day.
         val hourBonus = when (timeOfDay) {
             "morning" -> if (isRecent) TIME_OF_DAY_BONUS else 1.0f
             "night" -> if (isLiked) TIME_OF_DAY_BONUS else 1.0f
@@ -82,14 +134,6 @@ class LocalTasteSuggestionEngine @Inject constructor(
         return score.coerceAtLeast(0f)
     }
 
-    /**
-     * Build the local "For You" suggestion list. [total] caps the result
-     * (Nocturne's default is 50). Explicit "don't recommend again"
-     * exclusions are respected the same way RecommendationEngine honors
-     * them. Returns empty if there's no local play history yet (fresh
-     * install / cleared data) — callers should fall back to
-     * RecommendationEngine or chart seeding in that case.
-     */
     suspend fun run(total: Int = MAX_SUGGESTIONS): List<GeneratedTrack> {
         val blacklist = recommendationExclusionDao.getAll().map { it.trackKey }.toSet()
         val timeOfDay = currentTimeOfDay()
@@ -128,8 +172,6 @@ class LocalTasteSuggestionEngine @Inject constructor(
             seenKeys.addAll(filtered.map { it.key })
         }
 
-        // Fill remaining from a random liked song's related songs — same
-        // fallback Nocturne uses when seed-based results run short.
         if (suggestions.size < total && likedSongs.isNotEmpty()) {
             val likedSeedVideoId = likedSongs.shuffled().firstNotNullOfOrNull { it.youtubeVideoIdOrNull() }
             if (likedSeedVideoId != null) {
@@ -145,28 +187,6 @@ class LocalTasteSuggestionEngine @Inject constructor(
             }
         }
 
-        return suggestions.take(total)
+        return diversifyByArtist(suggestions, maxPerArtist = 2).take(total)
     }
 }
-
-/*
- * INTEGRATION — where to call LocalTasteSuggestionEngine.run():
- *
- * 1. FeedRepository (data/feed/FeedRepository.kt) builds the "Discover
- *    something new" / radio section from TasteProfile + RecommendationEngine
- *    today. Swap or blend in LocalTasteSuggestionEngine.run() there — it's
- *    the natural drop-in since both return List<GeneratedTrack>.
- *
- * 2. GenerateRepository's "My Recommendations" flow (data/generate/
- *    GenerateRepository.kt) currently always builds a TasteProfile and runs
- *    RecommendationEngine. Add a branch: if TasteProfile.hasPersonalSignals
- *    is false (no Last.fm, guest) OR the user has no Last.fm connected at
- *    all, try LocalTasteSuggestionEngine.run() first and only fall back to
- *    RecommendationEngine/chart seeding if it returns empty (fresh install).
- *
- * 3. Simplest first step to test it in isolation: add a temporary debug
- *    entry point (a Settings row or log line) that calls
- *    LocalTasteSuggestionEngine.run() directly and logs the result, before
- *    wiring it into Feed/Generate. Needs a few days of real listening first
- *    — song_play_stats is empty until MusicPlayer has recorded some plays.
- */

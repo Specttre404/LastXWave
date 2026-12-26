@@ -11,6 +11,7 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.net.wifi.WifiManager
 import android.os.PowerManager
+import android.os.SystemClock
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Icon
@@ -99,7 +100,14 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     @Inject lateinit var artworkRepository: com.lastwave.app.data.artwork.ArtworkRepository
     @Inject lateinit var settingsPreferences: com.lastwave.app.data.local.SettingsPreferences
     @Inject lateinit var playlistRepository: com.lastwave.app.data.playlist.PlaylistRepository
+    @Inject lateinit var likedSongsManager: com.lastwave.app.data.playlist.LikedSongsManager
     @Inject lateinit var displaySleepPowerGuard: com.lastwave.app.playback.power.DisplaySleepPowerGuard
+
+    @Volatile private var isCurrentTrackLiked = false
+    @Volatile private var lastPublishedPosMs = 0L
+    @Volatile private var lastPublishedTimeMs = 0L
+    @Volatile private var lastPublishedPlaying = false
+    @Volatile private var lastPublishedSpeed = 1f
 
     // SupervisorJob stops sibling failure propagation; the handler below
     // additionally stops an unexpected exception in any fire-and-forget
@@ -198,7 +206,42 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                     override fun onPause() = musicPlayer.pause()
                     override fun onSkipToNext() = musicPlayer.next()
                     override fun onSkipToPrevious() = musicPlayer.previous()
-                    override fun onSeekTo(pos: Long) = musicPlayer.seekTo(pos)
+                    override fun onSeekTo(pos: Long) {
+                        val dur = musicPlayer.state.value.durationMs.coerceAtLeast(0L)
+                        val safePos = if (dur > 0L) pos.coerceIn(0L, dur) else pos.coerceAtLeast(0L)
+                        musicPlayer.seekTo(safePos)
+                        systemStateSignature = ""
+                        publishSystemState(musicPlayer.state.value)
+                    }
+                    override fun onCustomAction(action: String?, extras: Bundle?) {
+                        when (action) {
+                            ACTION_CUSTOM_LIKE -> {
+                                val track = musicPlayer.state.value.current
+                                if (track != null) {
+                                    scope.launch(Dispatchers.IO) {
+                                        val genTrack = com.lastwave.app.data.generate.GeneratedTrack(name = track.title, artist = track.artist, artworkUrl = track.artworkUrl, url = "https://music.youtube.com/watch?v=${track.videoId}", album = track.album)
+                                        val liked = likedSongsManager.toggle(genTrack)
+                                        isCurrentTrackLiked = liked
+                                        withContext(Dispatchers.Main.immediate) {
+                                            systemStateSignature = ""
+                                            publishSystemState(musicPlayer.state.value)
+                                            publishNotification(musicPlayer.state.value, force = true)
+                                        }
+                                    }
+                                }
+                            }
+                            ACTION_CUSTOM_SHUFFLE -> {
+                                musicPlayer.toggleShuffle()
+                                systemStateSignature = ""
+                                publishSystemState(musicPlayer.state.value)
+                            }
+                            ACTION_CUSTOM_REPEAT -> {
+                                musicPlayer.cycleRepeatMode()
+                                systemStateSignature = ""
+                                publishSystemState(musicPlayer.state.value)
+                            }
+                        }
+                    }
                     override fun onStop() = musicPlayer.stopAndClear()
                     override fun onSkipToQueueItem(id: Long) = musicPlayer.seekToQueueItem(id.toInt())
                     override fun onSetShuffleMode(shuffleMode: Int) {
@@ -731,6 +774,9 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         broadcastLegacyState(state)
         val session = mediaSession ?: return
         publishSessionQueue(session, state)
+        val expectedPos = lastPublishedPosMs + ((SystemClock.elapsedRealtime() - lastPublishedTimeMs) * if (lastPublishedPlaying) lastPublishedSpeed else 0f).toLong()
+        val positionJumped = lastPublishedTimeMs > 0L && kotlin.math.abs(state.positionMs - expectedPos) > 1200L
+
         val signature = buildString {
             append(track?.title).append('|')
             append(track?.artist).append('|')
@@ -739,14 +785,33 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             append(playbackState).append('|')
             append(state.shuffleEnabled).append('|')
             append(state.repeatMode).append('|')
+            append(isCurrentTrackLiked).append('|')
             append(artworkUrl).append('|')
             append(artworkBitmap != null)
-            if (!state.isPlaying) append("|pos=").append(state.positionMs)
+            if (!state.isPlaying || positionJumped) append("|pos=").append(state.positionMs)
         }
-        if (signature == systemStateSignature) return
+        if (!positionJumped && signature == systemStateSignature) return
         systemStateSignature = signature
+        lastPublishedPosMs = state.positionMs
+        lastPublishedTimeMs = SystemClock.elapsedRealtime()
+        lastPublishedPlaying = state.isPlaying
+        lastPublishedSpeed = state.speed
 
         val artUri = artworkUrl ?: track?.artworkUrl.orEmpty()
+        val likeIcon = R.drawable.ic_favorite_tile
+        val likeLabel = if (isCurrentTrackLiked) "Unlike" else "Like"
+        val shuffleLabel = if (state.shuffleEnabled) "Shuffle On" else "Shuffle Off"
+        val shuffleIcon = R.drawable.ic_widget_shuffle
+        val repeatLabel = when (state.repeatMode) {
+            androidx.media3.common.Player.REPEAT_MODE_ONE -> "Repeat One"
+            androidx.media3.common.Player.REPEAT_MODE_ALL -> "Repeat All"
+            else -> "Repeat Off"
+        }
+        val repeatIcon = when (state.repeatMode) {
+            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.ic_widget_repeat_one
+            else -> R.drawable.ic_widget_repeat
+        }
+
         runCatching {
             session.setMetadata(
                 MediaMetadataCompat.Builder()
@@ -778,6 +843,9 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                             PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID or PlaybackStateCompat.ACTION_PLAY_FROM_SEARCH or
                             PlaybackStateCompat.ACTION_SET_SHUFFLE_MODE or PlaybackStateCompat.ACTION_SET_REPEAT_MODE,
                     )
+                    .addCustomAction(PlaybackStateCompat.CustomAction.Builder(ACTION_CUSTOM_LIKE, likeLabel, likeIcon).build())
+                    .addCustomAction(PlaybackStateCompat.CustomAction.Builder(ACTION_CUSTOM_SHUFFLE, shuffleLabel, shuffleIcon).build())
+                    .addCustomAction(PlaybackStateCompat.CustomAction.Builder(ACTION_CUSTOM_REPEAT, repeatLabel, repeatIcon).build())
                     .setActiveQueueItemId(state.currentIndex.toLong())
                     .setBufferedPosition(state.bufferedPositionMs)
                     .setState(playbackState, state.positionMs, if (state.isPlaying) state.speed else 0f)
@@ -1212,6 +1280,9 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     }
 
     companion object {
+        const val ACTION_CUSTOM_LIKE = "com.lastwave.app.action.TOGGLE_LIKE"
+        const val ACTION_CUSTOM_SHUFFLE = "com.lastwave.app.action.TOGGLE_SHUFFLE"
+        const val ACTION_CUSTOM_REPEAT = "com.lastwave.app.action.CYCLE_REPEAT"
         const val CONTENT_STYLE_BROWSABLE_HINT = "android.media.browse.CONTENT_STYLE_BROWSABLE_HINT"
         const val CONTENT_STYLE_PLAYABLE_HINT = "android.media.browse.CONTENT_STYLE_PLAYABLE_HINT"
         const val CONTENT_STYLE_LIST = 1

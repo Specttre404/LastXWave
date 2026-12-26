@@ -32,6 +32,7 @@ class YouTubeStreamExtractor @Inject constructor(
     private var initialized = false
 
     private val failedProfilesUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val innerTubeXRuntime: InnerTubeRuntimeStack? by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { createInnerTubeXRuntime() }
 
     suspend fun resolveViaInnerTubeX(
         videoId: String,
@@ -39,8 +40,8 @@ class YouTubeStreamExtractor @Inject constructor(
         authScope: String,
         ytAuth: com.lastwave.app.data.ytmusic.YtMusicAuthManager,
     ): YouTubeAudioStream? = withContext(Dispatchers.IO) {
-        runCatching {
-            val stack = createInnerTubeXRuntime() ?: return@withContext null
+        try {
+            val stack = innerTubeXRuntime ?: return@withContext null
             val connection = ytAuth.connection.value
             setInnerTubeProperty(stack.innerTube, "VisitorData", visitorData)
             setInnerTubeProperty(stack.innerTube, "Cookie", ytAuth.cookieHeaderValue())
@@ -72,7 +73,11 @@ class YouTubeStreamExtractor @Inject constructor(
                 ),
             ) ?: return@withContext null
             extracted.toInnerTubeAudioStream(videoId, authScope)
-        }.getOrNull()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     fun reportInnerTubeXPlaybackFailure(videoId: String, authScope: String, clientProfile: String?) {

@@ -127,7 +127,6 @@ class TrackDownloadManager @Inject constructor(
     private val innerTube: InnerTubeMusicApi,
     private val artworkRepository: ArtworkRepository,
     private val lyricsRepository: LyricsRepository,
-    private val audioTagWriter: AudioTagWriter,
     okHttpClient: OkHttpClient,
     private val downloadedTrackDao: DownloadedTrackDao,
     private val settingsPreferences: SettingsPreferences,
@@ -800,19 +799,13 @@ class TrackDownloadManager @Inject constructor(
                         artworkFallback?.cancel()
                     }
 
-                    // 4. Embed metadata, cover art AND lyrics directly into the
-                    // downloaded audio file (container-aware: Vorbis comments +
-                    // PICTURE for FLAC/Opus, Matroska tags for WebM,
-                    // iTunes atoms for M4A, ID3v2.3 otherwise).
-                    val metadataEmbedded = audioTagWriter.embedMetadata(
-                        audioFile = tempDownloadFile,
+                    // 4. Embed metadata, cover art AND lyrics directly into the downloaded audio file
+                    val metadataEmbedded = com.lastwave.app.data.metadata.ScopedStorageTagWriter.writeTagsToFile(
+                        file = tempDownloadFile,
                         title = title,
                         artist = artist,
                         album = resolvedAlbum,
-                        artworkUrl = resolvedArtworkUrl,
-                        artworkFallbackUrl = preloadedBestMatch?.artworkUrl,
-                        lyrics = if (shouldDownloadLyrics) (syncedLyrics ?: plainLyrics) else null,
-                        year = year,
+                        syncedLyrics = if (shouldDownloadLyrics) (syncedLyrics ?: plainLyrics) else null,
                     )
                     if (!metadataEmbedded) {
                         throw IOException("Could not safely embed audio metadata")

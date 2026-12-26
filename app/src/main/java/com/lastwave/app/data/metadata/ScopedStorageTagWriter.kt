@@ -9,6 +9,23 @@ import java.io.File
 
 object ScopedStorageTagWriter {
 
+    fun writeTagsToFile(
+        file: File,
+        title: String? = null,
+        artist: String? = null,
+        album: String? = null,
+        syncedLyrics: String? = null,
+    ): Boolean {
+        if (!file.exists() || file.length() <= 0L) return false
+        return TagLibNativeBridge.nativeWriteMetadataAndLyrics(
+            filePath = file.absolutePath,
+            title = title,
+            artist = artist,
+            album = album,
+            syncedLyrics = syncedLyrics,
+        )
+    }
+
     suspend fun writeTagsAtomically(
         context: Context,
         mediaUri: Uri,

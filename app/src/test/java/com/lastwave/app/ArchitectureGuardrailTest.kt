@@ -426,4 +426,13 @@ class ArchitectureGuardrailTest {
         assertTrue("AppUpdateManager.kt must exist", findFile("src/main/java/com/lastwave/app/data/update/AppUpdateManager.kt").exists())
         assertTrue("LocalCrashDiagnostics.kt must exist", findFile("src/main/java/com/lastwave/app/util/LocalCrashDiagnostics.kt").exists())
     }
+
+    @Test
+    fun `testWaveV22Purge1DGuardrails`() {
+        assertFalse("LocalStatsRepository.kt must be purged", findFile("src/main/java/com/lastwave/app/data/repository/LocalStatsRepository.kt").exists())
+        assertFalse("AudioTagWriter.kt must be purged", findFile("src/main/java/com/lastwave/app/data/download/AudioTagWriter.kt").exists())
+        assertTrue("OkHttpArtworkCall.kt must exist for OkHttp async body extension", findFile("src/main/java/com/lastwave/app/data/artwork/OkHttpArtworkCall.kt").exists())
+        assertTrue("SongPlayStatsRepository.kt must exist", findFile("src/main/java/com/lastwave/app/data/repository/SongPlayStatsRepository.kt").exists())
+        assertTrue("ScopedStorageTagWriter.kt must exist", findFile("src/main/java/com/lastwave/app/data/metadata/ScopedStorageTagWriter.kt").exists())
+    }
 }

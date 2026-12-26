@@ -109,6 +109,9 @@
 | **Wave V2.1-Fix-Part2** | Fixed LyricsView drag detection with collectIsDraggedAsState, wired ListenBrainz into ScrobbleRepository & SettingsViewModel token validation, wired keyless TheAudioDbArtistProvider fallback in ArtistRepository & sealed 183 test locks | **VERIFIED & SEALED** | 2026-12-26 |
 | **Wave V2.1-Final-Polish** | Fixed LyricsView drag detection with collectIsDraggedAsState, deduplicated ListenBrainz updateNowPlaying, wired Settings token validation & upgraded TheAudioDB to key 123 + kotlinx.serialization | **VERIFIED & SEALED** | 2026-12-26 |
 | **Wave V2.2-Purge-1A** | Purged OreoNotificationDecorator & CastStreamServer, merged BatteryOptimizationHelper into PowerTweaksHelper, verified 184 passing test locks | **VERIFIED & SEALED** | 2026-12-26 |
+| **Wave V2.2-Purge-1B** | Purged dead LocalMediaWebServer & NanoHTTPD, merged AutoEqParser into AutoEqProfileParser, moved SongRecognitionTileService to service/tiles/ | **VERIFIED & SEALED** | 2026-12-26 |
+| **Wave V2.2-Purge-1C** | Purged legacy ListenBrainzManager (fixed double-scrobbling), unified AppUpdateManager + AppHealthChecker, consolidated crash diagnostics into LocalCrashDiagnostics | **VERIFIED & SEALED** | 2026-12-26 |
+| **Wave V2.2-Purge-1D** | Restored WaveV3CanaryStackTest package, unified LocalStatsRepository into SongPlayStatsRepository, routed AudioTagWriter through ScopedStorageTagWriter & sealed 184 test locks | **VERIFIED & SEALED** | 2026-12-26 |
 
 ---
 

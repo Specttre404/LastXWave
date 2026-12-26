@@ -1,3 +1,5 @@
+package com.lastwave.app
+
 import com.lastwave.app.data.update.AppHealthChecker
 import com.lastwave.app.data.update.AppUpdateChecker
 import com.lastwave.app.data.update.HealthLevel

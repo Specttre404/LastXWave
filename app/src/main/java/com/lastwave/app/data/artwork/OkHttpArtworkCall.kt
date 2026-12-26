@@ -7,7 +7,7 @@ import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Response
 
-internal suspend fun Call.awaitSuccessfulBodyOrNull(): String? =
+suspend fun Call.awaitSuccessfulBodyOrNull(): String? =
     suspendCancellableCoroutine { continuation ->
         continuation.invokeOnCancellation { cancel() }
         enqueue(object : Callback {

@@ -196,7 +196,7 @@ private data class RowsKey(
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
-    private val localStatsRepository: com.lastwave.app.data.repository.LocalStatsRepository,
+    private val songPlayStatsRepository: com.lastwave.app.data.repository.SongPlayStatsRepository,
     private val tasteProfileProvider: com.lastwave.app.data.generate.TasteProfileProvider,
     private val sessionPreferences: SessionPreferences,
     private val themeRepository: ThemeRepository,
@@ -390,7 +390,7 @@ class HomeViewModel @Inject constructor(
                 onFailure = { e ->
                     // Last.fm unreachable (offline / rate-limited): degrade to
                     // local stats rather than leaving Stats empty.
-                    runCatching { localStatsRepository.load() }.getOrNull()?.let { local ->
+                    runCatching { songPlayStatsRepository.loadLocalStats() }.getOrNull()?.let { local ->
                         cachedTopTracks = local.topTracks
                         _uiState.update {
                             it.copy(
@@ -425,7 +425,7 @@ class HomeViewModel @Inject constructor(
      * downloads). Used when Last.fm is NOT connected (guest/disconnected).
      */
     private suspend fun loadLocalStats(username: String) {
-        val local = runCatching { localStatsRepository.load() }.getOrNull()
+        val local = runCatching { songPlayStatsRepository.loadLocalStats() }.getOrNull()
         if (local == null) {
             _uiState.update {
                 it.copy(
@@ -525,7 +525,7 @@ class HomeViewModel @Inject constructor(
             viewModelScope.launch(Dispatchers.IO) {
                 _uiState.update { it.copy(isRefreshing = true) }
                 try {
-                    val local = localStatsRepository.load()
+                    val local = songPlayStatsRepository.loadLocalStats()
                     cachedTopTracks = local.topTracks
                     val tags = runCatching { tasteProfileProvider.get().topTags.toList() }
                         .getOrDefault(emptyList()).take(8)
@@ -712,7 +712,7 @@ class HomeViewModel @Inject constructor(
                     // Own profile failing (e.g. key removed while signed in)
                     // degrades to local mode; friend failures stay errors.
                     if (!_uiState.value.isViewingFriend) {
-                        runCatching { localStatsRepository.load() }.getOrNull()?.let { local ->
+                        runCatching { songPlayStatsRepository.loadLocalStats() }.getOrNull()?.let { local ->
                             cachedTopTracks = local.topTracks
                             _uiState.update {
                                 it.copy(
@@ -744,7 +744,7 @@ class HomeViewModel @Inject constructor(
         // Local mode: refresh Room aggregates (cheap) instead of polling Last.fm.
         if (_uiState.value.isLocalStatsMode && !_uiState.value.isViewingFriend) {
             viewModelScope.launch(Dispatchers.IO) {
-                runCatching { localStatsRepository.load() }.onSuccess { local ->
+                runCatching { songPlayStatsRepository.loadLocalStats() }.onSuccess { local ->
                     cachedTopTracks = local.topTracks
                     _uiState.update {
                         it.copy(

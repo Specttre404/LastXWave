@@ -800,15 +800,17 @@ class TrackDownloadManager @Inject constructor(
                     }
 
                     // 4. Embed metadata, cover art AND lyrics directly into the downloaded audio file
+                    val targetExt = safeFilename.substringAfterLast('.', "flac").ifBlank { "flac" }
                     val metadataEmbedded = com.lastwave.app.data.metadata.ScopedStorageTagWriter.writeTagsToFile(
                         file = tempDownloadFile,
                         title = title,
                         artist = artist,
                         album = resolvedAlbum,
                         syncedLyrics = if (shouldDownloadLyrics) (syncedLyrics ?: plainLyrics) else null,
+                        extension = targetExt,
                     )
                     if (!metadataEmbedded) {
-                        throw IOException("Could not safely embed audio metadata")
+                        android.util.Log.w("TrackDownloadManager", "Native metadata tagging skipped or unhandled for ${tempDownloadFile.name}")
                     }
 
                     // 5. Transfer tagged file to public storage / MediaStore

@@ -157,7 +157,6 @@ data class YtOwnedPlaylist(
 class InnerTubeMusicApi @Inject constructor(
     private val http: OkHttpClient,
     private val streamExtractor: YouTubeStreamExtractor,
-    private val innerTubeXExtractor: InnerTubeXStreamExtractor,
     private val ytAuth: YtMusicAuthManager,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -191,7 +190,7 @@ class InnerTubeMusicApi @Inject constructor(
             failedClientsUntil[clientFailureKey(videoId, stream.clientProfile, stream.authScope)] =
                 System.currentTimeMillis() + CLIENT_COOLDOWN_MS
             if (stream.clientProfile.startsWith("INNERTUBEX:")) {
-                innerTubeXExtractor.reportPlaybackFailure(videoId, stream.authScope, stream.clientProfile)
+                streamExtractor.reportInnerTubeXPlaybackFailure(videoId, stream.authScope, stream.clientProfile)
             }
         }
         streamCache.keys.removeIf { key ->
@@ -1681,7 +1680,7 @@ class InnerTubeMusicApi @Inject constructor(
             } catch (_: Exception) {
                 null
             }
-            innerTubeXExtractor.resolve(videoId, visitorData, authScope)
+            streamExtractor.resolveViaInnerTubeX(videoId, visitorData, authScope, ytAuth)
         } catch (cancellation: kotlinx.coroutines.CancellationException) {
             throw cancellation
         } catch (failure: Throwable) {
@@ -1699,7 +1698,7 @@ class InnerTubeMusicApi @Inject constructor(
             logStreamEvent("innertubex-rejected", innerTubeXCandidate, detail = "compatible=$compatible")
             // A candidate that fails validation must not make the same
             // InnerTubeX profile win the next resolution again.
-            innerTubeXExtractor.reportPlaybackFailure(
+            streamExtractor.reportInnerTubeXPlaybackFailure(
                 videoId = videoId,
                 authScope = authScope,
                 clientProfile = innerTubeXCandidate.clientProfile,

@@ -3,6 +3,7 @@ package com.lastwave.app.data.metadata
 import android.content.Context
 import android.media.MediaScannerConnection
 import android.net.Uri
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -15,15 +16,40 @@ object ScopedStorageTagWriter {
         artist: String? = null,
         album: String? = null,
         syncedLyrics: String? = null,
+        extension: String? = null,
     ): Boolean {
         if (!file.exists() || file.length() <= 0L) return false
-        return TagLibNativeBridge.nativeWriteMetadataAndLyrics(
-            filePath = file.absolutePath,
-            title = title,
-            artist = artist,
-            album = album,
-            syncedLyrics = syncedLyrics,
-        )
+        return try {
+            val ext = extension?.removePrefix(".")?.takeIf { it.isNotBlank() }
+            val currentExt = file.extension.lowercase()
+            val targetFile = if (ext != null && currentExt != ext) {
+                val tempWorkFile = File(file.parentFile, "${file.nameWithoutExtension}_tag_work.$ext")
+                runCatching { file.copyTo(tempWorkFile, overwrite = true) }.getOrNull() ?: file
+            } else {
+                file
+            }
+
+            val success = runCatching {
+                TagLibNativeBridge.nativeWriteMetadataAndLyrics(
+                    filePath = targetFile.absolutePath,
+                    title = title,
+                    artist = artist,
+                    album = album,
+                    syncedLyrics = syncedLyrics,
+                )
+            }.getOrDefault(false)
+
+            if (targetFile !== file) {
+                if (success && targetFile.exists() && targetFile.length() > 0L) {
+                    runCatching { targetFile.copyTo(file, overwrite = true) }
+                }
+                runCatching { targetFile.delete() }
+            }
+            success
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
+            false
+        }
     }
 
     suspend fun writeTagsAtomically(

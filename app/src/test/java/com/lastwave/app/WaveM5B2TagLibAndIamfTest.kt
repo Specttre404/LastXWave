@@ -70,6 +70,31 @@ class WaveM5B2TagLibAndIamfTest {
     }
 
     @Test
+    fun testScopedStorageTagWriter_RejectsMissingOrEmptyFileCleanly() {
+        val missingFile = File("src/test/resources/non_existent_file.tmp")
+        val resultMissing = ScopedStorageTagWriter.writeTagsToFile(
+            file = missingFile,
+            title = "Missing Song",
+            artist = "Artist",
+            extension = "flac",
+        )
+        assertFalse("Missing file must return false without throwing", resultMissing)
+
+        val emptyFile = File.createTempFile("empty_tag_", ".tmp")
+        try {
+            val resultEmpty = ScopedStorageTagWriter.writeTagsToFile(
+                file = emptyFile,
+                title = "Empty Song",
+                artist = "Artist",
+                extension = "flac",
+            )
+            assertFalse("Empty 0-byte file must return false without throwing", resultEmpty)
+        } finally {
+            emptyFile.delete()
+        }
+    }
+
+    @Test
     fun testJioSaavnCircuitBreaker_TripsOpenAfterThreeFailures() {
         val provider = JioSaavnProvider(
             context = RuntimeEnvironment.getApplication(),

@@ -38,6 +38,16 @@ class SmartAutomixEngine @Inject constructor() {
         }
     }
 
+    fun calculateBeatIntervalMs(bpm: Int): Long {
+        val safeBpm = bpm.coerceIn(60, 200)
+        return 60_000L / safeBpm
+    }
+
+    fun calculatePhraseDurationMs(bpm: Int, bars: Int = 8): Long {
+        val beatMs = calculateBeatIntervalMs(bpm)
+        return beatMs * 4 * bars.coerceIn(4, 16)
+    }
+
     fun evaluateTransition(
         outgoing: PlayableTrack?,
         incoming: PlayableTrack?,

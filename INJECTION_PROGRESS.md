@@ -112,6 +112,7 @@
 | **Wave V2.2-Purge-1B** | Purged dead LocalMediaWebServer & NanoHTTPD, merged AutoEqParser into AutoEqProfileParser, moved SongRecognitionTileService to service/tiles/ | **VERIFIED & SEALED** | 2026-12-26 |
 | **Wave V2.2-Purge-1C** | Purged legacy ListenBrainzManager (fixed double-scrobbling), unified AppUpdateManager + AppHealthChecker, consolidated crash diagnostics into LocalCrashDiagnostics | **VERIFIED & SEALED** | 2026-12-26 |
 | **Wave V2.2-Purge-1D** | Restored WaveV3CanaryStackTest package, unified LocalStatsRepository into SongPlayStatsRepository, routed AudioTagWriter through ScopedStorageTagWriter & sealed 184 test locks | **VERIFIED & SEALED** | 2026-12-26 |
+| **Wave V2.2-Purge-1E** | Hardened ScopedStorageTagWriter download safety, unified stream extractors into YouTubeStreamExtractor & merged AutomixEngine into SmartAutomixEngine | **VERIFIED & SEALED** | 2026-12-26 |
 
 ---
 

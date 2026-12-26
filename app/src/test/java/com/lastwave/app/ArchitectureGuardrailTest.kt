@@ -435,4 +435,12 @@ class ArchitectureGuardrailTest {
         assertTrue("SongPlayStatsRepository.kt must exist", findFile("src/main/java/com/lastwave/app/data/repository/SongPlayStatsRepository.kt").exists())
         assertTrue("ScopedStorageTagWriter.kt must exist", findFile("src/main/java/com/lastwave/app/data/metadata/ScopedStorageTagWriter.kt").exists())
     }
+
+    @Test
+    fun `testWaveV22Purge1EGuardrails`() {
+        assertFalse("InnerTubeXStreamExtractor.kt must be purged", findFile("src/main/java/com/lastwave/app/data/music/InnerTubeXStreamExtractor.kt").exists())
+        assertFalse("AutomixEngine.kt must be purged", findFile("src/main/java/com/lastwave/app/playback/automix/AutomixEngine.kt").exists())
+        assertTrue("YouTubeStreamExtractor.kt must exist", findFile("src/main/java/com/lastwave/app/data/music/YouTubeStreamExtractor.kt").exists())
+        assertTrue("SmartAutomixEngine.kt must exist", findFile("src/main/java/com/lastwave/app/playback/automix/SmartAutomixEngine.kt").exists())
+    }
 }

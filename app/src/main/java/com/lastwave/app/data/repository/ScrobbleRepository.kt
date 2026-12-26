@@ -39,10 +39,20 @@ import kotlinx.serialization.json.jsonObject
  * - [CancellationException] is never swallowed, so cancelled scopes actually
  *   stop instead of zombie-looping through failure paths.
  */
+import com.lastwave.app.data.local.SettingsPreferences
+import com.lastwave.app.data.scrobble.ListenBrainzScrobbleClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
 @Singleton
 class ScrobbleRepository @Inject constructor(
     private val api: LastFmApiService,
     private val sessionPreferences: SessionPreferences,
+    private val settingsPreferences: SettingsPreferences,
+    private val listenBrainzClient: ListenBrainzScrobbleClient,
+    private val applicationScope: CoroutineScope,
     private val rateGuard: LastFmRateGuard,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -73,6 +83,20 @@ class ScrobbleRepository @Inject constructor(
     }
 
     suspend fun updateNowPlaying(artist: String, track: String, album: String?): Result {
+        val settings = runCatching { settingsPreferences.settings.first() }.getOrNull()
+        if (settings != null && settings.listenBrainzToken.isNotBlank()) {
+            applicationScope.launch(Dispatchers.IO) {
+                runCatching {
+                    listenBrainzClient.submitPlayingNow(
+                        userToken = settings.listenBrainzToken,
+                        track = track,
+                        artist = artist,
+                        album = album,
+                    )
+                }
+            }
+        }
+
         val key = "${artist.lowercase().trim()}|${track.lowercase().trim()}"
         if (key == lastNowPlayingKey) {
             return Result.Success // Already announced on Last.fm, 0 network calls
@@ -93,6 +117,21 @@ class ScrobbleRepository @Inject constructor(
     }
 
     suspend fun scrobble(artist: String, track: String, album: String?, timestampSec: Long): Result {
+        val settings = runCatching { settingsPreferences.settings.first() }.getOrNull()
+        if (settings != null && settings.listenBrainzToken.isNotBlank()) {
+            applicationScope.launch(Dispatchers.IO) {
+                runCatching {
+                    listenBrainzClient.submitListen(
+                        userToken = settings.listenBrainzToken,
+                        track = track,
+                        artist = artist,
+                        album = album,
+                        listenedAtEpochSec = timestampSec,
+                    )
+                }
+            }
+        }
+
         // Try flushing any previously queued offline scrobbles first
         flushPendingScrobbles()
 

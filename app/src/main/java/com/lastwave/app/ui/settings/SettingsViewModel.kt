@@ -107,6 +107,7 @@ class SettingsViewModel @Inject constructor(
     val providerStatusTester: dagger.Lazy<com.lastwave.app.data.music.providers.ProviderStatusTester>,
     val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
     private val externalApiClient: com.lastwave.app.data.api.ExternalApiClient,
+    private val listenBrainzClient: com.lastwave.app.data.scrobble.ListenBrainzScrobbleClient,
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
 ) : ViewModel() {
 
@@ -842,6 +843,21 @@ class SettingsViewModel @Inject constructor(
 
     fun setListenBrainzToken(token: String) = launchSettingsAction("update ListenBrainz token") {
         settingsPreferences.setListenBrainzToken(token)
+    }
+
+    fun validateAndSaveListenBrainzToken(token: String) = viewModelScope.launch {
+        if (token.isBlank()) {
+            settingsPreferences.setListenBrainzToken("")
+            _uiState.update { it.copy(toastMessage = "ListenBrainz token cleared") }
+            return@launch
+        }
+        val result = listenBrainzClient.validateToken(token)
+        result.onSuccess { username ->
+            settingsPreferences.setListenBrainzToken(token)
+            _uiState.update { it.copy(toastMessage = "Verified as $username! ListenBrainz enabled.") }
+        }.onFailure { e ->
+            _uiState.update { it.copy(toastMessage = e.message ?: "Invalid ListenBrainz token") }
+        }
     }
 
     fun setAudiophilePalette(paletteName: String) = launchSettingsAction("update palette") {

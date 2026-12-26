@@ -21,11 +21,14 @@ import kotlinx.serialization.json.jsonPrimitive
 import javax.inject.Inject
 import javax.inject.Singleton
 
+import com.lastwave.app.data.metadata.TheAudioDbArtistProvider
+
 @Singleton
 class ArtistRepository @Inject constructor(
     private val innerTube: InnerTubeMusicApi,
     private val lastFmApi: LastFmApiService,
     private val sessionPreferences: SessionPreferences,
+    private val theAudioDbArtistProvider: TheAudioDbArtistProvider,
     private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -126,11 +129,15 @@ class ArtistRepository @Inject constructor(
             )
             if (topSongs.isNotEmpty()) onLoaded(pageData)
             val lfmData = lastFmDeferred.await()
+            val audioDbData = if (lfmData?.bio == null || lfmData.artworkUrl == null) {
+                runCatching { theAudioDbArtistProvider.fetchArtistMetadata(finalName) }.getOrNull()
+            } else null
+
             pageData.copy(
-                artworkUrl = pageData.artworkUrl ?: lfmData?.artworkUrl?.takeIf(ArtworkNormalizer::isRealImage),
-                bannerUrl = pageData.bannerUrl ?: lfmData?.artworkUrl?.takeIf(ArtworkNormalizer::isRealImage),
-                bio = pageData.bio ?: lfmData?.bio,
-                tags = lfmData?.tags.orEmpty(),
+                artworkUrl = pageData.artworkUrl ?: lfmData?.artworkUrl?.takeIf(ArtworkNormalizer::isRealImage) ?: audioDbData?.thumbUrl?.takeIf(ArtworkNormalizer::isRealImage),
+                bannerUrl = pageData.bannerUrl ?: lfmData?.artworkUrl?.takeIf(ArtworkNormalizer::isRealImage) ?: audioDbData?.bannerUrl?.takeIf(ArtworkNormalizer::isRealImage),
+                bio = pageData.bio ?: lfmData?.bio ?: audioDbData?.bio,
+                tags = pageData.tags.ifEmpty { lfmData?.tags.orEmpty().ifEmpty { listOfNotNull(audioDbData?.genre, audioDbData?.style) } },
                 monthlyListeners = pageData.monthlyListeners ?: lfmData?.listeners,
                 subscribers = pageData.subscribers ?: lfmData?.listeners,
                 similarArtists = pageData.similarArtists.ifEmpty { lfmData?.similarArtists.orEmpty() },

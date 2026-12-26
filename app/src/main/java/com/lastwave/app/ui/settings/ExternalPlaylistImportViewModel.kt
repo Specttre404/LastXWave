@@ -7,9 +7,14 @@ import com.lastwave.app.data.playlist.ExternalImportResult
 import com.lastwave.app.data.playlist.ExternalPlaylistLink
 import com.lastwave.app.data.playlist.ExternalPlaylistResult
 import com.lastwave.app.data.playlist.ExternalPlaylistSource
+import com.lastwave.app.data.playlist.ImportedTrackCandidate
+import com.lastwave.app.data.playlist.PlaylistAiScanReport
+import com.lastwave.app.data.playlist.PlaylistAiScanner
 import com.lastwave.app.data.playlist.PlaylistImportManager
+import com.lastwave.app.data.playlist.PlaylistRepository
 import com.lastwave.app.data.playlist.SavedPlaylist
 import com.lastwave.app.data.playlist.SpotifyPlaylistImporter
+import com.lastwave.app.data.playlist.UniversalPlaylistImporter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,10 +51,16 @@ class ExternalPlaylistImportViewModel @Inject constructor(
     private val importManager: PlaylistImportManager,
     private val spotifyPlaylistImporter: SpotifyPlaylistImporter,
     private val appleMusicPlaylistImporter: AppleMusicPlaylistImporter,
+    val universalPlaylistImporter: UniversalPlaylistImporter,
+    val playlistAiScanner: PlaylistAiScanner,
+    private val playlistRepository: PlaylistRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ExternalImportUiState())
     val uiState: StateFlow<ExternalImportUiState> = _uiState.asStateFlow()
+
+    private val _scanReport = MutableStateFlow<PlaylistAiScanReport?>(null)
+    val scanReport: StateFlow<PlaylistAiScanReport?> = _scanReport.asStateFlow()
 
     fun onLinkChange(value: String) {
         _uiState.update {
@@ -72,6 +83,44 @@ class ExternalPlaylistImportViewModel @Inject constructor(
     fun clearPreview() {
         _uiState.update {
             it.copy(preview = null, lastResult = null, importedCount = 0, progress = null, errorMessage = null)
+        }
+        _scanReport.value = null
+    }
+
+    fun scanAndImportLocalFile(content: String, filename: String, onSuccess: (SavedPlaylist) -> Unit) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            val candidates = when {
+                filename.endsWith(".m3u8", true) || filename.endsWith(".m3u", true) -> universalPlaylistImporter.parseM3u8(content)
+                filename.endsWith(".xspf", true) -> universalPlaylistImporter.parseXspf(content)
+                filename.endsWith(".csv", true) -> universalPlaylistImporter.parseCsv(content)
+                else -> emptyList()
+            }
+            if (candidates.isEmpty()) {
+                _uiState.update { it.copy(isLoading = false, errorMessage = "No valid tracks found in file.") }
+                return@launch
+            }
+
+            val title = filename.substringBeforeLast('.').ifBlank { "Imported Playlist" }
+            val report = playlistAiScanner.scan(title, "Local File", candidates)
+            _scanReport.value = report
+            _uiState.update { it.copy(isLoading = false) }
+        }
+    }
+
+    fun saveReportTracks(tracks: List<ImportedTrackCandidate>, onSuccess: (SavedPlaylist) -> Unit) {
+        val report = _scanReport.value ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isImporting = true, progress = "Saving playlist...") }
+            val genTracks = tracks.map { it.toGeneratedTrack() }
+            val saved = playlistRepository.save(
+                title = report.playlistTitle,
+                subtitle = "${report.sourceLabel} \u2022 ${genTracks.size} tracks",
+                mode = "custom",
+                tracks = genTracks,
+            )
+            _uiState.update { it.copy(isImporting = false, importedCount = genTracks.size, progress = "${genTracks.size} tracks saved!") }
+            onSuccess(saved)
         }
     }
 
@@ -108,6 +157,9 @@ class ExternalPlaylistImportViewModel @Inject constructor(
                         )
                     }
                 } else {
+                    val candidates = rows.map { ImportedTrackCandidate(title = it.title, artist = it.artist, album = it.album) }
+                    val report = playlistAiScanner.scan(result?.title.orEmpty().ifBlank { "Imported Playlist" }, source.label, candidates)
+                    _scanReport.value = report
                     _uiState.update {
                         it.copy(isLoading = false, preview = result, errorMessage = null, lastResult = null)
                     }

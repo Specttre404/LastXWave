@@ -32,6 +32,12 @@ enum class AiFilterVerdict {
     BLOCKED_AI_METADATA_HEURISTIC,
 }
 
+data class AiShieldVerdict(
+    val isFlagged: Boolean,
+    val reason: String? = null,
+    val matchedRule: String? = null,
+)
+
 @Singleton
 class AiMusicShield @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -232,6 +238,57 @@ class AiMusicShield @Inject constructor(
 
     fun isAiTrack(title: String?, artist: String?, album: String? = null, channelId: String? = null, description: String? = null): Boolean {
         return evaluate(title, artist, album, channelId, description) != AiFilterVerdict.ALLOWED
+    }
+
+    fun evaluateTrack(
+        title: String,
+        artist: String,
+        album: String? = null,
+        durationMs: Long? = null,
+    ): AiShieldVerdict {
+        if (!_isEnabled.value) return AiShieldVerdict(isFlagged = false)
+
+        val cleanArtist = artist.trim()
+        val cleanTitle = title.trim()
+        val cleanAlbum = album?.trim().orEmpty()
+
+        if (cleanArtist.isNotBlank() && whitelistedArtists.contains(cleanArtist.lowercase())) {
+            return AiShieldVerdict(isFlagged = false)
+        }
+
+        if (isAiTrack(cleanTitle, cleanArtist, cleanAlbum)) {
+            val count = sessionBlockedCounter.incrementAndGet()
+            _sessionBlockedCount.value = count
+            return AiShieldVerdict(
+                isFlagged = true,
+                reason = "Synthetic/AI Track or Artist detected ($cleanArtist)",
+                matchedRule = "BLOCKED_AI_SHIELD",
+            )
+        }
+
+        return AiShieldVerdict(isFlagged = false)
+    }
+
+    fun importCustomBlocklistText(rawText: String): Int {
+        if (rawText.isBlank()) return 0
+        var added = 0
+        val lines = rawText.lines()
+        for (line in lines) {
+            val trimmed = line.trim()
+            if (trimmed.isBlank() || trimmed.startsWith("#") || trimmed.startsWith("//")) continue
+            val clean = trimmed.removePrefix("-").removePrefix("*").trim()
+            if (clean.isNotBlank() && !userBlockedArtists.contains(clean.lowercase())) {
+                userBlockedArtists.add(clean.lowercase())
+                applicationScope.launch(Dispatchers.IO) {
+                    runCatching { settingsPreferences.addBlockedAiArtist(clean) }
+                }
+                added++
+            }
+        }
+        if (added > 0) {
+            _knownAiArtistCount.value = communityAiArtists.size + userBlockedArtists.size
+        }
+        return added
     }
 
     fun isAiArtist(artist: String?, channelId: String? = null): Boolean {

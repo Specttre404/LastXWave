@@ -15,6 +15,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -43,6 +44,7 @@ class SearchViewModel @Inject constructor(
     private val musicPlayer: MusicPlayer,
     val audioRecognitionManager: com.lastwave.app.data.recognition.AudioRecognitionManager,
     private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
+    private val settingsPreferences: com.lastwave.app.data.local.SettingsPreferences,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SearchUiState())
@@ -221,7 +223,9 @@ class SearchViewModel @Inject constructor(
         }
         try {
             val rawResults = repository.search(tab, query)
-            val results = if (aiMusicShield.isEnabled.value && aiMusicShield.filterSearchResults.value) {
+            val settings = settingsPreferences.settings.first()
+            val hideAi = settings.hideAiTracksInSearch || settings.hardPurgeAiTracks
+            val results = if (aiMusicShield.isEnabled.value && (hideAi || aiMusicShield.filterSearchResults.value)) {
                 rawResults.filter { item ->
                     val ucChannelId = item.entityId?.takeIf { id -> id.startsWith("UC") }
                     val title = if (tab == SearchTab.ARTISTS) null else item.name

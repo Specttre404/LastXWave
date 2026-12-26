@@ -123,6 +123,18 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setHideAiTracksInSearch(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsPreferences.setHideAiTracksInSearch(enabled)
+        }
+    }
+
+    fun setHardPurgeAiTracks(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsPreferences.setHardPurgeAiTracks(enabled)
+        }
+    }
+
     fun syncCommunityAiBlocklists() {
         viewModelScope.launch {
             val result = aiMusicShield.syncCommunityBlocklists(force = true)

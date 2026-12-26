@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -87,9 +88,26 @@ fun ExternalPlaylistImportScreen(
     viewModel: ExternalPlaylistImportViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val scanReport by viewModel.scanReport.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val clipboard = LocalClipboardManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val haptic = LocalHapticFeedback.current
+
+    val fileLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val content = context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }.orEmpty()
+                val filename = context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                    val nameIdx = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                    if (cursor.moveToFirst() && nameIdx != -1) cursor.getString(nameIdx) else null
+                } ?: "playlist.m3u8"
+                viewModel.scanAndImportLocalFile(content, filename, onImportSuccess)
+            }
+        }
+    }
 
     val preview = state.preview
     val rows = preview?.rows.orEmpty()
@@ -178,28 +196,132 @@ fun ExternalPlaylistImportScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             )
 
-                            Button(
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    keyboard?.hide()
-                                    viewModel.loadPreview()
-                                },
-                                enabled = state.link.isNotBlank() && !state.isLoading && !state.isImporting,
-                                shape = CircleShape,
-                                modifier = Modifier.fillMaxWidth().height(48.dp),
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                if (state.isLoading) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(20.dp),
-                                        strokeWidth = 2.dp,
-                                        color = MaterialTheme.colorScheme.onPrimary,
-                                    )
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Reading Playlist...")
-                                } else {
-                                    Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Preview", fontWeight = FontWeight.Bold)
+                                Button(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        keyboard?.hide()
+                                        viewModel.loadPreview()
+                                    },
+                                    enabled = state.link.isNotBlank() && !state.isLoading && !state.isImporting,
+                                    shape = CircleShape,
+                                    modifier = Modifier.weight(1f).height(48.dp),
+                                ) {
+                                    if (state.isLoading) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(20.dp),
+                                            strokeWidth = 2.dp,
+                                            color = MaterialTheme.colorScheme.onPrimary,
+                                        )
+                                        Spacer(Modifier.width(8.dp))
+                                        Text("Reading...")
+                                    } else {
+                                        Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, modifier = Modifier.size(18.dp))
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("Preview URL", fontWeight = FontWeight.Bold)
+                                    }
+                                }
+                                androidx.compose.material3.OutlinedButton(
+                                    onClick = {
+                                        keyboard?.hide()
+                                        fileLauncher.launch(arrayOf("audio/x-mpegurl", "audio/mpegurl", "text/calendar", "text/plain", "text/csv", "application/xspf+xml", "*/*"))
+                                    },
+                                    shape = CircleShape,
+                                    modifier = Modifier.height(48.dp),
+                                ) {
+                                    Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Pick File (.m3u8/.csv)", fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Local AI Scanner Report
+                if (scanReport != null) {
+                    val report = scanReport!!
+                    item {
+                        Card(
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            report.playlistTitle,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        Text(
+                                            "${report.sourceLabel} \u2022 ${report.totalTracks} total tracks \u2022 ${report.humanPercentage.toInt()}% Human",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    }
+                                }
+
+                                if (report.flaggedAiTracks.isNotEmpty()) {
+                                    Surface(
+                                        shape = RoundedCornerShape(14.dp),
+                                        color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f),
+                                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(
+                                                "⚠️ ${report.flaggedAiTracks.size} Synthetic / AI Tracks Detected",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                            )
+                                            report.flaggedAiTracks.take(3).forEach { flagged ->
+                                                Text(
+                                                    "• ${flagged.candidate.artist} - ${flagged.candidate.title} (${flagged.verdict.reason ?: "AI Flag"})",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    fontSize = 11.sp,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            viewModel.saveReportTracks(report.humanTracks, onImportSuccess)
+                                        },
+                                        enabled = report.humanTracks.isNotEmpty() && !state.isImporting,
+                                        shape = CircleShape,
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text(if (report.flaggedAiTracks.isNotEmpty()) "Import Clean Human-Only (${report.humanTracks.size})" else "Import All (${report.humanTracks.size})", fontWeight = FontWeight.Bold)
+                                    }
+                                    if (report.flaggedAiTracks.isNotEmpty()) {
+                                        androidx.compose.material3.OutlinedButton(
+                                            onClick = {
+                                                viewModel.saveReportTracks(report.humanTracks + report.flaggedAiTracks.map { it.candidate }, onImportSuccess)
+                                            },
+                                            enabled = !state.isImporting,
+                                            shape = CircleShape,
+                                        ) {
+                                            Text("Import All (${report.totalTracks})", fontWeight = FontWeight.Medium)
+                                        }
+                                    }
                                 }
                             }
                         }

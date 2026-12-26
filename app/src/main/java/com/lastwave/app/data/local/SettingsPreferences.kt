@@ -352,6 +352,8 @@ data class MiscSettings(
     /** Anti-AI Music Shield local blocklist & filter preferences. */
     val aiMusicShieldEnabled: Boolean = true,
     val aiShieldStrictSearch: Boolean = true,
+    val hideAiTracksInSearch: Boolean = true,
+    val hardPurgeAiTracks: Boolean = false,
     val aiBlockedArtists: Set<String> = emptySet(),
     val aiWhitelistedArtists: Set<String> = emptySet(),
     /** Bauer BS2B crossfeed preset ("bauer_default", "chu_moy", "jan_meier", "custom"). */
@@ -556,6 +558,8 @@ class SettingsPreferences @Inject constructor(
         val AUTOMIX_PHRASE_BARS = intPreferencesKey("lw_automix_phrase_bars")
         val AI_MUSIC_SHIELD_ENABLED = booleanPreferencesKey("lw_ai_music_shield_enabled")
         val AI_SHIELD_STRICT_SEARCH = booleanPreferencesKey("lw_ai_shield_strict_search")
+        val HIDE_AI_TRACKS_IN_SEARCH = booleanPreferencesKey("lw_hide_ai_tracks_in_search")
+        val HARD_PURGE_AI_TRACKS = booleanPreferencesKey("lw_hard_purge_ai_tracks")
         val AI_BLOCKED_ARTISTS = stringSetPreferencesKey("lw_ai_blocked_artists")
         val AI_WHITELISTED_ARTISTS = stringSetPreferencesKey("lw_ai_whitelisted_artists")
         val TRANSLUCENT_MATERIAL_STYLE = stringPreferencesKey("lw_translucent_material_style")
@@ -686,6 +690,8 @@ class SettingsPreferences @Inject constructor(
                 accentIntensity = (p.readSafely(Keys.ACCENT_INTENSITY) ?: 1.0f).coerceIn(0.55f, 1.35f),
                 aiMusicShieldEnabled = p.readSafely(Keys.AI_MUSIC_SHIELD_ENABLED) ?: true,
                 aiShieldStrictSearch = p.readSafely(Keys.AI_SHIELD_STRICT_SEARCH) ?: true,
+                hideAiTracksInSearch = p.readSafely(Keys.HIDE_AI_TRACKS_IN_SEARCH) ?: true,
+                hardPurgeAiTracks = p.readSafely(Keys.HARD_PURGE_AI_TRACKS) ?: false,
                 aiBlockedArtists = p.readSafely(Keys.AI_BLOCKED_ARTISTS) ?: emptySet(),
                 aiWhitelistedArtists = p.readSafely(Keys.AI_WHITELISTED_ARTISTS) ?: emptySet(),
                 translucentMaterialStyle = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.fromId(p.readSafely(Keys.TRANSLUCENT_MATERIAL_STYLE)),
@@ -1276,6 +1282,14 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setAiShieldStrictSearch(enabled: Boolean) {
         dataStore.edit { it[Keys.AI_SHIELD_STRICT_SEARCH] = enabled }
+    }
+
+    suspend fun setHideAiTracksInSearch(enabled: Boolean) {
+        dataStore.edit { it[Keys.HIDE_AI_TRACKS_IN_SEARCH] = enabled }
+    }
+
+    suspend fun setHardPurgeAiTracks(enabled: Boolean) {
+        dataStore.edit { it[Keys.HARD_PURGE_AI_TRACKS] = enabled }
     }
 
     suspend fun addBlockedAiArtist(artist: String) {

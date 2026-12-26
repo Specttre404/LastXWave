@@ -33,6 +33,9 @@ object AgslShaderEngine {
             
             half4 col = mix(iPrimary, iAccent, mixFactor * iIntensity);
             col = mix(iBase, col, clamp(col.a * iIntensity, 0.0, 0.85));
+            float igNoise = fract(52.9829189 * fract(dot(fragCoord, float2(0.06711056, 0.00583715))));
+            float dither = (igNoise - 0.5) / 255.0;
+            col.rgb = clamp(col.rgb + half3(dither), half3(0.0), half3(1.0));
             return col;
         }
     """

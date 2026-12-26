@@ -3,6 +3,7 @@ package com.lastwave.app.ui.player
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -23,6 +24,8 @@ fun AudioOscilloscopeView(
     style: OscilloscopeStyle = OscilloscopeStyle.MULTI_BEZIER_SPLINE,
     modifier: Modifier = Modifier,
 ) {
+    val wavePath = remember { Path() }
+
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
@@ -33,31 +36,31 @@ fun AudioOscilloscopeView(
         when (style) {
             OscilloscopeStyle.MULTI_BEZIER_SPLINE,
             OscilloscopeStyle.LUMINESCENT_PHASOR -> {
-                val path = Path()
+                wavePath.rewind()
                 val step = w / (pcmData.size - 1).coerceAtLeast(1)
-                path.moveTo(0f, centerY)
+                wavePath.moveTo(0f, centerY)
                 for (i in pcmData.indices) {
                     val x = i * step
                     val y = centerY + (pcmData[i] * h * 0.4f)
-                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    if (i == 0) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
                 }
                 drawPath(
-                    path = path,
+                    path = wavePath,
                     color = if (style == OscilloscopeStyle.LUMINESCENT_PHASOR) Color(0xFF00FF66) else Color(0xFF00E5FF),
                     style = Stroke(width = 2.dp.toPx()),
                 )
             }
             OscilloscopeStyle.CHROMATIC_LISSAJOUS -> {
                 val radius = minOf(w, h) * 0.35f
-                val path = Path()
+                wavePath.rewind()
                 val mid = pcmData.size / 2
                 for (i in 0 until mid) {
                     val x = w / 2f + (pcmData[i] * radius)
                     val y = h / 2f + (pcmData.getOrElse(i + mid) { 0f } * radius)
-                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                    if (i == 0) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
                 }
                 drawPath(
-                    path = path,
+                    path = wavePath,
                     color = Color(0xFFBB86FC),
                     style = Stroke(width = 1.8.dp.toPx()),
                 )

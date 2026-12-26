@@ -498,4 +498,21 @@ class ArchitectureGuardrailTest {
         val miniPlayerText = findFile("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt").readText()
         assertTrue("ExpressiveMiniPlayer must call concentricRadius", miniPlayerText.contains("concentricRadius("))
     }
+
+    @Test
+    fun `testWaveV22FeatureF1Guardrails`() {
+        val agslText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/AgslShaderEngine.kt").readText()
+        assertTrue("AgslShaderEngine must contain dither", agslText.contains("dither"))
+        assertTrue("AgslShaderEngine must contain igNoise", agslText.contains("igNoise"))
+
+        val scopeText = findFile("src/main/java/com/lastwave/app/ui/player/AudioOscilloscopeView.kt").readText()
+        assertTrue("AudioOscilloscopeView must use remember { Path() }", scopeText.contains("remember { Path() }"))
+        assertTrue("AudioOscilloscopeView must call rewind()", scopeText.contains(".rewind()"))
+
+        assertTrue("UniversalPlaylistImporter.kt must exist", findFile("src/main/java/com/lastwave/app/data/playlist/UniversalPlaylistImporter.kt").exists())
+        assertTrue("PlaylistAiScanner.kt must exist", findFile("src/main/java/com/lastwave/app/data/playlist/PlaylistAiScanner.kt").exists())
+
+        val importScreenText = findFile("src/main/java/com/lastwave/app/ui/settings/ExternalPlaylistImportScreen.kt").readText()
+        assertTrue("ExternalPlaylistImportScreen must reference scanReport or playlistAiScanner", importScreenText.contains("scanReport") || importScreenText.contains("playlistAiScanner"))
+    }
 }

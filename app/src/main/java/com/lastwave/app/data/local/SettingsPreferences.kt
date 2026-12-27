@@ -725,6 +725,12 @@ class SettingsPreferences @Inject constructor(
                 userDisplayName = p.readSafely(Keys.USER_DISPLAY_NAME).orEmpty(),
                 festiveGreetingsEnabled = p.readSafely(Keys.FESTIVE_GREETINGS_ENABLED) ?: true,
                 hyperLocalRegion = HyperLocalRegion.fromId(p.readSafely(Keys.HYPER_LOCAL_REGION)),
+                playlistNotes = runCatching {
+                    p.readSafely(Keys.PLAYLIST_NOTES)?.let { raw ->
+                        kotlinx.serialization.json.Json.decodeFromString<Map<String, String>>(raw)
+                            .mapNotNull { (k, v) -> k.toLongOrNull()?.let { it to v } }.toMap()
+                    }
+                }.getOrNull() ?: emptyMap(),
                 mbcPreset = p.readSafely(Keys.MBC_PRESET) ?: 0,
                 stereoBalance = p.readSafely(Keys.STEREO_BALANCE) ?: 0f,
                 monoDownmix = p.readSafely(Keys.MONO_DOWNMIX) ?: false,

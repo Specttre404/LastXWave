@@ -154,6 +154,7 @@ fun PlaylistDetailScreen(
     viewModel: PlaylistViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val misc by viewModel.misc.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val musicPlayer = com.lastwave.app.ui.player.LocalMusicPlayer.current
@@ -386,6 +387,48 @@ fun PlaylistDetailScreen(
                             contentColor = MaterialTheme.colorScheme.onSurface,
                         ) {
                             Text("Export Rekordbox XML", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        }
+                    }
+
+                    Spacer(Modifier.height(14.dp))
+
+                    val playlistNote = misc.playlistNotes[playlistId].orEmpty()
+                    var noteInput by remember(playlistNote) { mutableStateOf(playlistNote) }
+                    var showNotesEditor by remember { mutableStateOf(false) }
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    ) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("Playlist Notes", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                TextButton(onClick = { showNotesEditor = !showNotesEditor }) {
+                                    Text(if (showNotesEditor) "Collapse" else if (noteInput.isBlank()) "Add Note" else "Edit Note", fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            if (showNotesEditor) {
+                                OutlinedTextField(
+                                    value = noteInput,
+                                    onValueChange = { noteInput = it },
+                                    label = { Text("Liner Notes / DJ Cue Context") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                )
+                                Button(
+                                    onClick = {
+                                        viewModel.savePlaylistNote(playlistId, noteInput)
+                                        showNotesEditor = false
+                                    },
+                                    shape = CircleShape,
+                                    modifier = Modifier.align(Alignment.End),
+                                ) {
+                                    Text("Save Note", fontWeight = FontWeight.Bold)
+                                }
+                            } else if (noteInput.isNotBlank()) {
+                                Text(noteInput, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
 

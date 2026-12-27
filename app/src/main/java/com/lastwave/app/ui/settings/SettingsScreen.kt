@@ -1045,29 +1045,9 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    SettingsGroup(rowCount = 4) { index, position ->
+                    SettingsGroup(rowCount = 2) { index, position ->
                         when (index) {
-                            0 -> SettingsToggleCard(
-                                icon = Icons.Filled.Shield,
-                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = "Block & Filter AI-Generated Music",
-                                subtitle = "Offline 3-layer protection active • $knownAiCount confirmed AI artists ($sessionBlockedCount blocked this session)",
-                                checked = misc.aiMusicShieldEnabled,
-                                onCheckedChange = viewModel::setAiMusicShieldEnabled,
-                                position = position,
-                            )
-                            1 -> SettingsToggleCard(
-                                icon = Icons.Filled.FilterList,
-                                iconContainer = MaterialTheme.colorScheme.secondaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                title = "Filter AI from Search Results",
-                                subtitle = "Filter confirmed synthetic tracks and AI channels out of live search",
-                                checked = misc.aiShieldStrictSearch,
-                                onCheckedChange = viewModel::setAiShieldStrictSearch,
-                                position = position,
-                            )
-                            2 -> SettingsActionCard(
+                            0 -> SettingsActionCard(
                                 icon = Icons.Filled.Refresh,
                                 iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -1076,7 +1056,7 @@ fun SettingsScreen(
                                 onClick = viewModel::syncCommunityAiBlocklists,
                                 position = position,
                             )
-                            3 -> SettingsActionCard(
+                            else -> SettingsActionCard(
                                 icon = Icons.Filled.Tune,
                                 iconContainer = MaterialTheme.colorScheme.surfaceVariant,
                                 iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1264,7 +1244,7 @@ fun SettingsScreen(
                         else -> "Max (24-bit / 192 kHz FLAC)"
                     }
 
-                    val totalAudioRows = if (misc.crossfadeEnabled) 11 else 10
+                    val totalAudioRows = if (misc.crossfadeEnabled) 10 else 9
                     SettingsGroup(rowCount = totalAudioRows) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(
@@ -1385,37 +1365,6 @@ fun SettingsScreen(
                                 )
                             } else {
                                 SettingsToggleCard(
-                                    icon = Icons.Filled.AutoAwesome,
-                                    iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                    iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    title = stringResource(R.string.settings_sponsorblock),
-                                    subtitle = if (misc.sponsorBlockEnabled) {
-                                        "Auto-skipping non-music intros, outros, and commentary"
-                                    } else {
-                                        stringResource(R.string.settings_sponsorblock_sub)
-                                    },
-                                    checked = misc.sponsorBlockEnabled,
-                                    onCheckedChange = viewModel::setSponsorBlockEnabled,
-                                    position = position,
-                                )
-                            }
-                            7 -> if (misc.crossfadeEnabled) {
-                                SettingsToggleCard(
-                                    icon = Icons.Filled.AutoAwesome,
-                                    iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                    iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    title = stringResource(R.string.settings_sponsorblock),
-                                    subtitle = if (misc.sponsorBlockEnabled) {
-                                        "Auto-skipping non-music intros, outros, and commentary"
-                                    } else {
-                                        stringResource(R.string.settings_sponsorblock_sub)
-                                    },
-                                    checked = misc.sponsorBlockEnabled,
-                                    onCheckedChange = viewModel::setSponsorBlockEnabled,
-                                    position = position,
-                                )
-                            } else {
-                                SettingsToggleCard(
                                     icon = Icons.Filled.Lyrics,
                                     iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                     iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -1430,7 +1379,7 @@ fun SettingsScreen(
                                     position = position,
                                 )
                             }
-                            8 -> if (misc.crossfadeEnabled) {
+                            7 -> if (misc.crossfadeEnabled) {
                                 SettingsToggleCard(
                                     icon = Icons.Filled.Lyrics,
                                     iconContainer = MaterialTheme.colorScheme.secondaryContainer,
@@ -1879,7 +1828,7 @@ fun SettingsScreen(
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_about), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)
-                    SettingsGroup(rowCount = 5) { index, position ->
+                    SettingsGroup(rowCount = 6) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(
                                 icon = Icons.Filled.HealthAndSafety,
@@ -1955,6 +1904,18 @@ fun SettingsScreen(
                                 position = position,
                             )
                             4 -> SettingsActionCard(
+                                icon = Icons.Filled.AutoAwesome,
+                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                title = "Request a Feature (GitHub Repo)",
+                                subtitle = "Submit feedback directly to Specttre404/LastXWave",
+                                onClick = {
+                                    com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                    showFeatureRequestSheet = true
+                                },
+                                position = position,
+                            )
+                            else -> SettingsActionCard(
                                 icon = Icons.Filled.Code,
                                 iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,

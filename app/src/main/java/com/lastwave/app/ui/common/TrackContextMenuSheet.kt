@@ -282,6 +282,30 @@ class LoreMenuViewModel @Inject constructor(
     val loreRepository: com.lastwave.app.data.lore.ArtistLoreAndVersionsRepository,
 ) : ViewModel()
 
+@HiltViewModel
+class LiveRemixMenuViewModel @Inject constructor(
+    private val trackAudioPresetDao: com.lastwave.app.data.local.db.TrackAudioPresetDao,
+) : ViewModel() {
+    fun savePreset(trackKey: String, speed: Float, pitchSemitones: Float, volumeTrim: Float) {
+        viewModelScope.launch {
+            trackAudioPresetDao.insertOrUpdate(
+                com.lastwave.app.data.local.db.TrackAudioPresetEntity(
+                    trackKey = trackKey,
+                    speed = speed,
+                    pitchSemitones = pitchSemitones,
+                    volumeTrim = volumeTrim,
+                )
+            )
+        }
+    }
+
+    fun resetPreset(trackKey: String) {
+        viewModelScope.launch {
+            trackAudioPresetDao.deleteByTrackKey(trackKey)
+        }
+    }
+}
+
 private fun openUrl(context: Context, url: String, sanitizeSharedLinks: Boolean = true) {
     if (url.isBlank()) return
     com.lastwave.app.util.SafeExternalIntents.openSafeWebUrl(context, url, sanitize = sanitizeSharedLinks)
@@ -347,6 +371,7 @@ fun TrackContextMenuSheet(
     blacklistViewModel: BlacklistMenuViewModel = hiltViewModel(),
     dnaViewModel: DnaMenuViewModel = hiltViewModel(),
     loreViewModel: LoreMenuViewModel = hiltViewModel(),
+    liveRemixViewModel: LiveRemixMenuViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -560,8 +585,16 @@ fun TrackContextMenuSheet(
         val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
         com.lastwave.app.ui.dsp.LiveRemixStudioSheet(
             track = playable,
-            onSavePreset = { _, _, _, _ -> },
-            onResetPreset = { _ -> },
+            onSavePreset = { trackKey, speed, pitch, volumeTrim ->
+                musicPlayer.setDecoupledSpeedAndPitch(speed, pitch)
+                liveRemixViewModel.savePreset(trackKey, speed, pitch, volumeTrim)
+                android.widget.Toast.makeText(context, "Saved remix preset for $trackKey", android.widget.Toast.LENGTH_SHORT).show()
+            },
+            onResetPreset = { trackKey ->
+                musicPlayer.setDecoupledSpeedAndPitch(1.0f, 0.0f)
+                liveRemixViewModel.resetPreset(trackKey)
+                android.widget.Toast.makeText(context, "Reset remix preset", android.widget.Toast.LENGTH_SHORT).show()
+            },
             onDismiss = { showLiveRemixSheet = false },
         )
     }

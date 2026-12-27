@@ -403,8 +403,8 @@ fun PlaylistScreen(
 
     if (showSmartCrateSheet) {
         SmartCrateSheet(
-            onCreateCrate = { title, _ ->
-                viewModel.createCustomPlaylist(title)
+            onCreateCrate = { title, criteria ->
+                viewModel.buildAndSaveSmartCrate(title, criteria)
             },
             onDismiss = { showSmartCrateSheet = false },
         )

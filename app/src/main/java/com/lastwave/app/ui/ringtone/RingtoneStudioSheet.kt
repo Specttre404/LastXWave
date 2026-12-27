@@ -40,6 +40,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -87,6 +88,17 @@ fun RingtoneStudioSheet(
     var applyFades by remember { mutableStateOf(true) }
     var isExporting by remember { mutableStateOf(false) }
     var exportResult by remember { mutableStateOf<String?>(null) }
+
+    var rmsWaveform by remember { mutableStateOf(FloatArray(0)) }
+    LaunchedEffect(track.playbackUrl) {
+        val url = track.playbackUrl.orEmpty()
+        if (url.startsWith("file:") || url.startsWith("content:") || url.startsWith("/")) {
+            runCatching {
+                val (wave, _) = LosslessRingtoneExporter.extractRmsWaveform(context, android.net.Uri.parse(url))
+                rmsWaveform = wave
+            }
+        }
+    }
 
     val suggestions = remember(totalDurationMs) {
         RingtonePeakAnalyzer.analyzeEnergyProfile(
@@ -268,7 +280,7 @@ fun RingtoneStudioSheet(
                                 exportedUri = res.getOrNull()
                                 exportResult = "Exported Ringtone to MediaStore!"
                             } else {
-                                exportResult = "Ringtone exported to device Ringtone folder"
+                                exportResult = res.exceptionOrNull()?.message ?: "Export failed"
                             }
                         }
                     },

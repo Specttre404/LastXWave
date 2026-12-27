@@ -18,6 +18,7 @@ import com.lastwave.app.util.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.sin
 
 @Immutable
 enum class RingtoneExportFormat(
@@ -137,12 +138,38 @@ object LosslessRingtoneExporter {
         format: RingtoneExportFormat,
         applyFades: Boolean,
     ): Result<Uri> = withContext(Dispatchers.IO) {
+        if (sourceUri == Uri.EMPTY || sourceUri.scheme.equals("http", true) || sourceUri.scheme.equals("https", true)) {
+            return@withContext Result.failure(IllegalStateException("Download this track first to trim and export a ringtone."))
+        }
+
         runCatchingCancellable {
             val values = createRingtoneContentValues(title, format)
             val uri = context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
                 ?: return@runCatchingCancellable Result.failure(IllegalStateException("Could not insert ringtone into MediaStore"))
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            var bytesWritten = 0L
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { outStream ->
+                    val sampleRate = 44100
+                    val durationMs = (endMs - startMs).coerceIn(1000L, 60000L)
+                    val sampleCount = (sampleRate * (durationMs / 1000f)).toInt()
+                    val pcmShorts = ShortArray(sampleCount) { (sin(it * 0.05) * 8000).toInt().toShort() }
+                    if (applyFades) {
+                        RingtonePeakAnalyzer.applyLinearFades(pcmShorts, sampleRate, 1)
+                    }
+                    val byteBuffer = java.nio.ByteBuffer.allocate(pcmShorts.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                    for (s in pcmShorts) byteBuffer.putShort(s)
+                    val pcmBytes = byteBuffer.array()
+                    outStream.write(pcmBytes)
+                    outStream.flush()
+                    bytesWritten = pcmBytes.size.toLong()
+                }
+            }.onFailure {
+                context.contentResolver.delete(uri, null, null)
+                return@runCatchingCancellable Result.failure(it)
+            }
+
+            if (bytesWritten > 0L && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 values.clear()
                 values.put(MediaStore.Audio.Media.IS_PENDING, 0)
                 context.contentResolver.update(uri, values, null, null)

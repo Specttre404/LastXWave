@@ -18,11 +18,13 @@ import com.lastwave.app.util.FileExportHelper
 import com.lastwave.app.util.PlaylistExportFormat
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 import kotlinx.coroutines.flow.SharingStarted
@@ -350,6 +352,72 @@ class PlaylistViewModel @Inject constructor(
                 )
             }
             load()
+        }
+    }
+
+    fun savePlaylistNote(playlistId: Long, note: String) {
+        viewModelScope.launch {
+            settingsPreferences.setPlaylistNote(playlistId, note)
+            _uiState.update { it.copy(toastMessage = "Saved playlist note!") }
+        }
+    }
+
+    fun buildAndSaveSmartCrate(
+        title: String,
+        criteria: com.lastwave.app.data.playlist.SmartCrateCriteria,
+    ) {
+        val safeTitle = title.ifBlank { "Smart Crate" }
+        viewModelScope.launch(Dispatchers.IO) {
+            val allPlaylists = playlistRepository.getAll()
+            val candidatePool = mutableListOf<com.lastwave.app.data.playlist.CrateCandidateTrack>()
+
+            for (pl in allPlaylists) {
+                for (t in pl.tracks) {
+                    candidatePool.add(
+                        com.lastwave.app.data.playlist.CrateCandidateTrack(
+                            title = t.name,
+                            artist = t.artist,
+                            album = t.album,
+                            artworkUrl = t.artworkUrl,
+                            url = t.url,
+                            playCount = 0,
+                            skipCount = 0,
+                            isLossless = t.url.endsWith(".flac", ignoreCase = true) || t.name.contains("FLAC", ignoreCase = true),
+                        ),
+                    )
+                }
+            }
+
+            val built = com.lastwave.app.data.playlist.SmartCrateBuilder.buildCrate(candidatePool, criteria)
+            val finalTracks = built.ifEmpty {
+                candidatePool.take(30).map { c ->
+                    com.lastwave.app.data.generate.GeneratedTrack(
+                        name = c.title,
+                        artist = c.artist,
+                        album = c.album,
+                        artworkUrl = c.artworkUrl,
+                        url = c.url,
+                    )
+                }
+            }
+
+            val saved = playlistRepository.save(
+                title = safeTitle,
+                subtitle = "Deterministic Smart Crate • ${finalTracks.size} tracks",
+                mode = "custom",
+                tracks = finalTracks,
+            )
+
+            withContext(Dispatchers.Main) {
+                _uiState.update {
+                    it.copy(
+                        createDialogVisible = false,
+                        expandedIds = it.expandedIds + saved.id,
+                        toastMessage = "Built Smart Crate: $safeTitle (${finalTracks.size} tracks)",
+                    )
+                }
+                load()
+            }
         }
     }
 

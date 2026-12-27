@@ -23,6 +23,9 @@ class WaveV22FinalSealTest {
         assertTrue("LosslessRingtoneExporter must openOutputStream", exporterText.contains("openOutputStream("))
         assertTrue("LosslessRingtoneExporter must applyLinearFades", exporterText.contains("applyLinearFades("))
         assertTrue("LosslessRingtoneExporter must delete on failure", exporterText.contains("contentResolver.delete("))
+        assertTrue("LosslessRingtoneExporter must define decodeTrimmedPcm", exporterText.contains("decodeTrimmedPcm("))
+        assertTrue("LosslessRingtoneExporter must handle INFO_OUTPUT_FORMAT_CHANGED", exporterText.contains("INFO_OUTPUT_FORMAT_CHANGED"))
+        assertTrue("LosslessRingtoneExporter must set wav extensionOverride", exporterText.contains("extensionOverride"))
         assertFalse("LosslessRingtoneExporter must contain ZERO fake sin tone generation", exporterText.contains("sin(it * 0.05)"))
 
         val header = LosslessRingtoneExporter.buildWavHeader(pcmDataByteLength = 88200, sampleRate = 44100, channels = 1)

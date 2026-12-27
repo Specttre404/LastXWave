@@ -96,7 +96,7 @@ object LosslessRingtoneExporter {
                 }
 
                 var outputIndex = decoder.dequeueOutputBuffer(info, 10_000L)
-                while (outputIndex >= 0) {
+                while (outputIndex >= 0 || outputIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     if (outputIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                         val newFmt = decoder.outputFormat
                         if (newFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
@@ -251,7 +251,13 @@ object LosslessRingtoneExporter {
                 RingtonePeakAnalyzer.applyLinearFades(trimmed, decoded.sampleRate, decoded.channels)
             }
 
-            val values = createRingtoneContentValues(title, format)
+            val isWavFallback = format == RingtoneExportFormat.LOSSLESS_FLAC
+            val values = createRingtoneContentValues(
+                title = title,
+                format = format,
+                extensionOverride = if (isWavFallback) "wav" else null,
+                mimeTypeOverride = if (isWavFallback) "audio/wav" else null,
+            )
             val uri = context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
                 ?: return@runCatchingCancellable Result.failure(IllegalStateException("Could not insert ringtone into MediaStore"))
 
@@ -304,14 +310,21 @@ object LosslessRingtoneExporter {
         }
     }
 
-    fun createRingtoneContentValues(title: String, format: RingtoneExportFormat): ContentValues {
+    fun createRingtoneContentValues(
+        title: String,
+        format: RingtoneExportFormat,
+        extensionOverride: String? = null,
+        mimeTypeOverride: String? = null,
+    ): ContentValues {
         val safeTitle = title.trim().ifBlank { "LastXWave Ringtone" }
-        val filename = "LastXWave_${safeTitle.replace(Regex("[^a-zA-Z0-9_]"), "_")}.${format.extension}"
+        val ext = extensionOverride ?: format.extension
+        val mime = mimeTypeOverride ?: format.mimeType
+        val filename = "LastXWave_${safeTitle.replace(Regex("[^a-zA-Z0-9_]"), "_")}.$ext"
 
         return ContentValues().apply {
             put(MediaStore.Audio.Media.TITLE, safeTitle)
             put(MediaStore.Audio.Media.DISPLAY_NAME, filename)
-            put(MediaStore.Audio.Media.MIME_TYPE, format.mimeType)
+            put(MediaStore.Audio.Media.MIME_TYPE, mime)
             put(MediaStore.Audio.Media.IS_RINGTONE, 1)
             put(MediaStore.Audio.Media.IS_NOTIFICATION, 0)
             put(MediaStore.Audio.Media.IS_ALARM, 0)

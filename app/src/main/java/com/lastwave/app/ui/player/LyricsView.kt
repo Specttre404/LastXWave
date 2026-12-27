@@ -176,11 +176,11 @@ fun LyricsPanel(
         smoothedPositionMs = progress.positionMs
     }
 
-    LaunchedEffect(state.isPlaying, state.isBuffering) {
+    LaunchedEffect(state.isPlaying, state.isBuffering, state.speed) {
         if (!state.isPlaying || state.isBuffering) return@LaunchedEffect
         while (isActive) {
             withFrameMillis {
-                val elapsed = SystemClock.elapsedRealtime() - lastSyncTime
+                val elapsed = ((SystemClock.elapsedRealtime() - lastSyncTime) * state.speed).toLong()
                 val dur = progress.durationMs.takeIf { it > 0 } ?: state.durationMs.takeIf { it > 0 } ?: Long.MAX_VALUE
                 smoothedPositionMs = (basePositionMs + elapsed).coerceIn(0L, dur)
             }

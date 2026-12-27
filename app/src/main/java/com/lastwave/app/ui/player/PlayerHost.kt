@@ -2019,6 +2019,7 @@ fun PlayerHost(
 ) {
     val context = LocalContext.current
     val state by viewModel.chromeState.collectAsStateWithLifecycle()
+    val hostSettings by viewModel.settings.collectAsStateWithLifecycle()
     var expanded by rememberSaveable { mutableStateOf(false) }
     var currentTab by rememberSaveable { mutableStateOf(FullPlayerTab.NOW_PLAYING) }
     var playlistTrack by remember { mutableStateOf<PlayableTrack?>(null) }
@@ -2101,6 +2102,8 @@ fun PlayerHost(
                     onPlayPause = { viewModel.player.togglePlayPause() },
                     onNext = { viewModel.player.next() },
                     onPrevious = { viewModel.player.previous() },
+                    pitchBlackMonochrome = hostSettings.pitchBlackMonochrome,
+                    seekbarStyle = hostSettings.seekbarStyle,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -2996,17 +2999,26 @@ private fun FullPlayer(
             modifier = Modifier.fillMaxSize(),
         ) {
             if (!pitchBlackMonochrome) {
+                val isDarkTheme = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+                val scrimGradient = if (isDarkTheme) {
+                    Brush.verticalGradient(
+                        0.0f to Color.Transparent,
+                        0.45f to Color.Transparent,
+                        0.75f to Color(0x88050811),
+                        1.0f to Color(0xDD050811),
+                    )
+                } else {
+                    Brush.verticalGradient(
+                        0.0f to Color.Transparent,
+                        0.45f to Color.Transparent,
+                        0.75f to MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.55f),
+                        1.0f to MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.88f),
+                    )
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0.0f to Color.Transparent,
-                                0.40f to Color.Transparent,
-                                0.70f to Color(0x99050811),
-                                1.0f to Color(0xEE050811),
-                            )
-                        )
+                        .background(scrimGradient)
                 )
             }
             Column(
@@ -3025,6 +3037,7 @@ private fun FullPlayer(
                         .playerVerticalSwipe(enabled = currentTab != FullPlayerTab.NOW_PLAYING),
                 ) {
                     val collapseSource = remember { MutableInteractionSource() }
+                    val isDarkBackdrop = com.lastwave.app.ui.theme.LocalIsDarkTheme.current || pitchBlackMonochrome
                     IconButton(
                         onClick = {
                             if (currentTab != FullPlayerTab.NOW_PLAYING) {
@@ -3057,7 +3070,7 @@ private fun FullPlayer(
                             imageVector = if (currentTab != FullPlayerTab.NOW_PLAYING) Icons.AutoMirrored.Rounded.ArrowBack else Icons.Rounded.KeyboardArrowDown,
                             contentDescription = if (currentTab != FullPlayerTab.NOW_PLAYING) "Back to player" else "Minimize player",
                             modifier = Modifier.size(ExpressiveIconSizes.Hero),
-                            tint = Color.White,
+                            tint = if (isDarkBackdrop) Color.White else MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     Column(
@@ -3071,16 +3084,16 @@ private fun FullPlayer(
                                 FullPlayerTab.QUEUE -> "PLAYING QUEUE"
                             },
                             style = SectionKickerStyle,
-                            color = if (pitchBlackMonochrome) Color.White else MaterialTheme.colorScheme.primary,
+                            color = if (isDarkBackdrop) Color.White else MaterialTheme.colorScheme.primary,
                         )
                         Text(
                             if (currentTab == FullPlayerTab.LYRICS) {
                                 "${track.title} • ${track.artist}"
                             } else {
-                                state.sourceLabel.takeIf { it.isNotBlank() } ?: "LASTWAVEX"
+                                state.sourceLabel.takeIf { it.isNotBlank() } ?: "LastXWave"
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFFCBD5E1),
+                            color = if (isDarkBackdrop) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

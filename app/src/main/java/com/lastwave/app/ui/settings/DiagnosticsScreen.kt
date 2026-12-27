@@ -3,6 +3,7 @@ package com.lastwave.app.ui.settings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -289,6 +290,9 @@ fun DiagnosticsScreen(
 
                     DiagnosticItem("Output Device", signalPath.dacName ?: "Built-in Speaker / System Mixer")
                     DiagnosticItem("Bit-Perfect Direct Mode", if (signalPath.bitPerfect) "Active (Passthrough)" else "Disabled (Software Mixed)")
+                    DiagnosticItem("Display Refresh Rate", "${optics.activeRefreshRateHz.toInt()} Hz / Peak ${optics.maxSupportedRefreshRateHz.toInt()} Hz")
+                    DiagnosticItem("Color Space & Depth", "${optics.targetBitDepth}-bit · ${optics.activeColorSpace}")
+                    DiagnosticItem("HDR Optics Status", if (optics.supportsHdr) "Active (${optics.hdrHeadroom}x Headroom)" else "SDR Standard")
                     DiagnosticItem("Ad & Tracker Shield", "$blockedCount blocked this session")
                     DiagnosticItem("JVM Memory Usage", "$usedMemMb MB / $maxMemMb MB")
                     DiagnosticItem("Active Engine Threads", Thread.activeCount().toString())
@@ -336,41 +340,51 @@ fun DiagnosticsScreen(
                     }
                 }
 
-                // Copy Full Diagnostics Button
-                Button(
-                    onClick = {
-                        val reportText = """
-                            === LASTXWAVE SYSTEM & AUDIO DIAGNOSTICS ===
-                            Track: ${playerState.current?.title ?: "None"} - ${playerState.current?.artist ?: "None"}
-                            Codec: ${playerState.audioCodec ?: "Opus/AAC"}
-                            Sample Rate: ${playerState.samplingRateKHz ?: 44.1} kHz
-                            Bit Depth: ${playerState.bitDepth ?: 24}-bit
-                            Bitrate: ${playerState.bitrateKbps ?: 320} kbps
-                            Buffer Health: ${if (playerState.isBuffering) "Buffering" else "Healthy"}
-                            R128 Target: -14.0 LUFS
-                            DAC Output: ${signalPath.dacName ?: "Default"}
-                            Bit-Perfect: ${signalPath.bitPerfect}
-                            ============================================
-                        """.trimIndent()
-                        val redactedReport = com.lastwave.app.util.PrivacyAndAdShield.redactSensitiveData(reportText)
-                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        val clipData = ClipData.newPlainText("LastXWave Diagnostics", redactedReport)
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                            clipData.description.extras = android.os.PersistableBundle().apply {
-                                putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
-                            }
-                        }
-                        clipboard?.setPrimaryClip(clipData)
-                        Toast.makeText(context, "Full Diagnostics copied to clipboard", Toast.LENGTH_SHORT).show()
-                    },
-                    shape = CircleShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                // Quick Health Actions Row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(
+                        onClick = {
+                            com.lastwave.app.ui.common.ExpressiveHaptics.confirm(context)
+                            Toast.makeText(context, "Haptics OK — USAGE_TOUCH 3-Tier Engine", Toast.LENGTH_SHORT).show()
+                        },
+                        shape = CircleShape,
+                        modifier = Modifier.weight(1f).height(48.dp),
+                    ) {
+                        Text("Test Haptics", fontWeight = FontWeight.Bold)
+                    }
+                    Button(
+                        onClick = {
+                            val reportText = """
+                                === LASTXWAVE SYSTEM & AUDIO DIAGNOSTICS ===
+                                Track: ${playerState.current?.title ?: "None"} - ${playerState.current?.artist ?: "None"}
+                                Codec: ${playerState.audioCodec ?: "Opus/AAC"}
+                                Sample Rate: ${playerState.samplingRateKHz ?: 44.1} kHz
+                                Bit Depth: ${playerState.bitDepth ?: 24}-bit
+                                Bitrate: ${playerState.bitrateKbps ?: 320} kbps
+                                Refresh Rate: ${optics.activeRefreshRateHz.toInt()} Hz / ${optics.maxSupportedRefreshRateHz.toInt()} Hz
+                                Color Space: ${optics.activeColorSpace} (${optics.targetBitDepth}-bit)
+                                DAC Output: ${signalPath.dacName ?: "Default"}
+                                Bit-Perfect: ${signalPath.bitPerfect}
+                                ============================================
+                            """.trimIndent()
+                            val redactedReport = com.lastwave.app.util.PrivacyAndAdShield.redactSensitiveData(reportText)
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                putExtra(Intent.EXTRA_TEXT, redactedReport)
+                                type = "text/plain"
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, "Share LastXWave Diagnostics").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                        },
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                        modifier = Modifier.weight(1f).height(48.dp),
+                    ) {
                         Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Copy Full Diagnostics", fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Share Report", fontWeight = FontWeight.Bold)
                     }
                 }
             }

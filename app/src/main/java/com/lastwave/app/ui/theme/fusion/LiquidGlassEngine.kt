@@ -263,9 +263,11 @@ object LiquidGlassEngine {
 
         val baseAlpha = computeGlassBodyAlpha(clarity, reduceTransparency, highContrast)
         val bodyAlpha = (baseAlpha * optics.tintAlpha).coerceIn(0.08f, 0.95f)
-        val defaultTint = if (isDark) Color(0xFF141926) else Color(0xFFFFFFFF)
+        val accentTarget = if (isDark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
+        val rawTint = tint ?: if (isDark) Color(0xFF141926) else Color(0xFFFFFFFF)
+        val defaultTint = androidx.compose.ui.graphics.lerp(rawTint, accentTarget, (tintBalance * 0.36f).coerceIn(0f, 0.40f))
         val defaultAlpha = if (isDark) (0.46f + (1f - clarity) * 0.28f).coerceIn(0.42f, 0.76f) else (0.58f + (1f - clarity) * 0.24f).coerceIn(0.55f, 0.84f)
-        val bodyColor = (tint ?: defaultTint).copy(alpha = bodyAlpha.coerceIn(0.10f, defaultAlpha))
+        val bodyColor = defaultTint.copy(alpha = bodyAlpha.coerceIn(0.10f, defaultAlpha))
 
         val rimColors = if (isDark) {
             listOf(

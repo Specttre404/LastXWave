@@ -318,7 +318,7 @@ fun TrackContextMenuSheet(
     capabilities: TrackMenuCapabilities,
     playableTrack: PlayableTrack? = null,
     onDismiss: () -> Unit,
-    playbackSourceLabel: String = "LASTWAVEX",
+    playbackSourceLabel: String = "LastXWave",
     onPlayInLastWave: (() -> Unit)? = null,
     onStartMix: ((trackName: String, artistName: String) -> Unit)? = null,
     onExploreGenre: ((genre: String) -> Unit)? = null,
@@ -737,11 +737,13 @@ fun TrackContextMenuSheet(
                             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                 putExtra(Intent.EXTRA_TEXT, shareText)
                                 type = "text/plain"
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
-                            context.startActivity(Intent.createChooser(sendIntent, "Share Track"))
+                            context.startActivity(Intent.createChooser(sendIntent, "Share Track").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
                             onDismiss()
                         }
                     }
+                    add { pos -> MenuActionRow(Icons.Filled.FormatQuote, "Share Lyric Card", position = pos) { showLyricCardSheet = true } }
                     if (capabilities.showCopyActions) {
                         add { pos -> MenuActionRow(Icons.Filled.ContentCopy, "Copy Song", position = pos) { clipboard.setText(AnnotatedString("${t.name} \u2014 ${t.artist}")); onDismiss() } }
                     }

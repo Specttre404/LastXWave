@@ -122,6 +122,7 @@
 | **Wave V2.2-Feature-F2A** | Fixed tap lag with background haptic executor & graphicsLayer press scale, offline Romaji transliteration & 4 distinct lyrics modes, real AI Shield word-boundary blocking, LastXWave rebrand & About/Diagnostics polish | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-UI-Optics-1** | Fixed startup animation, purged pure-black player canvas & fixed light/dark backdrop, wired Liquid Glass optics clarity/chroma/tint in Light & Dark, fixed dark-mode genres & sealed 4 distinct lyrics modes | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-UI-Optics-2** | Hoisted global MiniPlayer across entire app, sealed Light/Dark player backdrop & glass tint blending, polished LyricGlow/Audile lyrics edge-fade & 3-way sync, boosted 240Hz/HDR/haptics activation | **VERIFIED & SEALED** | 2026-12-27 |
+| **Wave V2.2-UI-Optics-3** | Fixed Light/Dark player scrim & ink, wired speed-multiplied lyrics sync, expanded 4-group track menus, upgraded live Hz/HDR/haptics Diagnostics & finished LastXWave rebrand | **VERIFIED & SEALED** | 2026-12-27 |
 
 ---
 

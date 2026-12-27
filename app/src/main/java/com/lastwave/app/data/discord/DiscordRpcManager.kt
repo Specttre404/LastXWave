@@ -112,8 +112,8 @@ class DiscordRpcManager @Inject constructor(
                                 put("token", token)
                                 put("properties", JSONObject().apply {
                                     put("os", "android")
-                                    put("browser", "LastWaveX")
-                                    put("device", "LastWaveX Mobile")
+                                    put("browser", "LastXWave")
+                                    put("device", "LastXWave Mobile")
                                 })
                             })
                         }
@@ -171,7 +171,7 @@ class DiscordRpcManager @Inject constructor(
 
                 val assetsJson = JSONObject().apply {
                     if (!activity.artworkUrl.isNullOrBlank()) put("large_image", activity.artworkUrl)
-                    put("large_text", activity.album ?: "LastWaveX Music")
+                    put("large_text", activity.album ?: "LastXWave Music")
                     put("small_image", if (activity.isPlaying) "play" else "pause")
                     put("small_text", if (activity.isPlaying) "Playing" else "Paused")
                 }
@@ -200,7 +200,7 @@ class DiscordRpcManager @Inject constructor(
             val endTimestamp = if (activity.isPlaying && activity.durationMs > 0) now + (activity.durationMs - activity.positionMs) else null
 
             val activityJson = JSONObject().apply {
-                put("name", "LastWaveX")
+                put("name", "LastXWave")
                 put("details", activity.title)
                 put("state", activity.artist)
                 put("type", 2)
@@ -212,7 +212,7 @@ class DiscordRpcManager @Inject constructor(
 
                 val assetsJson = JSONObject().apply {
                     if (!activity.artworkUrl.isNullOrBlank()) put("large_image", activity.artworkUrl)
-                    put("large_text", activity.album ?: "LastWaveX Music")
+                    put("large_text", activity.album ?: "LastXWave Music")
                 }
                 put("assets", assetsJson)
 

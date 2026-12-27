@@ -41,7 +41,7 @@
                 android:ellipsize="end"
                 android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
-                android:text="LastWaveX  •  Now Playing"
+                android:text="LastXWave  •  Now Playing"
                 android:textSize="10sp" />
 
             <TextView

@@ -277,7 +277,7 @@ fun LiquidGlassOpticsCard(
                 Text(
                     text = "Accent Chroma Intensity: ${"%.2f".format(sliderIntensity)}x (${when {
                         sliderIntensity < 0.75f -> "Minimal M3"
-                        sliderIntensity > 1.15f -> "Vivid HDR Pop"
+                        sliderIntensity > 1.15f -> "Vivid Wide-Gamut Pop"
                         else -> "Balanced Expressive"
                     }})",
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),

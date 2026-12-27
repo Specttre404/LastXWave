@@ -457,7 +457,7 @@ private fun GlassmorphicCard(
                         border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.3f)),
                     ) {
                         Text(
-                            text = "LASTWAVE",
+                            text = "LastXWave",
                             style = MaterialTheme.typography.labelSmall.copy(
                                 letterSpacing = 1.sp,
                                 fontWeight = FontWeight.Bold,
@@ -521,9 +521,12 @@ fun LyricCardSheet(
 
     val selectedTextLines = displayLines.filterIndexed { index, _ -> index in selectedIndices }
 
+    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current || com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        containerColor = if (isDark) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         modifier = Modifier.liquidGlassChrome(
             RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),

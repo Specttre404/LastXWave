@@ -310,21 +310,49 @@ fun LyricsPanel(
                                     }
                                 }
 
-                                SyncedLyricsList(
-                                    lines = targetState.lines,
-                                    currentPositionMs = effectivePositionMs,
-                                    isPlaying = state.isPlaying,
-                                    onSeek = { lineTimeMs ->
-                                        val totalDurationMs = if (progress.durationMs > 0) progress.durationMs else state.durationMs
-                                        val safeMs = LyricsSafety.safeSeekPositionMs(lineTimeMs, totalDurationMs)
-                                        player.seekTo(safeMs)
-                                    },
-                                    animationStyle = lyricsAnimation,
-                                    liquidGlass = liquidGlass,
-                                    showPhonetic = showPhonetic,
-                                    showTranslation = showTranslation,
-                                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                                )
+                                when (lyricsAnimation) {
+                                    com.lastwave.app.data.local.LyricsAnimation.CONSTELLATIONS -> {
+                                        ConstellationsLyricsView(
+                                            lines = targetState.lines,
+                                            currentPositionMs = effectivePositionMs,
+                                            onSeek = { lineTimeMs ->
+                                                val totalDurationMs = if (progress.durationMs > 0) progress.durationMs else state.durationMs
+                                                val safeMs = LyricsSafety.safeSeekPositionMs(lineTimeMs, totalDurationMs)
+                                                player.seekTo(safeMs)
+                                            },
+                                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                                        )
+                                    }
+                                    com.lastwave.app.data.local.LyricsAnimation.INK_PATH -> {
+                                        InkPathLyricsView(
+                                            lines = targetState.lines,
+                                            currentPositionMs = effectivePositionMs,
+                                            onSeek = { lineTimeMs ->
+                                                val totalDurationMs = if (progress.durationMs > 0) progress.durationMs else state.durationMs
+                                                val safeMs = LyricsSafety.safeSeekPositionMs(lineTimeMs, totalDurationMs)
+                                                player.seekTo(safeMs)
+                                            },
+                                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                                        )
+                                    }
+                                    else -> {
+                                        SyncedLyricsList(
+                                            lines = targetState.lines,
+                                            currentPositionMs = effectivePositionMs,
+                                            isPlaying = state.isPlaying,
+                                            onSeek = { lineTimeMs ->
+                                                val totalDurationMs = if (progress.durationMs > 0) progress.durationMs else state.durationMs
+                                                val safeMs = LyricsSafety.safeSeekPositionMs(lineTimeMs, totalDurationMs)
+                                                player.seekTo(safeMs)
+                                            },
+                                            animationStyle = lyricsAnimation,
+                                            liquidGlass = liquidGlass,
+                                            showPhonetic = showPhonetic,
+                                            showTranslation = showTranslation,
+                                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                                        )
+                                    }
+                                }
                             }
                         } else if (!targetState.plainLyrics.isNullOrBlank()) {
                             PlainLyricsView(
@@ -487,6 +515,7 @@ private fun SyncedLyricsList(
                 LyricsAnimation.KINETIC_SLIDE -> if (isActive) 1.045f else if (isPast) 0.99f else 0.975f
                 LyricsAnimation.CINEMATIC_BLUR -> if (isActive) 1.065f else if (distance == 1) 0.96f else 0.93f
                 LyricsAnimation.CARD_POP -> if (isActive) 1.065f else 0.985f
+                else -> if (isActive) 1.06f else 0.98f
             }
 
             val scaleSpec: AnimationSpec<Float> = when (animationStyle) {
@@ -557,6 +586,7 @@ private fun SyncedLyricsList(
                     else -> 10f
                 }
                 LyricsAnimation.CARD_POP -> if (isActive) -4f else 2f
+                else -> 0f
             }
             val translationY by animateFloatAsState(
                 targetValue = translationYTarget,
@@ -612,6 +642,7 @@ private fun SyncedLyricsList(
                 LyricsAnimation.KINETIC_SLIDE -> if (isActive) 1f else if (isPast) 0.54f else 0.42f
                 LyricsAnimation.CINEMATIC_BLUR -> if (isActive) 1f else if (distance <= 1) 0.58f else 0.28f
                 LyricsAnimation.CARD_POP -> if (isActive) 1f else if (isPast) 0.62f else 0.48f
+                else -> if (isActive) 1f else 0.45f
             }
             val alpha by animateFloatAsState(
                 targetValue = alphaTarget,
@@ -863,6 +894,7 @@ private fun WordByWordLyricLine(
                             LyricsAnimation.KINETIC_SLIDE -> 1.07f
                             LyricsAnimation.CINEMATIC_BLUR -> 1.05f
                             LyricsAnimation.CARD_POP -> 1.07f
+                            else -> 1.06f
                         }
                     } else 1f
                     val sylScale by animateFloatAsState(
@@ -882,6 +914,7 @@ private fun WordByWordLyricLine(
                             LyricsAnimation.CARD_POP -> -3f
                             LyricsAnimation.APPLE_FLUID, LyricsAnimation.KINETIC_SLIDE -> -2f
                             LyricsAnimation.CINEMATIC_BLUR -> -1f
+                            else -> -2f
                         }
                     } else 0f
                     val sylLift by animateFloatAsState(

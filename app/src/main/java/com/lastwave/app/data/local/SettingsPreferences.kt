@@ -150,19 +150,25 @@ enum class LyricsAnimation(val id: String, val title: String, val description: S
     APPLE_FLUID("apple_fluid", "Fluid Karaoke", "Word-by-word karaoke lyrics with smooth vertical edge fade"),
     CINEMATIC_BLUR("cinematic_blur", "Depth Blur", "Active line is bright & crisp, inactive lines dim to 0.38 alpha with depth blur"),
     KINETIC_SLIDE("kinetic_slide", "Kinetic Slide", "Active line springs inward with horizontal slide-in & accent highlight"),
-    CARD_POP("card_pop", "Frosted Focus Card", "Active line pops inside a frosted translucent highlight card");
+    CARD_POP("card_pop", "Frosted Focus Card", "Active line pops inside a frosted translucent highlight card"),
+    CONSTELLATIONS("constellations", "Aether Constellations", "OLED starfield canvas with glowing starburst flares and star-segment connections"),
+    INK_PATH("ink_path", "Aether Ink Path", "Calligraphic live cursive ink-stroke revelation with glowing nib and sweeping flourishment");
 
     companion object {
         fun fromId(id: String?): LyricsAnimation = when (id?.lowercase()) {
             "cinematic_blur" -> CINEMATIC_BLUR
             "kinetic_slide" -> KINETIC_SLIDE
             "card_pop" -> CARD_POP
+            "constellations" -> CONSTELLATIONS
+            "ink_path" -> INK_PATH
             else -> APPLE_FLUID
         }
         fun fromName(name: String?): LyricsAnimation = when (name?.uppercase()) {
             "CINEMATIC_BLUR" -> CINEMATIC_BLUR
             "KINETIC_SLIDE" -> KINETIC_SLIDE
             "CARD_POP" -> CARD_POP
+            "CONSTELLATIONS" -> CONSTELLATIONS
+            "INK_PATH" -> INK_PATH
             else -> APPLE_FLUID
         }
     }

@@ -105,6 +105,8 @@ object PrivacyAndAdShield {
         Regex("""sk-[0-9A-Za-z_-]{16,}"""),
         Regex("""sk-ant-[0-9A-Za-z_-]{16,}"""),
         Regex("""gsk_[0-9A-Za-z_-]{16,}"""),
+        Regex("""ghp_[0-9A-Za-z_-]{16,}"""),
+        Regex("""github_pat_[0-9A-Za-z_-]{16,}"""),
         Regex("""api_key=[^&\s]+""", RegexOption.IGNORE_CASE),
         Regex("""key=[^&\s]+""", RegexOption.IGNORE_CASE),
         Regex("""Authorization:\s*[^&\s]+""", RegexOption.IGNORE_CASE),

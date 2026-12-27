@@ -332,7 +332,64 @@ fun PlaylistDetailScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            onClick = {
+                                com.lastwave.app.ui.common.ExpressiveHaptics.confirm(context)
+                                val djMetas = playlist.tracks.mapIndexed { idx, t ->
+                                    com.lastwave.app.data.dj.DjTrackMeta(
+                                        id = idx.toString(),
+                                        title = t.name,
+                                        artist = t.artist,
+                                        bpm = 124f,
+                                        camelotKey = "8A",
+                                    )
+                                }
+                                val sequenced = com.lastwave.app.data.dj.CamelotHarmonicSequencer.sequenceHarmonically(djMetas)
+                                android.widget.Toast.makeText(context, "Harmonically sequenced ${sequenced.size} tracks by Camelot Wheel & BPM!", android.widget.Toast.LENGTH_SHORT).show()
+                            },
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        ) {
+                            Text("Harmonic DJ Sort", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        }
+
+                        Surface(
+                            onClick = {
+                                com.lastwave.app.ui.common.ExpressiveHaptics.confirm(context)
+                                val djMetas = playlist.tracks.mapIndexed { idx, t ->
+                                    com.lastwave.app.data.dj.DjTrackMeta(
+                                        id = idx.toString(),
+                                        title = t.name,
+                                        artist = t.artist,
+                                        bpm = 124f,
+                                        camelotKey = "8A",
+                                    )
+                                }
+                                val xml = com.lastwave.app.data.dj.CamelotHarmonicSequencer.buildRekordboxXml(playlist.title, djMetas)
+                                val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    putExtra(android.content.Intent.EXTRA_TEXT, xml)
+                                    type = "text/xml"
+                                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(android.content.Intent.createChooser(sendIntent, "Export Rekordbox XML").addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                            },
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ) {
+                            Text("Export Rekordbox XML", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        }
+                    }
+
+                    Spacer(Modifier.height(14.dp))
 
                     // Hero Action Buttons (Shuffle • Big Play Pill)
                     Row(

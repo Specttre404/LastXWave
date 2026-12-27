@@ -19,6 +19,14 @@ data class AutomixTransitionPlan(
     val reason: String = "Normal Automix",
 )
 
+data class BeatMatchPlan(
+    val transitionDurationMs: Long,
+    val incomingStartTempoRatio: Float,
+    val outgoingGainCurve: List<Float>,
+    val incomingGainCurve: List<Float>,
+    val isTempoStretchEligible: Boolean,
+)
+
 @Singleton
 class SmartAutomixEngine @Inject constructor() {
 
@@ -46,6 +54,50 @@ class SmartAutomixEngine @Inject constructor() {
     fun calculatePhraseDurationMs(bpm: Int, bars: Int = 8): Long {
         val beatMs = calculateBeatIntervalMs(bpm)
         return beatMs * 4 * bars.coerceIn(4, 16)
+    }
+
+    fun computeBeatMatchedTransition(
+        outgoingBpm: Float,
+        incomingBpm: Float,
+        phraseBars: Int = 8,
+    ): BeatMatchPlan {
+        val outBpm = outgoingBpm.takeIf { it > 0f } ?: 120f
+        val inBpm = incomingBpm.takeIf { it > 0f } ?: 120f
+
+        val effectiveInBpm = when {
+            kotlin.math.abs(outBpm * 2f - inBpm) < 6f -> inBpm / 2f
+            kotlin.math.abs(outBpm / 2f - inBpm) < 6f -> inBpm * 2f
+            else -> inBpm
+        }
+
+        val bpmDeltaPct = kotlin.math.abs(outBpm - effectiveInBpm) / outBpm
+        val isTempoStretchEligible = bpmDeltaPct <= 0.12f
+
+        val totalBeats = (phraseBars.coerceIn(4, 16) * 4)
+        val transitionDurationMs = ((totalBeats * 60_000f) / outBpm).toLong().coerceIn(3_000L, 16_000L)
+
+        val tempoRatio = if (isTempoStretchEligible) {
+            (outBpm / effectiveInBpm).coerceIn(0.88f, 1.12f)
+        } else 1.0f
+
+        val steps = 10
+        val outGains = mutableListOf<Float>()
+        val inGains = mutableListOf<Float>()
+
+        for (i in 0..steps) {
+            val t = i.toFloat() / steps.toFloat()
+            val angle = (t * Math.PI / 2.0)
+            outGains.add(kotlin.math.cos(angle).toFloat())
+            inGains.add(kotlin.math.sin(angle).toFloat())
+        }
+
+        return BeatMatchPlan(
+            transitionDurationMs = transitionDurationMs,
+            incomingStartTempoRatio = tempoRatio,
+            outgoingGainCurve = outGains,
+            incomingGainCurve = inGains,
+            isTempoStretchEligible = isTempoStretchEligible,
+        )
     }
 
     fun evaluateTransition(

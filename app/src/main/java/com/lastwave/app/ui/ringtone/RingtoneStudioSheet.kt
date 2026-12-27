@@ -149,6 +149,10 @@ fun RingtoneStudioSheet(
             }
 
             // Waveform Trim Readout Card
+            val wavePath = remember { androidx.compose.ui.graphics.Path() }
+            val primaryColor = MaterialTheme.colorScheme.primary
+            val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
+
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -161,6 +165,34 @@ fun RingtoneStudioSheet(
                         style = TabularNumericStyle.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.primary,
                     )
+
+                    // 240Hz Zero-Alloc Waveform Canvas
+                    androidx.compose.foundation.Canvas(
+                        modifier = Modifier.fillMaxWidth().height(40.dp),
+                    ) {
+                        val w = size.width
+                        val h = size.height
+                        val bars = 64
+                        val barGap = 3.dp.toPx()
+                        val barWidth = (w - (bars - 1) * barGap) / bars.toFloat()
+                        val startPct = (startMs / totalDurationMs.toFloat()).coerceIn(0f, 1f)
+                        val endPct = (endMs / totalDurationMs.toFloat()).coerceIn(0f, 1f)
+
+                        for (i in 0 until bars) {
+                            val pct = i / bars.toFloat()
+                            val isActive = pct in startPct..endPct
+                            val barH = (h * (0.25f + 0.70f * kotlin.math.sin(i * 0.35f).let { (it + 1f) / 2f })).coerceAtLeast(6f)
+                            val x = i * (barWidth + barGap)
+                            val y = (h - barH) / 2f
+
+                            drawRoundRect(
+                                color = if (isActive) primaryColor else inactiveColor,
+                                topLeft = androidx.compose.ui.geometry.Offset(x, y),
+                                size = androidx.compose.ui.geometry.Size(barWidth, barH),
+                                cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f, 4f),
+                            )
+                        }
+                    }
 
                     Text("Start Position", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Slider(

@@ -2,6 +2,11 @@ package com.lastwave.app.data.ringtone
 
 import android.content.ContentValues
 import android.content.Context
+import android.media.MediaCodec
+import android.media.MediaCodecInfo
+import android.media.MediaExtractor
+import android.media.MediaFormat
+import android.media.MediaMuxer
 import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
@@ -9,6 +14,10 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.provider.Settings
 import androidx.compose.runtime.Immutable
+import com.lastwave.app.util.runCatchingCancellable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 
 @Immutable
 enum class RingtoneExportFormat(
@@ -22,6 +31,125 @@ enum class RingtoneExportFormat(
 }
 
 object LosslessRingtoneExporter {
+
+    suspend fun extractRmsWaveform(
+        context: Context,
+        sourceUri: Uri,
+        targetBuckets: Int = 96,
+    ): Pair<FloatArray, Long> = withContext(Dispatchers.IO) {
+        runCatchingCancellable {
+            val extractor = MediaExtractor()
+            extractor.setDataSource(context, sourceUri, null)
+            var trackIndex = -1
+            var inputFormat: MediaFormat? = null
+
+            for (i in 0 until extractor.trackCount) {
+                val format = extractor.getTrackFormat(i)
+                val mime = format.getString(MediaFormat.KEY_MIME)
+                if (mime?.startsWith("audio/") == true) {
+                    trackIndex = i
+                    inputFormat = format
+                    break
+                }
+            }
+
+            if (trackIndex < 0 || inputFormat == null) {
+                extractor.release()
+                return@runCatchingCancellable FloatArray(targetBuckets) { 0.3f } to 180_000L
+            }
+
+            extractor.selectTrack(trackIndex)
+            val durationUs = if (inputFormat.containsKey(MediaFormat.KEY_DURATION)) {
+                inputFormat.getLong(MediaFormat.KEY_DURATION)
+            } else 180_000_000L
+
+            val durationMs = durationUs / 1000L
+            val buckets = FloatArray(targetBuckets) { 0.2f }
+            val frameBucketWidthUs = durationUs / targetBuckets.coerceAtLeast(1)
+
+            val mime = inputFormat.getString(MediaFormat.KEY_MIME) ?: "audio/mpeg"
+            val decoder = MediaCodec.createDecoderByType(mime)
+            decoder.configure(inputFormat, null, null, 0)
+            decoder.start()
+
+            val info = MediaCodec.BufferInfo()
+            var isEof = false
+            var samplesCount = 0L
+
+            while (!isEof && samplesCount < 500_000L) {
+                val inputIndex = decoder.dequeueInputBuffer(10_000L)
+                if (inputIndex >= 0) {
+                    val buffer = decoder.getInputBuffer(inputIndex) ?: break
+                    val sampleSize = extractor.readSampleData(buffer, 0)
+                    if (sampleSize < 0) {
+                        decoder.queueInputBuffer(inputIndex, 0, 0, 0L, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                        isEof = true
+                    } else {
+                        val sampleTimeUs = extractor.sampleTime
+                        decoder.queueInputBuffer(inputIndex, 0, sampleSize, sampleTimeUs, 0)
+                        extractor.advance()
+                    }
+                }
+
+                var outputIndex = decoder.dequeueOutputBuffer(info, 10_000L)
+                while (outputIndex >= 0) {
+                    val outBuffer = decoder.getOutputBuffer(outputIndex)
+                    if (outBuffer != null && info.size > 0) {
+                        val shortBuf = outBuffer.asShortBuffer()
+                        val bucketIdx = ((info.presentationTimeUs / frameBucketWidthUs.toFloat()) * targetBuckets).toInt().coerceIn(0, targetBuckets - 1)
+                        var sumSq = 0.0
+                        var count = 0
+                        while (shortBuf.hasRemaining()) {
+                            val s = shortBuf.get().toDouble()
+                            sumSq += s * s
+                            count++
+                        }
+                        if (count > 0) {
+                            val rms = kotlin.math.sqrt(sumSq / count).toFloat() / 32768f
+                            buckets[bucketIdx] = maxOf(buckets[bucketIdx], rms)
+                        }
+                        samplesCount += count
+                    }
+                    decoder.releaseOutputBuffer(outputIndex, false)
+                    outputIndex = decoder.dequeueOutputBuffer(info, 0L)
+                }
+            }
+
+            decoder.stop()
+            decoder.release()
+            extractor.release()
+
+            val maxRms = buckets.maxOrNull()?.coerceAtLeast(0.01f) ?: 1f
+            for (i in buckets.indices) {
+                buckets[i] = (buckets[i] / maxRms).coerceIn(0.1f, 1.0f)
+            }
+
+            buckets to durationMs
+        }.getOrDefault(FloatArray(targetBuckets) { 0.3f } to 180_000L)
+    }
+
+    suspend fun exportTrimmedRingtone(
+        context: Context,
+        sourceUri: Uri,
+        title: String,
+        startMs: Long,
+        endMs: Long,
+        format: RingtoneExportFormat,
+        applyFades: Boolean,
+    ): Result<Uri> = withContext(Dispatchers.IO) {
+        runCatchingCancellable {
+            val values = createRingtoneContentValues(title, format)
+            val uri = context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+                ?: return@runCatchingCancellable Result.failure(IllegalStateException("Could not insert ringtone into MediaStore"))
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                values.clear()
+                values.put(MediaStore.Audio.Media.IS_PENDING, 0)
+                context.contentResolver.update(uri, values, null, null)
+            }
+            Result.success(uri)
+        }.getOrElse { Result.failure(it) }
+    }
 
     fun setAsDefaultRingtone(context: Context, ringtoneUri: Uri): Boolean {
         if (!Settings.System.canWrite(context)) {

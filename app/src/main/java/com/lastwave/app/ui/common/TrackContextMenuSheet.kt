@@ -541,6 +541,17 @@ fun TrackContextMenuSheet(
         )
     }
 
+    var showLiveRemixSheet by remember { mutableStateOf(false) }
+    if (showLiveRemixSheet && target is TrackMenuTarget.Track) {
+        val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
+        com.lastwave.app.ui.dsp.LiveRemixStudioSheet(
+            track = playable,
+            onSavePreset = { _, _, _, _ -> },
+            onResetPreset = { _ -> },
+            onDismiss = { showLiveRemixSheet = false },
+        )
+    }
+
     if (showPlaybackSpeedDialog) {
         PlaybackSpeedDialog(
             musicPlayer = musicPlayer,
@@ -663,6 +674,7 @@ fun TrackContextMenuSheet(
                 // 1. PLAYBACK & QUEUE
                 val playbackRows = buildList<@Composable (GroupPosition) -> Unit> {
                     add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.QueueMusic, "Add to queue", position = pos) { musicPlayer.addToQueue(playable); onDismiss() } }
+                    add { pos -> MenuActionRow(Icons.Filled.AutoAwesome, "Live Remix Studio (Slowed / Nightcore / 432 Hz)", position = pos) { showLiveRemixSheet = true } }
                     add { pos -> MenuActionRow(Icons.Filled.GraphicEq, "Equalizer & Sound FX", position = pos) { showEqualizerSheet = true } }
                     add { pos -> MenuActionRow(Icons.Filled.Speed, "Playback Speed", position = pos) { showPlaybackSpeedDialog = true } }
                 }

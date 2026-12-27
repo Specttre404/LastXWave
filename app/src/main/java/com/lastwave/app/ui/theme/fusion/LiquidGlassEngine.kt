@@ -86,10 +86,15 @@ fun liquidGlassContainerColor(
     val isDark = LocalIsDarkTheme.current
     val isPitchBlack = LocalPitchBlackOled.current
     val reduceTransparency = LocalReduceTransparency.current
+    val clarity = LocalGlassClarity.current
+    val tintBalance = LocalGlassTintBalance.current
+    val baseAlpha = LiquidGlassEngine.computeGlassBodyAlpha(clarity, reduceTransparency)
+    val bodyAlpha = (baseAlpha * (0.50f + tintBalance * 0.50f)).coerceIn(0.12f, 0.95f)
+
     return when {
         isPitchBlack -> Color.Black
         reduceTransparency -> color
-        enabled -> color.copy(alpha = if (isDark) 0.64f else 0.78f)
+        enabled -> color.copy(alpha = if (isDark) (bodyAlpha * 0.88f).coerceIn(0.15f, 0.92f) else bodyAlpha)
         else -> color
     }
 }

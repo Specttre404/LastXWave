@@ -2958,7 +2958,7 @@ private fun FullPlayer(
                 resolveLocalCanvasUrl(track)
             }
         }
-        val effectivePitchBlack = pitchBlackMonochrome && playerBackgroundStyle == com.lastwave.app.data.local.PlayerBackgroundStyle.AMOLED_BLACK
+        val effectivePitchBlack = pitchBlackMonochrome
         LastWaveXPlayerRoot(
             backgroundStyle = playerBackgroundStyle,
             dominantColor = effectiveAmbientColor,

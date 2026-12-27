@@ -17,7 +17,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.blur
+import com.lastwave.app.ui.theme.LocalIsDarkTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -537,6 +541,13 @@ private fun SyncedLyricsList(
             )
 
             val lineLayoutDirection = if (isLineRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+            val blurDp = when {
+                animationStyle != LyricsAnimation.CINEMATIC_BLUR -> 0.dp
+                isActive -> 0.dp
+                distance == 1 -> 2.5.dp
+                else -> 5.dp
+            }
+            val isDarkTheme = LocalIsDarkTheme.current
             CompositionLocalProvider(LocalLayoutDirection provides lineLayoutDirection) {
                 Box(
                     modifier = Modifier
@@ -551,6 +562,11 @@ private fun SyncedLyricsList(
                             rotationX = depthRotation
                             if (depthRotation != 0f) cameraDistance = 24f * density
                         }
+                        .then(
+                            if (blurDp > 0.dp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                Modifier.blur(blurDp)
+                            } else Modifier
+                        )
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -558,11 +574,30 @@ private fun SyncedLyricsList(
                             isAutoScrollPaused = false
                             onSeek(line.timeMs)
                         }
-                        .padding(
-                            horizontal = if (animationStyle == LyricsAnimation.CARD_POP) 16.dp else 12.dp,
-                            vertical = if (isActive) 10.dp else 8.dp,
+                        .then(
+                            if (animationStyle == LyricsAnimation.CARD_POP && isActive) {
+                                Modifier
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDarkTheme) 0.28f else 0.42f))
+                                    .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+                                    .padding(16.dp)
+                            } else {
+                                Modifier.padding(
+                                    horizontal = if (animationStyle == LyricsAnimation.CARD_POP) 16.dp else 12.dp,
+                                    vertical = if (isActive) 10.dp else 8.dp,
+                                )
+                            }
                         ),
                 ) {
+                    if (animationStyle == LyricsAnimation.KINETIC_SLIDE && isActive) {
+                        Box(
+                            modifier = Modifier
+                                .size(3.dp, 28.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(MaterialTheme.colorScheme.primary)
+                                .align(Alignment.CenterStart),
+                        )
+                    }
                     val fontStyle = if (isActive) {
                         MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = if (animationStyle == LyricsAnimation.APPLE_FLUID) FontWeight.Black else FontWeight.ExtraBold,

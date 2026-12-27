@@ -27,7 +27,7 @@ class WaveM16OverhaulFixTest {
         assertTrue("MainControls must wire cycleRepeatMode", hostText.contains("player.cycleRepeatMode()"))
         assertTrue("NOW_PLAYING must pass DYNAMIC_MONET check to MainControls", nowPlayingText.contains("isTranslucent = (playerBackgroundStyle != com.lastwave.app.data.local.PlayerBackgroundStyle.DYNAMIC_MONET)"))
 
-        assertTrue("PlayerHost must gate pitchBlackMonochrome on AMOLED_BLACK", hostText.contains("val effectivePitchBlack = pitchBlackMonochrome && playerBackgroundStyle == com.lastwave.app.data.local.PlayerBackgroundStyle.AMOLED_BLACK"))
+        assertTrue("PlayerHost must evaluate effectivePitchBlack", hostText.contains("val effectivePitchBlack = pitchBlackMonochrome"))
         assertFalse("PlayerHost must not contain FontFamily.Serif in spatial/tweak sheets", hostText.contains("FontFamily.Serif"))
         assertFalse("PlayerHost must not contain hardcoded 0xFF00F0FF", hostText.contains("0xFF00F0FF"))
 

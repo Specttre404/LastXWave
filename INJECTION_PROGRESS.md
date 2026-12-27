@@ -120,6 +120,7 @@
 | **Wave V2.2-Migrate-Polish-2A** | Added AGSL anti-banding dither, 240Hz zero-alloc draw loops, minSdk 29 & cancellation hygiene, and wired Harmonic Glass concentric geometry | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-Feature-F1** | Sealed 2A (AGSL dither + oscilloscope zero-alloc), shipped AI Shield 2.0 (search filter + custom blocklist), universal playlist importer (.m3u8/.xspf/.csv/Deezer/Spotify/Apple/YT) & free local playlist AI scanner | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-Feature-F2A** | Fixed tap lag with background haptic executor & graphicsLayer press scale, offline Romaji transliteration & 4 distinct lyrics modes, real AI Shield word-boundary blocking, LastXWave rebrand & About/Diagnostics polish | **VERIFIED & SEALED** | 2026-12-27 |
+| **Wave V2.2-UI-Optics-1** | Fixed startup animation, purged pure-black player canvas & fixed light/dark backdrop, wired Liquid Glass optics clarity/chroma/tint in Light & Dark, fixed dark-mode genres & sealed 4 distinct lyrics modes | **VERIFIED & SEALED** | 2026-12-27 |
 
 ---
 

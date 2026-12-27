@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import com.lastwave.app.ui.theme.LocalReducedMotion
 
+private var hasPlayedInProcess = false
+
 @Composable
 fun LaunchBrandAnimationOverlay(
     modifier: Modifier = Modifier,
@@ -33,7 +35,7 @@ fun LaunchBrandAnimationOverlay(
     val isReducedMotion = LocalReducedMotion.current
     var hasCompletedAnimation by rememberSaveable { mutableStateOf(false) }
 
-    if (hasCompletedAnimation || isReducedMotion) {
+    if (hasPlayedInProcess || hasCompletedAnimation || isReducedMotion) {
         return
     }
 
@@ -42,8 +44,9 @@ fun LaunchBrandAnimationOverlay(
     LaunchedEffect(Unit) {
         progress.animateTo(
             targetValue = 1f,
-            animationSpec = tween(700),
+            animationSpec = tween(550),
         )
+        hasPlayedInProcess = true
         hasCompletedAnimation = true
     }
 
@@ -67,6 +70,7 @@ fun LaunchBrandAnimationOverlay(
             .background(Color(0xFF0D1126))
             .pointerInput(Unit) {
                 detectTapGestures {
+                    hasPlayedInProcess = true
                     hasCompletedAnimation = true
                 }
             },
@@ -81,10 +85,8 @@ fun LaunchBrandAnimationOverlay(
 
             if (minDim <= 1f) return@Canvas
 
-            // Scale factor to map 108dp viewport to Canvas dimensions
             val s = minDim / 108f
 
-            // Stage 1: Cosmic Violet/Cyan/Magenta Ambient Glow Blooms
             val auraAlpha = (currentProgress * 1.5f).coerceIn(0f, 0.45f)
             val r1 = maxOf(1f, minDim * 0.45f)
             val r2 = maxOf(1f, minDim * 0.42f)
@@ -104,7 +106,6 @@ fun LaunchBrandAnimationOverlay(
                 ),
             )
 
-            // Stage 2: Pure-White Rounded Play Prism Scales In
             val playScaleProgress = (currentProgress * 2.8f).coerceIn(0f, 1f)
             playPath.reset()
             playPath.moveTo(cx + (30f - 54f) * s, cy + (44.3f - 54f) * s)
@@ -128,7 +129,6 @@ fun LaunchBrandAnimationOverlay(
             playPath.close()
 
             if (playScaleProgress > 0f) {
-                // Drop shadow
                 drawPath(
                     path = playPath,
                     color = Color.Black.copy(alpha = 0.25f * playScaleProgress),
@@ -139,7 +139,6 @@ fun LaunchBrandAnimationOverlay(
                 )
             }
 
-            // Stage 3: Concentric Sonic Wave Arcs Ripple Outward
             val arc1Progress = ((currentProgress - 0.18f) / 0.28f).coerceIn(0f, 1f)
             val arc2Progress = ((currentProgress - 0.30f) / 0.28f).coerceIn(0f, 1f)
             val arc3Progress = ((currentProgress - 0.42f) / 0.28f).coerceIn(0f, 1f)

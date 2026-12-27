@@ -16,7 +16,7 @@ class WaveM15PlayerOverhaulTest {
     fun testWaveM15A_EnumCountsAndPurgedSheets() {
         assertEquals(4, SeekbarStyle.entries.size)
         assertEquals(4, PlayerStyle.entries.size)
-        assertEquals(4, PlayerBackgroundStyle.entries.size)
+        assertEquals(3, PlayerBackgroundStyle.entries.size)
         assertEquals(4, LyricsAnimation.entries.size)
 
         val feedFile = File("src/main/java/com/lastwave/app/ui/feed/FeedScreen.kt")

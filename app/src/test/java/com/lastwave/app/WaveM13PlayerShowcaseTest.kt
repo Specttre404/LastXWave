@@ -35,7 +35,7 @@ class WaveM13PlayerShowcaseTest {
         assertTrue("PlayerBackgroundBackdrop.kt must exist", backdropFile.exists())
         val backdropText = backdropFile.readText()
         assertTrue("PlayerBackgroundBackdrop must preserve pitchBlackMonochrome short-circuit", backdropText.contains("if (pitchBlackMonochrome)"))
-        assertTrue("PlayerBackgroundBackdrop must handle AMOLED_BLACK", backdropText.contains("AMOLED_BLACK"))
+        assertFalse("PlayerBackgroundBackdrop must purge AMOLED_BLACK", backdropText.contains("AMOLED_BLACK"))
         assertTrue("PlayerBackgroundBackdrop must handle BLURRED_GLASS", backdropText.contains("BLURRED_GLASS"))
         assertTrue("PlayerBackgroundBackdrop must handle FLUID_GRADIENT", backdropText.contains("FLUID_GRADIENT"))
         assertTrue("PlayerBackgroundBackdrop must handle DYNAMIC_MONET", backdropText.contains("DYNAMIC_MONET"))

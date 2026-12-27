@@ -128,20 +128,19 @@ enum class PlayerStyle(val id: String, val title: String, val description: Strin
 enum class PlayerBackgroundStyle(val id: String, val title: String, val description: String) {
     BLURRED_GLASS("blurred_glass", "Blurred Art", "Heavily blurred album artwork with liquid-glass depth"),
     FLUID_GRADIENT("fluid_gradient", "Fluid Mesh", "Multi-stop organic color mesh that subtly shifts with audio transients"),
-    DYNAMIC_MONET("dynamic_monet", "Dynamic Surface", "Adaptive Material You surface gradient derived from artwork"),
-    AMOLED_BLACK("amoled_black", "Pure Black", "True #000000 OLED zero-pixel emission for battery conservation");
+    DYNAMIC_MONET("dynamic_monet", "Dynamic Surface", "Adaptive Material You surface gradient derived from artwork");
 
     companion object {
         fun fromId(id: String?): PlayerBackgroundStyle = when (id?.lowercase()) {
             "fluid_gradient" -> FLUID_GRADIENT
             "dynamic_monet" -> DYNAMIC_MONET
-            "amoled_black" -> AMOLED_BLACK
+            "amoled_black" -> FLUID_GRADIENT
             else -> BLURRED_GLASS
         }
         fun fromName(name: String?): PlayerBackgroundStyle = when (name?.uppercase()) {
             "FLUID_GRADIENT" -> FLUID_GRADIENT
             "DYNAMIC_MONET" -> DYNAMIC_MONET
-            "AMOLED_BLACK" -> AMOLED_BLACK
+            "AMOLED_BLACK" -> FLUID_GRADIENT
             else -> BLURRED_GLASS
         }
     }

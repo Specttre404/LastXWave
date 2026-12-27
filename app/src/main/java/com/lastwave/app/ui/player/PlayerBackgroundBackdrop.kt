@@ -110,33 +110,10 @@ fun PlayerBackgroundBackdrop(
         val h = constraints.maxHeight.toFloat()
         val maxDim = maxOf(w, h, 1f)
 
-        when (backgroundStyle) {
-            PlayerBackgroundStyle.AMOLED_BLACK -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black),
-                ) {
-                    if (isPlaying && track != null) {
-                        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-                            val phase = phaseState.value
-                            val auraAlpha = (0.22f + 0.10f * sin(phase)).coerceIn(0.15f, 0.40f)
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(
-                                        dominantColor.copy(alpha = auraAlpha),
-                                        accentColor.copy(alpha = auraAlpha * 0.5f),
-                                        dominantColor.copy(alpha = 0f),
-                                    ),
-                                    center = Offset(w * 0.5f, h * 0.40f),
-                                    radius = maxOf(1f, maxDim * 0.55f),
-                                ),
-                            )
-                        }
-                    }
-                }
-            }
+        val isDarkTheme = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+        val baseCanvasColor = if (isDarkTheme) Color(0xFF0A0E17) else MaterialTheme.colorScheme.surfaceContainerLowest
 
+        when (backgroundStyle) {
             PlayerBackgroundStyle.BLURRED_GLASS -> {
                 val materialStyle = com.lastwave.app.ui.theme.fusion.LocalTranslucentMaterialStyle.current
                 val tintBalance = com.lastwave.app.ui.theme.fusion.LocalGlassTintBalance.current

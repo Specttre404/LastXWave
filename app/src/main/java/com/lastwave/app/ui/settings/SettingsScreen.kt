@@ -547,12 +547,8 @@ fun SettingsScreen(
                     ) {
                         if (page == 0) {
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
                     com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.fillMaxWidth(),
                         onClick = { viewModel.setShowDownloadsNavTab(!misc.showDownloadsNavTab) },
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -576,41 +572,14 @@ fun SettingsScreen(
                             }
                         }
                     }
-
-                    com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setSanitizeSharedLinks(!misc.sanitizeSharedLinks) },
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
-                                    icon = Icons.Filled.Link,
-                                    domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.POWER_TWEAKS,
-                                )
-                                Switch(
-                                    checked = misc.sanitizeSharedLinks,
-                                    onCheckedChange = { viewModel.setSanitizeSharedLinks(it) },
-                                )
-                            }
-                            Column {
-                                Text("Sanitize Links", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(if (misc.sanitizeSharedLinks) "Active" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                }
             }
 
             item {
                 com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         CleanSectionHeader(
-                            title = "Personalization & Festival Greetings",
-                            subtitle = "Customize your home greeting name and seasonal wishes",
+                            title = "Personalization & Display Name",
+                            subtitle = "Customize your greeting name on the Home tab",
                             domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL,
                         )
 
@@ -633,21 +602,6 @@ fun SettingsScreen(
                                 }
                             },
                         )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("Festival & Seasonal Wishes", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                                Text("Show warm local greetings on Diwali, Christmas, Holi, New Year, etc.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Switch(
-                                checked = misc.festiveGreetingsEnabled,
-                                onCheckedChange = viewModel::setFestiveGreetingsEnabled,
-                            )
-                        }
                     }
                 }
             }
@@ -719,31 +673,7 @@ fun SettingsScreen(
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionLabel("Integrations / Scrobbling", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL)
-                    // Last.fm is optional here — never a gate. Connected:
-                    // global scrobbles + stats sync. Disconnected: Stats and
-                    // recommendations run local-first from Room.
-                    LastFmIntegrationCard(
-                        isConnected = isLastFmConnected,
-                        username = session.username,
-                        connecting = lastFmConnecting,
-                        awaitingApproval = lastFmAuthUrl != null,
-                        hasApiKey = hasApiKey,
-                        onConnect = { viewModel.beginLastFmConnect() },
-                        onCancel = viewModel::cancelLastFmConnect,
-                        onDisconnect = viewModel::disconnectLastFm,
-                        onSaveKeys = viewModel::saveApiCredentials,
-                        onRemoveKey = viewModel::clearApiKey,
-                        onOpenCreateKeyPage = {
-                            runCatching {
-                                androidx.browser.customtabs.CustomTabsIntent.Builder().build()
-                                    .launchUrl(context, android.net.Uri.parse(LAST_FM_CREATE_KEY_URL))
-                            }.onFailure {
-                                viewModel.showToast("No browser available to open Last.fm")
-                            }
-                        },
-                    )
-
+                    SectionLabel("Integrations / Free Scrobbling", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL)
                     ListenBrainzIntegrationCard(
                         currentToken = misc.listenBrainzToken,
                         onSaveToken = viewModel::validateAndSaveListenBrainzToken,

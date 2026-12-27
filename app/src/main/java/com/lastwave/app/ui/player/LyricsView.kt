@@ -242,6 +242,8 @@ fun LyricsPanel(
                                 },
                                 animationStyle = lyricsAnimation,
                                 liquidGlass = liquidGlass,
+                                showPhonetic = showPhonetic,
+                                showTranslation = showTranslation,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         } else if (!targetState.plainLyrics.isNullOrBlank()) {
@@ -306,6 +308,8 @@ private fun SyncedLyricsList(
     onSeek: (Long) -> Unit,
     animationStyle: LyricsAnimation,
     liquidGlass: Boolean,
+    showPhonetic: Boolean = true,
+    showTranslation: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -572,18 +576,34 @@ private fun SyncedLyricsList(
                         )
                     }
 
-                    WordByWordLyricLine(
-                        line = line,
-                        currentPositionMs = currentPositionMs,
-                        isActive = isActive,
-                        activeColor = textColor,
-                        inactiveColor = MaterialTheme.colorScheme.onSurface,
-                        liquidGlass = liquidGlass,
-                        accentColor = interactiveColor,
-                        animationStyle = animationStyle,
-                        fontStyle = fontStyle,
-                        isRtl = isLineRtl,
-                    )
+                    val romaji = line.transliteration?.takeIf { it.isNotBlank() }
+                        ?: remember(line.text) { com.lastwave.app.data.lyrics.OfflineRomanizer.romanizeOrNull(line.text) }
+
+                    Column {
+                        WordByWordLyricLine(
+                            line = line,
+                            currentPositionMs = currentPositionMs,
+                            isActive = isActive,
+                            activeColor = textColor,
+                            inactiveColor = MaterialTheme.colorScheme.onSurface,
+                            liquidGlass = liquidGlass,
+                            accentColor = interactiveColor,
+                            animationStyle = animationStyle,
+                            fontStyle = fontStyle,
+                            isRtl = isLineRtl,
+                        )
+                        if (showPhonetic && !romaji.isNullOrBlank()) {
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = romaji,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = FontWeight.Medium,
+                                    fontSize = 14.sp,
+                                ),
+                                color = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.60f),
+                            )
+                        }
+                    }
                 }
             }
         }

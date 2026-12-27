@@ -504,7 +504,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         }.recoverCatching {
             val minimal = Notification.Builder(this, CHANNEL_ID)
              .setSmallIcon(R.drawable.ic_launcher_logo)
-             .setContentTitle(musicPlayer.state.value.current?.title ?: "LASTWAVEX")
+             .setContentTitle(musicPlayer.state.value.current?.title ?: "LastXWave")
              .setContentText(musicPlayer.state.value.current?.artist ?: "Music player")
              .build()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -1041,7 +1041,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             state.isLossless && state.bitDepth != null -> "FLAC · ${state.bitDepth}-bit"
             state.audioCodec != null && state.bitrateKbps != null -> "${state.audioCodec} · ${state.bitrateKbps} kbps"
             !state.current?.album.isNullOrBlank() -> state.current?.album
-            else -> "LASTWAVEX"
+            else -> "LastXWave"
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -1061,7 +1061,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
 
             return builder
                 .setSmallIcon(R.drawable.ic_launcher_logo)
-                .setContentTitle(state.current?.title ?: "LASTWAVEX")
+                .setContentTitle(state.current?.title ?: "LastXWave")
                 .setContentText(state.current?.artist ?: "Music player")
                 .setSubText(telemetrySubText)
                 .setContentIntent(openAppPendingIntent())
@@ -1122,7 +1122,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
 
         return builder
             .setSmallIcon(R.drawable.ic_launcher_logo)
-            .setContentTitle(state.current?.title ?: "LASTWAVEX")
+            .setContentTitle(state.current?.title ?: "LastXWave")
             .setContentText(state.current?.artist ?: "Music player")
             .setSubText(telemetrySubText)
             .setContentIntent(openAppPendingIntent())
@@ -1173,7 +1173,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         setImageViewBitmap(R.id.notification_background, glassBackground(widthDp, heightDp, palette))
         if (art != null) setImageViewBitmap(R.id.notification_artwork, scaledBitmap(art, 192))
         else setImageViewResource(R.id.notification_artwork, R.mipmap.ic_launcher)
-        setTextViewText(R.id.notification_title, state.current?.title ?: "LASTWAVEX")
+        setTextViewText(R.id.notification_title, state.current?.title ?: "LastXWave")
         setTextViewText(R.id.notification_artist, state.current?.artist ?: "Music player")
         setTextColor(R.id.notification_title, palette.onSurface)
         setTextColor(R.id.notification_artist, palette.onSurfaceVariant)
@@ -1276,7 +1276,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         runCatching {
             getSystemService(NotificationManager::class.java)?.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "Music playback", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Native LASTWAVEX playback controls"
+                    description = "Native LastXWave playback controls"
                     setShowBadge(false)
                 },
             )

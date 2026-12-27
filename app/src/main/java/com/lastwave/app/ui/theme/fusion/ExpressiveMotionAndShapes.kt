@@ -65,8 +65,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 object ExpressiveMotionTokens {
     val BouncySpring = spring<Float>(
-        dampingRatio = 0.68f,
-        stiffness = 380f,
+        dampingRatio = 0.72f,
+        stiffness = 620f,
     )
     val SmoothSpring = spring<Float>(
         dampingRatio = Spring.DampingRatioNoBouncy,
@@ -201,7 +201,10 @@ fun Modifier.expressivePressScale(
         animationSpec = ExpressiveMotionTokens.BouncySpring,
         label = "expressivePressScale",
     )
-    return this.scale(scale)
+    return this.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
 }
 
 /**

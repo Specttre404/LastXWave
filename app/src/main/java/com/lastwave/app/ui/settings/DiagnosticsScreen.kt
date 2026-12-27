@@ -71,6 +71,8 @@ fun DiagnosticsScreen(
     val playerState by player.state.collectAsStateWithLifecycle(initialValue = MusicPlayerState())
     val signalPath by player.signalPath.collectAsStateWithLifecycle(initialValue = SignalPathReport.initial())
 
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background,
@@ -90,6 +92,67 @@ fun DiagnosticsScreen(
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                // About LastXWave Hero Card
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = if (isPitchBlack) Color.White.copy(alpha = 0.28f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                    ),
+                    modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(RoundedCornerShape(22.dp), true)),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.foundation.Image(
+                                painter = androidx.compose.ui.res.painterResource(com.lastwave.app.R.drawable.ic_launcher_logo),
+                                contentDescription = "LastXWave Logo",
+                                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)),
+                            )
+                            Spacer(Modifier.width(14.dp))
+                            Column {
+                                Text(
+                                    "LastXWave",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    "Harmonic Glass v1.0 • 240Hz Wide-Gamut HDR",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Text(
+                            "Platforms: Android 10 – Android 18 & Android Canary (API 29–38+)",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            "Core Engine: Native C++20 Oboe 32-bit Float • libsoxr • Media3 FFmpeg • Room 3 • TagLib • Ktor 3 • 100% Free, Local-First, Zero-Server, Zero-AI-SDKs",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            "Always-On Background Shields: AI Music Shield • Ad & Tracker Shield • SponsorBlock • Link Sanitizer",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 10.sp,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                        )
+                    }
+                }
+
                 // Live Stream Header Card
                 Card(
                     shape = RoundedCornerShape(20.dp),
@@ -250,7 +313,7 @@ fun DiagnosticsScreen(
                                 onClick = {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     val redactedLog = com.lastwave.app.util.PrivacyAndAdShield.redactSensitiveData(crashLogState!!)
-                                    val clipData = ClipData.newPlainText("LastWaveX Crash Log", redactedLog)
+                                    val clipData = ClipData.newPlainText("LastXWave Crash Log", redactedLog)
                                     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
                                         clipData.description.extras = android.os.PersistableBundle().apply {
                                             putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
@@ -277,7 +340,7 @@ fun DiagnosticsScreen(
                 Button(
                     onClick = {
                         val reportText = """
-                            === LASTWAVEX SYSTEM & AUDIO DIAGNOSTICS ===
+                            === LASTXWAVE SYSTEM & AUDIO DIAGNOSTICS ===
                             Track: ${playerState.current?.title ?: "None"} - ${playerState.current?.artist ?: "None"}
                             Codec: ${playerState.audioCodec ?: "Opus/AAC"}
                             Sample Rate: ${playerState.samplingRateKHz ?: 44.1} kHz
@@ -291,7 +354,7 @@ fun DiagnosticsScreen(
                         """.trimIndent()
                         val redactedReport = com.lastwave.app.util.PrivacyAndAdShield.redactSensitiveData(reportText)
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        val clipData = ClipData.newPlainText("LastWaveX Diagnostics", redactedReport)
+                        val clipData = ClipData.newPlainText("LastXWave Diagnostics", redactedReport)
                         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
                             clipData.description.extras = android.os.PersistableBundle().apply {
                                 putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)

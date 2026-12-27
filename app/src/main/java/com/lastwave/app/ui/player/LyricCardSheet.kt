@@ -220,7 +220,7 @@ private fun MinimalistDarkCard(
                     color = Color(0xFF2A2A2A),
                 ) {
                     Text(
-                        text = "LASTWAVEX",
+                        text = "LastXWave",
                         style = MaterialTheme.typography.labelSmall.copy(
                             letterSpacing = 1.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -335,7 +335,7 @@ private fun DynamicGradientCard(
                     color = Color.Black.copy(alpha = 0.3f),
                 ) {
                     Text(
-                        text = "LASTWAVEX",
+                        text = "LastXWave",
                         style = MaterialTheme.typography.labelSmall.copy(
                             letterSpacing = 1.sp,
                             fontWeight = FontWeight.Bold,

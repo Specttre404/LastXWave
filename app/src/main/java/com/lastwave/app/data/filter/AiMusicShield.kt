@@ -97,12 +97,16 @@ class AiMusicShield @Inject constructor(
                 }
             }
         }
+        applicationScope.launch(Dispatchers.IO) {
+            com.lastwave.app.util.runCatchingCancellable { syncCommunityBlocklists(force = false) }
+        }
     }
 
     private fun loadEmbeddedSeeds() {
         val seeds = listOf(
-            "the velvet sundown", "ghostwriter", "boomy ai", "suno ai", "udio ai",
-            "ai cover", "neural beats", "synthetic soundscapes", "ai metalhead",
+            "the velvet sundown", "ghostwriter", "ghostwriter977", "boomy ai", "boomy", "suno ai", "suno", "udio ai", "udio",
+            "riffusion", "mubert", "aiva", "soundraw", "loudly ai", "beatoven", "musicgen", "ai music", "ai covers", "ai vocals",
+            "ai generated", "breaking rust", "aventhis", "neural beats", "synthetic soundscapes", "ai metalhead",
             "blandino ai", "ai lo-fi", "virtual vocalist", "ai idol",
         )
         for (seed in seeds) {

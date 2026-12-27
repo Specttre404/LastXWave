@@ -8,19 +8,47 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.view.HapticFeedbackConstants
 import android.view.View
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executors
 
 object ExpressiveHaptics {
 
-    private fun getVibrator(context: Context): Vibrator? {
-        return runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                vibratorManager?.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    private val hapticExecutor = Executors.newSingleThreadExecutor()
+    @Volatile private var cachedVibrator: Vibrator? = null
+    @Volatile private var vibratorInitialized = false
+    @Volatile private var hasVibratorHardware = false
+    @Volatile private var hasAmplitudeControlHardware = false
+    private val primitiveSupportMap = ConcurrentHashMap<Int, Boolean>()
+
+    private fun resolveVibrator(context: Context): Vibrator? {
+        if (!vibratorInitialized) {
+            synchronized(this) {
+                if (!vibratorInitialized) {
+                    val appCtx = context.applicationContext ?: context
+                    val vibrator = runCatching {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            val vibratorManager = appCtx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                            vibratorManager?.defaultVibrator
+                        } else {
+                            @Suppress("DEPRECATION")
+                            appCtx.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                        }
+                    }.getOrNull()
+                    cachedVibrator = vibrator
+                    hasVibratorHardware = vibrator?.hasVibrator() == true
+                    hasAmplitudeControlHardware = runCatching { vibrator?.hasAmplitudeControl() == true }.getOrDefault(false)
+                    vibratorInitialized = true
+                }
             }
-        }.getOrNull()
+        }
+        return cachedVibrator
+    }
+
+    private fun isPrimitiveSupported(vibrator: Vibrator, primitive: Int): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        return primitiveSupportMap.computeIfAbsent(primitive) {
+            runCatching { vibrator.areAllPrimitivesSupported(primitive) }.getOrDefault(false)
+        }
     }
 
     private fun playVibration(
@@ -31,48 +59,50 @@ object ExpressiveHaptics {
         waveformTimings: LongArray? = null,
         waveformAmplitudes: IntArray? = null,
     ): Boolean {
-        return runCatching {
-            val vibrator = getVibrator(context) ?: return false
-            if (!vibrator.hasVibrator()) return false
+        val vibrator = resolveVibrator(context) ?: return false
+        if (!hasVibratorHardware) return false
 
-            var effect: VibrationEffect? = null
+        hapticExecutor.execute {
+            runCatching {
+                var effect: VibrationEffect? = null
 
-            // Tier 1: Composition primitives (Android 11+ / API 30+)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && primitiveConstant != null) {
-                if (vibrator.areAllPrimitivesSupported(primitiveConstant)) {
-                    effect = VibrationEffect.startComposition()
-                        .addPrimitive(primitiveConstant, (amplitude / 255f).coerceIn(0.1f, 1.0f))
-                        .compose()
-                }
-            }
-
-            // Tier 2: Predefined / Waveform / Amplitude
-            if (effect == null) {
-                if (waveformTimings != null && waveformAmplitudes != null) {
-                    if (vibrator.hasAmplitudeControl()) {
-                        effect = VibrationEffect.createWaveform(waveformTimings, waveformAmplitudes, -1)
+                // Tier 1: Composition primitives (Android 11+ / API 30+)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && primitiveConstant != null) {
+                    if (isPrimitiveSupported(vibrator, primitiveConstant)) {
+                        effect = VibrationEffect.startComposition()
+                            .addPrimitive(primitiveConstant, (amplitude / 255f).coerceIn(0.1f, 1.0f))
+                            .compose()
                     }
-                } else if (vibrator.hasAmplitudeControl()) {
-                    effect = VibrationEffect.createOneShot(durationMs, amplitude.coerceIn(1, 255))
+                }
+
+                // Tier 2: Predefined / Waveform / Amplitude
+                if (effect == null) {
+                    if (waveformTimings != null && waveformAmplitudes != null) {
+                        if (hasAmplitudeControlHardware) {
+                            effect = VibrationEffect.createWaveform(waveformTimings, waveformAmplitudes, -1)
+                        }
+                    } else if (hasAmplitudeControlHardware) {
+                        effect = VibrationEffect.createOneShot(durationMs, amplitude.coerceIn(1, 255))
+                    }
+                }
+
+                // Tier 3: Default amplitude fallback
+                if (effect == null) {
+                    effect = VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE)
+                }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val attributes = VibrationAttributes.Builder()
+                        .setUsage(VibrationAttributes.USAGE_TOUCH)
+                        .build()
+                    vibrator.vibrate(effect, attributes)
+                } else {
+                    @Suppress("DEPRECATION")
+                    vibrator.vibrate(effect)
                 }
             }
-
-            // Tier 3: Default amplitude fallback
-            if (effect == null) {
-                effect = VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE)
-            }
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val attributes = VibrationAttributes.Builder()
-                    .setUsage(VibrationAttributes.USAGE_TOUCH)
-                    .build()
-                vibrator.vibrate(effect, attributes)
-            } else {
-                @Suppress("DEPRECATION")
-                vibrator.vibrate(effect)
-            }
-            true
-        }.getOrDefault(false)
+        }
+        return true
     }
 
     fun tick(view: View) {

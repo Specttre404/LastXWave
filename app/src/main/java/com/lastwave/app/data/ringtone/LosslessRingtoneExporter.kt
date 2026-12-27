@@ -251,12 +251,11 @@ object LosslessRingtoneExporter {
                 RingtonePeakAnalyzer.applyLinearFades(trimmed, decoded.sampleRate, decoded.channels)
             }
 
-            val isWavFallback = format == RingtoneExportFormat.LOSSLESS_FLAC
             val values = createRingtoneContentValues(
                 title = title,
                 format = format,
-                extensionOverride = if (isWavFallback) "wav" else null,
-                mimeTypeOverride = if (isWavFallback) "audio/wav" else null,
+                extensionOverride = "wav",
+                mimeTypeOverride = "audio/wav",
             )
             val uri = context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
                 ?: return@runCatchingCancellable Result.failure(IllegalStateException("Could not insert ringtone into MediaStore"))

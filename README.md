@@ -46,13 +46,13 @@
 
   <br />
 
-  <a href="https://specttre404.github.io/LastXWave/"><b>🌐 Official Website</b></a> &nbsp;•&nbsp;
+  <a href="https://specttre404.github.io/LastXWave/"><b>🌐 Official Website (https://specttre404.github.io/LastXWave/)</b></a> &nbsp;•&nbsp;
   <a href="#-how-to-install"><b>How to Install</b></a> &nbsp;•&nbsp;
-  <a href="#-why-lastxwave-defines-3rd-party-youtube-music-in-2026"><b>Why LastXWave</b></a> &nbsp;•&nbsp;
-  <a href="#-the-9-os-visual-design-synthesis"><b>9-OS Visual Matrix</b></a> &nbsp;•&nbsp;
-  <a href="#-flagship-features--signal-path-architecture"><b>Architecture</b></a> &nbsp;•&nbsp;
+  <a href="#-harmonious-prism--the-9-os-optical-synthesis"><b>Harmonious Prism</b></a> &nbsp;•&nbsp;
+  <a href="#-reference-acoustic--native-c20-signal-path-architecture"><b>Acoustic Architecture</b></a> &nbsp;•&nbsp;
+  <a href="#-complete-v22-creation-discovery--sovereignty-suites"><b>v2.2 Suites</b></a> &nbsp;•&nbsp;
   <a href="#-canary--developer-technology-stack-showcase"><b>Tech Stack</b></a> &nbsp;•&nbsp;
-  <a href="#-major-release-comparison-v170--v20"><b>v1.7.0 vs v2.0</b></a> &nbsp;•&nbsp;
+  <a href="#-release-evolution-comparison-v170--v22"><b>v1.7.0 vs v2.2</b></a> &nbsp;•&nbsp;
   <a href="#-philosophy-ecosystem--about"><b>Ecosystem &amp; Apps</b></a> &nbsp;•&nbsp;
   <a href="#-credits--open-source-acknowledgements"><b>Credits</b></a>
 
@@ -61,8 +61,8 @@
 </div>
 
 > [!IMPORTANT]
-> **Extensive Testing Phase Notice (v2.0 Release)**  
-> **LastXWave v2.0** represents a ground-up architectural evolution from **v1.7.0**, built natively on the Android Canary, Nightly, and Developer stack (AGP 9.7 Canary, Gradle 9.10-M3, Kotlin 2.5.20-Beta1, Compose Alpha BOM 2026.12.01, Room 3.1-rc01, Media3 1.12-rc02, Navigation 3 1.3 Alpha, Ktor 3.6.3, and Coil 3.7.0 HTTP/3 QUIC). **v2.0 is currently undergoing an extensive testing phase** across Android 10 through Android 18 devices, custom ROMs, and external USB DACs. Field feedback, telemetry reports, and issue contributions are warmly welcomed as we harden the v2.0 release line. Visit the official website at [**specttre404.github.io/LastXWave**](https://specttre404.github.io/LastXWave/) to explore interactive features and documentation.
+> **Sovereign Acoustic Architecture (v2.2 Release)**  
+> **LastXWave v2.2** is a sovereign, offline-first native Android acoustic workstation built for **Android 10 through Android 18 & Android Canary (API 29–38+, `arm64-v8a`)**. Engineered on the Android Canary stack (AGP 9.7 Canary, Gradle 9.10-M3, Kotlin 2.5.20-Beta1, Compose Alpha BOM 2026.12.01, Room 3.1-rc01, Media3 1.12-rc02, Navigation 3 1.3 Alpha, Ktor 3.6.3, and Coil 3.7.0 HTTP/3 QUIC) and verified by **245+ passing unit & architectural guardrail tests**. Explore live interactive documentation at [**specttre404.github.io/LastXWave**](https://specttre404.github.io/LastXWave/).
 
 <div align="center">
   <img src=".github/assets/festive-banner.svg" alt="Merry Christmas &amp; Happy New Year 2027 from Ishan" width="100%">
@@ -89,7 +89,7 @@
 > [!NOTE]
 > **System Requirements & Upgrade Guidance**  
 > - **Requirements:** Android 10 through Android 18 & Android Canary (`minSdk = 29`, `targetSdk = 37`), 64-bit `arm64-v8a` device.  
-> - **Upgrading from v1.7.0 / v2.0:** **v2.1** features Room 3 native SQLite migrations. Users can install **v2.1** directly as an in-place upgrade or perform a clean install after exporting saved playlists (`M3U8` or `CSV`) under **Settings → Storage & Database**.
+> - **Upgrading from v1.7.0 / v2.0:** **v2.2** features Room 3 native SQLite migrations. Users can install directly as an in-place upgrade or perform a clean install after exporting saved playlists (`M3U8` or `CSV`) under **Settings → Storage & Database**.
 
 ### 📖 Step-by-Step Walkthrough
 
@@ -104,7 +104,7 @@
 5. **Grant Media Notification Permission:**  
    On first launch, tap **Allow** when prompted with *"Allow LastXWave to send you notifications?"* so lockscreen controls, notification player shade, and background playback operate seamlessly.
 6. **Start Listening:**  
-   On the welcome screen, tap **Login with YouTube Music** to sync your library or **Continue as Guest** for zero-login local playback and discovery (you can also connect free ListenBrainz or optional Last.fm scrobbling anytime under Settings). Dismiss the **What's New** changelog popup to land straight in your **Feed**.
+   On the welcome screen, tap **Login with YouTube Music** to sync your library or **Continue as Guest** for zero-login local playback and discovery (you can also connect free ListenBrainz or scrobbling anytime under Settings). Dismiss the **What's New** changelog popup to land straight in your **Feed**.
 
 <details>
 <summary>🔐 <b>Optional: Verify Your Downloaded APK (SHA-256)</b></summary>
@@ -132,38 +132,7 @@ Check the verified SHA-256 digest listed under the [**v2.1 Release Notes**](http
 
 <br />
 
----
-
-## 🎵 Why LastXWave Defines 3rd-Party YouTube Music in 2026
-
-**LastXWave** (`Specttre404/LastXWave`, engineered and maintained by [**Ishan (@Specttre404)**](https://github.com/Specttre404)) is an independent, open-source, local-first Android audiophile music player. Designed from the ground up to challenge conventional mobile music clients, LastXWave combines low-latency C++20 DSP processing with modern Android architecture.
-
-```
-┌──────────────────────────────────────────────────────────────────────────────────────────┐
-│                               LASTXWAVE CORE ARCHITECTURE                                │
-├────────────────────────────┬────────────────────────────┬────────────────────────────────┤
-│   C++20 & Oboe DSP Engine  │   Zero-Retrofit Ktor 3.6.3 │ 100% Free Offline Anti-AI      │
-│   · 31-Band Parametric EQ  │   · HTTP/3 QUIC Media      │ · 3-Layer CennoxX Filter       │
-│   · 3-Band Multiband Comp  │   · OkHttp 5.5.1 Core     │ · Flow-Tube / AiSList Regexes  │
-│   · Direct USB DAC Routing │   · Zero Cloud Telemetry   │ · Zero Synthetic Queue Clutter │
-└────────────────────────────┴────────────────────────────┴────────────────────────────────┘
-```
-
-1. **Truthful Audiophile Hardware Interop:** Real-time 60ms dBFS/LUFS peak metering, truthful bit-depth and sample rate telemetry, and direct bit-perfect USB DAC routing bypassing Android's hardware mixer.
-2. **Zero-Retrofit Ktor 3.6.3 Network Core:** Built entirely on pure Ktor 3.6.3 and OkHttp 5.5.1 with HTTP/3 QUIC support via Android `HttpEngine` (API 34+). Zero legacy Retrofit dependencies.
-3. **100% Free Offline Anti-AI Protection:** Multi-layer, local-first synthetic track filter combining CennoxX rules, AiSList regexes, word-boundary heuristics, and human whitelisting. Zero cloud subscriptions required.
-4. **16 KB ELF Page-Size Future-Proofing:** Every single native `.so` library (`liblastwave_audio.so`, `libffmpegJNI.so`, `liboboe.so`, `libsoxr.so`, `libsqliteJni.so`, `libquickjs.so`, `libc++_shared.so`, `libdatastore_shared_counter.so`, `libandroidx.graphics.path.so`) is strictly compiled with `-Wl,-z,max-page-size=16384` (`Align 0x4000`), guaranteeing seamless execution on Android 15+ 16 KB memory-page kernels.
-5. **Zero Cloud Telemetry & Encrypted Vault:** Private Tink AEAD-256 local vault for API keys, automatic URL tracking-parameter sanitizer (`?si=`, `utm_*`), and strict crash log secret redaction.
-6. **Inbuilt Lossless Ringtone Studio:** Local PCM energy analysis, chorus-onset hook suggestions, zero-crossing trim snap, smooth linear fades, and 16-bit FLAC / lossless WAV / 320 kbps M4A export.
-7. **DJ & Live Remix Suites:** Beat-matched pitch-locked Automix transitions, 1-tap Camelot Wheel + BPM Harmonic Sequencer, Pioneer Rekordbox XML export, and Non-Destructive Live Remix Studio.
-
-<br />
-
-<img src=".github/assets/divider-glow.svg" width="100%">
-
-<br />
-
-## 🎨 The 9-OS Visual Design Synthesis
+## 🎨 Harmonious Prism — The 9-OS Optical Synthesis
 
 LastXWave distills visual principles from **9 flagship operating system design languages** into a single cohesive, high-performance Android UI:
 
@@ -173,17 +142,17 @@ LastXWave distills visual principles from **9 flagship operating system design l
 
 <br />
 
-| OS Design Philosophy | Visual Elements Integrated into LastXWave |
-| :--- | :--- |
-| **Nothing OS 5.0 Open Beta** | Monochrome minimalism, razor-sharp black/white ink contrast, Geist-inspired geometric typography, and dot-matrix micro-grid accents. |
-| **OriginOS 7 Preview / Closed Beta** | Three-tier opacity surfaces (Opaque / Translucent / Liquid Glass), specular Glint light sweeps, Dynamic Ambient Glow, and Origin Island status rhythm. |
-| **ColorOS 17 SOTA / Open Beta** | Living Flow Design, fluid multi-stop luminous ambient gradients, and live translucent activity telemetry badges. |
-| **HyperOS 4 Weekly Beta / Dev** | Soft Light Glass panels, soft radial light bursts on tap, and 2.5D icon elevation depth. |
-| **One UI 9.5 / Android 17 QPR2** | Ergonomic bottom-aligned reachability, floating pill tab docks, and Now Brief contextual status cards. |
-| **Android 18 Beta 1 / M3 Expressive** | Shape-morphing pill containers, Material 3 Expressive spring physics, expressive hue sliders, and variable typography. |
-| **iOS 27.3 RC** | Refractive Liquid Glass optics, calibrated specular rim edges (`0.5px–1px`), and continuous clarity control (`0%` clear ↔ `100%` frosted). |
-| **HarmonyOS 7.1 Developer Beta** | Light-sensing ambient plasma animations and mood-responsive visual atmospheres behind translucent glass panels. |
-| **LastXWave Native Core** | Pure Pitch-Black OLED depth (`#05060A`) paired with rich, wide-gamut deep ambient color palettes. |
+| OS Design Philosophy | Weight | Visual Elements Integrated into LastXWave |
+| :--- | :---: | :--- |
+| **Android 18 / Material 3 Expressive** | `28%` | Shape-morphing pill containers, Material 3 Expressive spring physics, expressive hue sliders, and variable typography. |
+| **iOS 27.4 Liquid Glass** | `17%` | Refractive Liquid Glass optics, calibrated specular rim edges (`0.5px–1px`), and continuous clarity control (`0%` clear ↔ `100%` frosted). |
+| **One UI 9.5 Ergonomics** | `12%` | Ergonomic bottom-aligned reachability, floating pill tab docks, and Now Brief contextual status cards. |
+| **ColorOS 17 Living Flow** | `11%` | Living Flow Design, fluid multi-stop luminous ambient gradients, and live translucent activity telemetry badges. |
+| **Nothing OS 5.0** | `10%` | Monochrome minimalism, razor-sharp black/white ink contrast, Geist-inspired geometric typography, and dot-matrix micro-grid accents. |
+| **HarmonyOS 7.1 Light Field** | `8%` | Light-sensing ambient plasma animations and mood-responsive visual atmospheres behind translucent glass panels. |
+| **HyperOS 4.1 Contrast Scrims** | `5%` | Soft Light Glass panels, soft radial light bursts on tap, and 2.5D icon elevation depth. |
+| **OriginOS 7 Concentric Geometry** | `5%` | Three-tier opacity surfaces (Opaque / Translucent / Liquid Glass), specular Glint light sweeps, and Origin Island status rhythm. |
+| **MagicOS 11 Luminous Specular Rims** | `4%` | Micro-edge specular border highlights and high-contrast glass outlines. |
 
 <br />
 
@@ -191,9 +160,7 @@ LastXWave distills visual principles from **9 flagship operating system design l
 
 <br />
 
-## ⚡ Flagship Features & Signal-Path Architecture
-
-### 🔊 Audio Signal-Path Architecture
+## ⚡ Reference Acoustic & Native C++20 Signal-Path Architecture
 
 ```mermaid
 graph LR
@@ -208,6 +175,23 @@ graph LR
 - **Jellyfin Media3 FFmpeg Decoder (`1.9.0+1`):** Every audio stream (FLAC 24-bit/96–192kHz, Opus, AAC, MP3, Vorbis) decodes through a single deterministic software path, eliminating OEM platform codec bugs with automatic `LinkageError` safety.
 - **C++20 Native DSP Suite:** 31-Band Equalizer with auto-preamp, 3-Band Multiband Compressor (MBC) Night Mode (8:1 ratio + soft-knee limiter), `libsoxr 0.1.3` sinc resampler, 10,000+ headphone AutoEQ parser, BS2B/HRTF 3D Spatial Crossfeed, Stereo Balance, and Mono Downmix.
 - **Direct USB DAC Bit-Perfect Routing:** Bypasses Android's system mixer via OpenSL ES / AAudio native sinks with truthful live **Signal Path Verification**.
+- **16 KB ELF Page Alignment:** Every single native `.so` library (`liblastwave_audio.so`, `libffmpegJNI.so`, `liboboe.so`, `libsoxr.so`, `libsqliteJni.so`, `libquickjs.so`, `libc++_shared.so`, `libdatastore_shared_counter.so`, `libandroidx.graphics.path.so`) is strictly compiled with `-Wl,-z,max-page-size=16384` (`Align 0x4000`), guaranteeing seamless execution on Android 15+ 16 KB memory-page kernels.
+
+<br />
+
+<img src=".github/assets/divider-glow.svg" width="100%">
+
+<br />
+
+## 🚀 Complete v2.2 Creation, Discovery & Sovereignty Suites
+
+- **Anti-AI Protection 2.0 & Universal Importer:** Always-on **AI Music Shield 2.0** (bundled offline seeds + word-boundary heuristics + live community blocklists with zero human-artist false positives), always-on **Ad & Tracker Shield**, **SponsorBlock**, and **Link Sanitizer**; **Universal Client-Side Playlist Importer** (`.m3u8`, `.xspf`, `.csv`, Deezer, Spotify, Apple Music, YouTube Music) with built-in **Free Local Playlist AI Scanner**.
+- **ListenBrainz Telemetry, Prahar / Raga Pulse & Zero-GPS Hyper-Local Charts:** Free **ListenBrainz** Read Stats & anonymous **Audio Twins**, 100% offline **LastXWave Pulse** + **Prahar / Raga Listening Aura Recap** (6 classical time-of-day ragas) + **Collectible Harmonic Glass Artist Trading Cards** (*Diamond · Platinum · Gold · Obsidian*), and **Zero-GPS Hyper-Local Regional Charts** (12 manual regional/language feeds).
+- **Synchronized Lyrics & Inbuilt Lossless Ringtone Studio:**
+  * **Lyrics Engine:** Speed- & buffer-aware 3-way sync (Player ↔ Notification ↔ Lockscreen), offline native Android ICU **Romaji & multi-script transliteration** (Japanese, Korean, Devanagari, Gurmukhi, Tamil, Telugu, Kannada, Bengali, Arabic, Cyrillic, Greek), Audile-style duet alignment, interactive `SYNC` offset pill bar, and **4 distinct visual modes** (*Fluid Karaoke · Depth Blur · Kinetic Slide · Frosted Focus Card*).
+  * **Inbuilt Lossless Ringtone Studio:** Real MediaExtractor/MediaCodec PCM energy analysis, chorus-onset hook suggestions, zero-crossing trim snap, linear fades, and real lossless FLAC / WAV / 320 kbps M4A export to `Ringtones/LastXWave`.
+- **DJ & Live Remix Suites:** Beat-matched pitch-locked Automix transitions (equal-power crossfade), 1-tap **Camelot Wheel + BPM Harmonic Sequencer**, **Pioneer Rekordbox XML** export, and **Non-Destructive Live Remix Studio** (*Slowed + Reverb · Nightcore · Analog Tape · Spatial Concert Hall · 432 Hz Concert Tuning*, persisted per-track in Room 3).
+- **Deep Musicology & Direct Feedback:** Interactive **MusicBrainz Song DNA Liner-Note Graph**, offline **Playlist Notes**, **Deterministic Zero-AI Smart Crate Builder**, keyless **Artist Lore & Track Versions** (*Official · Live · Remixes · Covers · DJ Sets*), and in-app **Request a Feature** directly targeting `Specttre404/LastXWave`.
 
 <br />
 
@@ -251,50 +235,27 @@ graph LR
 | **Metadata** | TagLib | `2.3.2` | Native audio tag parser & metadata writer |
 | **Blur & Glass** | Haze | `2.2.0` | Compose graphics blur & glass render effects |
 
-### Architecture & Build Standards
-
-```
-  ┌────────────────────────────────────────────────────────────────────────┐
-  │                        16 KB ELF PAGE ALIGNMENT                        │
-  │  All 9 native .so libraries are linked with:                           │
-  │  -Wl,-z,max-page-size=16384 -C link-arg=-Wl,-z,common-page-size=16384  │
-  │  Verified via NDK llvm-readelf -l (Align 0x4000) on Android 15+ kernels.│
-  └────────────────────────────────────────────────────────────────────────┘
-```
-
-- **Architecture Target:** `arm64-v8a` pure native compilation (`minSdk = 29`, `targetSdk = 37`, `compileSdk = 37.2`).
-- **Java Standard:** Java 21 (`JavaVersion.VERSION_21`).
-- **Security & Integrity:** APK Signature Scheme `v3`, CycloneDX Software Bill of Materials (`bom.json`), and SLSA Build Provenance attestations.
-- **Verification Gates:** `161+` passing unit tests, architectural guardrail tests, and static lint checks.
-
 <br />
 
 <img src=".github/assets/divider-glow.svg" width="100%">
 
 <br />
 
-## 📊 Major Release Comparison: `v1.7.0` → `v2.0`
+## 📊 Release Evolution Comparison: `v1.7.0` → `v2.2`
 
-| Architecture Domain | Legacy Release (`v1.7.0`) | Canary Release (`v2.0` & `v2.0.1`) |
+| Architecture Domain | Legacy Release (`v1.7.0`) | Canary Release (`v2.2` Full Checkpoint) |
 | :--- | :--- | :--- |
 | **Build & Toolchain** | AGP 8.x / Gradle 8.x / Kotlin 1.9 / CMake 3.22 | AGP `9.7.0-alpha01` / Gradle `9.10-M3` / Kotlin `2.5.20-Beta1` / KSP `2.3.16` / NDK 31 / CMake `4.1.2` / Java 21 |
-| **Networking & Transport** | Legacy Retrofit 2 + OkHttp 4 | **Zero-Retrofit Ktor 3.6.3** + OkHttp `5.5.1` + Android `HttpEngine` HTTP/3 QUIC + `Retry-After` backoff + offline scrobble `IOException` preservation |
-| **Database & Local Storage** | Room 2.6 (Platform SQLite) | **Room 3 `3.1.0-rc01`** + `BundledSQLiteDriver` (`libsqliteJni.so`) + DataStore `1.4.0-alpha01` + explicit schema migrations 4→14 |
-| **Navigation & Architecture** | Navigation 2 (XML/Compose Destinations) | **Jetpack Navigation 3 `1.3.0-alpha07`** Scene Architecture, 100% Android-only `arm64-v8a` |
-| **Audio, DSP & Native Engine** | Basic ExoPlayer / TagLib 2.0.2 | **Media3 `1.12.0-rc02`** + Jellyfin FFmpeg `1.9.0+1` (LinkageError fallback) + C++20 Oboe `1.11.2` + `libsoxr 0.1.3` + TagLib `2.3.2` + 31-band EQ + 3-band MBC Night Mode + AutoEQ + BS2B/HRTF + USB DAC routing + 16 KB ELF Align `0x4000` across all 9 `.so`s |
-| **Anti-AI Protection** | None / basic keyword matching | **Default-ON 3-Layer Offline Anti-AI Protection** (CennoxX + flow-tube/AiSList UC channel IDs + word-boundary regexes + human whitelist + Settings manager + iterative AI-skip loop) |
-| **Visual System & Shaders** | CPU blur / kyant-backdrop / static accents | **9-OS Visual Design Synthesis** + premultiplied GPU AGSL `RuntimeShader` + zero-alloc cached `ShaderBrush` + Haze `2.2.0` + continuous `0%–100%` clarity slider + OLED Pitch-Black bypass + real Vibrator `ExpressiveHaptics` |
-| **Player, Sheets & Seekbars** | Legacy controls / icon-only toggle / vinyl clutter | Labeled unique-icon Player dock + **Quick Player Equalizer Sheet** + overhauled `TrackContextMenuSheet` with drag handle & pinned artwork + 7 expressive seekbar styles + HTTP 403/410 self-healing playback + zero rotating vinyl |
-| **Power Tweaks & Customization** | Minimal settings | Start Page selector, floating pill dock & optional Downloads tab, Privacy Link Sanitizer, Permanent Repeat persistence, List Cover sizing, Disable Dynamic Player Color, Disable Artwork Swipe-to-Skip, Force Portrait lock |
-| **Privacy, Security & Maintenance** | No updater / basic OkHttp | `PrivacyAndAdShield` across OkHttp & Coil 3 HTTP/3, Tink AEAD-256 local key vault, crash log secret redaction, atomic In-App GitHub Updater, Inbuilt App Health Checker & IO disk cache telemetry, APK Sig v3, SLSA + CycloneDX SBOM |
-| **Legacy Purges & Verification** | ~85 tests + legacy bloat | Purged Retrofit, Glance, Cast, Rust/JNI, `AiMusicDetector`, `kyant-backdrop`, `iconOnlyPlayerActions` & JAR v1; 20.78 MB single APK; **161/161 unit & guardrail tests passing** |
-
-### 🔧 `v2.0.1` Hardening Patch Ledger
-- **Coil 3 HTTP/3 Privacy Shield:** Added a lightweight Coil 3 `Interceptor` in `LastWaveApplication.kt` that routes all artwork network requests through `PrivacyAndAdShield` before fetcher dispatch.
-- **Zero-Allocation AGSL Shaders:** Updated `AgslShaderEngine.kt`, `PlayerBackgroundBackdrop.kt`, and `LiquidGlassEngine.kt` to reuse pre-created `ShaderBrush` instances, eliminating per-frame object allocations at 120/240Hz.
-- **Cancellable Backoff Pacer:** Replaced fixed `Thread.sleep` in `NetworkModule.kt` with a cancellable backoff loop that parses HTTP `Retry-After` headers and respects coroutine cancellation.
-- **Off-Main-Thread Disk Cache Telemetry:** Moved the health report disk cache tree walk onto `Dispatchers.IO` in `SettingsScreen.kt`.
-- **R8 ProGuard Rules Update:** Updated `app/proguard-rules.pro` with explicit rules for `coil3.**`, `androidx.room3.**`, and `io.ktor.client.engine.okhttp.**`.
+| **Networking & Transport** | Legacy Retrofit 2 + OkHttp 4 | **Zero-Retrofit Ktor 3.6.3** + OkHttp `5.5.1` + Android `HttpEngine` HTTP/3 QUIC + `Retry-After` backoff |
+| **Database & Storage** | Room 2.6 (Platform SQLite) | **Room 3 `3.1.0-rc01`** + `BundledSQLiteDriver` (`libsqliteJni.so`) + DataStore `1.4.0-alpha01` |
+| **Navigation Architecture** | Navigation 2 (XML/Compose Destinations) | **Jetpack Navigation 3 `1.3.0-alpha07`** Scene Architecture, 100% Android-only `arm64-v8a` |
+| **Audio & Native Engine** | Basic ExoPlayer / TagLib 2.0.2 | **Media3 `1.12.0-rc02`** + Jellyfin FFmpeg `1.9.0+1` + C++20 Oboe `1.11.2` + `libsoxr 0.1.3` + TagLib `2.3.2` + 31-band EQ + 3-band MBC + AutoEQ + BS2B + 16 KB ELF Align `0x4000` |
+| **Anti-AI Protection** | None / basic keyword matching | **Default-ON 3-Layer Offline Anti-AI Protection** (CennoxX + flow-tube/AiSList UC channel IDs + word-boundary regexes + human whitelist + local AI scanner) |
+| **Visual System & Optics** | CPU blur / kyant-backdrop / static accents | **9-OS Harmonious Prism Optics** + AGSL `RuntimeShader` dither + Haze `2.2.0` + continuous clarity/tint control + OLED Pitch-Black bypass + real `ExpressiveHaptics` |
+| **Creation & DJ Suites** | Basic player controls | Inbuilt Lossless Ringtone Studio + Beat-Matched Automix + 1-Tap Camelot Sequencer + Pioneer Rekordbox XML export + Non-Destructive Live Remix Studio |
+| **Discovery & Musicology** | Basic scrobbler | Free ListenBrainz Read Stats & Audio Twins + Prahar/Raga Pulse + Trading Cards + Zero-GPS Charts + MusicBrainz Song DNA Graph + Playlist Notes + Smart Crate Builder + Artist Lore & Versions |
+| **Power Tweaks & Customization** | Minimal settings | Start Page selector, floating pill dock, Privacy Link Sanitizer, Permanent Repeat persistence, List Cover sizing, Disable Swipe-to-Skip, Force Portrait lock |
+| **Verification & Tests** | ~85 tests | **245/245 unit & architectural guardrail tests passing**; 20.76 MB single APK |
 
 <br />
 

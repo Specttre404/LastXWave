@@ -46,6 +46,7 @@
 
   <br />
 
+  <a href="https://specttre404.github.io/LastXWave/"><b>🌐 Official Website</b></a> &nbsp;•&nbsp;
   <a href="#-how-to-install"><b>How to Install</b></a> &nbsp;•&nbsp;
   <a href="#-why-lastxwave-defines-3rd-party-youtube-music-in-2026"><b>Why LastXWave</b></a> &nbsp;•&nbsp;
   <a href="#-the-9-os-visual-design-synthesis"><b>9-OS Visual Matrix</b></a> &nbsp;•&nbsp;
@@ -61,7 +62,7 @@
 
 > [!IMPORTANT]
 > **Extensive Testing Phase Notice (v2.0 Release)**  
-> **LastXWave v2.0** represents a ground-up architectural evolution from **v1.7.0**, built natively on the Android Canary, Nightly, and Developer stack (AGP 9.7 Canary, Gradle 9.10-M3, Kotlin 2.5.20-Beta1, Compose Alpha BOM 2026.12.01, Room 3.1-rc01, Media3 1.12-rc02, Navigation 3 1.3 Alpha, Ktor 3.6.3, and Coil 3.7.0 HTTP/3 QUIC). **v2.0 is currently undergoing an extensive testing phase** across Android 10 through Android 17 devices, custom ROMs, and external USB DACs. Field feedback, telemetry reports, and issue contributions are warmly welcomed as we harden the v2.0 release line.
+> **LastXWave v2.0** represents a ground-up architectural evolution from **v1.7.0**, built natively on the Android Canary, Nightly, and Developer stack (AGP 9.7 Canary, Gradle 9.10-M3, Kotlin 2.5.20-Beta1, Compose Alpha BOM 2026.12.01, Room 3.1-rc01, Media3 1.12-rc02, Navigation 3 1.3 Alpha, Ktor 3.6.3, and Coil 3.7.0 HTTP/3 QUIC). **v2.0 is currently undergoing an extensive testing phase** across Android 10 through Android 18 devices, custom ROMs, and external USB DACs. Field feedback, telemetry reports, and issue contributions are warmly welcomed as we harden the v2.0 release line. Visit the official website at [**specttre404.github.io/LastXWave**](https://specttre404.github.io/LastXWave/) to explore interactive features and documentation.
 
 <div align="center">
   <img src=".github/assets/festive-banner.svg" alt="Merry Christmas &amp; Happy New Year 2027 from Ishan" width="100%">
@@ -87,7 +88,7 @@
 
 > [!NOTE]
 > **System Requirements & Upgrade Guidance**  
-> - **Requirements:** Android 10 through Android 17 (`minSdk = 29`, `targetSdk = 37`), 64-bit `arm64-v8a` device.  
+> - **Requirements:** Android 10 through Android 18 & Android Canary (`minSdk = 29`, `targetSdk = 37`), 64-bit `arm64-v8a` device.  
 > - **Upgrading from v1.7.0 / v2.0:** **v2.1** features Room 3 native SQLite migrations. Users can install **v2.1** directly as an in-place upgrade or perform a clean install after exporting saved playlists (`M3U8` or `CSV`) under **Settings → Storage & Database**.
 
 ### 📖 Step-by-Step Walkthrough
@@ -150,9 +151,11 @@ Check the verified SHA-256 digest listed under the [**v2.1 Release Notes**](http
 
 1. **Truthful Audiophile Hardware Interop:** Real-time 60ms dBFS/LUFS peak metering, truthful bit-depth and sample rate telemetry, and direct bit-perfect USB DAC routing bypassing Android's hardware mixer.
 2. **Zero-Retrofit Ktor 3.6.3 Network Core:** Built entirely on pure Ktor 3.6.3 and OkHttp 5.5.1 with HTTP/3 QUIC support via Android `HttpEngine` (API 34+). Zero legacy Retrofit dependencies.
-3. **100% Free Offline Anti-AI Music Shield:** Multi-layer, local-first synthetic track filter combining CennoxX rules, AiSList regexes, word-boundary heuristics, and human whitelisting. Zero cloud subscriptions required.
+3. **100% Free Offline Anti-AI Protection:** Multi-layer, local-first synthetic track filter combining CennoxX rules, AiSList regexes, word-boundary heuristics, and human whitelisting. Zero cloud subscriptions required.
 4. **16 KB ELF Page-Size Future-Proofing:** Every single native `.so` library (`liblastwave_audio.so`, `libffmpegJNI.so`, `liboboe.so`, `libsoxr.so`, `libsqliteJni.so`, `libquickjs.so`, `libc++_shared.so`, `libdatastore_shared_counter.so`, `libandroidx.graphics.path.so`) is strictly compiled with `-Wl,-z,max-page-size=16384` (`Align 0x4000`), guaranteeing seamless execution on Android 15+ 16 KB memory-page kernels.
 5. **Zero Cloud Telemetry & Encrypted Vault:** Private Tink AEAD-256 local vault for API keys, automatic URL tracking-parameter sanitizer (`?si=`, `utm_*`), and strict crash log secret redaction.
+6. **Inbuilt Lossless Ringtone Studio:** Local PCM energy analysis, chorus-onset hook suggestions, zero-crossing trim snap, smooth linear fades, and 16-bit FLAC / lossless WAV / 320 kbps M4A export.
+7. **DJ & Live Remix Suites:** Beat-matched pitch-locked Automix transitions, 1-tap Camelot Wheel + BPM Harmonic Sequencer, Pioneer Rekordbox XML export, and Non-Destructive Live Remix Studio.
 
 <br />
 
@@ -279,7 +282,7 @@ graph LR
 | **Database & Local Storage** | Room 2.6 (Platform SQLite) | **Room 3 `3.1.0-rc01`** + `BundledSQLiteDriver` (`libsqliteJni.so`) + DataStore `1.4.0-alpha01` + explicit schema migrations 4→14 |
 | **Navigation & Architecture** | Navigation 2 (XML/Compose Destinations) | **Jetpack Navigation 3 `1.3.0-alpha07`** Scene Architecture, 100% Android-only `arm64-v8a` |
 | **Audio, DSP & Native Engine** | Basic ExoPlayer / TagLib 2.0.2 | **Media3 `1.12.0-rc02`** + Jellyfin FFmpeg `1.9.0+1` (LinkageError fallback) + C++20 Oboe `1.11.2` + `libsoxr 0.1.3` + TagLib `2.3.2` + 31-band EQ + 3-band MBC Night Mode + AutoEQ + BS2B/HRTF + USB DAC routing + 16 KB ELF Align `0x4000` across all 9 `.so`s |
-| **Anti-AI Protection** | None / basic keyword matching | **Default-ON 3-Layer Offline Anti-AI Shield** (CennoxX + flow-tube/AiSList UC channel IDs + word-boundary regexes + human whitelist + Settings manager + iterative AI-skip loop) |
+| **Anti-AI Protection** | None / basic keyword matching | **Default-ON 3-Layer Offline Anti-AI Protection** (CennoxX + flow-tube/AiSList UC channel IDs + word-boundary regexes + human whitelist + Settings manager + iterative AI-skip loop) |
 | **Visual System & Shaders** | CPU blur / kyant-backdrop / static accents | **9-OS Visual Design Synthesis** + premultiplied GPU AGSL `RuntimeShader` + zero-alloc cached `ShaderBrush` + Haze `2.2.0` + continuous `0%–100%` clarity slider + OLED Pitch-Black bypass + real Vibrator `ExpressiveHaptics` |
 | **Player, Sheets & Seekbars** | Legacy controls / icon-only toggle / vinyl clutter | Labeled unique-icon Player dock + **Quick Player Equalizer Sheet** + overhauled `TrackContextMenuSheet` with drag handle & pinned artwork + 7 expressive seekbar styles + HTTP 403/410 self-healing playback + zero rotating vinyl |
 | **Power Tweaks & Customization** | Minimal settings | Start Page selector, floating pill dock & optional Downloads tab, Privacy Link Sanitizer, Permanent Repeat persistence, List Cover sizing, Disable Dynamic Player Color, Disable Artwork Swipe-to-Skip, Force Portrait lock |

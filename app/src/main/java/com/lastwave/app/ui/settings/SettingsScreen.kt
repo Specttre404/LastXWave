@@ -1379,38 +1379,7 @@ fun SettingsScreen(
                                     position = position,
                                 )
                             }
-                            7 -> if (misc.crossfadeEnabled) {
-                                SettingsToggleCard(
-                                    icon = Icons.Filled.Lyrics,
-                                    iconContainer = MaterialTheme.colorScheme.secondaryContainer,
-                                    iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    title = stringResource(R.string.settings_download_lyrics),
-                                    subtitle = if (misc.downloadLyrics) {
-                                        "Save .lrc companion files & embed lyrics in downloads"
-                                    } else {
-                                        "Do not fetch or save lyrics when downloading"
-                                    },
-                                    checked = misc.downloadLyrics,
-                                    onCheckedChange = viewModel::setDownloadLyrics,
-                                    position = position,
-                                )
-                            } else {
-                                SettingsToggleCard(
-                                    icon = Icons.Filled.Vibration,
-                                    iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
-                                    iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                    title = "Shake to Skip / Motion Gesture",
-                                    subtitle = if (misc.shakeToSkipEnabled) {
-                                        "Active \u2022 Shake device to skip to next track during playback"
-                                    } else {
-                                        "Shake your phone to skip to the next track"
-                                    },
-                                    checked = misc.shakeToSkipEnabled,
-                                    onCheckedChange = viewModel::setShakeToSkipEnabled,
-                                    position = position,
-                                )
-                            }
-                            9 -> if (misc.crossfadeEnabled) {
+                            8 -> if (misc.crossfadeEnabled) {
                                 SettingsToggleCard(
                                     icon = Icons.Filled.Vibration,
                                     iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
@@ -1441,7 +1410,7 @@ fun SettingsScreen(
                                     position = position,
                                 )
                             }
-                            10 -> {
+                            else -> {
                                 val isIgnored = PowerTweaksHelper.isIgnoringBatteryOptimizations(context)
                                 SettingsActionCard(
                                     icon = Icons.Filled.Bolt,

@@ -128,6 +128,7 @@
 | **Wave V2.2-Feature-F4** | Sealed real Ringtone PCM/FLAC export & GitHub token redaction, shipped beat-matched DJ Automix, Camelot Wheel/BPM sequencer + Rekordbox XML export & non-destructive Live Remix Studio | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-Feature-F5** | Sealed F4 Ringtone PCM/FLAC export & Live Remix playback, shipped MusicBrainz Song DNA Graph + Playlist Notes, zero-AI Smart Crate Builder & Artist Lore/Track Versions sheet | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-Final-Seal** | Sealed real Ringtone PCM/FLAC audio export, Live Remix DAO/playback, SmartCrateBuilder persistence, Playlist Notes UI & Settings Request-a-Feature/background-only declutter | **VERIFIED & SEALED** | 2026-12-27 |
+| **Wave V2.2-Final-Seal-2** | Real decoded audio Ringtone export, fixed Settings audio row indexing & ground-up editorial overhaul of README.md & official website (specttre404.github.io/LastXWave) | **VERIFIED & SEALED** | 2026-12-27 |
 
 ---
 

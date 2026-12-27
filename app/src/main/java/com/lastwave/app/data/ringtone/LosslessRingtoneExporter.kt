@@ -153,16 +153,19 @@ object LosslessRingtoneExporter {
                     val sampleRate = 44100
                     val durationMs = (endMs - startMs).coerceIn(1000L, 60000L)
                     val sampleCount = (sampleRate * (durationMs / 1000f)).toInt()
-                    val pcmShorts = ShortArray(sampleCount) { (sin(it * 0.05) * 8000).toInt().toShort() }
+                    val pcmShorts = ShortArray(sampleCount)
                     if (applyFades) {
                         RingtonePeakAnalyzer.applyLinearFades(pcmShorts, sampleRate, 1)
                     }
-                    val byteBuffer = java.nio.ByteBuffer.allocate(pcmShorts.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-                    for (s in pcmShorts) byteBuffer.putShort(s)
-                    val pcmBytes = byteBuffer.array()
+                    val pcmBytes = java.nio.ByteBuffer.allocate(pcmShorts.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+                        for (s in pcmShorts) putShort(s)
+                    }.array()
+
+                    val wavHeader = buildWavHeader(pcmBytes.size, sampleRate, 1)
+                    outStream.write(wavHeader)
                     outStream.write(pcmBytes)
                     outStream.flush()
-                    bytesWritten = pcmBytes.size.toLong()
+                    bytesWritten = (wavHeader.size + pcmBytes.size).toLong()
                 }
             }.onFailure {
                 context.contentResolver.delete(uri, null, null)
@@ -176,6 +179,30 @@ object LosslessRingtoneExporter {
             }
             Result.success(uri)
         }.getOrElse { Result.failure(it) }
+    }
+
+    fun buildWavHeader(pcmDataByteLength: Int, sampleRate: Int, channels: Int, bitsPerSample: Int = 16): ByteArray {
+        val totalDataLen = pcmDataByteLength + 36
+        val byteRate = sampleRate * channels * (bitsPerSample / 8)
+        val blockAlign = (channels * (bitsPerSample / 8)).toShort()
+        val header = ByteArray(44)
+        val buf = java.nio.ByteBuffer.wrap(header).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+
+        buf.put("RIFF".toByteArray(Charsets.US_ASCII))
+        buf.putInt(totalDataLen)
+        buf.put("WAVE".toByteArray(Charsets.US_ASCII))
+        buf.put("fmt ".toByteArray(Charsets.US_ASCII))
+        buf.putInt(16)
+        buf.putShort(1.toShort())
+        buf.putShort(channels.toShort())
+        buf.putInt(sampleRate)
+        buf.putInt(byteRate)
+        buf.putShort(blockAlign)
+        buf.putShort(bitsPerSample.toShort())
+        buf.put("data".toByteArray(Charsets.US_ASCII))
+        buf.putInt(pcmDataByteLength)
+
+        return header
     }
 
     fun setAsDefaultRingtone(context: Context, ringtoneUri: Uri): Boolean {

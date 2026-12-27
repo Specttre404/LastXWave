@@ -55,6 +55,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
@@ -529,6 +530,17 @@ fun TrackContextMenuSheet(
         )
     }
 
+    var showRingtoneStudioSheet by remember { mutableStateOf(false) }
+    if (showRingtoneStudioSheet && target is TrackMenuTarget.Track) {
+        val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
+        val playerState by musicPlayer.state.collectAsStateWithLifecycle()
+        com.lastwave.app.ui.ringtone.RingtoneStudioSheet(
+            track = playable,
+            durationMs = playerState.durationMs,
+            onDismiss = { showRingtoneStudioSheet = false },
+        )
+    }
+
     if (showPlaybackSpeedDialog) {
         PlaybackSpeedDialog(
             musicPlayer = musicPlayer,
@@ -681,6 +693,7 @@ fun TrackContextMenuSheet(
                             }
                         }
                     }
+                    add { pos -> MenuActionRow(Icons.Filled.ContentCut, "Ringtone Studio (Lossless FLAC)", position = pos) { showRingtoneStudioSheet = true } }
                     if (onRemoveFromPlaylist != null) {
                         add { pos -> MenuActionRow(Icons.Filled.Delete, "Remove from Playlist", danger = true, position = pos) { onRemoveFromPlaylist(); onDismiss() } }
                     }

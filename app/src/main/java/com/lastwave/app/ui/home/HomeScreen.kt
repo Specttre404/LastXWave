@@ -452,31 +452,6 @@ fun HomeScreen(
 
             val regionalCharts by viewModel.regionalCharts.collectAsStateWithLifecycle()
             val audioTwins by viewModel.audioTwins.collectAsStateWithLifecycle()
-            com.lastwave.app.ui.stats.PulseAndTradingCardsSection(
-                topArtists = uiState.topArtists,
-                totalPlays = stats.scrobbles,
-                peakHour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY),
-                audioTwins = audioTwins,
-                selectedRegion = misc.hyperLocalRegion,
-                regionalCharts = regionalCharts,
-                onSelectRegion = viewModel::setHyperLocalRegion,
-                onPlayTrack = { genTrack ->
-                    val playable = com.lastwave.app.playback.PlayableTrack(
-                        title = genTrack.name,
-                        artist = genTrack.artist,
-                        album = genTrack.album,
-                        artworkUrl = genTrack.artworkUrl,
-                        playbackUrl = genTrack.url.takeIf { it.startsWith("http") },
-                    )
-                    viewModel.playTrack(playable)
-                },
-                onOpenArtist = { artistName ->
-                    viewModel.openArtist(artistName)
-                },
-                onConnectListenBrainz = onOpenSettings,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-            )
-            Spacer(Modifier.height(12.dp))
 
             PullToRefreshBox(
                 isRefreshing = uiState.isRefreshing,
@@ -533,6 +508,33 @@ fun HomeScreen(
                         ),
                         modifier = Modifier.fillMaxSize(),
                     ) {
+                        item(key = "pulse_trading_cards") {
+                            com.lastwave.app.ui.stats.PulseAndTradingCardsSection(
+                                topArtists = uiState.topArtists,
+                                totalPlays = stats.scrobbles,
+                                peakHour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY),
+                                audioTwins = audioTwins,
+                                selectedRegion = misc.hyperLocalRegion,
+                                regionalCharts = regionalCharts,
+                                onSelectRegion = viewModel::setHyperLocalRegion,
+                                onPlayTrack = { genTrack ->
+                                    val playable = com.lastwave.app.playback.PlayableTrack(
+                                        title = genTrack.name,
+                                        artist = genTrack.artist,
+                                        album = genTrack.album,
+                                        artworkUrl = genTrack.artworkUrl,
+                                        playbackUrl = genTrack.url.takeIf { it.startsWith("http") },
+                                    )
+                                    viewModel.playTrack(playable)
+                                },
+                                onOpenArtist = { artistName ->
+                                    viewModel.openArtist(artistName)
+                                },
+                                onConnectListenBrainz = onOpenSettings,
+                                modifier = Modifier.padding(vertical = 6.dp),
+                            )
+                            Spacer(Modifier.height(12.dp))
+                        }
                         itemsIndexed(
                             rows,
                             key = { _, row ->

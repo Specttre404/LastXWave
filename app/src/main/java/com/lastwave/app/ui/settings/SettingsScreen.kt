@@ -450,6 +450,7 @@ fun SettingsScreen(
     var webDavKey by remember { mutableStateOf("") }
 
     var showYouTubeImportSheet by remember { mutableStateOf(false) }
+    var showFeatureRequestSheet by remember { mutableStateOf(false) }
 
     // Lets the user pick exactly where the backup file is saved (SAF), so
     // it's guaranteed to be somewhere restoreLauncher's picker can browse
@@ -2087,6 +2088,12 @@ fun SettingsScreen(
             text = { Text(stringResource(R.string.dialog_clear_all_text)) },
             confirmButton = { TextButton(onClick = { viewModel.confirmClearAllData(onLoggedOut) }) { Text(stringResource(R.string.dialog_clear_all_confirm)) } },
             dismissButton = { TextButton(onClick = viewModel::dismissClearAllConfirm) { Text(stringResource(R.string.common_cancel)) } },
+        )
+    }
+
+    if (showFeatureRequestSheet) {
+        com.lastwave.app.ui.common.FeatureRequestSheet(
+            onDismiss = { showFeatureRequestSheet = false },
         )
     }
 

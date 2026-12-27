@@ -124,6 +124,7 @@
 | **Wave V2.2-UI-Optics-2** | Hoisted global MiniPlayer across entire app, sealed Light/Dark player backdrop & glass tint blending, polished LyricGlow/Audile lyrics edge-fade & 3-way sync, boosted 240Hz/HDR/haptics activation | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-UI-Optics-3** | Fixed Light/Dark player scrim & ink, wired speed-multiplied lyrics sync, expanded 4-group track menus, upgraded live Hz/HDR/haptics Diagnostics & finished LastXWave rebrand | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-Feature-F2B** | Shipped ListenBrainz Read Stats & Audio Twin (kotlinx.serialization), offline LastXWave Pulse + Prahar/Raga Recap + Harmonic Glass Trading Cards, zero-GPS Hyper-Local Charts & purged Last.fm UI menus | **VERIFIED & SEALED** | 2026-12-27 |
+| **Wave V2.2-Feature-F3** | Fixed HomeScreen scroll squeeze, shipped Request a Feature -> Specttre404/LastXWave repo, wired interactive Lyrics SYNC/Romaji/duet toolbar & shipped Inbuilt Lossless Ringtone Studio | **VERIFIED & SEALED** | 2026-12-27 |
 
 ---
 

@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.HighQuality
@@ -72,6 +73,7 @@ fun DiagnosticsScreen(
     val playerState by player.state.collectAsStateWithLifecycle(initialValue = MusicPlayerState())
     val signalPath by player.signalPath.collectAsStateWithLifecycle(initialValue = SignalPathReport.initial())
 
+    var showFeatureRequestSheet by remember { mutableStateOf(false) }
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
 
     Surface(
@@ -151,6 +153,15 @@ fun DiagnosticsScreen(
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
                             color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
                         )
+                        OutlinedButton(
+                            onClick = { showFeatureRequestSheet = true },
+                            shape = CircleShape,
+                            modifier = Modifier.fillMaxWidth().height(38.dp),
+                        ) {
+                            Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Request a Feature (GitHub Repo)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        }
                     }
                 }
 
@@ -389,6 +400,12 @@ fun DiagnosticsScreen(
                 }
             }
         }
+    }
+
+    if (showFeatureRequestSheet) {
+        com.lastwave.app.ui.common.FeatureRequestSheet(
+            onDismiss = { showFeatureRequestSheet = false },
+        )
     }
 }
 

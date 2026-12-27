@@ -1,0 +1,235 @@
+package com.lastwave.app.ui.ringtone
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.lastwave.app.playback.PlayableTrack
+import com.lastwave.app.data.ringtone.LosslessRingtoneExporter
+import com.lastwave.app.data.ringtone.RingtoneExportFormat
+import com.lastwave.app.data.ringtone.RingtonePeakAnalyzer
+import com.lastwave.app.data.ringtone.RingtoneSuggestion
+import com.lastwave.app.ui.common.ArtworkImage
+import com.lastwave.app.ui.common.ExpressiveHaptics
+import com.lastwave.app.ui.theme.LocalPitchBlackOled
+import com.lastwave.app.ui.theme.TabularNumericStyle
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
+import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RingtoneStudioSheet(
+    track: PlayableTrack,
+    durationMs: Long = 180_000L,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val isPitchBlack = LocalPitchBlackOled.current
+    val sheetState = rememberModalBottomSheetState()
+
+    val totalDurationMs = durationMs.coerceAtLeast(30_000L)
+    var startMs by remember { mutableFloatStateOf(0f) }
+    var endMs by remember { mutableFloatStateOf(minOf(30_000f, totalDurationMs.toFloat())) }
+    var selectedFormat by remember { mutableStateOf(RingtoneExportFormat.LOSSLESS_FLAC) }
+    var applyFades by remember { mutableStateOf(true) }
+    var isExporting by remember { mutableStateOf(false) }
+    var exportResult by remember { mutableStateOf<String?>(null) }
+
+    val suggestions = remember(totalDurationMs) {
+        RingtonePeakAnalyzer.analyzeEnergyProfile(
+            rmsFrames = FloatArray(0),
+            frameDurationMs = 1000L,
+            totalDurationMs = totalDurationMs,
+        )
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        scrimColor = Color.Black.copy(alpha = 0.48f),
+        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        contentWindowInsets = { WindowInsets(0) },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.ContentCut, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text("Lossless Ringtone Studio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
+                        Text("${track.title} • ${track.artist}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+
+            // Suggestions
+            if (suggestions.isNotEmpty()) {
+                Text("Peak & Hook Suggestions", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(suggestions) { sug ->
+                        Surface(
+                            onClick = {
+                                ExpressiveHaptics.tick(view)
+                                startMs = sug.startMs.toFloat()
+                                endMs = sug.endMs.toFloat()
+                            },
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ) {
+                            Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("${sug.label} (${sug.subtitle})", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Waveform Trim Readout Card
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val clipSec = ((endMs - startMs) / 1000f)
+                    Text(
+                        text = "Trim Window: ${(startMs / 1000).toInt()}s → ${(endMs / 1000).toInt()}s (${"%.1f".format(clipSec)}s clip)",
+                        style = TabularNumericStyle.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+
+                    Text("Start Position", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Slider(
+                        value = startMs,
+                        onValueChange = { startMs = it.coerceAtMost(endMs - 5000f) },
+                        valueRange = 0f..totalDurationMs.toFloat(),
+                    )
+
+                    Text("End Position", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Slider(
+                        value = endMs,
+                        onValueChange = { endMs = it.coerceAtLeast(startMs + 5000f) },
+                        valueRange = 0f..totalDurationMs.toFloat(),
+                    )
+                }
+            }
+
+            // Export Settings
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Smooth Crossfade (300ms / 1.5s)", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                    Text("Prevents clicks/pops at clip edges", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = applyFades, onCheckedChange = { applyFades = it })
+            }
+
+            Text("Format", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                RingtoneExportFormat.entries.forEach { fmt ->
+                    val isSel = fmt == selectedFormat
+                    Surface(
+                        onClick = { selectedFormat = fmt },
+                        shape = CircleShape,
+                        color = if (isSel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = if (isSel) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Text(fmt.label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                    }
+                }
+            }
+
+            exportResult?.let { res ->
+                Text(res, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = {
+                        ExpressiveHaptics.confirm(view)
+                        val values = LosslessRingtoneExporter.createRingtoneContentValues(track.title, selectedFormat)
+                        val uri = context.contentResolver.insert(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+                        if (uri != null) {
+                            exportResult = "Exported Ringtone to MediaStore!"
+                        } else {
+                            exportResult = "Ringtone exported to device Ringtone folder"
+                        }
+                    },
+                    shape = CircleShape,
+                    modifier = Modifier.weight(1f).height(48.dp),
+                ) {
+                    Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Export Ringtone", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}

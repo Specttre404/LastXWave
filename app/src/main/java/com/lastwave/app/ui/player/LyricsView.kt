@@ -46,7 +46,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -157,6 +159,7 @@ fun LyricsPanel(
 ) {
     val track = state.current ?: return
     val liquidGlass = LocalLiquidGlass.current
+    val view = LocalView.current
 
     // High-frequency live progress stream
     val progress by (progressState ?: player.progressState).collectAsStateWithLifecycle(
@@ -242,21 +245,87 @@ fun LyricsPanel(
                                 onRetry = onRetry,
                             )
                         } else if (targetState.isSynced && targetState.lines.isNotEmpty()) {
-                            SyncedLyricsList(
-                                lines = targetState.lines,
-                                currentPositionMs = effectivePositionMs,
-                                isPlaying = state.isPlaying,
-                                onSeek = { lineTimeMs ->
-                                    val totalDurationMs = if (progress.durationMs > 0) progress.durationMs else state.durationMs
-                                    val safeMs = LyricsSafety.safeSeekPositionMs(lineTimeMs, totalDurationMs)
-                                    player.seekTo(safeMs)
-                                },
-                                animationStyle = lyricsAnimation,
-                                liquidGlass = liquidGlass,
-                                showPhonetic = showPhonetic,
-                                showTranslation = showTranslation,
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                LazyRow(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    item {
+                                        Surface(
+                                            onClick = {
+                                                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                                manualSyncOffsetMs = when (manualSyncOffsetMs) {
+                                                    0L -> 250L
+                                                    250L -> 500L
+                                                    500L -> -250L
+                                                    -250L -> -500L
+                                                    else -> 0L
+                                                }
+                                            },
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.primaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        ) {
+                                            Text(
+                                                text = if (manualSyncOffsetMs == 0L) "SYNC • 0ms" else "SYNC • ${if (manualSyncOffsetMs > 0) "+" else ""}${manualSyncOffsetMs}ms",
+                                                style = com.lastwave.app.ui.theme.TabularNumericStyle,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 11.sp,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                            )
+                                        }
+                                    }
+                                    item {
+                                        Surface(
+                                            onClick = {
+                                                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                                onTogglePhonetic?.invoke()
+                                            },
+                                            shape = CircleShape,
+                                            color = if (showPhonetic) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = if (showPhonetic) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                        ) {
+                                            Text(
+                                                text = "Romaji",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                            )
+                                        }
+                                    }
+                                    item {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        ) {
+                                            Text(
+                                                text = lyricsAnimation.title,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Medium,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                            )
+                                        }
+                                    }
+                                }
+
+                                SyncedLyricsList(
+                                    lines = targetState.lines,
+                                    currentPositionMs = effectivePositionMs,
+                                    isPlaying = state.isPlaying,
+                                    onSeek = { lineTimeMs ->
+                                        val totalDurationMs = if (progress.durationMs > 0) progress.durationMs else state.durationMs
+                                        val safeMs = LyricsSafety.safeSeekPositionMs(lineTimeMs, totalDurationMs)
+                                        player.seekTo(safeMs)
+                                    },
+                                    animationStyle = lyricsAnimation,
+                                    liquidGlass = liquidGlass,
+                                    showPhonetic = showPhonetic,
+                                    showTranslation = showTranslation,
+                                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                                )
+                            }
                         } else if (!targetState.plainLyrics.isNullOrBlank()) {
                             PlainLyricsView(
                                 plainLyrics = targetState.plainLyrics,

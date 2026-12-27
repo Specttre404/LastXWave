@@ -164,7 +164,6 @@ fun RingtoneStudioSheet(
             }
 
             // Waveform Trim Readout Card
-            val wavePath = remember { androidx.compose.ui.graphics.Path() }
             val primaryColor = MaterialTheme.colorScheme.primary
             val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
 
@@ -196,7 +195,10 @@ fun RingtoneStudioSheet(
                         for (i in 0 until bars) {
                             val pct = i / bars.toFloat()
                             val isActive = pct in startPct..endPct
-                            val barH = (h * (0.25f + 0.70f * kotlin.math.sin(i * 0.35f).let { (it + 1f) / 2f })).coerceAtLeast(6f)
+                            val amp = if (rmsWaveform.isNotEmpty()) {
+                                rmsWaveform[(i * rmsWaveform.size / bars).coerceIn(0, rmsWaveform.lastIndex)]
+                            } else 0.35f
+                            val barH = (h * amp.coerceIn(0.15f, 1.0f)).coerceAtLeast(6f)
                             val x = i * (barWidth + barGap)
                             val y = (h - barH) / 2f
 

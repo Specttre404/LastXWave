@@ -393,6 +393,7 @@ data class MiscSettings(
     val userDisplayName: String = "",
     val festiveGreetingsEnabled: Boolean = true,
     val hyperLocalRegion: HyperLocalRegion = HyperLocalRegion.INDIA_HINDI,
+    val playlistNotes: Map<Long, String> = emptyMap(),
     val mbcPreset: Int = 0,
     val stereoBalance: Float = 0f,
     val monoDownmix: Boolean = false,
@@ -574,6 +575,7 @@ class SettingsPreferences @Inject constructor(
         val SCREEN_OFF_BATTERY_SAVER = booleanPreferencesKey("lw_screen_off_battery_saver")
         val METRO_HUB_ENABLED = booleanPreferencesKey("lw_metro_hub_enabled")
         val HYPER_LOCAL_REGION = stringPreferencesKey("lw_hyper_local_region")
+        val PLAYLIST_NOTES = stringPreferencesKey("lw_playlist_notes")
         val CROSSFEED_PRESET = stringPreferencesKey("lw_crossfeed_preset")
         val AUTOMIX_ENABLED = booleanPreferencesKey("lw_automix_enabled")
         val AUTOMIX_PHRASE_BARS = intPreferencesKey("lw_automix_phrase_bars")
@@ -777,6 +779,20 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setHyperLocalRegion(region: HyperLocalRegion) {
         dataStore.edit { it[Keys.HYPER_LOCAL_REGION] = region.id }
+    }
+
+    suspend fun setPlaylistNote(playlistId: Long, note: String) {
+        dataStore.edit { prefs ->
+            val raw = prefs[Keys.PLAYLIST_NOTES].orEmpty()
+            val map = runCatching {
+                kotlinx.serialization.json.Json.decodeFromString<Map<String, String>>(raw)
+            }.getOrDefault(emptyMap()).toMutableMap()
+            map[playlistId.toString()] = note.trim()
+            prefs[Keys.PLAYLIST_NOTES] = kotlinx.serialization.json.Json.encodeToString(
+                kotlinx.serialization.serializer(),
+                map,
+            )
+        }
     }
 
     suspend fun setFestiveGreetingsEnabled(enabled: Boolean) {

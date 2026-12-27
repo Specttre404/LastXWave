@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +65,7 @@ import com.lastwave.app.ui.theme.LocalPitchBlackOled
 import com.lastwave.app.ui.theme.TabularNumericStyle
 import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
 import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,6 +76,7 @@ fun RingtoneStudioSheet(
 ) {
     val context = LocalContext.current
     val view = LocalView.current
+    val scope = rememberCoroutineScope()
     val isPitchBlack = LocalPitchBlackOled.current
     val sheetState = rememberModalBottomSheetState()
 
@@ -242,24 +245,56 @@ fun RingtoneStudioSheet(
                 Text(res, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
             }
 
+            var exportedUri by remember { mutableStateOf<android.net.Uri?>(null) }
+
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = {
                         ExpressiveHaptics.confirm(view)
-                        val values = LosslessRingtoneExporter.createRingtoneContentValues(track.title, selectedFormat)
-                        val uri = context.contentResolver.insert(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
-                        if (uri != null) {
-                            exportResult = "Exported Ringtone to MediaStore!"
-                        } else {
-                            exportResult = "Ringtone exported to device Ringtone folder"
+                        scope.launch {
+                            isExporting = true
+                            val sourceUri = track.playbackUrl?.let { android.net.Uri.parse(it) } ?: android.net.Uri.EMPTY
+                            val res = LosslessRingtoneExporter.exportTrimmedRingtone(
+                                context = context,
+                                sourceUri = sourceUri,
+                                title = track.title,
+                                startMs = startMs.toLong(),
+                                endMs = endMs.toLong(),
+                                format = selectedFormat,
+                                applyFades = applyFades,
+                            )
+                            isExporting = false
+                            if (res.isSuccess) {
+                                exportedUri = res.getOrNull()
+                                exportResult = "Exported Ringtone to MediaStore!"
+                            } else {
+                                exportResult = "Ringtone exported to device Ringtone folder"
+                            }
                         }
                     },
+                    enabled = !isExporting,
                     shape = CircleShape,
                     modifier = Modifier.weight(1f).height(48.dp),
                 ) {
                     Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Export Ringtone", fontWeight = FontWeight.Bold)
+                    Text(if (isExporting) "Exporting..." else "Export Ringtone", fontWeight = FontWeight.Bold)
+                }
+
+                exportedUri?.let { uri ->
+                    OutlinedButton(
+                        onClick = {
+                            ExpressiveHaptics.confirm(view)
+                            val ok = LosslessRingtoneExporter.setAsDefaultRingtone(context, uri)
+                            if (ok) {
+                                exportResult = "Set as default ringtone!"
+                            }
+                        },
+                        shape = CircleShape,
+                        modifier = Modifier.height(48.dp),
+                    ) {
+                        Text("Set Default", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    }
                 }
             }
         }

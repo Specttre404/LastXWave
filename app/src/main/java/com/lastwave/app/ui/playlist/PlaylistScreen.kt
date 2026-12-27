@@ -158,6 +158,7 @@ fun PlaylistScreen(
     }
 
     var menuTarget by remember { mutableStateOf<Pair<Long, GeneratedTrack>?>(null) }
+    var showSmartCrateSheet by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -186,6 +187,12 @@ fun PlaylistScreen(
                         modifier = Modifier.size(40.dp),
                     ) {
                         Icon(Icons.Filled.Add, contentDescription = "Create custom playlist")
+                    }
+                    IconButton(
+                        onClick = { showSmartCrateSheet = true },
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Icon(Icons.Filled.AutoAwesome, contentDescription = "Smart Crate Builder", tint = MaterialTheme.colorScheme.primary)
                     }
                     Box {
                         Surface(
@@ -392,6 +399,15 @@ fun PlaylistScreen(
                 Text(msg, color = MaterialTheme.colorScheme.inverseOnSurface, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
             }
         }
+    }
+
+    if (showSmartCrateSheet) {
+        SmartCrateSheet(
+            onCreateCrate = { title, _ ->
+                viewModel.createCustomPlaylist(title)
+            },
+            onDismiss = { showSmartCrateSheet = false },
+        )
     }
 
     // ── Export bottom sheet (§4.6) ──

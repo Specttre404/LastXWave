@@ -633,7 +633,11 @@ private fun SyncedLyricsList(
                 label = "lyricColor_$index",
             )
 
-            val lineLayoutDirection = if (isLineRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
+            val isSinger2 = remember(line.text) {
+                val t = line.text.lowercase()
+                t.startsWith("[singer 2]:") || t.contains("[Singer 2]:") || t.startsWith("[2]:") || t.startsWith("v:2") || t.contains("(singer 2)")
+            }
+            val lineLayoutDirection = if (isLineRtl || isSinger2) LayoutDirection.Rtl else LayoutDirection.Ltr
             val blurDp = when {
                 animationStyle != LyricsAnimation.CINEMATIC_BLUR -> 0.dp
                 isActive -> 0.dp

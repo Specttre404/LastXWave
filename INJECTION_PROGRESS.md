@@ -126,6 +126,7 @@
 | **Wave V2.2-Feature-F2B** | Shipped ListenBrainz Read Stats & Audio Twin (kotlinx.serialization), offline LastXWave Pulse + Prahar/Raga Recap + Harmonic Glass Trading Cards, zero-GPS Hyper-Local Charts & purged Last.fm UI menus | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-Feature-F3** | Fixed HomeScreen scroll squeeze, shipped Request a Feature -> Specttre404/LastXWave repo, wired interactive Lyrics SYNC/Romaji/duet toolbar & shipped Inbuilt Lossless Ringtone Studio | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-Feature-F4** | Sealed real Ringtone PCM/FLAC export & GitHub token redaction, shipped beat-matched DJ Automix, Camelot Wheel/BPM sequencer + Rekordbox XML export & non-destructive Live Remix Studio | **VERIFIED & SEALED** | 2026-12-27 |
+| **Wave V2.2-Feature-F5** | Sealed F4 Ringtone PCM/FLAC export & Live Remix playback, shipped MusicBrainz Song DNA Graph + Playlist Notes, zero-AI Smart Crate Builder & Artist Lore/Track Versions sheet | **VERIFIED & SEALED** | 2026-12-27 |
 
 ---
 

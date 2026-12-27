@@ -58,6 +58,8 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Grain
+import androidx.compose.material.icons.filled.LibraryMusic
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.FormatQuote
@@ -270,6 +272,16 @@ class EqualizerMenuViewModel @Inject constructor(
  *  ACTION_VIEW opens the app directly — no explicit package targeting (and
  *  the manifest <queries> visibility declaration that would need) required.
  *  Falls back to the YouTube Music website when the app isn't installed. */
+@HiltViewModel
+class DnaMenuViewModel @Inject constructor(
+    val dnaClient: com.lastwave.app.data.dna.MusicBrainzDnaClient,
+) : ViewModel()
+
+@HiltViewModel
+class LoreMenuViewModel @Inject constructor(
+    val loreRepository: com.lastwave.app.data.lore.ArtistLoreAndVersionsRepository,
+) : ViewModel()
+
 private fun openUrl(context: Context, url: String, sanitizeSharedLinks: Boolean = true) {
     if (url.isBlank()) return
     com.lastwave.app.util.SafeExternalIntents.openSafeWebUrl(context, url, sanitize = sanitizeSharedLinks)
@@ -333,6 +345,8 @@ fun TrackContextMenuSheet(
     exclusionViewModel: RecommendationExclusionMenuViewModel = hiltViewModel(),
     artistAlbumViewModel: ArtistAlbumMenuViewModel = hiltViewModel(),
     blacklistViewModel: BlacklistMenuViewModel = hiltViewModel(),
+    dnaViewModel: DnaMenuViewModel = hiltViewModel(),
+    loreViewModel: LoreMenuViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -552,6 +566,34 @@ fun TrackContextMenuSheet(
         )
     }
 
+    var showSongDnaSheet by remember { mutableStateOf(false) }
+    var showVersionsSheet by remember { mutableStateOf(false) }
+
+    if (showSongDnaSheet && target is TrackMenuTarget.Track) {
+        com.lastwave.app.ui.dna.SongDnaGraphSheet(
+            title = target.name,
+            artist = target.artist,
+            dnaClient = dnaViewModel.dnaClient,
+            onOpenArtist = { artistName ->
+                artistAlbumViewModel.openArtist(artistName)
+            },
+            onDismiss = { showSongDnaSheet = false },
+        )
+    }
+
+    if (showVersionsSheet && target is TrackMenuTarget.Track) {
+        val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
+        com.lastwave.app.ui.lore.TrackVersionsAndLoreSheet(
+            title = target.name,
+            artist = target.artist,
+            loreRepository = loreViewModel.loreRepository,
+            onPlayTrack = { tr ->
+                musicPlayer.play(tr, sourceLabel = "LastXWave Versions")
+            },
+            onDismiss = { showVersionsSheet = false },
+        )
+    }
+
     if (showPlaybackSpeedDialog) {
         PlaybackSpeedDialog(
             musicPlayer = musicPlayer,
@@ -744,6 +786,8 @@ fun TrackContextMenuSheet(
                     if (onRefreshArtwork != null) {
                         add { pos -> MenuActionRow(Icons.Filled.Refresh, "Refresh Cover Art", position = pos) { onRefreshArtwork(); onDismiss() } }
                     }
+                    add { pos -> MenuActionRow(Icons.Filled.Grain, "Song DNA & Liner-Note Graph", position = pos) { showSongDnaSheet = true } }
+                    add { pos -> MenuActionRow(Icons.Filled.LibraryMusic, "Artist Lore & Versions", position = pos) { showVersionsSheet = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.EditNote, "Studio Tag & Metadata Editor", position = pos) { showTagEditorSheet = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.Transform, "Lossless Audio Transcoder", position = pos) { showTranscodeDialog = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.QueryStats, "Live Signal Telemetry", position = pos) { showStatsForNerdsDialog = true } }

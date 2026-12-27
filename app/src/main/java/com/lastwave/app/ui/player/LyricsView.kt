@@ -44,6 +44,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -247,7 +248,10 @@ fun LyricsPanel(
                         } else if (targetState.isSynced && targetState.lines.isNotEmpty()) {
                             Column(modifier = Modifier.fillMaxSize()) {
                                 LazyRow(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .statusBarsPadding()
+                                        .padding(top = 12.dp, start = 16.dp, end = 16.dp, bottom = 4.dp),
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -757,13 +761,18 @@ private fun SyncedLyricsList(
                         )
                         if (showPhonetic && !romaji.isNullOrBlank()) {
                             Spacer(Modifier.height(2.dp))
+                            val romajiColor = when {
+                                isActive && animationStyle == LyricsAnimation.CARD_POP -> Color.White.copy(alpha = 0.82f)
+                                isActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.60f)
+                            }
                             Text(
                                 text = romaji,
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontWeight = FontWeight.Medium,
                                     fontSize = 14.sp,
                                 ),
-                                color = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.60f),
+                                color = romajiColor,
                             )
                         }
                     }

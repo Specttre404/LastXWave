@@ -541,7 +541,7 @@ fun SettingsScreen(
                             start = 16.dp,
                             end = 16.dp,
                             top = if (page == 3) 12.dp else 16.dp,
-                            bottom = 32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
+                            bottom = 120.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                         ),
                         verticalArrangement = Arrangement.spacedBy(28.dp),
                         modifier = Modifier.weight(1f).fillMaxWidth().safeHorizontalContentPadding(),

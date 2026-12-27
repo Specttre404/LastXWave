@@ -22,6 +22,9 @@ import com.lastwave.app.data.lyrics.LyricLine
 import kotlin.math.cos
 import kotlin.math.sin
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+
 @Composable
 fun ConstellationsLyricsView(
     lines: List<LyricLine>,
@@ -37,7 +40,10 @@ fun ConstellationsLyricsView(
     val activeLine = lines.getOrNull(activeIndex)
 
     Box(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .clickable { activeLine?.let { onSeek(it.timeMs) } },
         contentAlignment = Alignment.Center,
     ) {
         // OLED Starfield & Constellation Network Canvas

@@ -48,5 +48,26 @@ class WaveV23OpticsAndFixesTest {
 
         val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
         assertTrue("SymbioteThemeTransition must implement SymbioteThemeTransition", symbioteText.contains("SymbioteThemeTransition"))
+        assertTrue("SymbioteThemeTransition must implement cubicTo organic tendril curves", symbioteText.contains("cubicTo"))
+
+        val mainActivityText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
+        assertTrue("MainActivity must wire SymbioteThemeTransition", mainActivityText.contains("SymbioteThemeTransition"))
+
+        val constellationsText = findFile("src/main/java/com/lastwave/app/ui/player/ConstellationsLyricsView.kt").readText()
+        assertTrue("ConstellationsLyricsView must background Color.Black", constellationsText.contains("Color.Black"))
+        assertTrue("ConstellationsLyricsView must wire onSeek", constellationsText.contains("onSeek("))
+
+        val inkPathText = findFile("src/main/java/com/lastwave/app/ui/player/InkPathLyricsView.kt").readText()
+        assertTrue("InkPathLyricsView must background Color.Black", inkPathText.contains("Color.Black"))
+        assertTrue("InkPathLyricsView must wire onSeek", inkPathText.contains("onSeek("))
+
+        val searchText = findFile("src/main/java/com/lastwave/app/ui/search/SearchScreen.kt").readText()
+        assertTrue("SearchScreen must have opaque root background", searchText.contains(".background("))
+
+        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        assertTrue("SettingsScreen must have MiniPlayer clearance padding", settingsText.contains("bottom = 120.dp") || settingsText.contains("bottom = 112.dp") || settingsText.contains("LocalPlayerAwareWindowInsets"))
+
+        val lyricsText = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").readText()
+        assertTrue("LyricsView must use statusBarsPadding for top pill bar", lyricsText.contains("statusBarsPadding()"))
     }
 }

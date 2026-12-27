@@ -133,6 +133,7 @@
 | **Wave V2.2-Final-Seal-4** | Fixed Ringtone WAV MIME & INFO_OUTPUT_FORMAT_CHANGED decode loop, verified 100% 4-file surgical scope & zero-drift test locks | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.2-Docs-Seal** | Ground-up Harmonious Prism README.md rewrite matching official website & unconditional WAV MIME parity in Ringtone exporter | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.3-Optics-And-Fixes** | Forensic UI/lyrics/routing fixes, strict non-Latin script guard (zero English Romaji), Venom Symbiote Light<->Dark theme transition & AETHER Constellations/InkPath lyrics modes | **VERIFIED & SEALED** | 2026-12-27 |
+| **Wave V2.3-Seal-2** | Opaque screen floors, cold-start reveal, SearchScreen chip contrast, Settings MiniPlayer clearance, statusBarsPadding, wired Symbiote theme transition & OLED AETHER seeking | **VERIFIED & SEALED** | 2026-12-27 |
 
 ---
 

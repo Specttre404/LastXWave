@@ -25,6 +25,7 @@ import com.lastwave.app.ui.navigation.LastWaveNavHost
 import com.lastwave.app.ui.navigation.Screen
 import com.lastwave.app.ui.player.PlayerHost
 import com.lastwave.app.ui.theme.LastWaveTheme
+import com.lastwave.app.ui.theme.SymbioteThemeTransition
 import com.lastwave.app.ui.theme.ThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -211,15 +212,17 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
             ) {
-                LastWaveTheme(themeState = themeState) {
-                    val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
-                    val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
+                SymbioteThemeTransition(isDark = isDarkTheme) {
+                    LastWaveTheme(themeState = themeState) {
+                        val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
+                        val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
 
-                    androidx.compose.foundation.layout.Box(modifier = androidx.compose.ui.Modifier.fillMaxSize()) {
-                        PlayerHost(hasBottomNavigation = hasBottomNavigation) {
-                            LastWaveNavHost(backStack = backStack)
+                        androidx.compose.foundation.layout.Box(modifier = androidx.compose.ui.Modifier.fillMaxSize()) {
+                            PlayerHost(hasBottomNavigation = hasBottomNavigation) {
+                                LastWaveNavHost(backStack = backStack)
+                            }
+                            com.lastwave.app.ui.common.LaunchBrandAnimationOverlay()
                         }
-                        com.lastwave.app.ui.common.LaunchBrandAnimationOverlay()
                     }
                 }
             }

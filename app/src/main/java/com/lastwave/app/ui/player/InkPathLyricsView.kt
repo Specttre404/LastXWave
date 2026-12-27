@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lastwave.app.data.lyrics.LyricLine
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+
 @Composable
 fun InkPathLyricsView(
     lines: List<LyricLine>,
@@ -49,7 +52,10 @@ fun InkPathLyricsView(
     }
 
     Box(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .clickable { activeLine?.let { onSeek(it.timeMs) } },
         contentAlignment = Alignment.Center,
     ) {
         // Live Calligraphic Ink Sweep & Nib Glow Canvas

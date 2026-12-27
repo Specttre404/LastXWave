@@ -183,8 +183,11 @@ fun SearchScreen(
         }
     }
 
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -192,7 +195,6 @@ fun SearchScreen(
                 .fillMaxSize()
                 .adaptiveContentWidth(maxWidth = 860.dp),
         ) {
-        val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
         Surface(
             shape = SearchHeaderShape,
             color = if (isPitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainer),
@@ -1080,17 +1082,19 @@ private fun SearchFilterPills(
             val interactionSource = remember { MutableInteractionSource() }
 
             val pillBg = when {
-                isPitchBlack -> Color.Black
-                selected && liquidGlass -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f)
+                selected && isPitchBlack -> Color.White
+                selected && liquidGlass -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.95f)
                 selected -> MaterialTheme.colorScheme.primary
+                isPitchBlack -> Color.Black
                 liquidGlass -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.90f)
                 else -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.60f)
             }
 
             val contentColor = when {
-                isPitchBlack -> Color.White
+                selected && isPitchBlack -> Color.Black
                 selected && liquidGlass -> MaterialTheme.colorScheme.onPrimaryContainer
                 selected -> MaterialTheme.colorScheme.onPrimary
+                isPitchBlack -> Color.White
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             }
 

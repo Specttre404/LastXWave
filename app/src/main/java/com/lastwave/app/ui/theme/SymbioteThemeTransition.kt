@@ -74,11 +74,13 @@ fun SymbioteThemeTransition(
                 val currentRadius = if (animDirectionIsDark) maxRadius * p else maxRadius * (1f - p)
 
                 val symbiotePath = Path().apply {
-                    val tendrils = 16
+                    val tendrils = 12
                     val baseR = currentRadius
-                    for (i in 0 until tendrils) {
+                    var prevX = 0f
+                    var prevY = 0f
+                    for (i in 0..tendrils) {
                         val angle = (i.toFloat() / tendrils.toFloat()) * (Math.PI * 2.0)
-                        val distortion = sin(angle * 4.0 + p * 6.0) * (baseR * 0.18f)
+                        val distortion = sin(angle * 3.0 + p * 8.0) * (baseR * 0.22f)
                         val r = (baseR + distortion).coerceAtLeast(0.0)
                         val px = cx + (r * cos(angle)).toFloat()
                         val py = cy + (r * sin(angle)).toFloat()
@@ -86,8 +88,12 @@ fun SymbioteThemeTransition(
                         if (i == 0) {
                             moveTo(px, py)
                         } else {
-                            lineTo(px, py)
+                            val cp1x = (prevX + px) / 2f + 15f * sin(i * 1.5f)
+                            val cp1y = (prevY + py) / 2f + 15f * cos(i * 1.5f)
+                            cubicTo(cp1x, cp1y, cp1x, cp1y, px, py)
                         }
+                        prevX = px
+                        prevY = py
                     }
                     close()
                 }

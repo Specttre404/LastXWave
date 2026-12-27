@@ -118,7 +118,12 @@ fun PlayerBackgroundBackdrop(
                 val materialStyle = com.lastwave.app.ui.theme.fusion.LocalTranslucentMaterialStyle.current
                 val tintBalance = com.lastwave.app.ui.theme.fusion.LocalGlassTintBalance.current
                 val optics = materialStyle.opticsProfile(0.45f, tintBalance)
-                Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+                val scrimColor = if (isDarkTheme) {
+                    Color(0xFF0A0E17).copy(alpha = (0.72f - optics.tintAlpha * 0.45f).coerceIn(0.32f, 0.78f))
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = (0.78f - optics.tintAlpha * 0.30f).coerceIn(0.50f, 0.84f))
+                }
+                Box(modifier = Modifier.fillMaxSize().background(baseCanvasColor)) {
                     if (track != null) {
                         ArtworkImage(
                             name = track.title,
@@ -140,7 +145,7 @@ fun PlayerBackgroundBackdrop(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color.Black.copy(alpha = (1.0f - optics.tintAlpha).coerceIn(0.20f, 0.80f))),
+                                .background(scrimColor),
                         )
                     } else {
                         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh))
@@ -162,15 +167,16 @@ fun PlayerBackgroundBackdrop(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0xFF060709)),
+                        .background(baseCanvasColor),
                 ) {
                     androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
                         val phase = phaseState.value
                         val cw = size.width
                         val ch = size.height
+                        val intensity = if (isDarkTheme) 0.90f else 0.34f
                         if (fluidShader != null && fluidBrush != null) {
                             val isOk = com.lastwave.app.ui.theme.fusion.AgslShaderEngine.updateFluidMeshUniforms(
-                                fluidShader, cw, ch, phase, dominantColor, accentColor, Color(0xFF060709)
+                                fluidShader, cw, ch, phase, dominantColor, accentColor, baseCanvasColor, intensity
                             )
                             if (isOk) {
                                 drawRect(brush = fluidBrush)
@@ -183,9 +189,12 @@ fun PlayerBackgroundBackdrop(
                         val offsetX2 = sin(phase * 2f) * (cw * 0.20f)
                         val offsetY2 = kotlin.math.cos(phase * 2f) * (ch * 0.25f)
 
+                        val domAlpha = if (isDarkTheme) 0.65f else 0.28f
+                        val accAlpha = if (isDarkTheme) 0.55f else 0.24f
+
                         drawCircle(
                             brush = Brush.radialGradient(
-                                colors = listOf(dominantColor.copy(alpha = 0.65f), dominantColor.copy(alpha = 0f)),
+                                colors = listOf(dominantColor.copy(alpha = domAlpha), dominantColor.copy(alpha = 0f)),
                                 center = Offset(cw * 0.30f + offsetX1, ch * 0.30f + offsetY1),
                                 radius = maxOf(1f, cMaxDim * 0.65f),
                             ),
@@ -194,7 +203,7 @@ fun PlayerBackgroundBackdrop(
                         )
                         drawCircle(
                             brush = Brush.radialGradient(
-                                colors = listOf(accentColor.copy(alpha = 0.55f), accentColor.copy(alpha = 0f)),
+                                colors = listOf(accentColor.copy(alpha = accAlpha), accentColor.copy(alpha = 0f)),
                                 center = Offset(cw * 0.70f + offsetX2, ch * 0.65f + offsetY2),
                                 radius = maxOf(1f, cMaxDim * 0.60f),
                             ),

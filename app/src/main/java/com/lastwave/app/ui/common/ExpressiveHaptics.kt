@@ -107,7 +107,7 @@ object ExpressiveHaptics {
 
     fun tick(view: View) {
         val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_LOW_TICK else null
-        val handled = playVibration(view.context, primitive, durationMs = 12L, amplitude = 110)
+        val handled = playVibration(view.context, primitive, durationMs = 16L, amplitude = 190)
         if (!handled) {
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -121,12 +121,12 @@ object ExpressiveHaptics {
 
     fun tick(context: Context) {
         val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_LOW_TICK else null
-        playVibration(context, primitive, durationMs = 12L, amplitude = 110)
+        playVibration(context, primitive, durationMs = 16L, amplitude = 190)
     }
 
     fun confirm(view: View) {
         val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_CLICK else null
-        val handled = playVibration(view.context, primitive, durationMs = 20L, amplitude = 180)
+        val handled = playVibration(view.context, primitive, durationMs = 24L, amplitude = 235)
         if (!handled) {
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -140,12 +140,12 @@ object ExpressiveHaptics {
 
     fun confirm(context: Context) {
         val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_CLICK else null
-        playVibration(context, primitive, durationMs = 20L, amplitude = 180)
+        playVibration(context, primitive, durationMs = 24L, amplitude = 235)
     }
 
     fun thud(view: View) {
         val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_THUD else null
-        val handled = playVibration(view.context, primitive, durationMs = 28L, amplitude = 230)
+        val handled = playVibration(view.context, primitive, durationMs = 32L, amplitude = 255)
         if (!handled) {
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -159,7 +159,7 @@ object ExpressiveHaptics {
 
     fun thud(context: Context) {
         val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) VibrationEffect.Composition.PRIMITIVE_THUD else null
-        playVibration(context, primitive, durationMs = 28L, amplitude = 230)
+        playVibration(context, primitive, durationMs = 32L, amplitude = 255)
     }
 
     fun reject(view: View) {

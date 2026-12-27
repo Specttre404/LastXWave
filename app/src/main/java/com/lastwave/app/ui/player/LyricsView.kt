@@ -21,6 +21,11 @@ import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import com.lastwave.app.ui.theme.LocalIsDarkTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -162,6 +167,8 @@ fun LyricsPanel(
     var smoothedPositionMs by remember(track.videoId) { mutableLongStateOf(progress.positionMs) }
     var basePositionMs by remember(track.videoId) { mutableLongStateOf(progress.positionMs) }
     var lastSyncTime by remember(track.videoId) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+    var manualSyncOffsetMs by remember(track.videoId) { mutableLongStateOf(0L) }
+    val effectivePositionMs = (smoothedPositionMs + manualSyncOffsetMs).coerceAtLeast(0L)
 
     LaunchedEffect(progress.positionMs, state.isPlaying) {
         basePositionMs = progress.positionMs
@@ -169,8 +176,8 @@ fun LyricsPanel(
         smoothedPositionMs = progress.positionMs
     }
 
-    LaunchedEffect(state.isPlaying) {
-        if (!state.isPlaying) return@LaunchedEffect
+    LaunchedEffect(state.isPlaying, state.isBuffering) {
+        if (!state.isPlaying || state.isBuffering) return@LaunchedEffect
         while (isActive) {
             withFrameMillis {
                 val elapsed = SystemClock.elapsedRealtime() - lastSyncTime
@@ -237,7 +244,7 @@ fun LyricsPanel(
                         } else if (targetState.isSynced && targetState.lines.isNotEmpty()) {
                             SyncedLyricsList(
                                 lines = targetState.lines,
-                                currentPositionMs = smoothedPositionMs,
+                                currentPositionMs = effectivePositionMs,
                                 isPlaying = state.isPlaying,
                                 onSeek = { lineTimeMs ->
                                     val totalDurationMs = if (progress.durationMs > 0) progress.durationMs else state.durationMs
@@ -364,7 +371,24 @@ private fun SyncedLyricsList(
     Box(modifier = modifier) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    val fadeHeight = 42.dp.toPx()
+                    if (fadeHeight > 0f) {
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                0f to Color.Transparent,
+                                0.08f to Color.Black,
+                                0.92f to Color.Black,
+                                1f to Color.Transparent,
+                            ),
+                            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+                        )
+                    }
+                },
         contentPadding = PaddingValues(
             top = 40.dp,
             bottom = 130.dp,

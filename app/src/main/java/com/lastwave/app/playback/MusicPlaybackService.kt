@@ -797,7 +797,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         val session = mediaSession ?: return
         publishSessionQueue(session, state)
         val expectedPos = lastPublishedPosMs + ((SystemClock.elapsedRealtime() - lastPublishedTimeMs) * if (lastPublishedPlaying) lastPublishedSpeed else 0f).toLong()
-        val positionJumped = lastPublishedTimeMs > 0L && kotlin.math.abs(state.positionMs - expectedPos) > 1200L
+        val positionJumped = lastPublishedTimeMs > 0L && kotlin.math.abs(state.positionMs - expectedPos) > 600L
 
         val signature = buildString {
             append(track?.title).append('|')

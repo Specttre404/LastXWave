@@ -250,32 +250,6 @@ fun MainShell(
             }
         }
 
-        // Persistent MiniPlayer
-        AnimatedVisibility(
-            visible = currentTrack != null,
-            enter = slideInVertically { it } + fadeIn(),
-            exit = slideOutVertically { it } + fadeOut(),
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 84.dp)
-                .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
-                ),
-        ) {
-            com.lastwave.app.ui.player.ExpressiveMiniPlayer(
-                playbackState = chromeState,
-                onExpand = onOpenFullPlayer,
-                onPlayPause = { musicPlayer.togglePlayPause() },
-                onNext = { musicPlayer.next() },
-                onPrevious = { musicPlayer.previous() },
-                pitchBlackMonochrome = misc.pitchBlackMonochrome,
-                seekbarStyle = misc.seekbarStyle,
-                modifier = Modifier
-                    .fillMaxWidth(0.94f)
-                    .padding(horizontal = 8.dp),
-            )
-        }
-
         val view = LocalView.current
 
         if (updateStatus is com.lastwave.app.data.update.UpdateStatus.Available && !updateBannerDismissed) {

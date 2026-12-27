@@ -2070,14 +2070,40 @@ fun PlayerHost(
         }
     }
 
+    val showGlobalMiniPlayer = state.current != null && !expanded
+
     CompositionLocalProvider(
         LocalMusicPlayer provides viewModel.player,
         LocalAddToPlaylist provides requestAddToPlaylist,
-        LocalMiniPlayerScrollClearance provides 0.dp,
+        LocalMiniPlayerScrollClearance provides if (showGlobalMiniPlayer) 84.dp else 0.dp,
         LocalExpandPlayer provides { expanded = true },
     ) {
         Box(Modifier.fillMaxSize()) {
             content()
+            AnimatedVisibility(
+                visible = showGlobalMiniPlayer,
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(
+                        bottom = if (hasBottomNavigation) {
+                            78.dp + com.lastwave.app.ui.common.safeDrawingBottomPadding()
+                        } else {
+                            12.dp + com.lastwave.app.ui.common.safeDrawingBottomPadding()
+                        },
+                    )
+                    .padding(horizontal = 12.dp),
+            ) {
+                ExpressiveMiniPlayer(
+                    playbackState = state,
+                    onExpand = { expanded = true },
+                    onPlayPause = { viewModel.player.togglePlayPause() },
+                    onNext = { viewModel.player.next() },
+                    onPrevious = { viewModel.player.previous() },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             AnimatedVisibility(
                 visible = expanded && state.current != null,
                 enter = slideInVertically(

@@ -91,11 +91,14 @@ fun liquidGlassContainerColor(
     val baseAlpha = LiquidGlassEngine.computeGlassBodyAlpha(clarity, reduceTransparency)
     val bodyAlpha = (baseAlpha * (0.50f + tintBalance * 0.50f)).coerceIn(0.12f, 0.95f)
 
+    val targetTint = if (isDark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
+    val blendedColor = androidx.compose.ui.graphics.lerp(color, targetTint, (tintBalance * 0.42f).coerceIn(0f, 0.45f))
+
     return when {
         isPitchBlack -> Color.Black
         reduceTransparency -> color
-        enabled -> color.copy(alpha = if (isDark) (bodyAlpha * 0.88f).coerceIn(0.15f, 0.92f) else bodyAlpha)
-        else -> color
+        enabled -> blendedColor.copy(alpha = if (isDark) (bodyAlpha * 0.88f).coerceIn(0.15f, 0.92f) else bodyAlpha)
+        else -> blendedColor
     }
 }
 

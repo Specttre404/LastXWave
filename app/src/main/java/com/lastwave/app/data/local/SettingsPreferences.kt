@@ -179,6 +179,26 @@ enum class LyricsSourceMode(val id: String, val title: String, val description: 
     }
 }
 
+enum class HyperLocalRegion(val id: String, val displayName: String, val queryHint: String, val isIndiaRegional: Boolean) {
+    INDIA_HINDI("in_hi", "India • Hindi", "Top Hindi Songs India", true),
+    INDIA_PUNJABI("in_pa", "India • Punjabi", "Top Punjabi Hits", true),
+    INDIA_TAMIL("in_ta", "India • Tamil", "Top Tamil Songs", true),
+    INDIA_TELUGU("in_te", "India • Telugu", "Top Telugu Songs", true),
+    INDIA_KANNADA("in_kn", "India • Kannada", "Top Kannada Songs", true),
+    INDIA_BENGALI("in_bn", "India • Bengali", "Top Bengali Songs", true),
+    INDIA_MARATHI("in_mr", "India • Marathi", "Top Marathi Songs", true),
+    GLOBAL("global", "Global Charts", "Global Top 50 Songs", false),
+    US("us", "United States", "Top US Songs", false),
+    UK("uk", "United Kingdom", "Top UK Songs", false),
+    JP("jp", "Japan", "Top Japan J-Pop Songs", false),
+    KR("kr", "South Korea", "Top Korea K-Pop Songs", false);
+
+    companion object {
+        fun fromId(id: String?): HyperLocalRegion =
+            entries.firstOrNull { it.id == id?.lowercase() } ?: INDIA_HINDI
+    }
+}
+
 data class MiscSettings(
     /** When on, the app's accent color follows the dominant color of the
      *  currently-scrobbling track's artwork (Home's "now playing" track),
@@ -372,6 +392,7 @@ data class MiscSettings(
     val ambientBriefEnabled: Boolean = true,
     val userDisplayName: String = "",
     val festiveGreetingsEnabled: Boolean = true,
+    val hyperLocalRegion: HyperLocalRegion = HyperLocalRegion.INDIA_HINDI,
     val mbcPreset: Int = 0,
     val stereoBalance: Float = 0f,
     val monoDownmix: Boolean = false,
@@ -552,6 +573,7 @@ class SettingsPreferences @Inject constructor(
         val EXPRESSIVE_NOTIFICATION_ENABLED = booleanPreferencesKey("lw_expressive_notification_enabled")
         val SCREEN_OFF_BATTERY_SAVER = booleanPreferencesKey("lw_screen_off_battery_saver")
         val METRO_HUB_ENABLED = booleanPreferencesKey("lw_metro_hub_enabled")
+        val HYPER_LOCAL_REGION = stringPreferencesKey("lw_hyper_local_region")
         val CROSSFEED_PRESET = stringPreferencesKey("lw_crossfeed_preset")
         val AUTOMIX_ENABLED = booleanPreferencesKey("lw_automix_enabled")
         val AUTOMIX_PHRASE_BARS = intPreferencesKey("lw_automix_phrase_bars")
@@ -700,6 +722,7 @@ class SettingsPreferences @Inject constructor(
                 ambientBriefEnabled = p.readSafely(Keys.AMBIENT_BRIEF_ENABLED) ?: true,
                 userDisplayName = p.readSafely(Keys.USER_DISPLAY_NAME).orEmpty(),
                 festiveGreetingsEnabled = p.readSafely(Keys.FESTIVE_GREETINGS_ENABLED) ?: true,
+                hyperLocalRegion = HyperLocalRegion.fromId(p.readSafely(Keys.HYPER_LOCAL_REGION)),
                 mbcPreset = p.readSafely(Keys.MBC_PRESET) ?: 0,
                 stereoBalance = p.readSafely(Keys.STEREO_BALANCE) ?: 0f,
                 monoDownmix = p.readSafely(Keys.MONO_DOWNMIX) ?: false,
@@ -750,6 +773,10 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setUserDisplayName(name: String) {
         dataStore.edit { it[Keys.USER_DISPLAY_NAME] = name.trim() }
+    }
+
+    suspend fun setHyperLocalRegion(region: HyperLocalRegion) {
+        dataStore.edit { it[Keys.HYPER_LOCAL_REGION] = region.id }
     }
 
     suspend fun setFestiveGreetingsEnabled(enabled: Boolean) {

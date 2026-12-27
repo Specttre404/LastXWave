@@ -747,7 +747,9 @@ fun TrackContextMenuSheet(
                     if (capabilities.showCopyActions) {
                         add { pos -> MenuActionRow(Icons.Filled.ContentCopy, "Copy Song", position = pos) { clipboard.setText(AnnotatedString("${t.name} \u2014 ${t.artist}")); onDismiss() } }
                     }
-                    add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.OpenInNew, "Open in Last.fm", position = pos) { openUrl(context, buildLastFmUrl(target)); onDismiss() } }
+                    val targetUrl = if (!playable.videoId.isNullOrBlank()) "https://music.youtube.com/watch?v=${playable.videoId}" else "https://musicbrainz.org/search?type=recording&query=${java.net.URLEncoder.encode("${t.artist} ${t.name}", "UTF-8")}"
+                    val targetLabel = if (!playable.videoId.isNullOrBlank()) "Open in YouTube Music" else "Open in MusicBrainz"
+                    add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.OpenInNew, targetLabel, position = pos) { openUrl(context, targetUrl); onDismiss() } }
                 }
                 if (shareRows.isNotEmpty()) {
                     MenuDomainHeader("SHARE & EXTERNAL", com.lastwave.app.ui.theme.fusion.ExpressiveDomain.SYSTEM)
@@ -762,8 +764,9 @@ fun TrackContextMenuSheet(
                         }
                     }
                     add { pos ->
-                        MenuActionRow(Icons.Filled.Language, "Open in Last.fm", position = pos) {
-                            openUrl(context, buildLastFmUrl(target))
+                        MenuActionRow(Icons.Filled.Language, "Open in MusicBrainz", position = pos) {
+                            val mbUrl = "https://musicbrainz.org/search?type=artist&query=${java.net.URLEncoder.encode(target.name, "UTF-8")}"
+                            openUrl(context, mbUrl)
                             onDismiss()
                         }
                     }
@@ -786,8 +789,9 @@ fun TrackContextMenuSheet(
                         }
                     }
                     add { pos ->
-                        MenuActionRow(Icons.Filled.Language, "Open in Last.fm", position = pos) {
-                            openUrl(context, buildLastFmUrl(target))
+                        MenuActionRow(Icons.Filled.Language, "Open in MusicBrainz", position = pos) {
+                            val mbUrl = "https://musicbrainz.org/search?type=release&query=${java.net.URLEncoder.encode("${target.artist} ${target.name}", "UTF-8")}"
+                            openUrl(context, mbUrl)
                             onDismiss()
                         }
                     }

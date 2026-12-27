@@ -12,13 +12,18 @@ import com.lastwave.app.data.repository.ThemeRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -204,6 +209,10 @@ class HomeViewModel @Inject constructor(
     private val settingsPreferences: com.lastwave.app.data.local.SettingsPreferences,
     private val scrobbleRepository: com.lastwave.app.data.repository.ScrobbleRepository,
     val audioRecognitionManager: com.lastwave.app.data.recognition.AudioRecognitionManager,
+    private val hyperLocalChartsRepository: com.lastwave.app.data.charts.HyperLocalChartsRepository,
+    private val listenBrainzStatsClient: com.lastwave.app.data.scrobble.ListenBrainzStatsClient,
+    private val musicPlayer: com.lastwave.app.playback.MusicPlayer,
+    private val artistAlbumNavigator: com.lastwave.app.ui.navigation.ArtistAlbumNavigator,
 ) : ViewModel() {
 
     companion object {
@@ -214,6 +223,38 @@ class HomeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
     val miscSettings = settingsPreferences.settings
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val regionalCharts: StateFlow<List<com.lastwave.app.data.generate.GeneratedTrack>> = settingsPreferences.settings
+        .map { it.hyperLocalRegion }
+        .distinctUntilChanged()
+        .flatMapLatest { region ->
+            flow {
+                emit(hyperLocalChartsRepository.fetchRegionalCharts(region))
+            }
+        }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val audioTwins: StateFlow<List<com.lastwave.app.data.scrobble.AudioTwinMatch>> = sessionPreferences.session
+        .map { it.username }
+        .distinctUntilChanged()
+        .flatMapLatest { username ->
+            flow {
+                emit(listenBrainzStatsClient.fetchAudioTwins(username))
+            }
+        }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    fun setHyperLocalRegion(region: com.lastwave.app.data.local.HyperLocalRegion) {
+        viewModelScope.launch { settingsPreferences.setHyperLocalRegion(region) }
+    }
+
+    fun playTrack(track: com.lastwave.app.playback.PlayableTrack) {
+        musicPlayer.play(track, sourceLabel = "LastXWave Regional")
+    }
+
+    fun openArtist(name: String) {
+        artistAlbumNavigator.openArtist(name)
+    }
     private val _listenElapsedSeconds = MutableStateFlow(0)
     val listenElapsedSeconds: StateFlow<Int> = _listenElapsedSeconds.asStateFlow()
 

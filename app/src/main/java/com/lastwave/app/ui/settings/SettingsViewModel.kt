@@ -135,6 +135,12 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun setHyperLocalRegion(region: com.lastwave.app.data.local.HyperLocalRegion) {
+        viewModelScope.launch {
+            settingsPreferences.setHyperLocalRegion(region)
+        }
+    }
+
     fun syncCommunityAiBlocklists() {
         viewModelScope.launch {
             val result = aiMusicShield.syncCommunityBlocklists(force = true)

@@ -251,11 +251,24 @@ object LosslessRingtoneExporter {
                 RingtonePeakAnalyzer.applyLinearFades(trimmed, decoded.sampleRate, decoded.channels)
             }
 
+            var flacBytes: ByteArray? = null
+            var isFlac = false
+            if (format == RingtoneExportFormat.LOSSLESS_FLAC) {
+                val tempFlacBuf = ByteArray(trimmed.size * 2 + 8192)
+                val ok = runCatching {
+                    com.lastwave.app.playback.NativeAudioEngine.nativeEncodePcm16ToFlac(trimmed, decoded.sampleRate, decoded.channels, tempFlacBuf)
+                }.getOrDefault(false)
+                if (ok) {
+                    isFlac = true
+                    flacBytes = tempFlacBuf
+                }
+            }
+
             val values = createRingtoneContentValues(
                 title = title,
                 format = format,
-                extensionOverride = "wav",
-                mimeTypeOverride = "audio/wav",
+                extensionOverride = if (isFlac) "flac" else "wav",
+                mimeTypeOverride = if (isFlac) "audio/flac" else "audio/wav",
             )
             val uri = context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
                 ?: return@runCatchingCancellable Result.failure(IllegalStateException("Could not insert ringtone into MediaStore"))
@@ -263,15 +276,21 @@ object LosslessRingtoneExporter {
             var bytesWritten = 0L
             runCatching {
                 context.contentResolver.openOutputStream(uri)?.use { outStream ->
-                    val pcmBytes = java.nio.ByteBuffer.allocate(trimmed.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
-                        for (s in trimmed) putShort(s)
-                    }.array()
+                    if (isFlac && flacBytes != null) {
+                        outStream.write(flacBytes)
+                        outStream.flush()
+                        bytesWritten = flacBytes.size.toLong()
+                    } else {
+                        val pcmBytes = java.nio.ByteBuffer.allocate(trimmed.size * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN).apply {
+                            for (s in trimmed) putShort(s)
+                        }.array()
 
-                    val wavHeader = buildWavHeader(pcmBytes.size, decoded.sampleRate, decoded.channels)
-                    outStream.write(wavHeader)
-                    outStream.write(pcmBytes)
-                    outStream.flush()
-                    bytesWritten = (wavHeader.size + pcmBytes.size).toLong()
+                        val wavHeader = buildWavHeader(pcmBytes.size, decoded.sampleRate, decoded.channels)
+                        outStream.write(wavHeader)
+                        outStream.write(pcmBytes)
+                        outStream.flush()
+                        bytesWritten = (wavHeader.size + pcmBytes.size).toLong()
+                    }
                 }
             }.onFailure {
                 context.contentResolver.delete(uri, null, null)

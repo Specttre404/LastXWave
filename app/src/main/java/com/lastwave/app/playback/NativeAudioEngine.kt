@@ -444,9 +444,17 @@ class NativeAudioEngine @Inject constructor(
     private external fun nativeStreamRestartCount(handle: Long): Long
     private external fun nativeRateAdaptationCount(handle: Long): Long
 
-    private companion object {
+    companion object {
         const val TAG = "NativeAudioEngine"
         const val EQUALIZER_BAND_COUNT = 31
+
+        @JvmStatic
+        external fun nativeEncodePcm16ToFlac(
+            pcmSamples: ShortArray,
+            sampleRate: Int,
+            channels: Int,
+            outFlacBytes: ByteArray?,
+        ): Boolean
 
         val libraryLoaded = try {
             System.loadLibrary("lastwave_audio")

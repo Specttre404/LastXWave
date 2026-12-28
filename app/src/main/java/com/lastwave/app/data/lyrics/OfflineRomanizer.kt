@@ -11,13 +11,15 @@ object OfflineRomanizer {
         if (text.isBlank()) return false
         for (ch in text) {
             val code = ch.code
-            when (code) {
-                in 0x0370..0x03FF, // Greek
-                in 0x0400..0x052F, // Cyrillic
-                in 0x0600..0x06FF, // Arabic
-                in 0x0900..0x0D7F, // Indic (Devanagari, Bengali, Gurmukhi, Gujarati, Tamil, Telugu, Kannada, Malayalam)
-                in 0x1100..0x11FF, in 0x3130..0x318F, in 0xAC00..0xD7A3, // Hangul
-                in 0x3000..0x9FFF, in 0xF900..0xFAFF -> return true // CJK & Kana
+            if (Character.isLetter(code)) {
+                when (code) {
+                    in 0x0370..0x03FF, // Greek
+                    in 0x0400..0x052F, // Cyrillic
+                    in 0x0600..0x06FF, // Arabic
+                    in 0x0900..0x0D7F, // Indic (Devanagari, Bengali, Gurmukhi, Gujarati, Tamil, Telugu, Kannada, Malayalam)
+                    in 0x1100..0x11FF, in 0x3130..0x318F, in 0xAC00..0xD7A3, // Hangul
+                    in 0x3040..0x9FFF, in 0xF900..0xFAFF -> return true // CJK & Kana
+                }
             }
         }
         return false

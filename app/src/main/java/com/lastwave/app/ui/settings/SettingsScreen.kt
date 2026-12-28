@@ -379,6 +379,7 @@ fun SettingsScreen(
     var showQualityDialog by remember { mutableStateOf(false) }
     var showDownloadQualityDialog by remember { mutableStateOf(false) }
     var showEqSheet by remember { mutableStateOf(false) }
+    var showHearPrintSheet by remember { mutableStateOf(false) }
     var showLyricsAnimationSheet by remember { mutableStateOf(false) }
     var showSeekbarStyleSheet by remember { mutableStateOf(false) }
     var showPlayerStyleSheet by remember { mutableStateOf(false) }
@@ -2339,6 +2340,15 @@ fun SettingsScreen(
             dismissButton = {
                 TextButton(onClick = { showWebDavDialog = false }) { Text("Cancel") }
             }
+        )
+    }
+
+    if (showHearPrintSheet) {
+        HearPrintSheet(
+            onApplyGains = { gains ->
+                viewModel.setEqualizer(enabled = true, preampDb = 0f, gainsDb = gains.toFloatArray())
+            },
+            onDismiss = { showHearPrintSheet = false },
         )
     }
 

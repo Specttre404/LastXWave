@@ -74,6 +74,24 @@ if(NOT taglib_source_POPULATED)
     add_subdirectory("${taglib_source_SOURCE_DIR}" "${taglib_source_BINARY_DIR}" EXCLUDE_FROM_ALL)
 endif()
 
+FetchContent_Declare(
+    flac_source
+    URL https://github.com/xiph/flac/archive/refs/tags/1.4.3.tar.gz
+)
+FetchContent_GetProperties(flac_source)
+if(NOT flac_source_POPULATED)
+    FetchContent_Populate(flac_source)
+    set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    set(BUILD_CXXLIBS OFF CACHE BOOL "" FORCE)
+    set(BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
+    set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+    set(BUILD_DOCS OFF CACHE BOOL "" FORCE)
+    set(INSTALL_MANPAGES OFF CACHE BOOL "" FORCE)
+    set(WITH_OGG OFF CACHE BOOL "" FORCE)
+    add_subdirectory("${flac_source_SOURCE_DIR}" "${flac_source_BINARY_DIR}" EXCLUDE_FROM_ALL)
+endif()
+
 add_library(
     lastwave_audio
     SHARED
@@ -81,6 +99,7 @@ add_library(
     DspProcessor.cpp
     NativeBridge.cpp
     TagLibBridge.cpp
+    flac_ringtone_encoder.cpp
 )
 
 target_include_directories(
@@ -92,6 +111,7 @@ target_include_directories(
     "${taglib_source_SOURCE_DIR}"
     "${taglib_source_SOURCE_DIR}/taglib"
     "${taglib_source_SOURCE_DIR}/taglib/toolkit"
+    "${flac_source_SOURCE_DIR}/include"
 )
 
 target_compile_options(
@@ -110,6 +130,7 @@ target_link_libraries(
     oboe::oboe
     soxr
     tag
+    FLAC
     ZLIB::ZLIB
     android
     log

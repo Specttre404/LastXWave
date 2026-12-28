@@ -168,4 +168,24 @@ class WaveV23OpticsAndFixesTest {
         val cardText = findFile("src/main/java/com/lastwave/app/ui/player/LyricCardSheet.kt").readText()
         assertTrue("LyricCardSheet must use dark container for dark mode", cardText.contains("0xFF0E1118") || cardText.contains("Color.Black"))
     }
+
+    @Test
+    fun testWaveV23Seal8FinalGuards() {
+        val gradleText = findFile("app/build.gradle.kts").readText()
+        assertTrue("app/build.gradle.kts must use desugar_jdk_libs_nio", gradleText.contains("desugar_jdk_libs_nio:2.1.5"))
+        assertFalse("app/build.gradle.kts must NOT use legacy desugar_jdk_libs ohne nio", gradleText.contains("\"com.android.tools:desugar_jdk_libs:2.1.5\""))
+
+        val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
+        assertTrue("SymbioteThemeTransition must use 1.4 maxR multiplier", symbioteText.contains("* 1.4"))
+        assertTrue("SymbioteThemeTransition must use 180ms reduced-motion duration", symbioteText.contains("180"))
+
+        val lyricsText = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").readText()
+        assertTrue("LyricsView must guard CARD_POP active Romaji by isDarkTheme", lyricsText.contains("CARD_POP -> if (isDarkTheme) Color.White.copy(alpha = 0.82f)"))
+        assertTrue("LyricsView must guard inactiveColor by isDarkTheme", lyricsText.contains("inactiveColor = if (isDarkTheme) Color.White"))
+        assertTrue("LyricsView must pass forceDark = true to LyricCardSheet", lyricsText.contains("forceDark = true"))
+
+        val cardText = findFile("src/main/java/com/lastwave/app/ui/player/LyricCardSheet.kt").readText()
+        assertTrue("LyricCardSheet must define forceDark parameter", cardText.contains("forceDark: Boolean = false"))
+        assertTrue("LyricCardSheet must provide LocalIsDarkTheme", cardText.contains("LocalIsDarkTheme provides isDark"))
+    }
 }

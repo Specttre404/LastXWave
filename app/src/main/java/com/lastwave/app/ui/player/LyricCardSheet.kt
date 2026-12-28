@@ -536,13 +536,17 @@ fun LyricCardSheet(
             LocalLiquidGlassOverlayBackdrop.current,
         ),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.lastwave.app.ui.theme.LocalIsDarkTheme provides isDark,
+            androidx.compose.material3.LocalContentColor provides if (isDark) Color.White else MaterialTheme.colorScheme.onSurface,
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -742,6 +746,7 @@ fun LyricCardSheet(
             Spacer(Modifier.height(16.dp))
         }
     }
+}
 }
 
 private suspend fun generateCardBitmap(

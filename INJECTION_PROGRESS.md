@@ -139,6 +139,7 @@
 | **Wave V2.3-Seal-5** | Fixed Symbiote iIsDark uniform & double-clip, segment tap origin, cold-start reveal, OLAK5uy_ routing, Album OLED floor, Light chips/Romaji & true per-line AETHER lyrics | **VERIFIED & SEALED** | 2026-12-28 |
 | **Wave V2.3-Seal-6** | Complete closeout across all 9 code files: splash 2s timeout & reveal, OLAK5uy_ routing, dark LyricCardSheet container, playback-synced AETHER lyrics & 253 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 | **Wave V2.3-Seal-7** | Symbiote 1.4x radius & 180ms reduced-motion fallback, LyricsView Light CARD_POP Romaji & inactiveColor guards, forced-dark LyricCardSheet & 253 test locks | **VERIFIED & SEALED** | 2026-12-28 |
+| **Wave V2.3-Seal-8** | Switch to desugar_jdk_libs_nio for NewPipe API<33, LyricsView Light CARD_POP Romaji & inactiveColor guards, LyricCardSheet dark ink provider & 254 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 
 ---
 

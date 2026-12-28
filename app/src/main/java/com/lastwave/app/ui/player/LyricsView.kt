@@ -755,7 +755,7 @@ private fun SyncedLyricsList(
                             currentPositionMs = currentPositionMs,
                             isActive = isActive,
                             activeColor = textColor,
-                            inactiveColor = MaterialTheme.colorScheme.onSurface,
+                            inactiveColor = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onSurface,
                             liquidGlass = liquidGlass,
                             accentColor = interactiveColor,
                             animationStyle = animationStyle,
@@ -765,7 +765,7 @@ private fun SyncedLyricsList(
                         if (showPhonetic && !romaji.isNullOrBlank()) {
                             Spacer(Modifier.height(2.dp))
                             val romajiColor = when {
-                                isActive && animationStyle == LyricsAnimation.CARD_POP -> Color.White.copy(alpha = 0.82f)
+                                isActive && animationStyle == LyricsAnimation.CARD_POP -> if (isDarkTheme) Color.White.copy(alpha = 0.82f) else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                                 isActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
                                 else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.60f)
                             }

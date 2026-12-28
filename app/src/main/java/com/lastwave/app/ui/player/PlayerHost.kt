@@ -2080,7 +2080,16 @@ fun PlayerHost(
         LocalExpandPlayer provides { expanded = true },
     ) {
         Box(Modifier.fillMaxSize()) {
-            content()
+            val coveredByPlayer = expanded && state.current != null
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithContent {
+                        if (!coveredByPlayer) drawContent()
+                    },
+            ) {
+                content()
+            }
             AnimatedVisibility(
                 visible = showGlobalMiniPlayer,
                 enter = slideInVertically { it } + fadeIn(),

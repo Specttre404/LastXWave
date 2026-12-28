@@ -18,6 +18,12 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
+object UiScaleSafety {
+    const val MIN = 0.85f
+    const val MAX = 1.15f
+    fun clampScale(v: Float) = v.coerceIn(MIN, MAX)
+}
+
 enum class LyricsUiVersion(val id: String, val title: String) {
     CLASSIC("classic", "Classic"),
     MODERN("modern", "Modern");
@@ -263,6 +269,7 @@ data class MiscSettings(
     val rememberRepeatMode: Boolean = true,
     val sanitizeSharedLinks: Boolean = true,
     val forcePortraitOrientation: Boolean = false,
+    val uiScaleFactor: Float = 1.0f,
     /** Experimental lyrics animation style (Settings -> Experimental -> Lyrics Animation). */
     val lyricsAnimation: LyricsAnimation = LyricsAnimation.APPLE_FLUID,
     /** Blend the end of one queued track into the beginning of the next. */
@@ -541,6 +548,7 @@ class SettingsPreferences @Inject constructor(
         val ACCENT_INTENSITY = floatPreferencesKey("lw_accent_intensity")
         val SANITIZE_SHARED_LINKS = booleanPreferencesKey("lw_sanitize_shared_links")
         val FORCE_PORTRAIT_ORIENTATION = booleanPreferencesKey("lw_force_portrait_orientation")
+        val UI_SCALE_FACTOR = floatPreferencesKey("lw_ui_scale_factor")
         val APP_LANGUAGE = stringPreferencesKey("lw_app_language")
         val DOWNLOAD_FOLDER = stringPreferencesKey("lw_download_folder")
         val DOWNLOAD_STRUCTURE = stringPreferencesKey("lw_download_structure")
@@ -647,6 +655,7 @@ class SettingsPreferences @Inject constructor(
                 rememberRepeatMode = p.readSafely(Keys.REMEMBER_REPEAT_MODE) ?: true,
                 sanitizeSharedLinks = p.readSafely(Keys.SANITIZE_SHARED_LINKS) ?: true,
                 forcePortraitOrientation = p.readSafely(Keys.FORCE_PORTRAIT_ORIENTATION) ?: false,
+                uiScaleFactor = p.readSafely(Keys.UI_SCALE_FACTOR) ?: 1.0f,
                 lyricsAnimation = LyricsAnimation.fromId(p.readSafely(Keys.LYRICS_ANIMATION)),
                 crossfadeEnabled = p.readSafely(Keys.CROSSFADE_ENABLED) ?: false,
                 crossfadeSeconds = (p.readSafely(Keys.CROSSFADE_SECONDS) ?: 4).coerceIn(1, 12),
@@ -1195,6 +1204,10 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setForcePortraitOrientation(enabled: Boolean) {
         dataStore.edit { it[Keys.FORCE_PORTRAIT_ORIENTATION] = enabled }
+    }
+
+    suspend fun setUiScaleFactor(scale: Float) {
+        dataStore.edit { it[Keys.UI_SCALE_FACTOR] = UiScaleSafety.clampScale(scale) }
     }
 
     suspend fun setHomeSectionVisible(id: String, visible: Boolean) {

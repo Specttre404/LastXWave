@@ -483,11 +483,18 @@ class MusicPlayer @Inject constructor(
     @Volatile
     private var lastKnownGoodPositionMs = 0L
 
+    @Volatile
+    private var lastObservedPositionMs = -1L
+
+    @Volatile
+    private var lastProgressWallClockMs = 0L
+
     private fun recoverMidTrack(track: PlayableTrack, index: Int, mediaId: String?, savedPosMs: Long) {
         val generation = playRequestGeneration.incrementAndGet()
         playRequest?.cancel()
         playRequest = applicationScope.launch(Dispatchers.IO) {
             try {
+                track.videoId?.takeIf { it.isNotBlank() }?.let { innerTube.invalidateCache(it) }
                 val updated = track.copy(playbackUrl = null, playbackMimeType = null)
                 val stream = resolveTrackAudioStream(
                     track = updated,
@@ -552,6 +559,26 @@ class MusicPlayer @Inject constructor(
             }
         }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            val prevTrack = _state.value.current
+            val prevPos = lastKnownGoodPositionMs
+            val prevDur = _state.value.durationMs
+            val prevIndex = player.previousMediaItemIndex
+
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO &&
+                outgoingPlayer == null &&
+                prevTrack != null &&
+                prevIndex in 0 until player.mediaItemCount &&
+                PlaybackRecoveryGuard.isPrematureTrackEnd(prevPos, prevDur) &&
+                PlaybackRecoveryGuard.canAttemptMidTrackRecovery(midTrackRecoveryAttempts)
+            ) {
+                midTrackRecoveryAttempts++
+                android.util.Log.w("MusicPlayer", "Premature auto-transition detected at $prevPos ms / $prevDur ms; recovering track")
+                onMain {
+                    recoverMidTrack(prevTrack, prevIndex, prevTrack.mediaIdKey(), prevPos)
+                }
+                return
+            }
+
             midTrackRecoveryAttempts = 0
             startTransitionWatchdog()
             recordLocalListenSignal(reason)

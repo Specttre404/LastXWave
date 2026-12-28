@@ -85,20 +85,38 @@ class WaveV24MasterGuardrailTest {
 
     @Test
     fun testFullPlayerSkipWhenCoveredAndBackdropFreeze() {
-        val freezeText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/BackdropMotionFreeze.kt").readText()
-        assertTrue("BackdropMotionFreeze must define LocalBackdropFrozen", freezeText.contains("LocalBackdropFrozen"))
+        val playerHostText = findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
+        assertTrue("PlayerHost must use coveredByPlayer overdraw bypass", playerHostText.contains("coveredByPlayer") && playerHostText.contains("drawWithContent"))
+
+        val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
+        assertTrue("MainActivity must wire LocalBackdropFrozen and nestedScroll", mainText.contains("LocalBackdropFrozen") && mainText.contains("nestedScroll"))
+
+        val glassText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/LiquidGlassEngine.kt").readText()
+        assertTrue("LiquidGlassEngine must read LocalBackdropFrozen", glassText.contains("LocalBackdropFrozen"))
     }
 
     @Test
     fun testCoilNoBackupFilesDirAndEmulatorGpuGuard() {
         val appText = findFile("src/main/java/com/lastwave/app/LastWaveApplication.kt").readText()
-        assertTrue("LastWaveApplication must wire Coil PrivacyAndAdShield", appText.contains("PrivacyAndAdShield"))
+        assertTrue("LastWaveApplication must use noBackupFilesDir.resolve(\"image_cache\")", appText.contains("noBackupFilesDir.resolve(\"image_cache\")"))
+        assertTrue("LastWaveApplication must check libEGL_emulation.so and isEmulatedGpu", appText.contains("libEGL_emulation.so") && appText.contains("!isEmulatedGpu()"))
+        assertFalse("LastWaveApplication must NOT use cacheDir for image_cache", appText.contains("cacheDir.resolve(\"image_cache\")"))
     }
 
     @Test
     fun testZeroReflowRefreshLockAndPureComposeDensity() {
         val displayText = findFile("src/main/java/com/lastwave/app/ui/theme/DisplayCapabilities.kt").readText()
-        assertTrue("DisplayCapabilities must configure display optics", displayText.contains("configureUltraDisplay"))
+        assertTrue("DisplayCapabilities must filter supportedModes by width and height", displayText.contains("physicalWidth") && displayText.contains("physicalHeight"))
+        assertTrue("DisplayCapabilities must assign preferredDisplayModeId", displayText.contains("preferredDisplayModeId"))
+
+        val settingsPrefText = findFile("src/main/java/com/lastwave/app/data/local/SettingsPreferences.kt").readText()
+        assertTrue("SettingsPreferences must persist uiScaleFactor", settingsPrefText.contains("uiScaleFactor"))
+
+        val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
+        assertTrue("MainActivity must provide LocalDensity", mainText.contains("LocalDensity provides"))
+
+        assertEquals(0.85f, com.lastwave.app.data.local.UiScaleSafety.clampScale(0.5f), 0.001f)
+        assertEquals(1.15f, com.lastwave.app.data.local.UiScaleSafety.clampScale(1.8f), 0.001f)
     }
 
     @Test

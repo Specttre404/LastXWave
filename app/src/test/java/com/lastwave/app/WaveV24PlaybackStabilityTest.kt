@@ -44,6 +44,9 @@ class WaveV24PlaybackStabilityTest {
         assertTrue("MusicPlayer must use PlaybackRecoveryGuard.canAttemptMidTrackRecovery", playerText.contains("PlaybackRecoveryGuard.canAttemptMidTrackRecovery"))
         assertTrue("MusicPlayer must use PlaybackRecoveryGuard.shouldTriggerEarlyTransition", playerText.contains("PlaybackRecoveryGuard.shouldTriggerEarlyTransition"))
         assertTrue("MusicPlayer must check STALL_WATCHDOG_MS", playerText.contains("STALL_WATCHDOG_MS"))
+        assertTrue("MusicPlayer must invalidateCache inside recoverMidTrack", playerText.contains("invalidateCache"))
+        assertTrue("MusicPlayer must update lastKnownGoodPositionMs", playerText.contains("lastKnownGoodPositionMs ="))
+        assertTrue("MusicPlayer must check lastObservedPositionMs in stall watchdog", playerText.contains("lastObservedPositionMs"))
     }
 
     @Test
@@ -54,5 +57,7 @@ class WaveV24PlaybackStabilityTest {
 
         val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
         assertTrue("MainActivity must wire UsbDacVolumeController.onDacGainChanged", mainText.contains("onDacGainChanged"))
+        assertTrue("MainActivity must call setOutputVolume in onDacGainChanged", mainText.contains("setOutputVolume"))
+        assertTrue("MainActivity must clear onDacGainChanged in onDestroy", mainText.contains("onDacGainChanged = null"))
     }
 }

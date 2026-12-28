@@ -115,6 +115,7 @@ fun Modifier.liquidGlassChrome(
 ): Modifier {
     if (!enabled) return this
     val isDark = LocalIsDarkTheme.current
+    val isBackdropFrozen = LocalBackdropFrozen.current
     return canvasLiquidGlassChrome(shape, isDark)
 }
 

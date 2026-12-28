@@ -820,6 +820,10 @@ class SettingsViewModel @Inject constructor(
         equalizerPreferences.setSingleBandQ(bandIndex, q)
     }
 
+    fun setUiScaleFactor(scale: Float) = launchSettingsAction("update UI density scale") {
+        settingsPreferences.setUiScaleFactor(scale)
+    }
+
     fun setLyricsOffsetMs(offsetMs: Long) = launchSettingsAction("update lyrics sync offset") {
         settingsPreferences.setLyricsOffsetMs(offsetMs)
     }

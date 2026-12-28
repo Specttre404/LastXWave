@@ -55,6 +55,7 @@ data class ThemeUiState(
     val translucentMaterialStyle: com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle = com.lastwave.app.ui.theme.fusion.TranslucentMaterialStyle.NATURAL,
     val glassTintBalance: Float = 0.35f,
     val pitchBlackMonochrome: Boolean = false,
+    val uiScaleFactor: Float = 1.0f,
 )
 
 @Singleton
@@ -260,6 +261,7 @@ class ThemeRepository @Inject constructor(
             translucentMaterialStyle = misc.translucentMaterialStyle,
             glassTintBalance = misc.glassTintBalance,
             pitchBlackMonochrome = misc.pitchBlackMonochrome,
+            uiScaleFactor = misc.uiScaleFactor,
         )
     }.stateIn(
         applicationScope,

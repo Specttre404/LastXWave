@@ -126,6 +126,15 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
      *    seen rows are pure in-memory hits.
      *  - Hardware acceleration enabled for fast GPU texture uploading.
      */
+    private fun isEmulatedGpu(): Boolean {
+        return runCatching {
+            java.io.File("/vendor/lib64/egl/libEGL_emulation.so").exists() ||
+            java.io.File("/system/lib64/egl/libEGL_emulation.so").exists() ||
+            android.os.Build.FINGERPRINT.contains("generic", ignoreCase = true) ||
+            android.os.Build.HARDWARE.contains("ranchu", ignoreCase = true)
+        }.getOrDefault(false)
+    }
+
     private fun isHttpEngineSupported(): Boolean {
         return (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ||
             (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && android.os.ext.SdkExtensions.getExtensionVersion(android.os.Build.VERSION_CODES.S) >= 7)
@@ -196,11 +205,11 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
             }
             .diskCache {
                 DiskCache.Builder()
-                    .directory(cacheDir.resolve("image_cache").toOkioPath())
+                    .directory(noBackupFilesDir.resolve("image_cache").toOkioPath())
                     .maxSizeBytes(if (lowRamDevice) LOW_RAM_IMAGE_DISK_CACHE_BYTES else IMAGE_DISK_CACHE_BYTES)
                     .build()
             }
-            .allowHardware(true)
+            .allowHardware(!isEmulatedGpu())
             .crossfade(150)
             .memoryCacheMaxSizePercentWhileInBackground(0.25)
 

@@ -27,6 +27,7 @@ import com.lastwave.app.ui.navigation.Screen
 import com.lastwave.app.ui.player.PlayerHost
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.lastwave.app.ui.theme.LastWaveTheme
 import com.lastwave.app.ui.theme.SymbioteThemeTransition
 import com.lastwave.app.ui.theme.ThemeViewModel
@@ -51,6 +52,9 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     @Inject
     lateinit var appLocaleManager: AppLocaleManager
+
+    @Inject
+    lateinit var nativeAudioEngine: dagger.Lazy<com.lastwave.app.playback.NativeAudioEngine>
 
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val displayOpticsState = kotlinx.coroutines.flow.MutableStateFlow(com.lastwave.app.ui.theme.DisplayOpticsState())
@@ -151,7 +155,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                             com.lastwave.app.playback.UsbDacVolumeController.onDacGainChanged = { dacGainDb ->
                                 runCatching {
                                     val linearGain = Math.pow(10.0, dacGainDb / 20.0).toFloat().coerceIn(0.004f, 1.0f)
-                                    android.util.Log.d(STARTUP_TAG, "USB DAC gain set: $linearGain")
+                                    nativeAudioEngine.get().setOutputVolume(linearGain)
                                 }
                             }
                         } else {
@@ -224,10 +228,20 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             }
 
             val symbioteController = androidx.compose.runtime.remember { com.lastwave.app.ui.theme.SymbioteToggleController() }
+            val backdropFreezeState = remember { com.lastwave.app.ui.theme.fusion.BackdropFreezeState() }
+            val freezeConnection = com.lastwave.app.ui.theme.fusion.rememberBackdropScrollFreezeConnection(backdropFreezeState)
+            val uiScale = com.lastwave.app.data.local.UiScaleSafety.clampScale(themeState.uiScaleFactor)
+            val baseDensity = androidx.compose.ui.platform.LocalDensity.current
+            val customDensity = remember(baseDensity, uiScale) {
+                androidx.compose.ui.unit.Density(density = baseDensity.density * uiScale, fontScale = baseDensity.fontScale)
+            }
 
             androidx.compose.runtime.CompositionLocalProvider(
                 com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
                 com.lastwave.app.ui.theme.LocalSymbioteToggleController provides symbioteController,
+                com.lastwave.app.ui.theme.fusion.LocalBackdropFreezeState provides backdropFreezeState,
+                com.lastwave.app.ui.theme.fusion.LocalBackdropFrozen provides backdropFreezeState.isFrozen,
+                androidx.compose.ui.platform.LocalDensity provides customDensity,
             ) {
                 SymbioteThemeTransition(isDark = isDarkTheme) {
                     LastWaveTheme(themeState = themeState) {
@@ -242,6 +256,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         androidx.compose.foundation.layout.Box(
                             modifier = androidx.compose.ui.Modifier
                                 .fillMaxSize()
+                                .nestedScroll(freezeConnection)
                                 .graphicsLayer {
                                     scaleX = 1.03f - 0.03f * revealVal
                                     scaleY = 1.03f - 0.03f * revealVal
@@ -283,6 +298,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        com.lastwave.app.playback.UsbDacVolumeController.onDacGainChanged = null
         displayListener?.let {
             (getSystemService(Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)?.unregisterDisplayListener(it)
         }

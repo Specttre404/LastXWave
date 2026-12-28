@@ -90,6 +90,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Refresh
@@ -1172,7 +1173,7 @@ fun SettingsScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel("Sound Engine & Equalizer", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
-                    SettingsGroup(rowCount = 2) { index, position ->
+                    SettingsGroup(rowCount = 3) { index, position ->
                         when (index) {
                             0 -> SettingsActionCard(
                                 icon = Icons.Filled.GraphicEq,
@@ -1187,6 +1188,15 @@ fun SettingsScreen(
                                     "Shape your sound across 31 frequencies"
                                 },
                                 onClick = { showEqSheet = true },
+                                position = position,
+                            )
+                            1 -> SettingsActionCard(
+                                icon = Icons.Filled.Headphones,
+                                iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                title = "HearPrint Ear Calibration",
+                                subtitle = "Offline 6-band ear response test -> 15-band EQ",
+                                onClick = { showHearPrintSheet = true },
                                 position = position,
                             )
                             else -> SettingsToggleCard(

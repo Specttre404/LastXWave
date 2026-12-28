@@ -1,13 +1,13 @@
 package com.lastwave.app.ui.common
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Share
@@ -26,7 +26,7 @@ object LastXWaveIcons {
     val Shuffle: ImageVector = Icons.Rounded.Shuffle
     val Repeat: ImageVector = Icons.Rounded.Repeat
     val RepeatOne: ImageVector = Icons.Rounded.RepeatOne
-    val Queue: ImageVector = Icons.Rounded.QueueMusic
+    val Queue: ImageVector = Icons.AutoMirrored.Rounded.QueueMusic
     val Lyrics: ImageVector = Icons.Rounded.FormatQuote
     val Equalizer: ImageVector = Icons.Rounded.GraphicEq
     val Share: ImageVector = Icons.Rounded.Share

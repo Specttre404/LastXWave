@@ -3,20 +3,19 @@
 #include <vector>
 #include <cstring>
 
-extern "C" JNIEXPORT jboolean JNICALL
+extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
     JNIEnv *env,
     jobject /* thactual */,
     jshortArray pcmSamples,
     jint sampleRate,
-    jint channels,
-    jbyteArray outFlacBytes
+    jint channels
 ) {
-    if (!pcmSamples || sampleRate <= 0 || channels <= 0) return JNI_FALSE;
+    if (!pcmSamples || sampleRate <= 0 || channels <= 0) return nullptr;
 
     jsize sampleCount = env->GetArrayLength(pcmSamples);
     jshort *samples = env->GetShortArrayElements(pcmSamples, nullptr);
-    if (!samples) return JNI_FALSE;
+    if (!samples) return nullptr;
 
     struct FlacEncoderContext {
         std::vector<uint8_t> buffer;
@@ -25,7 +24,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
     FLAC__StreamEncoder *encoder = FLAC__stream_encoder_new();
     if (!encoder) {
         env->ReleaseShortArrayElements(pcmSamples, samples, JNI_ABORT);
-        return JNI_FALSE;
+        return nullptr;
     }
 
     FLAC__stream_encoder_set_channels(encoder, static_cast<unsigned>(channels));
@@ -49,7 +48,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
     if (initStatus != FLAC__STREAM_ENCODER_INIT_STATUS_OK) {
         FLAC__stream_encoder_delete(encoder);
         env->ReleaseShortArrayElements(pcmSamples, samples, JNI_ABORT);
-        return JNI_FALSE;
+        return nullptr;
     }
 
     std::vector<FLAC__int32> pcm32(sampleCount);
@@ -63,15 +62,12 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
     FLAC__stream_encoder_delete(encoder);
     env->ReleaseShortArrayElements(pcmSamples, samples, JNI_ABORT);
 
-    if (!ok || ctx.buffer.empty()) return JNI_FALSE;
+    if (!ok || ctx.buffer.empty()) return nullptr;
 
-    if (outFlacBytes != nullptr) {
-        jsize outLen = env->GetArrayLength(outFlacBytes);
-        if (outLen >= static_cast<jsize>(ctx.buffer.size())) {
-            env->SetByteArrayRegion(outFlacBytes, 0, static_cast<jsize>(ctx.buffer.size()), reinterpret_cast<const jbyte *>(ctx.buffer.data()));
-            return JNI_TRUE;
-        }
+    jsize resSize = static_cast<jsize>(ctx.buffer.size());
+    jbyteArray resultArray = env->NewByteArray(resSize);
+    if (resultArray != nullptr) {
+        env->SetByteArrayRegion(resultArray, 0, resSize, reinterpret_cast<const jbyte *>(ctx.buffer.data()));
     }
-
-    return JNI_TRUE;
+    return resultArray;
 }

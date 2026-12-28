@@ -1256,7 +1256,7 @@ private fun LyricsPlaybackControls(
                         .background(liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f))),
                 ) {
                     Icon(
-                        Icons.Rounded.SkipPrevious,
+                        com.lastwave.app.ui.common.LastXWaveIcons.SkipPrevious,
                         "Previous",
                         Modifier.size(24.dp),
                         tint = MaterialTheme.colorScheme.onSurface,
@@ -1295,7 +1295,7 @@ private fun LyricsPlaybackControls(
                         .background(liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f))),
                 ) {
                     Icon(
-                        Icons.Rounded.SkipNext,
+                        com.lastwave.app.ui.common.LastXWaveIcons.SkipNext,
                         "Next",
                         Modifier.size(24.dp),
                         tint = MaterialTheme.colorScheme.onSurface,

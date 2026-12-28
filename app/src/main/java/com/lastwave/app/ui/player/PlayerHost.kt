@@ -1074,7 +1074,7 @@ internal fun MainControls(
                 },
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.SkipPrevious, "Previous", Modifier.size(if (isTranslucent) 28.dp else 31.dp), tint = Color.White)
+                Icon(com.lastwave.app.ui.common.LastXWaveIcons.SkipPrevious, "Previous", Modifier.size(if (isTranslucent) 28.dp else 31.dp), tint = Color.White)
             }
         }
         LiquidGlassSurface(
@@ -1122,7 +1122,7 @@ internal fun MainControls(
                 },
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.SkipNext, "Next", Modifier.size(if (isTranslucent) 28.dp else 31.dp))
+                Icon(com.lastwave.app.ui.common.LastXWaveIcons.SkipNext, "Next", Modifier.size(if (isTranslucent) 28.dp else 31.dp))
             }
         }
         IconButton(
@@ -2252,7 +2252,7 @@ internal fun AnimatedPlayPauseIcon(isPlaying: Boolean, modifier: Modifier = Modi
         modifier = modifier,
     ) { playing ->
         Icon(
-            if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+            if (playing) com.lastwave.app.ui.common.LastXWaveIcons.Pause else com.lastwave.app.ui.common.LastXWaveIcons.Play,
             contentDescription = "Play or pause",
             tint = tint,
             modifier = Modifier.fillMaxSize(),

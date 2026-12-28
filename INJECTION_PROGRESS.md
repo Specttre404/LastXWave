@@ -141,6 +141,7 @@
 | **Wave V2.3-Seal-7** | Symbiote 1.4x radius & 180ms reduced-motion fallback, LyricsView Light CARD_POP Romaji & inactiveColor guards, forced-dark LyricCardSheet & 253 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 | **Wave V2.3-Seal-8** | Switch to desugar_jdk_libs_nio for NewPipe API<33, LyricsView Light CARD_POP Romaji & inactiveColor guards, LyricCardSheet dark ink provider & 254 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 | **Wave V2.4-Master** | Native C++20 libFLAC 1.4.3 static link, USB DAC volume key routing, HearPrint 15-band ear calibration, bespoke player icons across 4 surfaces, V2.4A performance/optics pack & 264 test locks | **VERIFIED & SEALED** | 2026-12-28 |
+| **Wave V2.4-Fix-1** | Exact-length JNI FLAC export, safe Bit-Perfect USB DAC volume, live HearPrint AudioTrack/button, white Media3 drawables, bespoke LastXWaveIcons & 264 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 
 ---
 

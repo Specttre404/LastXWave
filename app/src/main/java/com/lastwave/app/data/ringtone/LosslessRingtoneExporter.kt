@@ -254,13 +254,12 @@ object LosslessRingtoneExporter {
             var flacBytes: ByteArray? = null
             var isFlac = false
             if (format == RingtoneExportFormat.LOSSLESS_FLAC) {
-                val tempFlacBuf = ByteArray(trimmed.size * 2 + 8192)
-                val ok = runCatching {
-                    com.lastwave.app.playback.NativeAudioEngine.nativeEncodePcm16ToFlac(trimmed, decoded.sampleRate, decoded.channels, tempFlacBuf)
-                }.getOrDefault(false)
-                if (ok) {
+                val encoded = runCatching {
+                    com.lastwave.app.playback.NativeAudioEngine.nativeEncodePcm16ToFlac(trimmed, decoded.sampleRate, decoded.channels)
+                }.getOrNull()
+                if (encoded != null && encoded.isNotEmpty()) {
                     isFlac = true
-                    flacBytes = tempFlacBuf
+                    flacBytes = encoded
                 }
             }
 

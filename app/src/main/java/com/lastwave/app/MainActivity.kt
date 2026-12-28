@@ -140,6 +140,16 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     }
             }
         }
+        lifecycleScope.launch {
+            runCatching {
+                settingsPreferences.settings
+                    .map { it.isBitPerfectEnabled }
+                    .distinctUntilChanged()
+                    .collect { bitPerfect ->
+                        com.lastwave.app.playback.UsbDacVolumeController.isBitPerfectUsbActive = bitPerfect
+                    }
+            }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             lifecycleScope.launch {
                 runCatching { appLocaleManager.syncFromSystemIfNeeded() }

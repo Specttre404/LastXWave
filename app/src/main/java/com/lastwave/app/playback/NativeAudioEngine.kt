@@ -453,8 +453,7 @@ class NativeAudioEngine @Inject constructor(
             pcmSamples: ShortArray,
             sampleRate: Int,
             channels: Int,
-            outFlacBytes: ByteArray?,
-        ): Boolean
+        ): ByteArray?
 
         val libraryLoaded = try {
             System.loadLibrary("lastwave_audio")

@@ -65,6 +65,7 @@ class WaveV24MasterGuardrailTest {
 
         val playDrawable = findFile("src/main/res/drawable/media3_icon_play.xml")
         assertTrue("media3_icon_play.xml must exist", playDrawable.exists())
+        assertTrue("media3_icon_play.xml must use FFFFFFFF", playDrawable.readText().contains("#FFFFFFFF"))
         val pauseDrawable = findFile("src/main/res/drawable/media3_icon_pause.xml")
         assertTrue("media3_icon_pause.xml must exist", pauseDrawable.exists())
     }
@@ -94,9 +95,11 @@ class WaveV24MasterGuardrailTest {
 
         val flacCppText = findFile("src/main/cpp/flac_ringtone_encoder.cpp").readText()
         assertTrue("flac_ringtone_encoder.cpp must use FLAC__stream_encoder_new", flacCppText.contains("FLAC__stream_encoder_new"))
+        assertTrue("flac_ringtone_encoder.cpp must use NewByteArray", flacCppText.contains("NewByteArray"))
 
         val usbDacText = findFile("src/main/java/com/lastwave/app/playback/UsbDacVolumeController.kt").readText()
         assertTrue("UsbDacVolumeController must declare handleDacVolumeKey", usbDacText.contains("handleDacVolumeKey"))
+        assertTrue("UsbDacVolumeController must check isBitPerfectUsbActive", usbDacText.contains("isBitPerfectUsbActive"))
     }
 
     @Test

@@ -1083,7 +1083,6 @@ private fun SearchFilterPills(
 
             val pillBg = when {
                 selected && isPitchBlack -> Color.White
-                selected && liquidGlass -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.95f)
                 selected -> MaterialTheme.colorScheme.primary
                 isPitchBlack -> Color.Black
                 liquidGlass -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.90f)
@@ -1092,7 +1091,6 @@ private fun SearchFilterPills(
 
             val contentColor = when {
                 selected && isPitchBlack -> Color.Black
-                selected && liquidGlass -> MaterialTheme.colorScheme.onPrimaryContainer
                 selected -> MaterialTheme.colorScheme.onPrimary
                 isPitchBlack -> Color.White
                 else -> MaterialTheme.colorScheme.onSurfaceVariant

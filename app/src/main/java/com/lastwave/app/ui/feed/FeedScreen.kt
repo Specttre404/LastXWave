@@ -765,7 +765,7 @@ fun FeedScreen(
                                             fallbackIcon = Icons.Filled.NewReleases,
                                             badgeText = "NEW",
                                             onClick = {
-                                                if (summary.id.startsWith("MPREb_") || summary.id.startsWith("VL")) {
+                                                if (summary.id.startsWith("MPREb_") || summary.id.startsWith("VL") || summary.id.startsWith("OLAK5uy_")) {
                                                     artistAlbumNavigator.openAlbum(
                                                         title = summary.title,
                                                         artist = summary.author?.let(ArtistHelper::primaryArtist) ?: "",

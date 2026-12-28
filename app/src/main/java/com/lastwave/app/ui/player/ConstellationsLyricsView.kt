@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -46,6 +45,11 @@ fun ConstellationsLyricsView(
     val prevLine = lines.getOrNull(activeIndex - 1)
     val activeLine = lines.getOrNull(activeIndex)
     val nextLine = lines.getOrNull(activeIndex + 1)
+
+    val nextTimeMs = nextLine?.timeMs ?: (activeLine?.timeMs?.plus(3500L) ?: (currentPositionMs + 3500L))
+    val lineProgress = if (activeLine != null) {
+        ((currentPositionMs - activeLine.timeMs).toFloat() / (nextTimeMs - activeLine.timeMs).coerceAtLeast(500L)).coerceIn(0f, 1f)
+    } else 0f
 
     Box(
         modifier = modifier
@@ -105,7 +109,8 @@ fun ConstellationsLyricsView(
                         radius = 16f,
                     )
                     drawCircle(brush = flareGradient, radius = 16f, center = Offset(wx, wy))
-                    drawPath(starburst, color = Color.White.copy(alpha = 0.90f))
+                    val flareAlpha = (0.50f + 0.45f * sin(lineProgress * Math.PI.toFloat())).coerceIn(0.1f, 1.0f)
+                    drawPath(starburst, color = Color.White.copy(alpha = flareAlpha))
                 }
 
                 drawPath(

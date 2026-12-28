@@ -25,6 +25,8 @@ import com.lastwave.app.data.repository.LastFmAuthCallbackCoordinator
 import com.lastwave.app.ui.navigation.LastWaveNavHost
 import com.lastwave.app.ui.navigation.Screen
 import com.lastwave.app.ui.player.PlayerHost
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import com.lastwave.app.ui.theme.LastWaveTheme
 import com.lastwave.app.ui.theme.SymbioteThemeTransition
 import com.lastwave.app.ui.theme.ThemeViewModel
@@ -74,6 +76,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             .getOrNull()
         splashScreen?.setKeepOnScreenCondition { !isFirstFrameComposed }
         splashScreen?.setOnExitAnimationListener { it.remove() }
+        lifecycleScope.launch {
+            kotlinx.coroutines.delay(2000L)
+            isFirstFrameComposed = true
+        }
         super.onCreate(savedInstanceState)
         displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this)
         runCatching {
@@ -208,7 +214,20 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
                         val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
 
-                        androidx.compose.foundation.layout.Box(modifier = androidx.compose.ui.Modifier.fillMaxSize()) {
+                        val reveal = remember { androidx.compose.animation.core.Animatable(0f) }
+                        androidx.compose.runtime.LaunchedEffect(Unit) {
+                            reveal.animateTo(1f, animationSpec = androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                        }
+                        val revealVal = reveal.value
+                        androidx.compose.foundation.layout.Box(
+                            modifier = androidx.compose.ui.Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    scaleX = 1.03f - 0.03f * revealVal
+                                    scaleY = 1.03f - 0.03f * revealVal
+                                    alpha = revealVal
+                                },
+                        ) {
                             PlayerHost(hasBottomNavigation = hasBottomNavigation) {
                                 LastWaveNavHost(backStack = backStack)
                             }

@@ -245,10 +245,11 @@ fun PlaylistDetailScreen(
         }
     }
 
+    val isPitchBlackPlaylist = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(if (isPitchBlackPlaylist) Color.Black else MaterialTheme.colorScheme.background),
     ) {
         Box(Modifier.fillMaxSize()) {
         // 1. Full-Bleed Cover Art Background at Top with smooth parallax physics

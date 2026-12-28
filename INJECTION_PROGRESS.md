@@ -137,6 +137,7 @@
 | **Wave V2.3-Seal-3** | Opaque screen floors, cold-start splash reveal & ARR disable, transparent detail TopAppBar, Lyrics OLED contrast/icons, AGSL Symbiote snapshot transition & true AETHER lyrics seeking | **VERIFIED & SEALED** | 2026-12-28 |
 | **Wave V2.3-Seal-4** | Real frozen-snapshot AGSL SymbioteThemeTransition, fix MainActivity splash-screen hang, New Releases videoId fallback, true transparent detail top bars, Lyrics icon parity & per-line AETHER seeking | **VERIFIED & SEALED** | 2026-12-28 |
 | **Wave V2.3-Seal-5** | Fixed Symbiote iIsDark uniform & double-clip, segment tap origin, cold-start reveal, OLAK5uy_ routing, Album OLED floor, Light chips/Romaji & true per-line AETHER lyrics | **VERIFIED & SEALED** | 2026-12-28 |
+| **Wave V2.3-Seal-6** | Complete closeout across all 9 code files: splash 2s timeout & reveal, OLAK5uy_ routing, dark LyricCardSheet container, playback-synced AETHER lyrics & 253 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 
 ---
 

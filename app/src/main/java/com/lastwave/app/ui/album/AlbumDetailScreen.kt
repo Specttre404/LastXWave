@@ -128,10 +128,11 @@ fun AlbumDetailScreen(
         }
     }
 
+    val isPitchBlackAlbum = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(if (isPitchBlackAlbum) Color.Black else MaterialTheme.colorScheme.background),
     ) {
         Box(Modifier.fillMaxSize()) {
         when (val state = uiState) {

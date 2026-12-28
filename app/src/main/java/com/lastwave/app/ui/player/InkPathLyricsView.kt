@@ -8,7 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -50,11 +49,14 @@ fun InkPathLyricsView(
     val prevLine = lines.getOrNull(activeIndex - 1)
     val activeLine = lines.getOrNull(activeIndex)
     val nextLine = lines.getOrNull(activeIndex + 1)
+
+    val lineDurationMs = ((nextLine?.timeMs ?: (activeLine?.timeMs?.plus(3000L) ?: 3000L)) - (activeLine?.timeMs ?: 0L)).coerceAtLeast(600L)
     val strokeProgress = remember { Animatable(0f) }
 
     LaunchedEffect(activeIndex) {
         strokeProgress.snapTo(0f)
-        strokeProgress.animateTo(1f, animationSpec = tween(750))
+        val animDuration = lineDurationMs.coerceIn(400L, 3000L).toInt()
+        strokeProgress.animateTo(1f, animationSpec = tween(animDuration))
     }
 
     Box(

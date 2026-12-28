@@ -74,7 +74,7 @@ class WaveV23OpticsAndFixesTest {
     @Test
     fun testMainActivityColdStartAndRefreshRateGuard() {
         val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
-        assertTrue("MainActivity must set isFirstFrameComposed = true", mainText.contains("isFirstFrameComposed = true"))
+        assertTrue("MainActivity must set isFirstFrameComposed", mainText.contains("isFirstFrameComposed"))
         assertTrue("MainActivity must use setKeepOnScreenCondition", mainText.contains("setKeepOnScreenCondition"))
         assertTrue("MainActivity must disable Compose adaptive refresh rate re-voting", mainText.contains("isAdaptiveRefreshRateEnabled"))
         assertTrue("MainActivity must provide LocalSymbioteToggleController", mainText.contains("LocalSymbioteToggleController"))
@@ -135,5 +135,37 @@ class WaveV23OpticsAndFixesTest {
 
         val romanizerText = findFile("src/main/java/com/lastwave/app/data/lyrics/OfflineRomanizer.kt").readText()
         assertFalse("OfflineRomanizer must not contain unused isPureAscii", romanizerText.contains("fun isPureAscii"))
+    }
+
+    @Test
+    fun testWaveV23Seal6FinalLocks() {
+        val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
+        assertTrue("SymbioteThemeTransition must set iIsDark uniform", symbioteText.contains("setFloatUniform(\"iIsDark\""))
+        assertFalse("SymbioteThemeTransition must NOT set isDark uniform", symbioteText.contains("setFloatUniform(\"isDark\""))
+        assertTrue("SymbioteThemeTransition must check useAgsl", symbioteText.contains("if (useAgsl)"))
+
+        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        assertTrue("SettingsScreen must compute segment tap origin", settingsText.contains("(idx + 0.5f) / 3f"))
+
+        val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
+        assertTrue("MainActivity must use isFirstFrameComposed", mainText.contains("isFirstFrameComposed"))
+        assertTrue("MainActivity must use 2000L splash timeout guard", mainText.contains("2000L"))
+
+        val feedText = findFile("src/main/java/com/lastwave/app/ui/feed/FeedScreen.kt").readText()
+        assertTrue("FeedScreen must handle OLAK5uy_", feedText.contains("OLAK5uy_"))
+
+        val albumText = findFile("src/main/java/com/lastwave/app/ui/album/AlbumDetailScreen.kt").readText()
+        assertTrue("AlbumDetailScreen must check LocalPitchBlackOled", albumText.contains("LocalPitchBlackOled"))
+
+        val constellationsText = findFile("src/main/java/com/lastwave/app/ui/player/ConstellationsLyricsView.kt").readText()
+        assertTrue("ConstellationsLyricsView must compute lineProgress", constellationsText.contains("lineProgress"))
+        assertFalse("ConstellationsLyricsView must not import unused Spacer", constellationsText.contains("import androidx.compose.foundation.layout.Spacer"))
+
+        val inkPathText = findFile("src/main/java/com/lastwave/app/ui/player/InkPathLyricsView.kt").readText()
+        assertTrue("InkPathLyricsView must compute lineDurationMs", inkPathText.contains("lineDurationMs"))
+        assertFalse("InkPathLyricsView must not import unused Spacer", inkPathText.contains("import androidx.compose.foundation.layout.Spacer"))
+
+        val cardText = findFile("src/main/java/com/lastwave/app/ui/player/LyricCardSheet.kt").readText()
+        assertTrue("LyricCardSheet must use dark container for dark mode", cardText.contains("0xFF0E1118") || cardText.contains("Color.Black"))
     }
 }

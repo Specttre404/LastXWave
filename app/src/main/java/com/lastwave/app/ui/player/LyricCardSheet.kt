@@ -526,7 +526,7 @@ fun LyricCardSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = if (isDark) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = if (isDark) Color(0xFF0E1118) else MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         modifier = Modifier.liquidGlassChrome(
             RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),

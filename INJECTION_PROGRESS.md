@@ -145,6 +145,7 @@
 | **Wave V2.4-Fix-2A** | Crash-free PixelCopy Symbiote, true playback-synced AETHER lyrics, compact Downloads Tab, realtime lyrics sync & English Romaji guard, bespoke LastXWaveIcons & 264 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 | **Wave V2.4-Fix-2B** | Premature EOF & HTTP-403 mid-track resume, 4.5s freeze/stall watchdog, Automix skip guard, Symbiote ContextWrapper/PixelCopy sync callback & active USB DAC gain & 268 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 | **Wave V2.4-Fix-2C** | REASON_AUTO premature-skip recovery, STATE_READY freeze watchdog, real NativeAudioEngine USB DAC volume, skipWhenCovered bypass, BackdropMotionFreeze, noBackupFilesDir Coil3 cache, API 30+ refresh lock & pure-Compose LocalDensity & 268 test locks | **VERIFIED & SEALED** | 2026-12-28 |
+| **Wave V2.4-Seal-Symbiote-AlgoSpeak** | 1:1 native vishalx0707/symbiote Venom transition on existing Light/Dark toggle, active MusicPlayer freeze/skip recovery, UI Density Scale & AlgoSpeak English copy across app, website & README & 270 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 
 ---
 

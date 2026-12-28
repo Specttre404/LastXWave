@@ -937,7 +937,7 @@ fun SettingsScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_appearance), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
-                    SettingsGroup(rowCount = 3) { index, position ->
+                    SettingsGroup(rowCount = 4) { index, position ->
                         when (index) {
                             0 -> ThemeModeSelectorCard(
                                 currentThemeMode = theme.themeMode,
@@ -948,12 +948,29 @@ fun SettingsScreen(
                                 icon = Icons.Filled.Dashboard,
                                 iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                title = "UI Density Scale",
+                                subtitle = "Scale = ${"%.2f".format(misc.uiScaleFactor)}x • Pure-Compose LocalDensity",
+                                onClick = {
+                                    val nextScale = when (misc.uiScaleFactor) {
+                                        0.90f -> 1.00f
+                                        1.00f -> 1.08f
+                                        1.08f -> 1.15f
+                                        else -> 0.90f
+                                    }
+                                    viewModel.setUiScaleFactor(nextScale)
+                                },
+                                position = position,
+                            )
+                            2 -> SettingsActionCard(
+                                icon = Icons.Filled.Dashboard,
+                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 title = "Player Layout Architecture",
                                 subtitle = "${misc.playerStyle.title} • ${misc.playerStyle.description}",
                                 onClick = { showPlayerStyleSheet = true },
                                 position = position,
                             )
-                            2 -> SettingsActionCard(
+                            else -> SettingsActionCard(
                                 icon = Icons.Filled.Image,
                                 iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onSecondaryContainer,

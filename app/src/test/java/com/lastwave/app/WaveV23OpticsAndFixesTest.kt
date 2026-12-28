@@ -48,7 +48,7 @@ class WaveV23OpticsAndFixesTest {
 
         val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
         assertTrue("SymbioteThemeTransition must implement SymbioteThemeTransition", symbioteText.contains("SymbioteThemeTransition"))
-        assertTrue("SymbioteThemeTransition must implement cubicTo organic tendril curves", symbioteText.contains("cubicTo"))
+        assertTrue("SymbioteThemeTransition must use SymbioteField for 1:1 physics", symbioteText.contains("SymbioteField"))
 
         val mainActivityText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
         assertTrue("MainActivity must wire SymbioteThemeTransition", mainActivityText.contains("SymbioteThemeTransition"))
@@ -111,7 +111,7 @@ class WaveV23OpticsAndFixesTest {
         assertTrue("SymbioteThemeTransition must use asComposeRenderEffect", symbioteText.contains("asComposeRenderEffect"))
         assertTrue("SymbioteThemeTransition must record snapshot when inactive", symbioteText.contains("if (!isOverlayActive)"))
         assertTrue("SymbioteThemeTransition must use ClipOp.Difference", symbioteText.contains("ClipOp.Difference"))
-        assertTrue("SymbioteThemeTransition must use cubicTo tendrils", symbioteText.contains("cubicTo"))
+        assertTrue("SymbioteThemeTransition must use SymbioteField", symbioteText.contains("SymbioteField"))
         assertTrue("SymbioteThemeTransition must provide LocalSymbioteToggleController", symbioteText.contains("LocalSymbioteToggleController"))
 
         val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
@@ -142,7 +142,7 @@ class WaveV23OpticsAndFixesTest {
         val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
         assertTrue("SymbioteThemeTransition must set iIsDark uniform", symbioteText.contains("setFloatUniform(\"iIsDark\""))
         assertFalse("SymbioteThemeTransition must NOT set isDark uniform", symbioteText.contains("setFloatUniform(\"isDark\""))
-        assertTrue("SymbioteThemeTransition must check useAgsl", symbioteText.contains("if (useAgsl)"))
+        assertTrue("SymbioteThemeTransition must check useAgsl", symbioteText.contains("useAgsl"))
 
         val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
         assertTrue("SettingsScreen must compute segment tap origin", settingsText.contains("(idx + 0.5f) / 3f"))

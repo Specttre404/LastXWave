@@ -62,7 +62,7 @@
 
 > [!IMPORTANT]
 > **Sovereign Acoustic Architecture (v2.2 Release)**  
-> **LastXWave v2.2** is a sovereign, offline-first native Android acoustic workstation built for **Android 10 through Android 18 & Android Canary (API 29–38+, `arm64-v8a`)**. Engineered on the Android Canary stack (AGP 9.7 Canary, Gradle 9.10-M3, Kotlin 2.5.20-Beta1, Compose Alpha BOM 2026.12.01, Room 3.1-rc01, Media3 1.12-rc02, Navigation 3 1.3 Alpha, Ktor 3.6.3, and Coil 3.7.0 HTTP/3 QUIC) and verified by **245+ passing unit & architectural guardrail tests**. Explore live interactive documentation at [**specttre404.github.io/LastXWave**](https://specttre404.github.io/LastXWave/).
+> **LastXWave v2.2** is a sovereign, touch-grass offline-first native Android acoustic workstation built for **Android 10 through Android 18 & Android Canary (API 29–38+, `arm64-v8a`)**. No-cap low-latency C++20 Oboe DSP, algo-proof privacy with zero snoops, 9-OS glass optics, ListenBrainz Audio Twins, Lossless Ringtone Studio, and Pioneer Rekordbox DJ Sequencer. Engineered on the Android Canary stack and verified by **245+ passing unit & architectural guardrail tests**. Explore live interactive documentation at [**specttre404.github.io/LastXWave**](https://specttre404.github.io/LastXWave/).
 
 <div align="center">
   <img src=".github/assets/festive-banner.svg" alt="Merry Christmas &amp; Happy New Year 2027 from Ishan" width="100%">

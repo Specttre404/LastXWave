@@ -142,4 +142,42 @@ class WaveV24MasterGuardrailTest {
             assertTrue("Flat threshold gain must be bounded within 0.5dB", abs(g) <= 0.5f)
         }
     }
+
+    @Test
+    fun testSymbioteField1To1PhysicsMath() {
+        assertEquals(0f, com.lastwave.app.ui.theme.SymbioteField.smoothStep(0f), 0.001f)
+        assertEquals(0.5f, com.lastwave.app.ui.theme.SymbioteField.smoothStep(0.5f), 0.001f)
+        assertEquals(1.0f, com.lastwave.app.ui.theme.SymbioteField.smoothStep(1.0f), 0.001f)
+        assertTrue(com.lastwave.app.ui.theme.SymbioteField.boundaryRadius(100f, 100f, 360f, 640f, 0.5f) > 0f)
+
+        val fieldText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteField.kt").readText()
+        assertTrue("SymbioteField must contain cObsidianBody 0xFF040508", fieldText.contains("0xFF040508"))
+        assertTrue("SymbioteField must contain cDeepSlate 0xFF11151D", fieldText.contains("0xFF11151D"))
+        assertTrue("SymbioteField must contain cMidSteel 0xFF28313E", fieldText.contains("0xFF28313E"))
+        assertTrue("SymbioteField must contain cSpecularBand 0xFF627589", fieldText.contains("0xFF627589"))
+        assertTrue("SymbioteField must contain cRazorWet 0xFFC1D4E5", fieldText.contains("0xFFC1D4E5"))
+        assertTrue("SymbioteField must contain cBounceEdge 0xFF1B232E", fieldText.contains("0xFF1B232E"))
+        assertTrue("SymbioteField must contain cBackRimGlint 0xFF8E9BAE", fieldText.contains("0xFF8E9BAE"))
+
+        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        assertTrue("SettingsScreen must contain UI Density Scale", settingsText.contains("UI Density Scale"))
+
+        val playerText = findFile("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").readText()
+        assertTrue("MusicPlayer must update lastKnownGoodPositionMs = pos", playerText.contains("lastKnownGoodPositionMs = pos"))
+    }
+
+    @Test
+    fun testAlgoSpeakEnglishCopyParity() {
+        val stringsText = findFile("src/main/res/values/strings.xml").readText()
+        assertTrue("strings.xml must contain algo-proof or bops", stringsText.contains("algo-proof") || stringsText.contains("bops"))
+
+        val readmeText = findFile("README.md").readText()
+        assertTrue("README.md must contain touch-grass or zero snoops", readmeText.contains("touch-grass") || readmeText.contains("zero snoops"))
+
+        val docsHtml = findFile("docs/index.html").readText().replace("\uFEFF", "")
+        val websiteHtml = findFile("website/index.html").readText().replace("\uFEFF", "")
+        assertEquals("docs/index.html and website/index.html must be in 100% exact parity", docsHtml, websiteHtml)
+
+        assertFalse("Source must not introduce standalone AIGC", stringsText.contains("AIGC") || readmeText.contains("AIGC"))
+    }
 }

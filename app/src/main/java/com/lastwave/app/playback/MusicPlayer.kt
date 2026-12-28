@@ -1138,6 +1138,28 @@ class MusicPlayer @Inject constructor(
                         val dur = player.duration.takeIf { value -> value > 0 } ?: _state.value.durationMs
                         val rawPos = player.currentPosition.coerceAtLeast(0)
                         val pos = if (dur > 0) rawPos.coerceIn(0L, dur) else rawPos
+
+                        val nowWall = SystemClock.elapsedRealtime()
+                        if (pos > 0L) {
+                            lastKnownGoodPositionMs = pos
+                            if (pos != lastObservedPositionMs) {
+                                lastObservedPositionMs = pos
+                                lastProgressWallClockMs = nowWall
+                            }
+                        }
+
+                        if (player.isPlaying && player.playbackState == Player.STATE_READY && !player.isLoading) {
+                            if (pos > 0L && pos == lastObservedPositionMs && (nowWall - lastProgressWallClockMs) >= PlaybackRecoveryGuard.STALL_WATCHDOG_MS) {
+                                if (PlaybackRecoveryGuard.canAttemptMidTrackRecovery(midTrackRecoveryAttempts)) {
+                                    midTrackRecoveryAttempts++
+                                    lastProgressWallClockMs = nowWall
+                                    runCatching { nativeAudioEngine.get().flushOutput() }
+                                    player.seekTo(pos)
+                                    player.prepare()
+                                    player.play()
+                                }
+                            }
+                        }
                         if (isLooping && loopEndMs > loopStartMs && pos >= loopEndMs) {
                             val now = android.os.SystemClock.elapsedRealtime()
                             if (now - lastLoopSeekTimeMs > 600L) {

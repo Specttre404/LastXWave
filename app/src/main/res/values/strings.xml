@@ -37,10 +37,10 @@
     <string name="settings_make_local_sub">Optional: browse and save local copies</string>
     <string name="settings_yt_history">Sync Playback to YouTube Music History</string>
 
-    <string name="settings_downloads_title">Downloads &amp; Offline Music</string>
+    <string name="settings_downloads_title">Touch-Grass Offline Bops</string>
     <string name="settings_downloads_sub">%1$d song(s) • %2$s • Music/%3$s</string>
     <string name="settings_downloads_sub_structured">%1$d song(s) • %2$s • Music/%3$s • %4$s</string>
-    <string name="settings_downloads_empty">No offline songs downloaded</string>
+    <string name="settings_downloads_empty">Ghost town — zero offline bops stashed yet</string>
 
     <string name="settings_modules_title">Provider Modules</string>
     <string name="settings_modules_sub">Extra sources queried alongside the backend</string>
@@ -50,13 +50,13 @@
     <string name="settings_modules_add_sub">Install an encrypted .lwp package</string>
     <string name="settings_modules_empty">No modules installed</string>
 
-    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_appearance">Main-Character Optics</string>
     <string name="settings_theme_mode">Theme</string>
     <string name="settings_theme_mode_sub">Choose system default, light, or dark</string>
     <string name="theme_mode_system">System</string>
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>
-    <string name="settings_amoled">AMOLED Mode</string>
+    <string name="settings_amoled">Stealth OLED Mode</string>
     <string name="settings_amoled_sub">Pure black background (Dark mode only)</string>
     <string name="settings_dynamic_color">Dynamic Color</string>
     <string name="settings_dynamic_color_sub">Use your wallpaper\'s colors</string>
@@ -82,7 +82,7 @@
     <string name="settings_section_audio">Audio &amp; Streaming</string>
     <string name="settings_streaming_quality">Streaming Quality</string>
     <string name="settings_download_quality">Download Quality</string>
-    <string name="settings_bit_perfect">Bit-Perfect Mode (Direct Passthrough)</string>
+    <string name="settings_bit_perfect">Bit-Perfect Mode (No-Cap Passthrough)</string>
     <string name="settings_bit_perfect_sub">Bypass all DSP, EQ &amp; audio processing for bit-exact reproduction</string>
     <string name="settings_crossfade">Crossfade</string>
     <string name="settings_crossfade_sub">Blend the end of a track into the next one</string>
@@ -90,7 +90,7 @@
     <string name="settings_skip_silence_sub">Automatically skip silent sections during audio playback</string>
     <string name="settings_loudness_normalization" tools:ignore="MissingTranslation">Loudness Normalization</string>
     <string name="settings_loudness_normalization_sub" tools:ignore="MissingTranslation">Balance volume levels across different tracks to prevent sudden volume spikes</string>
-    <string name="settings_sponsorblock" tools:ignore="MissingTranslation">SponsorBlock (Auto-Skip Non-Music)</string>
+    <string name="settings_sponsorblock" tools:ignore="MissingTranslation">SponsorBlock (Algo-Proof Skip)</string>
     <string name="settings_sponsorblock_sub" tools:ignore="MissingTranslation">Automatically skip non-music video intros, outros, and chatter</string>
     <string name="settings_skip_intros" tools:ignore="MissingTranslation">Skip Music Video Intros &amp; Outros</string>
     <string name="settings_skip_intros_sub" tools:ignore="MissingTranslation">Skip non-music commentary at the start and end of tracks</string>

@@ -32,13 +32,10 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import kotlin.math.cos
 import kotlin.math.hypot
-import kotlin.math.sin
 
 class SymbioteToggleController {
     var lastToggleOffset by mutableStateOf(Offset.Unspecified)
@@ -193,7 +190,7 @@ fun SymbioteThemeTransition(
                 .fillMaxSize()
                 .drawWithContent {
                     if (!isOverlayActive) {
-                        // Snapshot is captured on demand via PixelCopy
+                        // Snapshot captured via PixelCopy
                     }
                     drawContent()
                 },
@@ -235,65 +232,42 @@ fun SymbioteThemeTransition(
                             }
                         },
                 ) {
-                    if (useAgsl) {
-                        drawImage(snap)
+                    val origin = if (toggleOffset != Offset.Unspecified) {
+                        toggleOffset
+                    } else if (controller?.lastToggleOffset != null && controller.lastToggleOffset != Offset.Unspecified) {
+                        controller.lastToggleOffset
                     } else {
-                        val origin = if (toggleOffset != Offset.Unspecified) {
-                            toggleOffset
-                        } else if (controller.lastToggleOffset != Offset.Unspecified) {
-                            controller.lastToggleOffset
-                        } else {
-                            Offset(size.width * 0.85f, size.height * 0.10f)
-                        }
-
-                        val cx = origin.x
-                        val cy = origin.y
-                        val maxRadius = hypot(
-                            maxOf(cx, size.width - cx),
-                            maxOf(cy, size.height - cy),
-                        ) * 1.15f
-
-                        val p = progress.value
-                        val currentRadius = if (activeDirIsDark) maxRadius * p else maxRadius * (1f - p)
-
-                        val symbiotePath = Path().apply {
-                            val tendrils = 12
-                            val baseR = currentRadius
-                            var prevX = 0f
-                            var prevY = 0f
-                            for (i in 0..tendrils) {
-                                val angle = (i.toFloat() / tendrils.toFloat()) * (Math.PI * 2.0)
-                                val distortion = sin(angle * 3.0 + p * 8.0) * (baseR * 0.22f)
-                                val r = (baseR + distortion).coerceAtLeast(0.0)
-                                val px = cx + (r * cos(angle)).toFloat()
-                                val py = cy + (r * sin(angle)).toFloat()
-
-                                if (i == 0) {
-                                    moveTo(px, py)
-                                } else {
-                                    val cp1x = (prevX + px) / 2f + 15f * sin(i * 1.5f)
-                                    val cp1y = (prevY + py) / 2f + 15f * cos(i * 1.5f)
-                                    cubicTo(cp1x, cp1y, cp1x, cp1y, px, py)
-                                }
-                                prevX = px
-                                prevY = py
-                            }
-                            close()
-                        }
-
-                        clipPath(
-                            path = symbiotePath,
-                            clipOp = if (activeDirIsDark) ClipOp.Difference else ClipOp.Intersect,
-                        ) {
-                            drawImage(snap)
-                        }
-
-                        drawPath(
-                            path = symbiotePath,
-                            color = Color.Black.copy(alpha = (sin(p * Math.PI) * 0.85f).toFloat()),
-                            style = Stroke(width = 18f),
-                        )
+                        Offset(size.width * 0.85f, size.height * 0.10f)
                     }
+
+                    val boundaryPath = Path()
+                    SymbioteField.buildBoundaryPath(
+                        originX = origin.x / density,
+                        originY = origin.y / density,
+                        widthDp = size.width / density,
+                        heightDp = size.height / density,
+                        t = progress.value,
+                        outPath = boundaryPath,
+                        density = density,
+                    )
+
+                    clipPath(
+                        path = boundaryPath,
+                        clipOp = if (activeDirIsDark) ClipOp.Difference else ClipOp.Intersect,
+                    ) {
+                        drawImage(snap)
+                    }
+
+                    SymbioteField.drawSymbiote(
+                        drawScope = this,
+                        originX = origin.x / density,
+                        originY = origin.y / density,
+                        widthDp = size.width / density,
+                        heightDp = size.height / density,
+                        t = progress.value,
+                        spreading = activeDirIsDark,
+                        density = density,
+                    )
                 }
             }
         }

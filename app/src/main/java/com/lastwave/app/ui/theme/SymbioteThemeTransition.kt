@@ -58,6 +58,7 @@ fun SymbioteThemeTransition(
     val controller = LocalSymbioteToggleController.current
 
     val isOverlayActive = isAnimating || (isDark != committedIsDark)
+    val activeDirIsDark = if (isDark != committedIsDark) isDark else animDirectionIsDark
 
     val cachedRuntimeShader = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -98,6 +99,8 @@ fun SymbioteThemeTransition(
         } else null
     }
 
+    val useAgsl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && cachedRuntimeShader != null
+
     LaunchedEffect(isDark) {
         if (isDark != committedIsDark) {
             animDirectionIsDark = isDark
@@ -135,7 +138,7 @@ fun SymbioteThemeTransition(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && cachedRuntimeShader != null && size.width > 0f && size.height > 0f) {
+                        if (useAgsl && cachedRuntimeShader != null && size.width > 0f && size.height > 0f) {
                             runCatching {
                                 val origin = if (toggleOffset != Offset.Unspecified) {
                                     toggleOffset
@@ -147,67 +150,71 @@ fun SymbioteThemeTransition(
                                 cachedRuntimeShader.setFloatUniform("iResolution", size.width, size.height)
                                 cachedRuntimeShader.setFloatUniform("iCenter", origin.x, origin.y)
                                 cachedRuntimeShader.setFloatUniform("iProgress", progress.value)
-                                cachedRuntimeShader.setFloatUniform("isDark", if (animDirectionIsDark) 1f else 0f)
+                                cachedRuntimeShader.setFloatUniform("iIsDark", if (activeDirIsDark) 1f else 0f)
                                 renderEffect = RenderEffect.createRuntimeShaderEffect(cachedRuntimeShader, "composable").asComposeRenderEffect()
                             }
                         }
                     },
             ) {
-                val origin = if (toggleOffset != Offset.Unspecified) {
-                    toggleOffset
-                } else if (controller?.lastToggleOffset != null && controller.lastToggleOffset != Offset.Unspecified) {
-                    controller.lastToggleOffset
-                } else {
-                    Offset(size.width * 0.85f, size.height * 0.10f)
-                }
-
-                val cx = origin.x
-                val cy = origin.y
-                val maxRadius = hypot(
-                    maxOf(cx, size.width - cx),
-                    maxOf(cy, size.height - cy),
-                ) * 1.15f
-
-                val p = progress.value
-                val currentRadius = if (animDirectionIsDark) maxRadius * p else maxRadius * (1f - p)
-
-                val symbiotePath = Path().apply {
-                    val tendrils = 12
-                    val baseR = currentRadius
-                    var prevX = 0f
-                    var prevY = 0f
-                    for (i in 0..tendrils) {
-                        val angle = (i.toFloat() / tendrils.toFloat()) * (Math.PI * 2.0)
-                        val distortion = sin(angle * 3.0 + p * 8.0) * (baseR * 0.22f)
-                        val r = (baseR + distortion).coerceAtLeast(0.0)
-                        val px = cx + (r * cos(angle)).toFloat()
-                        val py = cy + (r * sin(angle)).toFloat()
-
-                        if (i == 0) {
-                            moveTo(px, py)
-                        } else {
-                            val cp1x = (prevX + px) / 2f + 15f * sin(i * 1.5f)
-                            val cp1y = (prevY + py) / 2f + 15f * cos(i * 1.5f)
-                            cubicTo(cp1x, cp1y, cp1x, cp1y, px, py)
-                        }
-                        prevX = px
-                        prevY = py
-                    }
-                    close()
-                }
-
-                clipPath(
-                    path = symbiotePath,
-                    clipOp = if (animDirectionIsDark) ClipOp.Difference else ClipOp.Intersect,
-                ) {
+                if (useAgsl) {
                     drawLayer(oldSnapshotLayer)
-                }
+                } else {
+                    val origin = if (toggleOffset != Offset.Unspecified) {
+                        toggleOffset
+                    } else if (controller?.lastToggleOffset != null && controller.lastToggleOffset != Offset.Unspecified) {
+                        controller.lastToggleOffset
+                    } else {
+                        Offset(size.width * 0.85f, size.height * 0.10f)
+                    }
 
-                drawPath(
-                    path = symbiotePath,
-                    color = Color.Black.copy(alpha = (sin(p * Math.PI) * 0.85f).toFloat()),
-                    style = Stroke(width = 18f),
-                )
+                    val cx = origin.x
+                    val cy = origin.y
+                    val maxRadius = hypot(
+                        maxOf(cx, size.width - cx),
+                        maxOf(cy, size.height - cy),
+                    ) * 1.15f
+
+                    val p = progress.value
+                    val currentRadius = if (activeDirIsDark) maxRadius * p else maxRadius * (1f - p)
+
+                    val symbiotePath = Path().apply {
+                        val tendrils = 12
+                        val baseR = currentRadius
+                        var prevX = 0f
+                        var prevY = 0f
+                        for (i in 0..tendrils) {
+                            val angle = (i.toFloat() / tendrils.toFloat()) * (Math.PI * 2.0)
+                            val distortion = sin(angle * 3.0 + p * 8.0) * (baseR * 0.22f)
+                            val r = (baseR + distortion).coerceAtLeast(0.0)
+                            val px = cx + (r * cos(angle)).toFloat()
+                            val py = cy + (r * sin(angle)).toFloat()
+
+                            if (i == 0) {
+                                moveTo(px, py)
+                            } else {
+                                val cp1x = (prevX + px) / 2f + 15f * sin(i * 1.5f)
+                                val cp1y = (prevY + py) / 2f + 15f * cos(i * 1.5f)
+                                cubicTo(cp1x, cp1y, cp1x, cp1y, px, py)
+                            }
+                            prevX = px
+                            prevY = py
+                        }
+                        close()
+                    }
+
+                    clipPath(
+                        path = symbiotePath,
+                        clipOp = if (activeDirIsDark) ClipOp.Difference else ClipOp.Intersect,
+                    ) {
+                        drawLayer(oldSnapshotLayer)
+                    }
+
+                    drawPath(
+                        path = symbiotePath,
+                        color = Color.Black.copy(alpha = (sin(p * Math.PI) * 0.85f).toFloat()),
+                        style = Stroke(width = 18f),
+                    )
+                }
             }
         }
     }

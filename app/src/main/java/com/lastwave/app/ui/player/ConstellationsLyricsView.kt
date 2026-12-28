@@ -1,8 +1,15 @@
 package com.lastwave.app.ui.player
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -11,19 +18,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lastwave.app.data.lyrics.LyricLine
 import kotlin.math.cos
 import kotlin.math.sin
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 
 @Composable
 fun ConstellationsLyricsView(
@@ -37,13 +43,14 @@ fun ConstellationsLyricsView(
         if (idx >= 0) idx else 0
     }
 
+    val prevLine = lines.getOrNull(activeIndex - 1)
     val activeLine = lines.getOrNull(activeIndex)
+    val nextLine = lines.getOrNull(activeIndex + 1)
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black)
-            .clickable { activeLine?.let { onSeek(it.timeMs) } },
+            .background(Color.Black),
         contentAlignment = Alignment.Center,
     ) {
         // OLED Starfield & Constellation Network Canvas
@@ -92,7 +99,13 @@ fun ConstellationsLyricsView(
                         lineTo(wx - 2f, wy - 2f)
                         close()
                     }
-                    drawPath(starburst, color = Color.White.copy(alpha = 0.85f))
+                    val flareGradient = Brush.radialGradient(
+                        colors = listOf(Color.White, Color.White.copy(alpha = 0.4f), Color.Transparent),
+                        center = Offset(wx, wy),
+                        radius = 16f,
+                    )
+                    drawCircle(brush = flareGradient, radius = 16f, center = Offset(wx, wy))
+                    drawPath(starburst, color = Color.White.copy(alpha = 0.90f))
                 }
 
                 drawPath(
@@ -103,18 +116,52 @@ fun ConstellationsLyricsView(
             }
         }
 
-        // Active Serif Lyrics Line
-        if (activeLine != null) {
-            Text(
-                text = activeLine.text,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = FontFamily.Serif,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 24.sp,
-                ),
-                color = Color.White,
-                modifier = Modifier.padding(horizontal = 24.dp),
-            )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+        ) {
+            if (prevLine != null) {
+                Text(
+                    text = prevLine.text,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 16.sp,
+                    ),
+                    color = Color.White.copy(alpha = 0.34f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.clickable { onSeek(prevLine.timeMs) },
+                )
+            }
+
+            if (activeLine != null) {
+                Text(
+                    text = activeLine.text,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 24.sp,
+                    ),
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.clickable { onSeek(activeLine.timeMs) },
+                )
+            }
+
+            if (nextLine != null) {
+                Text(
+                    text = nextLine.text,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 16.sp,
+                    ),
+                    color = Color.White.copy(alpha = 0.42f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.clickable { onSeek(nextLine.timeMs) },
+                )
+            }
         }
     }
 }

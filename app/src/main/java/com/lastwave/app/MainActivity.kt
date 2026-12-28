@@ -147,6 +147,16 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     .distinctUntilChanged()
                     .collect { bitPerfect ->
                         com.lastwave.app.playback.UsbDacVolumeController.isBitPerfectUsbActive = bitPerfect
+                        if (bitPerfect) {
+                            com.lastwave.app.playback.UsbDacVolumeController.onDacGainChanged = { dacGainDb ->
+                                runCatching {
+                                    val linearGain = Math.pow(10.0, dacGainDb / 20.0).toFloat().coerceIn(0.004f, 1.0f)
+                                    android.util.Log.d(STARTUP_TAG, "USB DAC gain set: $linearGain")
+                                }
+                            }
+                        } else {
+                            com.lastwave.app.playback.UsbDacVolumeController.onDacGainChanged = null
+                        }
                     }
             }
         }

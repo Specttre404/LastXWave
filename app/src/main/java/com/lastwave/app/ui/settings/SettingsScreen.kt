@@ -3045,19 +3045,24 @@ private fun ThemeModeSelectorCard(
                 items = items,
                 selectedIndex = selectedIdx,
                 onSelect = { idx ->
-                    if (cardOffset != androidx.compose.ui.geometry.Offset.Unspecified && cardSize != androidx.compose.ui.unit.IntSize.Zero) {
-                        val origin = androidx.compose.ui.geometry.Offset(
-                            x = cardOffset.x + cardSize.width * ((idx + 0.5f) / 3f),
-                            y = cardOffset.y + cardSize.height * 0.72f,
-                        )
-                        symbioteController?.captureAndSetOrigin(view, origin)
-                    }
                     val mode = when (idx) {
                         0 -> ThemeMode.SYSTEM
                         1 -> ThemeMode.LIGHT
                         else -> ThemeMode.DARK
                     }
-                    onSelectThemeMode(mode)
+                    if (cardOffset != androidx.compose.ui.geometry.Offset.Unspecified && cardSize != androidx.compose.ui.unit.IntSize.Zero) {
+                        val origin = androidx.compose.ui.geometry.Offset(
+                            x = cardOffset.x + cardSize.width * ((idx + 0.5f) / 3f),
+                            y = cardOffset.y + cardSize.height * 0.72f,
+                        )
+                        if (symbioteController != null) {
+                            symbioteController.captureAndSetOrigin(view, origin) { onSelectThemeMode(mode) }
+                        } else {
+                            onSelectThemeMode(mode)
+                        }
+                    } else {
+                        onSelectThemeMode(mode)
+                    }
                 },
             )
         }

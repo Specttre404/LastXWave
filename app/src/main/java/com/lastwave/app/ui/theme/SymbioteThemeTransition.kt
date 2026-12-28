@@ -48,31 +48,51 @@ class SymbioteToggleController {
         lastToggleOffset = offset
     }
 
-    fun captureAndSetOrigin(view: View, origin: Offset) {
+    fun captureAndSetOrigin(view: View, origin: Offset, onCaptured: () -> Unit = {}) {
         lastToggleOffset = origin
         val width = view.width.coerceAtLeast(1)
         val height = view.height.coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        runCatching {
-            val window = (view.context as? android.app.Activity)?.window
-            if (window != null) {
+
+        val activity = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>()
+            .firstOrNull()
+        val window = activity?.window
+
+        if (window != null) {
+            runCatching {
                 PixelCopy.request(
                     window,
                     bitmap,
                     { result ->
                         if (result == PixelCopy.SUCCESS) {
                             capturedSnapshot = bitmap.asImageBitmap()
+                        } else {
+                            runCatching {
+                                val canvas = android.graphics.Canvas(bitmap)
+                                view.rootView.draw(canvas)
+                                capturedSnapshot = bitmap.asImageBitmap()
+                            }
                         }
+                        onCaptured()
                     },
                     Handler(Looper.getMainLooper()),
                 )
+            }.onFailure {
+                runCatching {
+                    val canvas = android.graphics.Canvas(bitmap)
+                    view.rootView.draw(canvas)
+                    capturedSnapshot = bitmap.asImageBitmap()
+                }
+                onCaptured()
             }
-        }.onFailure {
+        } else {
             runCatching {
                 val canvas = android.graphics.Canvas(bitmap)
-                view.draw(canvas)
+                view.rootView.draw(canvas)
                 capturedSnapshot = bitmap.asImageBitmap()
             }
+            onCaptured()
         }
     }
 }

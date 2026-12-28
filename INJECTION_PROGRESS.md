@@ -143,6 +143,7 @@
 | **Wave V2.4-Master** | Native C++20 libFLAC 1.4.3 static link, USB DAC volume key routing, HearPrint 15-band ear calibration, bespoke player icons across 4 surfaces, V2.4A performance/optics pack & 264 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 | **Wave V2.4-Fix-1** | Exact-length JNI FLAC export, safe Bit-Perfect USB DAC volume, live HearPrint AudioTrack/button, white Media3 drawables, bespoke LastXWaveIcons & 264 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 | **Wave V2.4-Fix-2A** | Crash-free PixelCopy Symbiote, true playback-synced AETHER lyrics, compact Downloads Tab, realtime lyrics sync & English Romaji guard, bespoke LastXWaveIcons & 264 test locks | **VERIFIED & SEALED** | 2026-12-28 |
+| **Wave V2.4-Fix-2B** | Premature EOF & HTTP-403 mid-track resume, 4.5s freeze/stall watchdog, Automix skip guard, Symbiote ContextWrapper/PixelCopy sync callback & active USB DAC gain & 268 test locks | **VERIFIED & SEALED** | 2026-12-28 |
 
 ---
 

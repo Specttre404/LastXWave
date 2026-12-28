@@ -318,11 +318,11 @@ class MusicPlayer @Inject constructor(
     private fun startTransitionWatchdog() {
         transitionWatchdogJob?.cancel()
         transitionWatchdogJob = applicationScope.launch(Dispatchers.Main.immediate) {
-            delay(3500L)
+            delay(PlaybackRecoveryGuard.STALL_WATCHDOG_MS)
             if (player.playbackState == Player.STATE_BUFFERING && _state.value.current != null) {
-                android.util.Log.w("MusicPlayer", "Transition watchdog: player stuck buffering for >3.5s; force resuming playback")
+                android.util.Log.w("MusicPlayer", "Transition watchdog: player stuck buffering for >4.5s; force resuming playback")
                 cancelCrossfade()
-                runCatching { nativeAudioEngine.get().flushResampler() }
+                runCatching { nativeAudioEngine.get().flushOutput() }
                 val pos = player.currentPosition.coerceAtLeast(0L)
                 player.seekTo(pos)
                 player.play()
@@ -477,6 +477,43 @@ class MusicPlayer @Inject constructor(
         }
     }
 
+    @Volatile
+    private var midTrackRecoveryAttempts = 0
+
+    @Volatile
+    private var lastKnownGoodPositionMs = 0L
+
+    private fun recoverMidTrack(track: PlayableTrack, index: Int, mediaId: String?, savedPosMs: Long) {
+        val generation = playRequestGeneration.incrementAndGet()
+        playRequest?.cancel()
+        playRequest = applicationScope.launch(Dispatchers.IO) {
+            try {
+                val updated = track.copy(playbackUrl = null, playbackMimeType = null)
+                val stream = resolveTrackAudioStream(
+                    track = updated,
+                    allowLocalDownloads = false,
+                    videoId = track.videoId,
+                    allowLossless = true,
+                )
+                withContext(Dispatchers.Main.immediate) {
+                    if (generation == playRequestGeneration.get() && index in 0 until player.mediaItemCount) {
+                        registerPreparedStream(stream)
+                        publishResolvedQuality(stream)
+                        applyDacRoutingFor(dacRateFor(stream))
+                        player.replaceMediaItem(index, updated.toMediaItem(stream))
+                        player.seekTo(index, savedPosMs)
+                        player.prepare()
+                        player.play()
+                    }
+                }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (e: Throwable) {
+                android.util.Log.e("MusicPlayer", "Mid-track recovery failed", e)
+            }
+        }
+    }
+
     private val listener: Player.Listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             if (player === this@MusicPlayer.player) refresh(player)
@@ -484,6 +521,24 @@ class MusicPlayer @Inject constructor(
         override fun onPlaybackStateChanged(playbackState: Int) {
             if (playbackState == Player.STATE_READY || playbackState == Player.STATE_ENDED) {
                 cancelTransitionWatchdog()
+            }
+            if (playbackState == Player.STATE_ENDED) {
+                val pos = player.currentPosition.coerceAtLeast(0L)
+                val dur = player.duration.coerceAtLeast(0L)
+                if (PlaybackRecoveryGuard.isPrematureTrackEnd(pos, dur) &&
+                    PlaybackRecoveryGuard.canAttemptMidTrackRecovery(midTrackRecoveryAttempts)
+                ) {
+                    midTrackRecoveryAttempts++
+                    val currentTrack = _state.value.current
+                    if (currentTrack != null) {
+                        onMain {
+                            val mediaId = player.currentMediaItem?.mediaId
+                            val index = player.currentMediaItemIndex
+                            recoverMidTrack(currentTrack, index, mediaId, pos)
+                        }
+                        return
+                    }
+                }
             }
         }
         override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -497,7 +552,7 @@ class MusicPlayer @Inject constructor(
             }
         }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            
+            midTrackRecoveryAttempts = 0
             startTransitionWatchdog()
             recordLocalListenSignal(reason)
             if (mediaItem != null) {
@@ -1656,8 +1711,8 @@ class MusicPlayer @Inject constructor(
         val nextIndex = player.nextMediaItemIndex
         if (nextIndex == C.INDEX_UNSET || nextIndex == player.currentMediaItemIndex) return false
         val fadeMs = minOf((crossfadeDurationMs * player.playbackParameters.speed).toLong(), durationMs / 3)
-        val remainingMs = durationMs - positionMs
-        if (remainingMs <= 0L || remainingMs > fadeMs + 15_000L) return false
+        val remainingMs = (durationMs - positionMs).coerceAtLeast(0L)
+        if (!PlaybackRecoveryGuard.shouldTriggerEarlyTransition(positionMs, durationMs, fadeMs)) return false
         val nextItem = player.getMediaItemAt(nextIndex)
         if (nextItem.localConfiguration?.uri?.scheme == "lastwave") return false
         val stream = nextItem.localConfiguration?.customCacheKey?.let(preparedStreams::get)

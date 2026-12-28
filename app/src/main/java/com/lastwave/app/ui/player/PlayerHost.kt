@@ -2080,7 +2080,16 @@ fun PlayerHost(
         LocalExpandPlayer provides { expanded = true },
     ) {
         Box(Modifier.fillMaxSize()) {
-            val coveredByPlayer = expanded && state.current != null
+            var isPlayerCoverSettled by remember { mutableStateOf(false) }
+            androidx.compose.runtime.LaunchedEffect(expanded, state.current != null) {
+                if (expanded && state.current != null) {
+                    kotlinx.coroutines.delay(260L)
+                    isPlayerCoverSettled = true
+                } else {
+                    isPlayerCoverSettled = false
+                }
+            }
+            val coveredByPlayer = isPlayerCoverSettled && expanded && state.current != null
             Box(
                 modifier = Modifier
                     .fillMaxSize()

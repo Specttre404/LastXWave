@@ -580,6 +580,9 @@ class MusicPlayer @Inject constructor(
             }
 
             midTrackRecoveryAttempts = 0
+            lastKnownGoodPositionMs = 0L
+            lastObservedPositionMs = -1L
+            lastProgressWallClockMs = 0L
             startTransitionWatchdog()
             recordLocalListenSignal(reason)
             if (mediaItem != null) {

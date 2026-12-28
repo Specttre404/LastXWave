@@ -1,45 +1,47 @@
 package com.lastwave.app.ui.theme
 
 import android.graphics.Bitmap
-import android.graphics.RenderEffect
-import android.graphics.RuntimeShader
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.PixelCopy
 import android.view.View
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ClipOp
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
-import kotlin.math.hypot
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.lastwave.app.ui.theme.fusion.LocalBackdropFrozen
 
 class SymbioteToggleController {
     var lastToggleOffset by mutableStateOf(Offset.Unspecified)
     var capturedSnapshot by mutableStateOf<ImageBitmap?>(null)
+    var isRunning by mutableStateOf(false)
+    var targetIsDark by mutableStateOf(false)
 
     fun setToggleOrigin(offset: Offset) {
         lastToggleOffset = offset
@@ -47,6 +49,25 @@ class SymbioteToggleController {
 
     fun captureAndSetOrigin(view: View, origin: Offset, onCaptured: () -> Unit = {}) {
         lastToggleOffset = origin
+
+        val isReduceMotion = runCatching {
+            Settings.Global.getFloat(
+                view.context.contentResolver,
+                Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            ) == 0f
+        }.getOrDefault(false)
+
+        if (isReduceMotion) {
+            onCaptured()
+            return
+        }
+
+        if (isRunning) {
+            onCaptured()
+            return
+        }
+
         val width = view.width.coerceAtLeast(1)
         val height = view.height.coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -58,8 +79,10 @@ class SymbioteToggleController {
 
         if (window != null) {
             runCatching {
+                val rect = android.graphics.Rect(0, 0, width, height)
                 PixelCopy.request(
                     window,
+                    rect,
                     bitmap,
                     { result ->
                         if (result == PixelCopy.SUCCESS) {
@@ -105,8 +128,7 @@ fun SymbioteThemeTransition(
 ) {
     var isAnimating by remember { mutableStateOf(false) }
     var committedIsDark by remember { mutableStateOf(isDark) }
-    var animDirectionIsDark by remember { mutableStateOf(isDark) }
-    val progress = remember { Animatable(0f) }
+    var progress by remember { mutableFloatStateOf(if (isDark) 1f else 0f) }
     val controller = LocalSymbioteToggleController.current
 
     val context = LocalContext.current
@@ -120,77 +142,95 @@ fun SymbioteThemeTransition(
         }.getOrDefault(false)
     }
 
+    val isBackdropFrozen = LocalBackdropFrozen.current
     val isOverlayActive = isAnimating || (isDark != committedIsDark)
-    val activeDirIsDark = if (isDark != committedIsDark) isDark else animDirectionIsDark
+    val activeDirIsDark = isDark
 
-    val cachedRuntimeShader = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            runCatching {
-                val shaderSource = """
-                    uniform shader composable;
-                    uniform float2 iResolution;
-                    uniform float2 iCenter;
-                    uniform float iProgress;
-                    uniform float iIsDark;
-
-                    half4 main(float2 fragCoord) {
-                        float2 d = fragCoord - iCenter;
-                        float dist = length(d);
-                        float angle = atan(d.y, d.x);
-                        float maxR = length(iResolution) * 1.4;
-                        float baseR = (iIsDark > 0.5) ? (iProgress * maxR) : ((1.0 - iProgress) * maxR);
-                        float wave = sin(angle * 5.0 + iProgress * 7.0) * 0.14
-                                   + cos(angle * 9.0 - iProgress * 5.0) * 0.08
-                                   + sin(angle * 15.0 + iProgress * 11.0) * 0.04;
-                        float tendrilR = max(0.0, baseR * (1.0 + wave));
-                        float edge = smoothstep(tendrilR - 24.0, tendrilR + 24.0, dist);
-                        float keepOld = (iIsDark > 0.5) ? edge : (1.0 - edge);
-
-                        float rim = smoothstep(42.0, 0.0, abs(dist - tendrilR)) * sin(iProgress * 3.14159);
-                        half rimA = half(clamp(rim * 0.92, 0.0, 0.92));
-                        half4 symbioteRim = half4(rimA * 0.04, rimA * 0.05, rimA * 0.08, rimA);
-
-                        half4 oldColor = composable.eval(fragCoord);
-                        half4 maskedOld = oldColor * half(keepOld);
-                        half4 outColor = symbioteRim + maskedOld * (1.0 - rimA);
-                        outColor.rgb = min(outColor.rgb, half3(outColor.a));
-                        return outColor;
-                    }
-                """.trimIndent()
-                RuntimeShader(shaderSource)
-            }.getOrNull()
-        } else null
+    fun finishImmediately() {
+        isAnimating = false
+        committedIsDark = isDark
+        if (controller != null) {
+            controller.isRunning = false
+            controller.capturedSnapshot = null
+        }
+        onAnimationEnd()
     }
 
-    val useAgsl = !reduceMotion && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && cachedRuntimeShader != null
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                if (isOverlayActive) finishImmediately()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            if (isOverlayActive) finishImmediately()
+        }
+    }
+
+    LaunchedEffect(isBackdropFrozen) {
+        if (isBackdropFrozen && isOverlayActive) {
+            finishImmediately()
+        }
+    }
 
     LaunchedEffect(isDark) {
         if (isDark != committedIsDark) {
-            animDirectionIsDark = isDark
+            if (reduceMotion) {
+                finishImmediately()
+                return@LaunchedEffect
+            }
+
             isAnimating = true
-            progress.snapTo(0f)
-            val duration = if (reduceMotion) 180 else 650
-            try {
-                progress.animateTo(
-                    targetValue = 1f,
-                    animationSpec = tween(durationMillis = duration, easing = FastOutSlowInEasing),
-                )
-            } finally {
-                committedIsDark = isDark
-                isAnimating = false
-                controller?.capturedSnapshot = null
-                onAnimationEnd()
+            if (controller != null) {
+                controller.isRunning = true
+                controller.targetIsDark = isDark
+            }
+
+            var lastNanos = System.nanoTime()
+            val targetProgress = if (isDark) 1f else 0f
+
+            while (isAnimating) {
+                val frameNanos = withFrameNanos { it }
+                val dtMs = (frameNanos - lastNanos) / 1_000_000f
+                lastNanos = frameNanos
+
+                if (dtMs > 250f) {
+                    finishImmediately()
+                    break
+                }
+
+                val durationMs = if (isDark) 1280f else 1140f
+                val delta = (dtMs / durationMs)
+                progress = if (isDark) {
+                    (progress + delta).coerceAtMost(1f)
+                } else {
+                    (progress - delta).coerceAtLeast(0f)
+                }
+
+                if ((isDark && progress >= 1f) || (!isDark && progress <= 0f)) {
+                    finishImmediately()
+                    break
+                }
             }
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .onSizeChanged {
+                if (isOverlayActive) finishImmediately()
+            },
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithContent {
                     if (!isOverlayActive) {
-                        // Snapshot captured via PixelCopy
+                        // Snapshot captured on demand via PixelCopy
                     }
                     drawContent()
                 },
@@ -200,75 +240,49 @@ fun SymbioteThemeTransition(
 
         val snap = controller?.capturedSnapshot
         if (isOverlayActive && snap != null) {
-            if (reduceMotion) {
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { alpha = (1f - progress.value).coerceIn(0f, 1f) },
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        compositingStrategy = CompositingStrategy.Offscreen
+                    },
+            ) {
+                val origin = if (toggleOffset != Offset.Unspecified) {
+                    toggleOffset
+                } else if (controller.lastToggleOffset != Offset.Unspecified) {
+                    controller.lastToggleOffset
+                } else {
+                    Offset(size.width * 0.85f, size.height * 0.10f)
+                }
+
+                val boundaryPath = Path()
+                SymbioteField.buildBoundaryPath(
+                    originX = origin.x / density,
+                    originY = origin.y / density,
+                    widthDp = size.width / density,
+                    heightDp = size.height / density,
+                    t = progress,
+                    outPath = boundaryPath,
+                    density = density,
+                )
+
+                clipPath(
+                    path = boundaryPath,
+                    clipOp = if (activeDirIsDark) ClipOp.Difference else ClipOp.Intersect,
                 ) {
                     drawImage(snap)
                 }
-            } else {
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            compositingStrategy = CompositingStrategy.Offscreen
-                            if (useAgsl && cachedRuntimeShader != null && size.width > 0f && size.height > 0f) {
-                                runCatching {
-                                    val origin = if (toggleOffset != Offset.Unspecified) {
-                                        toggleOffset
-                                    } else if (controller.lastToggleOffset != Offset.Unspecified) {
-                                        controller.lastToggleOffset
-                                    } else {
-                                        Offset(size.width * 0.85f, size.height * 0.10f)
-                                    }
-                                    cachedRuntimeShader.setFloatUniform("iResolution", size.width, size.height)
-                                    cachedRuntimeShader.setFloatUniform("iCenter", origin.x, origin.y)
-                                    cachedRuntimeShader.setFloatUniform("iProgress", progress.value)
-                                    cachedRuntimeShader.setFloatUniform("iIsDark", if (activeDirIsDark) 1f else 0f)
-                                    renderEffect = RenderEffect.createRuntimeShaderEffect(cachedRuntimeShader, "composable").asComposeRenderEffect()
-                                }
-                            }
-                        },
-                ) {
-                    val origin = if (toggleOffset != Offset.Unspecified) {
-                        toggleOffset
-                    } else if (controller?.lastToggleOffset != null && controller.lastToggleOffset != Offset.Unspecified) {
-                        controller.lastToggleOffset
-                    } else {
-                        Offset(size.width * 0.85f, size.height * 0.10f)
-                    }
 
-                    val boundaryPath = Path()
-                    SymbioteField.buildBoundaryPath(
-                        originX = origin.x / density,
-                        originY = origin.y / density,
-                        widthDp = size.width / density,
-                        heightDp = size.height / density,
-                        t = progress.value,
-                        outPath = boundaryPath,
-                        density = density,
-                    )
-
-                    clipPath(
-                        path = boundaryPath,
-                        clipOp = if (activeDirIsDark) ClipOp.Difference else ClipOp.Intersect,
-                    ) {
-                        drawImage(snap)
-                    }
-
-                    SymbioteField.drawSymbiote(
-                        drawScope = this,
-                        originX = origin.x / density,
-                        originY = origin.y / density,
-                        widthDp = size.width / density,
-                        heightDp = size.height / density,
-                        t = progress.value,
-                        spreading = activeDirIsDark,
-                        density = density,
-                    )
-                }
+                SymbioteField.drawSymbiote(
+                    drawScope = this,
+                    originX = origin.x / density,
+                    originY = origin.y / density,
+                    widthDp = size.width / density,
+                    heightDp = size.height / density,
+                    t = progress,
+                    spreading = activeDirIsDark,
+                    density = density,
+                )
             }
         }
     }

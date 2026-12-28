@@ -116,16 +116,24 @@ fun Modifier.liquidGlassChrome(
     if (!enabled) return this
     val isDark = LocalIsDarkTheme.current
     val isBackdropFrozen = LocalBackdropFrozen.current
-    return canvasLiquidGlassChrome(shape, isDark)
+    return canvasLiquidGlassChrome(shape, isDark, isBackdropFrozen)
 }
 
-fun Modifier.canvasLiquidGlassChrome(shape: Shape, isDark: Boolean = true): Modifier = drawWithCache {
+fun Modifier.canvasLiquidGlassChrome(shape: Shape, isDark: Boolean = true, isBackdropFrozen: Boolean = false): Modifier = drawWithCache {
     onDrawWithContent {
         drawContent()
         val highlightColor = if (isDark) {
             Color.White.copy(alpha = 0.16f)
         } else {
             Color.White.copy(alpha = 0.45f)
+        }
+        if (isBackdropFrozen) {
+            drawOutline(
+                outline = shape.createOutline(size, layoutDirection, this),
+                color = highlightColor,
+                style = Stroke(width = 1.dp.toPx()),
+            )
+            return@onDrawWithContent
         }
         val shadowColor = if (isDark) {
             Color.Black.copy(alpha = 0.35f)

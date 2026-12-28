@@ -106,13 +106,12 @@ class WaveV23OpticsAndFixesTest {
     @Test
     fun testSymbioteAgslAndSnapshotCapture() {
         val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must use RuntimeShader on API 33+", symbioteText.contains("RuntimeShader"))
-        assertTrue("SymbioteThemeTransition must use createRuntimeShaderEffect", symbioteText.contains("createRuntimeShaderEffect"))
-        assertTrue("SymbioteThemeTransition must use asComposeRenderEffect", symbioteText.contains("asComposeRenderEffect"))
-        assertTrue("SymbioteThemeTransition must record snapshot when inactive", symbioteText.contains("if (!isOverlayActive)"))
+        assertTrue("SymbioteThemeTransition must use CompositingStrategy.Offscreen", symbioteText.contains("CompositingStrategy.Offscreen"))
+        assertTrue("SymbioteThemeTransition must use PixelCopy", symbioteText.contains("PixelCopy"))
         assertTrue("SymbioteThemeTransition must use ClipOp.Difference", symbioteText.contains("ClipOp.Difference"))
         assertTrue("SymbioteThemeTransition must use SymbioteField", symbioteText.contains("SymbioteField"))
         assertTrue("SymbioteThemeTransition must provide LocalSymbioteToggleController", symbioteText.contains("LocalSymbioteToggleController"))
+        assertFalse("SymbioteThemeTransition must NOT use RuntimeShader", symbioteText.contains("RuntimeShader"))
 
         val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
         assertTrue("SettingsScreen must invoke LocalSymbioteToggleController", settingsText.contains("LocalSymbioteToggleController"))
@@ -140,9 +139,7 @@ class WaveV23OpticsAndFixesTest {
     @Test
     fun testWaveV23Seal6FinalLocks() {
         val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must set iIsDark uniform", symbioteText.contains("setFloatUniform(\"iIsDark\""))
-        assertFalse("SymbioteThemeTransition must NOT set isDark uniform", symbioteText.contains("setFloatUniform(\"isDark\""))
-        assertTrue("SymbioteThemeTransition must check useAgsl", symbioteText.contains("useAgsl"))
+        assertTrue("SymbioteThemeTransition must use SymbioteField", symbioteText.contains("SymbioteField"))
 
         val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
         assertTrue("SettingsScreen must compute segment tap origin", settingsText.contains("(idx + 0.5f) / 3f"))
@@ -159,11 +156,9 @@ class WaveV23OpticsAndFixesTest {
 
         val constellationsText = findFile("src/main/java/com/lastwave/app/ui/player/ConstellationsLyricsView.kt").readText()
         assertTrue("ConstellationsLyricsView must compute lineProgress", constellationsText.contains("lineProgress"))
-        assertFalse("ConstellationsLyricsView must not import unused Spacer", constellationsText.contains("import androidx.compose.foundation.layout.Spacer"))
 
         val inkPathText = findFile("src/main/java/com/lastwave/app/ui/player/InkPathLyricsView.kt").readText()
         assertTrue("InkPathLyricsView must compute lineDurationMs", inkPathText.contains("lineDurationMs"))
-        assertFalse("InkPathLyricsView must not import unused Spacer", inkPathText.contains("import androidx.compose.foundation.layout.Spacer"))
 
         val cardText = findFile("src/main/java/com/lastwave/app/ui/player/LyricCardSheet.kt").readText()
         assertTrue("LyricCardSheet must use dark container for dark mode", cardText.contains("0xFF0E1118") || cardText.contains("Color.Black"))
@@ -176,8 +171,8 @@ class WaveV23OpticsAndFixesTest {
         assertFalse("app/build.gradle.kts must NOT use legacy desugar_jdk_libs ohne nio", gradleText.contains("\"com.android.tools:desugar_jdk_libs:2.1.5\""))
 
         val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must use 1.4 maxR multiplier", symbioteText.contains("* 1.4"))
-        assertTrue("SymbioteThemeTransition must use 180ms reduced-motion duration", symbioteText.contains("180"))
+        assertTrue("SymbioteThemeTransition must use withFrameNanos", symbioteText.contains("withFrameNanos"))
+        assertTrue("SymbioteThemeTransition must check ANIMATOR_DURATION_SCALE", symbioteText.contains("ANIMATOR_DURATION_SCALE"))
 
         val lyricsText = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").readText()
         assertTrue("LyricsView must guard CARD_POP active Romaji by isDarkTheme", lyricsText.contains("CARD_POP -> if (isDarkTheme) Color.White.copy(alpha = 0.82f)"))

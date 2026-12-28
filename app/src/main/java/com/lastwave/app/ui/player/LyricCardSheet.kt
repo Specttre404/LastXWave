@@ -480,6 +480,7 @@ fun LyricCardSheet(
     songTitle: String,
     artistName: String,
     artworkUrl: String?,
+    forceDark: Boolean = false,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -521,7 +522,7 @@ fun LyricCardSheet(
 
     val selectedTextLines = displayLines.filterIndexed { index, _ -> index in selectedIndices }
 
-    val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current || com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val isDark = forceDark || com.lastwave.app.ui.theme.LocalIsDarkTheme.current || com.lastwave.app.ui.theme.LocalPitchBlackOled.current
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,

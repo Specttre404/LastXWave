@@ -393,6 +393,7 @@ fun LyricsPanel(
                 songTitle = track.title,
                 artistName = track.artist,
                 artworkUrl = track.artworkUrl,
+                forceDark = true,
                 onDismiss = { showLyricCardSheet = false },
             )
         }

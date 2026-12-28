@@ -1,6 +1,6 @@
 package com.lastwave.app.ui.player
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -10,12 +10,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +38,7 @@ fun InkPathLyricsView(
     lines: List<LyricLine>,
     currentPositionMs: Long,
     onSeek: (Long) -> Unit,
+    isPlaying: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val activeIndex = remember(lines, currentPositionMs) {
@@ -50,14 +50,21 @@ fun InkPathLyricsView(
     val activeLine = lines.getOrNull(activeIndex)
     val nextLine = lines.getOrNull(activeIndex + 1)
 
-    val lineDurationMs = ((nextLine?.timeMs ?: (activeLine?.timeMs?.plus(3000L) ?: 3000L)) - (activeLine?.timeMs ?: 0L)).coerceAtLeast(600L)
-    val strokeProgress = remember { Animatable(0f) }
-
-    LaunchedEffect(activeIndex) {
-        strokeProgress.snapTo(0f)
-        val animDuration = lineDurationMs.coerceIn(400L, 3000L).toInt()
-        strokeProgress.animateTo(1f, animationSpec = tween(animDuration))
+    val lineDurationMs = remember(activeLine, nextLine) {
+        ((nextLine?.timeMs ?: (activeLine?.timeMs?.plus(3000L) ?: 3000L)) - (activeLine?.timeMs ?: 0L)).coerceAtLeast(600L)
     }
+
+    val targetReveal = remember(currentPositionMs, activeLine?.timeMs, lineDurationMs) {
+        if (activeLine != null) {
+            ((currentPositionMs - activeLine.timeMs).toFloat() / lineDurationMs.toFloat()).coerceIn(0f, 1f)
+        } else 0f
+    }
+
+    val revealFraction by animateFloatAsState(
+        targetValue = if (isPlaying) targetReveal else targetReveal,
+        animationSpec = tween(90),
+        label = "inkReveal",
+    )
 
     Box(
         modifier = modifier
@@ -65,7 +72,7 @@ fun InkPathLyricsView(
             .background(Color.Black),
         contentAlignment = Alignment.Center,
     ) {
-        // Live Calligraphic Ink Sweep & Nib Glow Canvas
+        // Live Calligraphic Ink Sweep Canvas
         Canvas(modifier = Modifier.fillMaxSize()) {
             val cx = size.width / 2f
             val cy = size.height / 2f
@@ -82,22 +89,6 @@ fun InkPathLyricsView(
                     style = Stroke(width = 2f),
                 )
             }
-
-            // Luminous radialGradient glowing nib tip at stroke edge
-            val p = strokeProgress.value
-            val nibX = cx - 140f + (280f * p)
-            val nibY = cy + 40f
-
-            val nibGradient = Brush.radialGradient(
-                colors = listOf(Color.White, Color.White.copy(alpha = 0.4f), Color.Transparent),
-                center = Offset(nibX, nibY),
-                radius = 14f,
-            )
-            drawCircle(
-                brush = nibGradient,
-                radius = 14f,
-                center = Offset(nibX, nibY),
-            )
         }
 
         Column(
@@ -138,8 +129,7 @@ fun InkPathLyricsView(
                         textAlign = TextAlign.Center,
                     )
 
-                    // Foreground illuminated text revealed left-to-right via clipRect
-                    val p = strokeProgress.value
+                    // Foreground illuminated text revealed left-to-right with nib glow
                     Text(
                         text = activeLine.text,
                         style = MaterialTheme.typography.titleLarge.copy(
@@ -151,8 +141,18 @@ fun InkPathLyricsView(
                         color = Color.White,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.drawWithContent {
-                            clipRect(right = size.width * p.coerceIn(0.01f, 1.0f)) {
+                            val edgeX = size.width * revealFraction
+                            clipRect(right = edgeX) {
                                 this@drawWithContent.drawContent()
+                            }
+                            if (revealFraction in 0.01f..0.99f) {
+                                val nibCenter = Offset(edgeX, size.height * 0.55f)
+                                val nibGradient = Brush.radialGradient(
+                                    colors = listOf(Color.White, Color.White.copy(alpha = 0.45f), Color.Transparent),
+                                    center = nibCenter,
+                                    radius = 16f,
+                                )
+                                drawCircle(brush = nibGradient, radius = 16f, center = nibCenter)
                             }
                         },
                     )

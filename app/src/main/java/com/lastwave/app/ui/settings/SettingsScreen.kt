@@ -552,31 +552,15 @@ fun SettingsScreen(
                     ) {
                         if (page == 0) {
             item {
-                    com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = { viewModel.setShowDownloadsNavTab(!misc.showDownloadsNavTab) },
-                    ) {
-                        Column(modifier = Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                com.lastwave.app.ui.theme.fusion.Depth25DIconBadge(
-                                    icon = Icons.AutoMirrored.Filled.QueueMusic,
-                                    domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL,
-                                )
-                                Switch(
-                                    checked = misc.showDownloadsNavTab,
-                                    onCheckedChange = { viewModel.setShowDownloadsNavTab(it) },
-                                )
-                            }
-                            Column {
-                                Text("Downloads Tab", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(if (misc.showDownloadsNavTab) "Visible" else "Hidden", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
+                SettingsToggleCard(
+                    icon = Icons.AutoMirrored.Filled.QueueMusic,
+                    iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    title = "Downloads Tab",
+                    subtitle = if (misc.showDownloadsNavTab) "Show offline Downloads tab in main shell navigation" else "Hide Downloads tab from bottom navigation bar",
+                    checked = misc.showDownloadsNavTab,
+                    onCheckedChange = viewModel::setShowDownloadsNavTab,
+                )
             }
 
             item {
@@ -3056,6 +3040,7 @@ private fun ThemeModeSelectorCard(
                 ThemeMode.LIGHT -> 1
                 ThemeMode.DARK -> 2
             }
+            val view = LocalView.current
             ConnectedButtonGroup(
                 items = items,
                 selectedIndex = selectedIdx,
@@ -3065,7 +3050,7 @@ private fun ThemeModeSelectorCard(
                             x = cardOffset.x + cardSize.width * ((idx + 0.5f) / 3f),
                             y = cardOffset.y + cardSize.height * 0.72f,
                         )
-                        symbioteController?.setToggleOrigin(origin)
+                        symbioteController?.captureAndSetOrigin(view, origin)
                     }
                     val mode = when (idx) {
                         0 -> ThemeMode.SYSTEM

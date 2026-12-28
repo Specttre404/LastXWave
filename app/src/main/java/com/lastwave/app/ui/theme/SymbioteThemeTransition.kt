@@ -1,9 +1,14 @@
 package com.lastwave.app.ui.theme
 
+import android.graphics.Bitmap
 import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
+import android.view.PixelCopy
+import android.view.View
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -22,13 +27,14 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -36,9 +42,38 @@ import kotlin.math.sin
 
 class SymbioteToggleController {
     var lastToggleOffset by mutableStateOf(Offset.Unspecified)
+    var capturedSnapshot by mutableStateOf<ImageBitmap?>(null)
 
     fun setToggleOrigin(offset: Offset) {
         lastToggleOffset = offset
+    }
+
+    fun captureAndSetOrigin(view: View, origin: Offset) {
+        lastToggleOffset = origin
+        val width = view.width.coerceAtLeast(1)
+        val height = view.height.coerceAtLeast(1)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        runCatching {
+            val window = (view.context as? android.app.Activity)?.window
+            if (window != null) {
+                PixelCopy.request(
+                    window,
+                    bitmap,
+                    { result ->
+                        if (result == PixelCopy.SUCCESS) {
+                            capturedSnapshot = bitmap.asImageBitmap()
+                        }
+                    },
+                    Handler(Looper.getMainLooper()),
+                )
+            }
+        }.onFailure {
+            runCatching {
+                val canvas = android.graphics.Canvas(bitmap)
+                view.draw(canvas)
+                capturedSnapshot = bitmap.asImageBitmap()
+            }
+        }
     }
 }
 
@@ -51,11 +86,9 @@ fun SymbioteThemeTransition(
     onAnimationEnd: () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val oldSnapshotLayer = rememberGraphicsLayer()
     var isAnimating by remember { mutableStateOf(false) }
     var committedIsDark by remember { mutableStateOf(isDark) }
     var animDirectionIsDark by remember { mutableStateOf(isDark) }
-    var hasSnapshot by remember { mutableStateOf(false) }
     val progress = remember { Animatable(0f) }
     val controller = LocalSymbioteToggleController.current
 
@@ -120,13 +153,17 @@ fun SymbioteThemeTransition(
             isAnimating = true
             progress.snapTo(0f)
             val duration = if (reduceMotion) 180 else 650
-            progress.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(durationMillis = duration, easing = FastOutSlowInEasing),
-            )
-            committedIsDark = isDark
-            isAnimating = false
-            onAnimationEnd()
+            try {
+                progress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = duration, easing = FastOutSlowInEasing),
+                )
+            } finally {
+                committedIsDark = isDark
+                isAnimating = false
+                controller?.capturedSnapshot = null
+                onAnimationEnd()
+            }
         }
     }
 
@@ -136,10 +173,7 @@ fun SymbioteThemeTransition(
                 .fillMaxSize()
                 .drawWithContent {
                     if (!isOverlayActive) {
-                        oldSnapshotLayer.record {
-                            this@drawWithContent.drawContent()
-                        }
-                        hasSnapshot = true
+                        // Snapshot is captured on demand via PixelCopy
                     }
                     drawContent()
                 },
@@ -147,25 +181,27 @@ fun SymbioteThemeTransition(
             content()
         }
 
-        if (isOverlayActive && hasSnapshot) {
+        val snap = controller?.capturedSnapshot
+        if (isOverlayActive && snap != null) {
             if (reduceMotion) {
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer { alpha = (1f - progress.value).coerceIn(0f, 1f) },
                 ) {
-                    drawLayer(oldSnapshotLayer)
+                    drawImage(snap)
                 }
             } else {
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
+                            compositingStrategy = CompositingStrategy.Offscreen
                             if (useAgsl && cachedRuntimeShader != null && size.width > 0f && size.height > 0f) {
                                 runCatching {
                                     val origin = if (toggleOffset != Offset.Unspecified) {
                                         toggleOffset
-                                    } else if (controller?.lastToggleOffset != null && controller.lastToggleOffset != Offset.Unspecified) {
+                                    } else if (controller.lastToggleOffset != Offset.Unspecified) {
                                         controller.lastToggleOffset
                                     } else {
                                         Offset(size.width * 0.85f, size.height * 0.10f)
@@ -180,11 +216,11 @@ fun SymbioteThemeTransition(
                         },
                 ) {
                     if (useAgsl) {
-                        drawLayer(oldSnapshotLayer)
+                        drawImage(snap)
                     } else {
                         val origin = if (toggleOffset != Offset.Unspecified) {
                             toggleOffset
-                        } else if (controller?.lastToggleOffset != null && controller.lastToggleOffset != Offset.Unspecified) {
+                        } else if (controller.lastToggleOffset != Offset.Unspecified) {
                             controller.lastToggleOffset
                         } else {
                             Offset(size.width * 0.85f, size.height * 0.10f)
@@ -229,7 +265,7 @@ fun SymbioteThemeTransition(
                             path = symbiotePath,
                             clipOp = if (activeDirIsDark) ClipOp.Difference else ClipOp.Intersect,
                         ) {
-                            drawLayer(oldSnapshotLayer)
+                            drawImage(snap)
                         }
 
                         drawPath(

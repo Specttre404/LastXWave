@@ -164,7 +164,7 @@ fun PlayerTrackMetadataRow(
             modifier = Modifier.liquidTouchLens(),
         ) {
             Icon(
-                imageVector = if (isLiked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                imageVector = if (isLiked) com.lastwave.app.ui.common.LastXWaveIcons.LikeFilled else com.lastwave.app.ui.common.LastXWaveIcons.LikeOutline,
                 contentDescription = if (isLiked) "Unlike" else "Like",
                 tint = if (isLiked) Color(0xFFFF2E93) else Color.White.copy(alpha = 0.75f),
                 modifier = Modifier.size(28.dp),

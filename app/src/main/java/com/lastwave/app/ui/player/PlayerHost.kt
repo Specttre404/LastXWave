@@ -1051,7 +1051,7 @@ internal fun MainControls(
             modifier = Modifier.size(44.dp),
         ) {
             Icon(
-                Icons.Filled.Shuffle,
+                com.lastwave.app.ui.common.LastXWaveIcons.Shuffle,
                 contentDescription = "Shuffle",
                 tint = if (state.shuffleEnabled) (if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary) else Color.White.copy(alpha = 0.65f),
                 modifier = Modifier.size(22.dp),
@@ -1135,7 +1135,7 @@ internal fun MainControls(
             val isRepeatOne = state.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE
             val isRepeatActive = state.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF
             Icon(
-                imageVector = if (isRepeatOne) Icons.Filled.RepeatOne else Icons.Filled.Repeat,
+                imageVector = if (isRepeatOne) com.lastwave.app.ui.common.LastXWaveIcons.RepeatOne else com.lastwave.app.ui.common.LastXWaveIcons.Repeat,
                 contentDescription = "Repeat",
                 tint = if (isRepeatActive) (if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary) else Color.White.copy(alpha = 0.65f),
                 modifier = Modifier.size(22.dp),

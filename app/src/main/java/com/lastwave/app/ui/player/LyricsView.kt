@@ -262,10 +262,14 @@ fun LyricsPanel(
                                             onClick = {
                                                 com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
                                                 manualSyncOffsetMs = when (manualSyncOffsetMs) {
-                                                    0L -> 250L
-                                                    250L -> 500L
-                                                    500L -> -250L
-                                                    -250L -> -500L
+                                                    0L -> 100L
+                                                    100L -> 200L
+                                                    200L -> 300L
+                                                    300L -> 500L
+                                                    500L -> -100L
+                                                    -100L -> -200L
+                                                    -200L -> -300L
+                                                    -300L -> -500L
                                                     else -> 0L
                                                 }
                                             },
@@ -746,8 +750,10 @@ private fun SyncedLyricsList(
                         )
                     }
 
-                    val romaji = line.transliteration?.takeIf { it.isNotBlank() }
-                        ?: remember(line.text) { com.lastwave.app.data.lyrics.OfflineRomanizer.romanizeOrNull(line.text) }
+                    val romaji = if (com.lastwave.app.data.lyrics.OfflineRomanizer.hasNonLatinScript(line.text)) {
+                        line.transliteration?.takeIf { it.isNotBlank() }
+                            ?: remember(line.text) { com.lastwave.app.data.lyrics.OfflineRomanizer.romanizeOrNull(line.text) }
+                    } else null
 
                     Column {
                         WordByWordLyricLine(

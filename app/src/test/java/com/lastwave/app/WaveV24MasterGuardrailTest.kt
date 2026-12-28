@@ -23,19 +23,26 @@ class WaveV24MasterGuardrailTest {
     @Test
     fun testCrashGuardsAndNoPerFrameSnapshotRecording() {
         val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must use snapshot check", symbioteText.contains("if (!isOverlayActive)"))
+        assertTrue("SymbioteThemeTransition must use CompositingStrategy.Offscreen", symbioteText.contains("CompositingStrategy.Offscreen"))
+        assertTrue("SymbioteThemeTransition must use capturedSnapshot", symbioteText.contains("capturedSnapshot"))
+        assertTrue("SymbioteThemeTransition must use PixelCopy", symbioteText.contains("PixelCopy"))
+        assertFalse("SymbioteThemeTransition must NOT record snapshot per frame", symbioteText.contains("oldSnapshotLayer.record"))
 
         val constellationsText = findFile("src/main/java/com/lastwave/app/ui/player/ConstellationsLyricsView.kt").readText()
-        assertTrue("ConstellationsLyricsView must background Color.Black", constellationsText.contains("Color.Black"))
+        assertTrue("ConstellationsLyricsView must guard zero size width", constellationsText.contains("size.width < 1f"))
+        assertFalse("ConstellationsLyricsView must NOT contain modulo size width toInt hazard", constellationsText.contains("% size.width.toInt()"))
     }
 
     @Test
     fun testAetherLyricsRealPlaybackSyncAndLayout() {
         val constellationsText = findFile("src/main/java/com/lastwave/app/ui/player/ConstellationsLyricsView.kt").readText()
+        assertTrue("ConstellationsLyricsView must use buildAnnotatedString", constellationsText.contains("buildAnnotatedString"))
         assertTrue("ConstellationsLyricsView must compute lineProgress", constellationsText.contains("lineProgress"))
 
         val inkPathText = findFile("src/main/java/com/lastwave/app/ui/player/InkPathLyricsView.kt").readText()
-        assertTrue("InkPathLyricsView must use clipRect for progressive text reveal", inkPathText.contains("clipRect"))
+        assertTrue("InkPathLyricsView must accept isPlaying parameter", inkPathText.contains("isPlaying: Boolean"))
+        assertTrue("InkPathLyricsView must animate reveal with animateFloatAsState", inkPathText.contains("animateFloatAsState"))
+        assertTrue("InkPathLyricsView must draw glowing nib in text drawWithContent", inkPathText.contains("drawWithContent"))
     }
 
     @Test
@@ -51,17 +58,23 @@ class WaveV24MasterGuardrailTest {
     @Test
     fun testLyricsRealtimeSyncAndDownloadsTabCompact() {
         val lyricsText = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").readText()
-        assertTrue("LyricsView must use statusBarsPadding for top pill bar", lyricsText.contains("statusBarsPadding()"))
+        assertTrue("LyricsView must extrapolate with elapsedRealtime", lyricsText.contains("elapsedRealtime()"))
+        assertTrue("LyricsView must guard Romaji with hasNonLatinScript", lyricsText.contains("hasNonLatinScript(line.text)"))
 
         val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        assertFalse("SettingsScreen must NOT use ExpressiveTonalCard for showDownloadsNavTab", settingsText.contains("ExpressiveTonalCard(\n                        modifier = Modifier.fillMaxWidth(),\n                        onClick = { viewModel.setShowDownloadsNavTab(!misc.showDownloadsNavTab) }"))
         assertTrue("SettingsScreen must have MiniPlayer clearance padding", settingsText.contains("bottom = 120.dp") || settingsText.contains("bottom = 112.dp") || settingsText.contains("LocalPlayerAwareWindowInsets"))
     }
 
     @Test
     fun testUnifiedBespokePlayerIconsAcrossAll4Surfaces() {
         val iconsText = findFile("src/main/java/com/lastwave/app/ui/common/LastXWaveIcons.kt").readText()
-        assertTrue("LastXWaveIcons must define Play", iconsText.contains("val Play"))
-        assertTrue("LastXWaveIcons must define Pause", iconsText.contains("val Pause"))
+        assertTrue("LastXWaveIcons must use ImageVector.Builder for custom vector paths", iconsText.contains("ImageVector.Builder"))
+
+        val playerHostText = findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
+        assertTrue("PlayerHost must use LastXWaveIcons for SkipPrevious", playerHostText.contains("LastXWaveIcons.SkipPrevious"))
+        assertTrue("PlayerHost must use LastXWaveIcons for Shuffle", playerHostText.contains("LastXWaveIcons.Shuffle"))
+        assertTrue("PlayerHost must use LastXWaveIcons for Repeat", playerHostText.contains("LastXWaveIcons.Repeat"))
 
         val playDrawable = findFile("src/main/res/drawable/media3_icon_play.xml")
         assertTrue("media3_icon_play.xml must exist", playDrawable.exists())

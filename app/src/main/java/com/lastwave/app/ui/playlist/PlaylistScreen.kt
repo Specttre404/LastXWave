@@ -77,6 +77,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.foundation.background
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -160,7 +161,12 @@ fun PlaylistScreen(
     var menuTarget by remember { mutableStateOf<Pair<Long, GeneratedTrack>?>(null) }
     var showSmartCrateSheet by remember { mutableStateOf(false) }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.background),
+    ) {
         Column(
             Modifier
                 .fillMaxSize()

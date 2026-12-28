@@ -31,6 +31,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material.icons.filled.BlurOff
 import androidx.compose.material.icons.filled.CheckCircle
@@ -2983,6 +2985,8 @@ private fun ThemeModeSelectorCard(
 ) {
     val shape = groupShape(position)
     val liquidGlass = LocalLiquidGlass.current
+    val symbioteController = com.lastwave.app.ui.theme.LocalSymbioteToggleController.current
+    var cardOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
 
     Card(
         shape = shape,
@@ -2991,6 +2995,9 @@ private fun ThemeModeSelectorCard(
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentHeight()
+            .onGloballyPositioned { coords ->
+                cardOffset = coords.positionInWindow()
+            }
             .liquidGlassChrome(shape, liquidGlass),
     ) {
         Column(
@@ -3031,6 +3038,9 @@ private fun ThemeModeSelectorCard(
                 items = items,
                 selectedIndex = selectedIdx,
                 onSelect = { idx ->
+                    if (cardOffset != androidx.compose.ui.geometry.Offset.Unspecified) {
+                        symbioteController?.setToggleOrigin(cardOffset)
+                    }
                     val mode = when (idx) {
                         0 -> ThemeMode.SYSTEM
                         1 -> ThemeMode.LIGHT

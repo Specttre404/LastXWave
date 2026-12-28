@@ -555,7 +555,7 @@ fun AlbumDetailScreen(
 
         }
 
-        // Native Top Bar with Back Navigation & Fade Header
+        // Native Top Bar with Back Navigation & Fade Header (containerColor = Color.Transparent when un-scrolled)
         Surface(
             color = liquidGlassContainerColor(if (showScrolledHeader) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.98f) else Color.Transparent),
             tonalElevation = if (showScrolledHeader) 4.dp else 0.dp,

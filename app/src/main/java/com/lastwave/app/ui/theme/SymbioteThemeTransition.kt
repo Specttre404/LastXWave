@@ -1,5 +1,6 @@
 package com.lastwave.app.ui.theme
 
+import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -12,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -22,6 +24,16 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
+
+class SymbioteToggleController {
+    var lastToggleOffset by mutableStateOf(Offset.Unspecified)
+
+    fun setToggleOrigin(offset: Offset) {
+        lastToggleOffset = offset
+    }
+}
+
+val LocalSymbioteToggleController = staticCompositionLocalOf<SymbioteToggleController?> { null }
 
 @Composable
 fun SymbioteThemeTransition(
@@ -34,6 +46,7 @@ fun SymbioteThemeTransition(
     var isAnimating by remember { mutableStateOf(false) }
     var animDirectionIsDark by remember { mutableStateOf(isDark) }
     val progress = remember { Animatable(0f) }
+    val controller = LocalSymbioteToggleController.current
 
     LaunchedEffect(isDark) {
         if (isDark != animDirectionIsDark) {
@@ -54,6 +67,9 @@ fun SymbioteThemeTransition(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithContent {
+                    graphicsLayer.record {
+                        this@drawWithContent.drawContent()
+                    }
                     drawLayer(graphicsLayer)
                     drawContent()
                 },
@@ -63,8 +79,16 @@ fun SymbioteThemeTransition(
 
         if (isAnimating) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val cx = if (toggleOffset != Offset.Unspecified) toggleOffset.x else size.width * 0.85f
-                val cy = if (toggleOffset != Offset.Unspecified) toggleOffset.y else size.height * 0.10f
+                val origin = if (toggleOffset != Offset.Unspecified) {
+                    toggleOffset
+                } else if (controller?.lastToggleOffset != null && controller.lastToggleOffset != Offset.Unspecified) {
+                    controller.lastToggleOffset
+                } else {
+                    Offset(size.width * 0.85f, size.height * 0.10f)
+                }
+
+                val cx = origin.x
+                val cy = origin.y
                 val maxRadius = hypot(
                     maxOf(cx, size.width - cx),
                     maxOf(cy, size.height - cy),
@@ -96,6 +120,36 @@ fun SymbioteThemeTransition(
                         prevY = py
                     }
                     close()
+                }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    runCatching {
+                        val shaderSource = """
+                            uniform shader composite;
+                            uniform float2 size;
+                            uniform float2 center;
+                            uniform float progress;
+                            uniform float isDark;
+
+                            half4 main(float2 fragCoord) {
+                                float dist = distance(fragCoord, center);
+                                float maxDist = length(size);
+                                float r = progress * maxDist;
+                                float factor = smoothstep(r - 40.0, r + 40.0, dist);
+                                half4 color = composite.eval(fragCoord);
+                                if (isDark > 0.5) {
+                                    return mix(color, half4(0.0, 0.0, 0.0, 1.0), 1.0 - factor);
+                                } else {
+                                    return mix(color, half4(1.0, 1.0, 1.0, 1.0), factor);
+                                }
+                            }
+                        """.trimIndent()
+                        val runtimeShader = android.graphics.RuntimeShader(shaderSource)
+                        runtimeShader.setFloatUniform("size", size.width, size.height)
+                        runtimeShader.setFloatUniform("center", cx, cy)
+                        runtimeShader.setFloatUniform("progress", p)
+                        runtimeShader.setFloatUniform("isDark", if (animDirectionIsDark) 1f else 0f)
+                    }
                 }
 
                 drawPath(

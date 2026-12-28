@@ -642,11 +642,11 @@ private fun SyncedLyricsList(
 
             // Alpha Floor
             val alphaTarget = when (animationStyle) {
-                LyricsAnimation.APPLE_FLUID -> if (isActive) 1f else if (distance == 1) 0.64f else if (isPast) 0.50f else 0.43f
-                LyricsAnimation.KINETIC_SLIDE -> if (isActive) 1f else if (isPast) 0.54f else 0.42f
-                LyricsAnimation.CINEMATIC_BLUR -> if (isActive) 1f else if (distance <= 1) 0.58f else 0.28f
-                LyricsAnimation.CARD_POP -> if (isActive) 1f else if (isPast) 0.62f else 0.48f
-                else -> if (isActive) 1f else 0.45f
+                LyricsAnimation.APPLE_FLUID -> if (isActive) 1f else if (distance == 1) 0.66f else if (isPast) 0.48f else 0.48f
+                LyricsAnimation.KINETIC_SLIDE -> if (isActive) 1f else if (isPast) 0.48f else 0.48f
+                LyricsAnimation.CINEMATIC_BLUR -> if (isActive) 1f else if (distance <= 1) 0.60f else 0.40f
+                LyricsAnimation.CARD_POP -> if (isActive) 1f else if (isPast) 0.56f else 0.48f
+                else -> if (isActive) 1f else 0.48f
             }
             val alpha by animateFloatAsState(
                 targetValue = alphaTarget,

@@ -70,4 +70,64 @@ class WaveV23OpticsAndFixesTest {
         val lyricsText = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").readText()
         assertTrue("LyricsView must use statusBarsPadding for top pill bar", lyricsText.contains("statusBarsPadding()"))
     }
+
+    @Test
+    fun testMainActivityColdStartAndRefreshRateGuard() {
+        val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
+        assertTrue("MainActivity must use setKeepOnScreenCondition", mainText.contains("setKeepOnScreenCondition"))
+        assertTrue("MainActivity must disable Compose adaptive refresh rate re-voting", mainText.contains("isAdaptiveRefreshRateEnabled = false"))
+        assertTrue("MainActivity must provide LocalSymbioteToggleController", mainText.contains("LocalSymbioteToggleController"))
+        assertFalse("MainActivity must not contain legacy ObjectAnimator splash exit animation", mainText.contains("ObjectAnimator.ofFloat(splashView"))
+    }
+
+    @Test
+    fun testOpaqueScreenFloorsAndTransparentDetailTopBar() {
+        val feedText = findFile("src/main/java/com/lastwave/app/ui/feed/FeedScreen.kt").readText()
+        assertTrue("FeedScreen must have opaque root floor", feedText.contains(".background("))
+
+        val playlistScreenText = findFile("src/main/java/com/lastwave/app/ui/playlist/PlaylistScreen.kt").readText()
+        assertTrue("PlaylistScreen must have opaque root floor", playlistScreenText.contains(".background("))
+
+        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        assertTrue("SettingsScreen must have opaque root floor", settingsText.contains(".background("))
+
+        val albumText = findFile("src/main/java/com/lastwave/app/ui/album/AlbumDetailScreen.kt").readText()
+        assertTrue("AlbumDetailScreen must have opaque root floor", albumText.contains(".background("))
+        assertTrue("AlbumDetailScreen must use transparent TopAppBar containerColor", albumText.contains("containerColor = Color.Transparent"))
+
+        val playlistText = findFile("src/main/java/com/lastwave/app/ui/playlist/PlaylistDetailScreen.kt").readText()
+        assertTrue("PlaylistDetailScreen must have opaque root floor", playlistText.contains(".background("))
+        assertTrue("PlaylistDetailScreen must use transparent TopAppBar containerColor", playlistText.contains("containerColor = Color.Transparent"))
+    }
+
+    @Test
+    fun testSymbioteAgslAndSnapshotCapture() {
+        val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
+        assertTrue("SymbioteThemeTransition must use RuntimeShader on API 33+", symbioteText.contains("RuntimeShader"))
+        assertTrue("SymbioteThemeTransition must use graphicsLayer record", symbioteText.contains("record"))
+        assertTrue("SymbioteThemeTransition must use cubicTo tendrils", symbioteText.contains("cubicTo"))
+        assertTrue("SymbioteThemeTransition must provide LocalSymbioteToggleController", symbioteText.contains("LocalSymbioteToggleController"))
+
+        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        assertTrue("SettingsScreen must invoke LocalSymbioteToggleController", settingsText.contains("LocalSymbioteToggleController"))
+    }
+
+    @Test
+    fun testAetherLyricsTrueVisualsAndContrast() {
+        val constellationsText = findFile("src/main/java/com/lastwave/app/ui/player/ConstellationsLyricsView.kt").readText()
+        assertTrue("ConstellationsLyricsView must draw starburst flare", constellationsText.contains("starburst") || constellationsText.contains("drawStarburst"))
+        assertTrue("ConstellationsLyricsView must support line seeking", constellationsText.contains("onSeek("))
+
+        val inkPathText = findFile("src/main/java/com/lastwave/app/ui/player/InkPathLyricsView.kt").readText()
+        assertTrue("InkPathLyricsView must use clipRect for progressive text reveal", inkPathText.contains("clipRect"))
+        assertTrue("InkPathLyricsView must draw glowing ink nib", inkPathText.contains("radialGradient") || inkPathText.contains("RadialGradient"))
+        assertTrue("InkPathLyricsView must support line seeking", inkPathText.contains("onSeek("))
+
+        val lyricsText = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").readText()
+        assertFalse("LyricsView must not contain 0.28f ultra-dim inactive alpha floor", lyricsText.contains("else 0.28f"))
+        assertTrue("LyricsView must guard CARD_POP Romaji color by dark theme", lyricsText.contains("CARD_POP") && lyricsText.contains("Color.White.copy(alpha = 0.82f)"))
+
+        val romanizerText = findFile("src/main/java/com/lastwave/app/data/lyrics/OfflineRomanizer.kt").readText()
+        assertFalse("OfflineRomanizer must not contain unused isPureAscii", romanizerText.contains("fun isPureAscii"))
+    }
 }

@@ -16,9 +16,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -59,7 +62,16 @@ fun InkPathLyricsView(
         contentAlignment = Alignment.Center,
     ) {
         // Live Calligraphic Ink Sweep & Nib Glow Canvas
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .drawWithContent {
+                    val p = strokeProgress.value
+                    clipRect(right = size.width * p.coerceIn(0.1f, 1.0f)) {
+                        this@drawWithContent.drawContent()
+                    }
+                },
+        ) {
             val cx = size.width / 2f
             val cy = size.height / 2f
 
@@ -76,19 +88,19 @@ fun InkPathLyricsView(
                 )
             }
 
-            // Luminous glowing nib tip at stroke edge
+            // Luminous radialGradient glowing nib tip at stroke edge
             val p = strokeProgress.value
             val nibX = cx - 140f + (280f * p)
             val nibY = cy + 40f
 
-            drawCircle(
-                color = Color.White.copy(alpha = 0.65f),
-                radius = 8f,
+            val nibGradient = Brush.radialGradient(
+                colors = listOf(Color.White, Color.White.copy(alpha = 0.4f), Color.Transparent),
                 center = Offset(nibX, nibY),
+                radius = 12f,
             )
             drawCircle(
-                color = Color.White.copy(alpha = 0.90f),
-                radius = 4f,
+                brush = nibGradient,
+                radius = 12f,
                 center = Offset(nibX, nibY),
             )
         }

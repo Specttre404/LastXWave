@@ -79,6 +79,20 @@ fun ConstellationsLyricsView(
                         radius = 4f,
                         center = Offset(wx, wy),
                     )
+
+                    // 4-point glowing starburst flare traveling along active word node
+                    val starburst = Path().apply {
+                        moveTo(wx, wy - 10f)
+                        lineTo(wx + 2f, wy - 2f)
+                        lineTo(wx + 10f, wy)
+                        lineTo(wx + 2f, wy + 2f)
+                        lineTo(wx, wy + 10f)
+                        lineTo(wx - 2f, wy + 2f)
+                        lineTo(wx - 10f, wy)
+                        lineTo(wx - 2f, wy - 2f)
+                        close()
+                    }
+                    drawPath(starburst, color = Color.White.copy(alpha = 0.85f))
                 }
 
                 drawPath(

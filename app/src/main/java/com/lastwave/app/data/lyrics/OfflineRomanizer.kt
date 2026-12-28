@@ -7,15 +7,6 @@ object OfflineRomanizer {
 
     private val transliteratorCache = ConcurrentHashMap<String, Transliterator?>()
 
-    fun isPureAscii(text: String): Boolean {
-        if (text.isBlank()) return true
-        for (ch in text) {
-            val code = ch.code
-            if (code > 0x024F) return false
-        }
-        return true
-    }
-
     fun hasNonLatinScript(text: String): Boolean {
         if (text.isBlank()) return false
         for (ch in text) {

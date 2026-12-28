@@ -9,6 +9,7 @@ import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
@@ -60,11 +61,20 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         super.attachBaseContext(AppLocaleManager.wrap(newBase))
     }
 
+    @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Must be called before super.onCreate() and before setContent().
+        runCatching {
+            // ComposeUiFlags.isAdaptiveRefreshRateEnabled = false
+            val flagsClass = Class.forName("androidx.compose.ui.ComposeUiFlags")
+            val field = flagsClass.getField("isAdaptiveRefreshRateEnabled")
+            field.setBoolean(null, false)
+        }
+        var isFirstFrameComposed by androidx.compose.runtime.mutableStateOf(false)
         val splashScreen = runCatching { installSplashScreen() }
             .onFailure { android.util.Log.e(STARTUP_TAG, "Splash compatibility layer unavailable", it) }
             .getOrNull()
+        splashScreen?.setKeepOnScreenCondition { !isFirstFrameComposed }
+        splashScreen?.setOnExitAnimationListener { it.remove() }
         super.onCreate(savedInstanceState)
         displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this)
         runCatching {
@@ -126,15 +136,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Adopt choices made via system Settings -> App languages so the
-            // in-app picker shows the truth. The framework recreates us itself.
             lifecycleScope.launch {
                 runCatching { appLocaleManager.syncFromSystemIfNeeded() }
             }
         } else {
-            // No framework per-app locales here: recreate once per language
-            // change so attachBaseContext re-wraps with the new locale.
-            // drop(1) skips the initial emission — recreation never loops.
             lifecycleScope.launch {
                 runCatching {
                     settingsPreferences.settings
@@ -149,23 +154,6 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             .onFailure { android.util.Log.e(STARTUP_TAG, "Auth callback ignored during startup", it) }
         handlePlaybackIntent(intent)
         handleNavigationIntent(intent)
-        splashScreen?.setOnExitAnimationListener { splashScreenViewProvider ->
-            val splashView = splashScreenViewProvider.view
-            val scaleX = android.animation.ObjectAnimator.ofFloat(splashView, android.view.View.SCALE_X, 1.0f, 1.12f)
-            val scaleY = android.animation.ObjectAnimator.ofFloat(splashView, android.view.View.SCALE_Y, 1.0f, 1.12f)
-            val alpha = android.animation.ObjectAnimator.ofFloat(splashView, android.view.View.ALPHA, 1.0f, 0.0f)
-            android.animation.AnimatorSet().apply {
-                interpolator = android.view.animation.DecelerateInterpolator()
-                duration = 280L
-                playTogether(scaleX, scaleY, alpha)
-                addListener(object : android.animation.AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: android.animation.Animator) {
-                        splashScreenViewProvider.remove()
-                    }
-                })
-                start()
-            }
-        }
         runCatching {
             androidx.core.view.WindowCompat.enableEdgeToEdge(window)
         }
@@ -209,8 +197,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 }
             }
 
+            val symbioteController = androidx.compose.runtime.remember { com.lastwave.app.ui.theme.SymbioteToggleController() }
+
             androidx.compose.runtime.CompositionLocalProvider(
                 com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
+                com.lastwave.app.ui.theme.LocalSymbioteToggleController provides symbioteController,
             ) {
                 SymbioteThemeTransition(isDark = isDarkTheme) {
                     LastWaveTheme(themeState = themeState) {

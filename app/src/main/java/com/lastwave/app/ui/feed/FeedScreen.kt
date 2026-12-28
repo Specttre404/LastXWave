@@ -232,8 +232,11 @@ fun FeedScreen(
         }
     }
 
+    val isPitchBlackFeed = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(if (isPitchBlackFeed) Color.Black else MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -762,11 +765,21 @@ fun FeedScreen(
                                             fallbackIcon = Icons.Filled.NewReleases,
                                             badgeText = "NEW",
                                             onClick = {
-                                                artistAlbumNavigator.openAlbum(
-                                                    title = summary.title,
-                                                    artist = summary.author?.let(ArtistHelper::primaryArtist) ?: "",
-                                                    browseId = summary.id,
-                                                )
+                                                if (summary.id.startsWith("MPREb_") || summary.id.startsWith("VL")) {
+                                                    artistAlbumNavigator.openAlbum(
+                                                        title = summary.title,
+                                                        artist = summary.author?.let(ArtistHelper::primaryArtist) ?: "",
+                                                        browseId = summary.id,
+                                                    )
+                                                } else {
+                                                    val playable = PlayableTrack(
+                                                        title = summary.title,
+                                                        artist = summary.author?.let(ArtistHelper::primaryArtist) ?: "Various Artists",
+                                                        artworkUrl = summary.artworkUrl,
+                                                        videoId = summary.id.takeIf { !it.startsWith("MPREb") } ?: "",
+                                                    )
+                                                    musicPlayer.play(playable, sourceLabel = "New Releases")
+                                                }
                                             },
                                         )
                                     }

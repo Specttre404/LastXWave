@@ -64,7 +64,6 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         runCatching {
-            // ComposeUiFlags.isAdaptiveRefreshRateEnabled = false
             val flagsClass = Class.forName("androidx.compose.ui.ComposeUiFlags")
             val field = flagsClass.getField("isAdaptiveRefreshRateEnabled")
             field.setBoolean(null, false)
@@ -191,6 +190,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 com.lastwave.app.data.local.ThemeMode.LIGHT -> false
             }
             androidx.compose.runtime.SideEffect {
+                isFirstFrameComposed = true
                 androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !isDarkTheme
                     isAppearanceLightNavigationBars = !isDarkTheme

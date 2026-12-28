@@ -694,7 +694,7 @@ fun PlaylistDetailScreen(
 
         }
 
-        // 2. Floating Top Bar with Frosted Glass styling & Smooth Scrolled Header (containerColor = Color.Transparent when un-scrolled)
+        // 2. Floating Top Bar with Frosted Glass styling & Smooth Scrolled Header
         val topBarBg by animateColorAsState(
             targetValue = if (showScrolledHeader) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.98f) else Color.Transparent,
             animationSpec = tween(260),
@@ -707,7 +707,7 @@ fun PlaylistDetailScreen(
         )
 
         Surface(
-            color = liquidGlassContainerColor(topBarBg),
+            color = if (showScrolledHeader) liquidGlassContainerColor(topBarBg) else Color.Transparent,
             tonalElevation = topBarElevation,
             shadowElevation = topBarElevation,
             modifier = Modifier

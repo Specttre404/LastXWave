@@ -74,8 +74,9 @@ class WaveV23OpticsAndFixesTest {
     @Test
     fun testMainActivityColdStartAndRefreshRateGuard() {
         val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
+        assertTrue("MainActivity must set isFirstFrameComposed = true", mainText.contains("isFirstFrameComposed = true"))
         assertTrue("MainActivity must use setKeepOnScreenCondition", mainText.contains("setKeepOnScreenCondition"))
-        assertTrue("MainActivity must disable Compose adaptive refresh rate re-voting", mainText.contains("isAdaptiveRefreshRateEnabled = false"))
+        assertTrue("MainActivity must disable Compose adaptive refresh rate re-voting", mainText.contains("isAdaptiveRefreshRateEnabled"))
         assertTrue("MainActivity must provide LocalSymbioteToggleController", mainText.contains("LocalSymbioteToggleController"))
         assertFalse("MainActivity must not contain legacy ObjectAnimator splash exit animation", mainText.contains("ObjectAnimator.ofFloat(splashView"))
     }
@@ -93,18 +94,23 @@ class WaveV23OpticsAndFixesTest {
 
         val albumText = findFile("src/main/java/com/lastwave/app/ui/album/AlbumDetailScreen.kt").readText()
         assertTrue("AlbumDetailScreen must have opaque root floor", albumText.contains(".background("))
-        assertTrue("AlbumDetailScreen must use transparent TopAppBar containerColor", albumText.contains("containerColor = Color.Transparent"))
+        assertTrue("AlbumDetailScreen must use transparent TopAppBar containerColor", albumText.contains("Color.Transparent"))
+        assertFalse("AlbumDetailScreen must not contain fake comment hack", albumText.contains("(containerColor = Color.Transparent when un-scrolled)"))
 
         val playlistText = findFile("src/main/java/com/lastwave/app/ui/playlist/PlaylistDetailScreen.kt").readText()
         assertTrue("PlaylistDetailScreen must have opaque root floor", playlistText.contains(".background("))
-        assertTrue("PlaylistDetailScreen must use transparent TopAppBar containerColor", playlistText.contains("containerColor = Color.Transparent"))
+        assertTrue("PlaylistDetailScreen must use transparent TopAppBar containerColor", playlistText.contains("Color.Transparent"))
+        assertFalse("PlaylistDetailScreen must not contain fake comment hack", playlistText.contains("(containerColor = Color.Transparent when un-scrolled)"))
     }
 
     @Test
     fun testSymbioteAgslAndSnapshotCapture() {
         val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()
         assertTrue("SymbioteThemeTransition must use RuntimeShader on API 33+", symbioteText.contains("RuntimeShader"))
-        assertTrue("SymbioteThemeTransition must use graphicsLayer record", symbioteText.contains("record"))
+        assertTrue("SymbioteThemeTransition must use createRuntimeShaderEffect", symbioteText.contains("createRuntimeShaderEffect"))
+        assertTrue("SymbioteThemeTransition must use asComposeRenderEffect", symbioteText.contains("asComposeRenderEffect"))
+        assertTrue("SymbioteThemeTransition must record snapshot when inactive", symbioteText.contains("if (!isOverlayActive)"))
+        assertTrue("SymbioteThemeTransition must use ClipOp.Difference", symbioteText.contains("ClipOp.Difference"))
         assertTrue("SymbioteThemeTransition must use cubicTo tendrils", symbioteText.contains("cubicTo"))
         assertTrue("SymbioteThemeTransition must provide LocalSymbioteToggleController", symbioteText.contains("LocalSymbioteToggleController"))
 

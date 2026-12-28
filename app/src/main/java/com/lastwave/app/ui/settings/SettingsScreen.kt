@@ -554,7 +554,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { viewModel.setShowDownloadsNavTab(!misc.showDownloadsNavTab) },
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(modifier = Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,

@@ -135,6 +135,7 @@
 | **Wave V2.3-Optics-And-Fixes** | Forensic UI/lyrics/routing fixes, strict non-Latin script guard (zero English Romaji), Venom Symbiote Light<->Dark theme transition & AETHER Constellations/InkPath lyrics modes | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.3-Seal-2** | Opaque screen floors, cold-start reveal, SearchScreen chip contrast, Settings MiniPlayer clearance, statusBarsPadding, wired Symbiote theme transition & OLED AETHER seeking | **VERIFIED & SEALED** | 2026-12-27 |
 | **Wave V2.3-Seal-3** | Opaque screen floors, cold-start splash reveal & ARR disable, transparent detail TopAppBar, Lyrics OLED contrast/icons, AGSL Symbiote snapshot transition & true AETHER lyrics seeking | **VERIFIED & SEALED** | 2026-12-28 |
+| **Wave V2.3-Seal-4** | Real frozen-snapshot AGSL SymbioteThemeTransition, fix MainActivity splash-screen hang, New Releases videoId fallback, true transparent detail top bars, Lyrics icon parity & per-line AETHER seeking | **VERIFIED & SEALED** | 2026-12-28 |
 
 ---
 

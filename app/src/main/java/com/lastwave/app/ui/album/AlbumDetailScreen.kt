@@ -150,8 +150,16 @@ fun AlbumDetailScreen(
                             textAlign = TextAlign.Center,
                         )
                         Spacer(Modifier.height(16.dp))
-                        Button(onClick = { viewModel.loadAlbum(albumTitle, artistName, browseId) }) {
-                            Text("Retry")
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button(onClick = { viewModel.loadAlbum(albumTitle, artistName, browseId) }) {
+                                Text("Retry")
+                            }
+                            Button(onClick = {
+                                val playable = PlayableTrack(title = albumTitle, artist = artistName, videoId = browseId ?: "")
+                                musicPlayer.play(playable, sourceLabel = "Single Release")
+                            }) {
+                                Text("Play Track")
+                            }
                         }
                     }
                 }
@@ -555,9 +563,9 @@ fun AlbumDetailScreen(
 
         }
 
-        // Native Top Bar with Back Navigation & Fade Header (containerColor = Color.Transparent when un-scrolled)
+        // Native Top Bar with Back Navigation & Fade Header
         Surface(
-            color = liquidGlassContainerColor(if (showScrolledHeader) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.98f) else Color.Transparent),
+            color = if (showScrolledHeader) liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.98f)) else Color.Transparent,
             tonalElevation = if (showScrolledHeader) 4.dp else 0.dp,
             shadowElevation = if (showScrolledHeader) 6.dp else 0.dp,
             modifier = Modifier

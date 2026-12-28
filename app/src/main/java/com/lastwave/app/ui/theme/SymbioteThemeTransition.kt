@@ -1,5 +1,7 @@
 package com.lastwave.app.ui.theme
 
+import android.graphics.RenderEffect
+import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -17,8 +19,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import kotlin.math.cos
@@ -42,14 +49,57 @@ fun SymbioteThemeTransition(
     onAnimationEnd: () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val graphicsLayer = rememberGraphicsLayer()
+    val oldSnapshotLayer = rememberGraphicsLayer()
     var isAnimating by remember { mutableStateOf(false) }
+    var committedIsDark by remember { mutableStateOf(isDark) }
     var animDirectionIsDark by remember { mutableStateOf(isDark) }
+    var hasSnapshot by remember { mutableStateOf(false) }
     val progress = remember { Animatable(0f) }
     val controller = LocalSymbioteToggleController.current
 
+    val isOverlayActive = isAnimating || (isDark != committedIsDark)
+
+    val cachedRuntimeShader = remember {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            runCatching {
+                val shaderSource = """
+                    uniform shader composable;
+                    uniform float2 iResolution;
+                    uniform float2 iCenter;
+                    uniform float iProgress;
+                    uniform float iIsDark;
+
+                    half4 main(float2 fragCoord) {
+                        float2 d = fragCoord - iCenter;
+                        float dist = length(d);
+                        float angle = atan(d.y, d.x);
+                        float maxR = length(iResolution) * 1.25;
+                        float baseR = (iIsDark > 0.5) ? (iProgress * maxR) : ((1.0 - iProgress) * maxR);
+                        float wave = sin(angle * 5.0 + iProgress * 7.0) * 0.14
+                                   + cos(angle * 9.0 - iProgress * 5.0) * 0.08
+                                   + sin(angle * 15.0 + iProgress * 11.0) * 0.04;
+                        float tendrilR = max(0.0, baseR * (1.0 + wave));
+                        float edge = smoothstep(tendrilR - 24.0, tendrilR + 24.0, dist);
+                        float keepOld = (iIsDark > 0.5) ? edge : (1.0 - edge);
+
+                        float rim = smoothstep(42.0, 0.0, abs(dist - tendrilR)) * sin(iProgress * 3.14159);
+                        half rimA = half(clamp(rim * 0.92, 0.0, 0.92));
+                        half4 symbioteRim = half4(rimA * 0.04, rimA * 0.05, rimA * 0.08, rimA);
+
+                        half4 oldColor = composable.eval(fragCoord);
+                        half4 maskedOld = oldColor * half(keepOld);
+                        half4 outColor = symbioteRim + maskedOld * (1.0 - rimA);
+                        outColor.rgb = min(outColor.rgb, half3(outColor.a));
+                        return outColor;
+                    }
+                """.trimIndent()
+                RuntimeShader(shaderSource)
+            }.getOrNull()
+        } else null
+    }
+
     LaunchedEffect(isDark) {
-        if (isDark != animDirectionIsDark) {
+        if (isDark != committedIsDark) {
             animDirectionIsDark = isDark
             isAnimating = true
             progress.snapTo(0f)
@@ -57,6 +107,7 @@ fun SymbioteThemeTransition(
                 targetValue = 1f,
                 animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
             )
+            committedIsDark = isDark
             isAnimating = false
             onAnimationEnd()
         }
@@ -67,18 +118,41 @@ fun SymbioteThemeTransition(
             modifier = Modifier
                 .fillMaxSize()
                 .drawWithContent {
-                    graphicsLayer.record {
-                        this@drawWithContent.drawContent()
+                    if (!isOverlayActive) {
+                        oldSnapshotLayer.record {
+                            this@drawWithContent.drawContent()
+                        }
+                        hasSnapshot = true
                     }
-                    drawLayer(graphicsLayer)
                     drawContent()
                 },
         ) {
             content()
         }
 
-        if (isAnimating) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
+        if (isOverlayActive && hasSnapshot) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && cachedRuntimeShader != null && size.width > 0f && size.height > 0f) {
+                            runCatching {
+                                val origin = if (toggleOffset != Offset.Unspecified) {
+                                    toggleOffset
+                                } else if (controller?.lastToggleOffset != null && controller.lastToggleOffset != Offset.Unspecified) {
+                                    controller.lastToggleOffset
+                                } else {
+                                    Offset(size.width * 0.85f, size.height * 0.10f)
+                                }
+                                cachedRuntimeShader.setFloatUniform("iResolution", size.width, size.height)
+                                cachedRuntimeShader.setFloatUniform("iCenter", origin.x, origin.y)
+                                cachedRuntimeShader.setFloatUniform("iProgress", progress.value)
+                                cachedRuntimeShader.setFloatUniform("isDark", if (animDirectionIsDark) 1f else 0f)
+                                renderEffect = RenderEffect.createRuntimeShaderEffect(cachedRuntimeShader, "composable").asComposeRenderEffect()
+                            }
+                        }
+                    },
+            ) {
                 val origin = if (toggleOffset != Offset.Unspecified) {
                     toggleOffset
                 } else if (controller?.lastToggleOffset != null && controller.lastToggleOffset != Offset.Unspecified) {
@@ -122,39 +196,17 @@ fun SymbioteThemeTransition(
                     close()
                 }
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    runCatching {
-                        val shaderSource = """
-                            uniform shader composite;
-                            uniform float2 size;
-                            uniform float2 center;
-                            uniform float progress;
-                            uniform float isDark;
-
-                            half4 main(float2 fragCoord) {
-                                float dist = distance(fragCoord, center);
-                                float maxDist = length(size);
-                                float r = progress * maxDist;
-                                float factor = smoothstep(r - 40.0, r + 40.0, dist);
-                                half4 color = composite.eval(fragCoord);
-                                if (isDark > 0.5) {
-                                    return mix(color, half4(0.0, 0.0, 0.0, 1.0), 1.0 - factor);
-                                } else {
-                                    return mix(color, half4(1.0, 1.0, 1.0, 1.0), factor);
-                                }
-                            }
-                        """.trimIndent()
-                        val runtimeShader = android.graphics.RuntimeShader(shaderSource)
-                        runtimeShader.setFloatUniform("size", size.width, size.height)
-                        runtimeShader.setFloatUniform("center", cx, cy)
-                        runtimeShader.setFloatUniform("progress", p)
-                        runtimeShader.setFloatUniform("isDark", if (animDirectionIsDark) 1f else 0f)
-                    }
+                clipPath(
+                    path = symbiotePath,
+                    clipOp = if (animDirectionIsDark) ClipOp.Difference else ClipOp.Intersect,
+                ) {
+                    drawLayer(oldSnapshotLayer)
                 }
 
                 drawPath(
                     path = symbiotePath,
-                    color = Color.Black.copy(alpha = if (animDirectionIsDark) (p * 0.95f) else ((1f - p) * 0.95f)),
+                    color = Color.Black.copy(alpha = (sin(p * Math.PI) * 0.85f).toFloat()),
+                    style = Stroke(width = 18f),
                 )
             }
         }

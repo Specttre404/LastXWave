@@ -64,6 +64,8 @@ import androidx.compose.material.icons.filled.MusicOff
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.SyncDisabled
 import androidx.compose.material3.Icon
@@ -1253,7 +1255,7 @@ private fun LyricsPlaybackControls(
                         .background(liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f))),
                 ) {
                     Icon(
-                        Icons.Filled.SkipPrevious,
+                        Icons.Rounded.SkipPrevious,
                         "Previous",
                         Modifier.size(24.dp),
                         tint = MaterialTheme.colorScheme.onSurface,
@@ -1292,7 +1294,7 @@ private fun LyricsPlaybackControls(
                         .background(liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f))),
                 ) {
                     Icon(
-                        Icons.Filled.SkipNext,
+                        Icons.Rounded.SkipNext,
                         "Next",
                         Modifier.size(24.dp),
                         tint = MaterialTheme.colorScheme.onSurface,

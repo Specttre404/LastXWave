@@ -1,7 +1,7 @@
 package com.lastwave.app.playback.haptics
 
 import android.content.Context
-import android.os.Build
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -14,32 +14,36 @@ class BassHapticDriver @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     private val vibrator: Vibrator? by lazy {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-            vibratorManager?.defaultVibrator
-        } else {
-            @Suppress("DEPRECATION")
-            context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-        }
+        val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+        vibratorManager?.defaultVibrator
     }
 
     @Volatile
     var enabled: Boolean = false
+
+    @Volatile
+    var intensity: Float = 0.7f
+
+    @Volatile
+    private var lastPulseMs: Long = 0L
 
     init {
         instance = this
     }
 
     @Suppress("MissingPermission")
-    fun processLowFrequencyTransient(energyLevel: Float, enabled: Boolean) {
+    fun processLowFrequencyTransient(energyLevel: Float, enabled: Boolean = this.enabled) {
         val isEnabled = enabled || this.enabled
-        if (isEnabled && energyLevel > 0.65f) {
-            vibrator?.let { v ->
-                if (v.hasVibrator()) {
-                    val amplitude = (energyLevel * 255).toInt().coerceIn(1, 255)
-                    val effect = VibrationEffect.createOneShot(25L, amplitude)
-                    v.vibrate(effect)
-                }
+        if (!isEnabled || energyLevel <= 0.42f) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastPulseMs < 110L) return
+        lastPulseMs = now
+        vibrator?.let { v ->
+            if (v.hasVibrator()) {
+                val scaled = (energyLevel * intensity.coerceIn(0.2f, 1.0f) * 255f).toInt().coerceIn(20, 255)
+                val durationMs = if (energyLevel > 0.78f) 28L else 18L
+                val effect = VibrationEffect.createOneShot(durationMs, scaled)
+                v.vibrate(effect)
             }
         }
     }

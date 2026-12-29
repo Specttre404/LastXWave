@@ -167,7 +167,7 @@ class WaveV23OpticsAndFixesTest {
     @Test
     fun testWaveV23Seal8FinalGuards() {
         val gradleText = findFile("app/build.gradle.kts").readText()
-        assertTrue("app/build.gradle.kts must use desugar_jdk_libs_nio", gradleText.contains("desugar_jdk_libs_nio:2.1.5"))
+        assertTrue("app/build.gradle.kts must pin minSdk = 35 (native java.nio without desugaring)", gradleText.contains("minSdk = 35"))
         assertFalse("app/build.gradle.kts must NOT use legacy desugar_jdk_libs ohne nio", gradleText.contains("\"com.android.tools:desugar_jdk_libs:2.1.5\""))
 
         val symbioteText = findFile("src/main/java/com/lastwave/app/ui/theme/SymbioteThemeTransition.kt").readText()

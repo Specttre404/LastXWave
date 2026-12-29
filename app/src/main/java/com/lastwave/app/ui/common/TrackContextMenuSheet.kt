@@ -835,7 +835,10 @@ fun TrackContextMenuSheet(
                 val shareRows = buildList<@Composable (GroupPosition) -> Unit> {
                     add { pos ->
                         MenuActionRow(Icons.Rounded.Share, "Share Track", position = pos) {
-                            val shareText = "${t.name} — ${t.artist}" + if (!playable.videoId.isNullOrBlank()) "\nhttps://music.youtube.com/watch?v=${playable.videoId}" else ""
+                            val cleanLink = if (!playable.videoId.isNullOrBlank()) {
+                                com.lastwave.app.util.PrivacyAndAdShield.stripTrackingParams("https://music.youtube.com/watch?v=${playable.videoId}")
+                            } else ""
+                            val shareText = "${t.name} — ${t.artist}" + if (cleanLink.isNotBlank()) "\n$cleanLink" else ""
                             val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                 putExtra(Intent.EXTRA_TEXT, shareText)
                                 type = "text/plain"
@@ -849,7 +852,9 @@ fun TrackContextMenuSheet(
                     if (capabilities.showCopyActions) {
                         add { pos -> MenuActionRow(Icons.Filled.ContentCopy, "Copy Song", position = pos) { clipboard.setText(AnnotatedString("${t.name} \u2014 ${t.artist}")); onDismiss() } }
                     }
-                    val targetUrl = if (!playable.videoId.isNullOrBlank()) "https://music.youtube.com/watch?v=${playable.videoId}" else "https://musicbrainz.org/search?type=recording&query=${java.net.URLEncoder.encode("${t.artist} ${t.name}", "UTF-8")}"
+                    val targetUrl = com.lastwave.app.util.PrivacyAndAdShield.stripTrackingParams(
+                        if (!playable.videoId.isNullOrBlank()) "https://music.youtube.com/watch?v=${playable.videoId}" else "https://musicbrainz.org/search?type=recording&query=${java.net.URLEncoder.encode("${t.artist} ${t.name}", "UTF-8")}",
+                    )
                     val targetLabel = if (!playable.videoId.isNullOrBlank()) "Open in YouTube Music" else "Open in MusicBrainz"
                     add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.OpenInNew, targetLabel, position = pos) { openUrl(context, targetUrl); onDismiss() } }
                 }

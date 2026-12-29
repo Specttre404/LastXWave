@@ -1458,9 +1458,8 @@ class TrackDownloadManager @Inject constructor(
             "${Environment.DIRECTORY_MUSIC}/$safeDir"
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            // Android MediaStore Audio only accepts standard audio MIME types
-            val audioMime = when {
+        // Android 15+ guarantees scoped MediaStore storage
+        val audioMime = when {
                 mimeType.contains("mp4") || mimeType.contains("m4a") || mimeType.contains("aac") -> "audio/mp4"
                 mimeType.contains("flac") -> "audio/flac"
                 mimeType.contains("mp3") || mimeType.contains("mpeg") -> "audio/mpeg"
@@ -1539,17 +1538,8 @@ class TrackDownloadManager @Inject constructor(
             val fallbackDir = if (safeSubpath.isNotBlank()) File(fallbackBase, safeSubpath) else fallbackBase
             if (!fallbackDir.exists()) fallbackDir.mkdirs()
             val fallbackFile = File(fallbackDir, filename)
-            val stream = FileOutputStream(fallbackFile)
-            return Triple(stream, null, fallbackFile)
-        } else {
-            // Android 9 and below
-            val musicBase = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), safeDir)
-            val musicDir = if (safeSubpath.isNotBlank()) File(musicBase, safeSubpath) else musicBase
-            if (!musicDir.exists()) musicDir.mkdirs()
-            val file = File(musicDir, filename)
-            val stream = FileOutputStream(file)
-            return Triple(stream, null, file)
-        }
+        val stream = FileOutputStream(fallbackFile)
+        return Triple(stream, null, fallbackFile)
     }
 
 

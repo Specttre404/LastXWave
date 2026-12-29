@@ -236,6 +236,7 @@ class AiMusicShield @Inject constructor(
         )
         if (verdict != AiFilterVerdict.ALLOWED) {
             _sessionBlockedCount.value = sessionBlockedCounter.incrementAndGet()
+            _globalBlockedSlopCount.value = globalBlockedSlopCounter.incrementAndGet()
         }
         return verdict
     }
@@ -263,6 +264,7 @@ class AiMusicShield @Inject constructor(
         if (isAiTrack(cleanTitle, cleanArtist, cleanAlbum)) {
             val count = sessionBlockedCounter.incrementAndGet()
             _sessionBlockedCount.value = count
+            _globalBlockedSlopCount.value = globalBlockedSlopCounter.incrementAndGet()
             return AiShieldVerdict(
                 isFlagged = true,
                 reason = "Synthetic/AI Track or Artist detected ($cleanArtist)",
@@ -348,7 +350,13 @@ class AiMusicShield @Inject constructor(
         }
     }
 
+    val blockedSlopCount: StateFlow<Int> get() = Companion.blockedSlopCount
+
     companion object {
+        private val globalBlockedSlopCounter = AtomicInteger(0)
+        private val _globalBlockedSlopCount = MutableStateFlow(0)
+        val blockedSlopCount: StateFlow<Int> = _globalBlockedSlopCount.asStateFlow()
+
         private val AI_METADATA_REGEX = Regex(
             """\b(ai[\s\-]?cover|ai[\s\-]?generated|generated\s+(by|with)\s+ai|made\s+with\s+(ai|suno|udio)|created\s+with\s+ai|suno(\s+ai)?|udio(\s+ai)?|riffusion|musicgen|boomy|mubert|aiva|stable\s+audio|ai[\s\-]?vocals?|ai[\s\-]?voice|ai[\s\-]?music|ai[\s\-]?remix|ai[\s\-]?version|ai[\s\-]?slop|altered\s+or\s+synthetic\s+content|synthetic\s+audio|100%\s+ai)\b""",
             RegexOption.IGNORE_CASE,

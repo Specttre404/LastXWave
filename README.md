@@ -35,7 +35,7 @@
   <p align="center">
     <img src="https://img.shields.io/badge/Track-Canary%20%7C%20Nightly%20%7C%20Dev-7C3AED?style=flat-square&logo=git&logoColor=white" alt="Canary Track">
     &nbsp;
-    <img src="https://img.shields.io/badge/Target-arm64--v8a%20%7C%20API%2029--37.2-059669?style=flat-square&logo=android&logoColor=white" alt="Target Platform">
+    <img src="https://img.shields.io/badge/Target-arm64--v8a%20%7C%20API%2035--38%2B-059669?style=flat-square&logo=android&logoColor=white" alt="Target Platform">
     &nbsp;
     <img src="https://img.shields.io/badge/Runtime-Java%2021%20%7C%20R8%20Full-1E293B?style=flat-square" alt="Runtime Standards">
     &nbsp;
@@ -61,8 +61,8 @@
 </div>
 
 > [!IMPORTANT]
-> **Gatekeep-Free, Touch-Grass Offline Sound Rig (v2.4)**  
-> **LastXWave** is a touch-grass offline-first native Android rig built for **Android 10 through Android 18 & Android Canary (API 29–38+, `arm64-v8a`)**. No-cap lossless sound cooked in C++20 Oboe DSP & static `libFLAC 1.5.0`, un-alived trackers with zero snoops, algo-proof feeds, 9-OS glass-drip optics, 1:1 Symbiote theme morph, ListenBrainz Audio Twins, Lossless Ringtone Studio, and Pioneer Rekordbox DJ Sequencer. Verified by **278+ passing unit & architectural guardrail tests**. Vibe through the live showcase at [**specttre404.github.io/LastXWave**](https://specttre404.github.io/LastXWave/).
+> **Gatekeep-Free, Touch-Grass Offline Sound Rig (v2.5)**  
+> **LastXWave** is a touch-grass offline-first native Android rig built for **Android 15 through Android 18 & Android Canary (API 35–38+, `arm64-v8a`)**. No-cap lossless sound cooked in C++20 Oboe DSP & static `libFLAC 1.5.0`, un-alived trackers with zero snoops, algo-proof feeds, 9-OS glass-drip optics, outward Symbiote theme morph, ListenBrainz Audio Twins, Lossless Ringtone Studio, and Pioneer Rekordbox DJ Sequencer. Verified by **285+ passing unit & architectural guardrail tests**. Vibe through the live showcase at [**specttre404.github.io/LastXWave**](https://specttre404.github.io/LastXWave/).
 
 <div align="center">
   <img src=".github/assets/festive-banner.svg" alt="Merry Christmas &amp; Happy New Year 2027 from Ishan" width="100%">
@@ -88,7 +88,7 @@
 
 > [!NOTE]
 > **Device Requirements & Upgrade Vibe-Check**  
-> - **Requirements:** Android 10 through Android 18 & Android Canary (`minSdk = 29`, `targetSdk = 37`), 64-bit `arm64-v8a` hardware.  
+> - **Requirements:** Android 15 through Android 18 & Android Canary (`minSdk = 35`, `targetSdk = 37`), 64-bit `arm64-v8a` hardware.  
 > - **Upgrading from v1.7.0 / v2.0:** Runs Room 3 native SQLite migrations smoothly — install right on top or stash an `M3U8` / `CSV` crate backup first under **Settings → Storage & Database**.
 
 ### 📖 Step-by-Step Walkthrough (Skip the Fluff)

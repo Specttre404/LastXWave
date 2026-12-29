@@ -76,11 +76,11 @@ class ArchitectureGuardrailTest {
     }
 
     @Test
-    fun `minSdk is pinned to Android 10 or higher`() {
+    fun `minSdk is pinned to Android 15 or higher`() {
         val buildFile = File("build.gradle.kts")
         val appBuildFile = File("app/build.gradle.kts")
         val content = if (appBuildFile.exists()) appBuildFile.readText() else buildFile.readText()
-        assertTrue("minSdk 29+ expected", content.contains("minSdk = 29"))
+        assertTrue("minSdk 35+ expected", content.contains("minSdk = 35"))
     }
 
     @Test

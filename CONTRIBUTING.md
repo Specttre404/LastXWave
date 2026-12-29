@@ -9,7 +9,7 @@ Welcome aboard! Skip the fluff — we love PRs, glitch reports, DSP tweaks, and 
 Every PR must keep LastXWave **algo-proof, touch-grass offline, and zero-snoop**:
 
 1. **Zero Snoops & Touch-Grass Offline:** Un-alived trackers, zero analytics, zero paid APIs, and zero mandatory cloud logins.
-2. **Android-Only Single APK (`:app`):** Zero `:tv` or `:wear` bloat. Everything compiles cleanly under R8 Full Mode (`arm64-v8a`, `minSdk = 29`, `compileSdk = 37.2`, Java 21).
+2. **Android-Only Single APK (`:app`):** Zero `:tv` or `:wear` bloat. Everything compiles cleanly under R8 Full Mode (`arm64-v8a`, `minSdk = 35`, `compileSdk = 37.2`, Android 15–18 & Canary, Java 21).
 3. **9-OS Glass-Drip & Accessibility:**
    - Stick to **Material 3 Expressive + Selective Liquid Glass**.
    - Never blur text or icons directly.

@@ -90,10 +90,18 @@ fun GenresScreen(
         }
     }
 
+    val isPitchBlackGenres = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(if (isPitchBlackGenres) Color.Black else MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
+        if (!isPitchBlackGenres) {
+            com.lastwave.app.ui.theme.fusion.HarmoniousPrismAppAmbientLayer(
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         Column(
             Modifier
                 .fillMaxSize()

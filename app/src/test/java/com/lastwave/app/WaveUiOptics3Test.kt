@@ -64,7 +64,9 @@ class WaveUiOptics3Test {
         val authText = findFile("src/main/java/com/lastwave/app/ui/auth/AuthViewModel.kt").readText()
         assertFalse("AuthViewModel must not contain LastWaveX", authText.contains("LastWaveX"))
 
-        val xmlText = findFile("src/main/res/layout/notification_player_expanded.xml").readText()
-        assertFalse("notification_player_expanded.xml must not contain LastWaveX", xmlText.contains("LastWaveX"))
+        val notifCompact = findFile("src/main/res/layout/notification_player_compact.xml")
+        val notifExpanded = findFile("src/main/res/layout/notification_player_expanded.xml")
+        assertFalse("Legacy pre-API-33 notification_player_compact.xml must be purged", notifCompact.exists())
+        assertFalse("Legacy pre-API-33 notification_player_expanded.xml must be purged", notifExpanded.exists())
     }
 }

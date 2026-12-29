@@ -114,11 +114,14 @@ android {
 
     defaultConfig {
         applicationId = "com.specttre404.lastwavex"
-        minSdk = 29
+        minSdk = 35
         targetSdk = 37
         versionCode = 24
         versionName = "2.4"
-        resourceConfigurations += listOf("en")
+
+        androidResources {
+            localeFilters += listOf("en")
+        }
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -199,8 +202,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
-        // Required by org.jellyfin.media3:media3-ffmpeg-decoder AAR metadata.
-        isCoreLibraryDesugaringEnabled = true
     }
 
     buildFeatures {
@@ -329,9 +330,6 @@ dependencies {
     // decoders remain as automatic fallbacks.
     implementation("org.jellyfin.media3:media3-ffmpeg-decoder:1.9.0+1")
 
-    // Core library desugaring required by the FFmpeg decoder AAR metadata.
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
-
     // Low-latency native output. Version 1.10 remains API-compatible with the
     // requested Oboe 1.8+ baseline and exposes its CMake target through Prefab.
     implementation(libs.oboe)
@@ -346,7 +344,6 @@ dependencies {
     runtimeOnly(libs.innertubex)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
-    runtimeOnly(libs.ktor.client.cio)
 
     // Debug-only LeakCanary memory leak detector
     debugImplementation("com.squareup.leakcanary:leakcanary-android:2.14")

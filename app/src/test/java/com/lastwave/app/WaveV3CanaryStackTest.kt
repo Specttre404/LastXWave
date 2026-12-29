@@ -47,7 +47,7 @@ class WaveV3CanaryStackTest {
         val buildText = findFile("app/build.gradle.kts").readText()
         assertTrue("app/build.gradle.kts must lock VERSION_21 for sourceCompatibility", buildText.contains("sourceCompatibility = JavaVersion.VERSION_21"))
         assertTrue("app/build.gradle.kts must lock VERSION_21 for targetCompatibility", buildText.contains("targetCompatibility = JavaVersion.VERSION_21"))
-        assertTrue("app/build.gradle.kts must lock minSdk = 29", buildText.contains("minSdk = 29"))
+        assertTrue("app/build.gradle.kts must lock minSdk = 35", buildText.contains("minSdk = 35"))
         assertTrue("app/build.gradle.kts must implement coil-network-httpengine", buildText.contains("libs.coil.network.httpengine"))
         assertFalse("app/build.gradle.kts must not implement libs.retrofit", buildText.contains("libs.retrofit"))
     }

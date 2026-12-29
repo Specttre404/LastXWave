@@ -32,6 +32,16 @@ object PrivacyAndAdShield {
         "pagead2.googlesyndication.com",
         "tpc.googlesyndication.com",
         "ad.doubleclick.net",
+        "stats.g.doubleclick.net",
+        "pixel.advertising.com",
+        "adsrvr.org",
+        "scorecardresearch.com",
+        "taboola.com",
+        "outbrain.com",
+        "mixpanel.com",
+        "segment.io",
+        "amplitude.com",
+        "branch.io",
     )
 
     private val BLOCKED_PATH_PREFIXES = listOf(
@@ -74,7 +84,8 @@ object PrivacyAndAdShield {
     }
 
     private val TRACKING_PARAMS = setOf(
-        "si", "pp", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
+        "si", "pp", "igsh", "igshid", "ref", "ref_src", "s", "t", "spm", "mkt_tok", "vero_id",
+        "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id",
         "fbclid", "gclid", "dclid", "yclid", "mc_cid", "mc_eid", "adurl", "feature",
     )
 
@@ -87,7 +98,7 @@ object PrivacyAndAdShield {
         val params = query.split("&")
         val filtered = params.filter { param ->
             val key = param.substringBefore("=").lowercase()
-            !TRACKING_PARAMS.contains(key)
+            !TRACKING_PARAMS.contains(key) && !key.startsWith("utm_")
         }
 
         if (filtered.size == params.size) return url

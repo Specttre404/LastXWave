@@ -164,6 +164,7 @@ data class MusicPlayerState(
     val samplingRateKHz: Double? = null,
     val sleepTimerRemainingMs: Long? = null,
     val sleepTimerRemainingTracks: Int? = null,
+    val sponsorSkipNotice: String? = null,
     val loopA: Long? = null,
     val loopB: Long? = null,
     val repeatNRemaining: Int = 0,
@@ -299,6 +300,15 @@ class MusicPlayer @Inject constructor(
     private var sleepTimerDeadlineMs: Long? = null
     private var sleepTimerStep = 0
     private var sleepTimerRemainingTracks: Int? = null
+    @Volatile
+    private var sleepTimerFadeOutEnabled = true
+    @Volatile
+    private var bassHapticsEnabled = false
+    @Volatile
+    private var bassHapticsIntensity = 0.7f
+    private var lastBassPulseCheckMs = 0L
+    private val bassMeterScratch = FloatArray(4)
+    private var sponsorSkipNoticeUntilMs = 0L
     @Volatile
     private var crossfadeEnabled = false
     @Volatile
@@ -1143,11 +1153,11 @@ class MusicPlayer @Inject constructor(
                             sleepTimerStep = 0
                             if (playerDelegate.isInitialized()) player.volume = 1f
                             player.pause()
-                        } else if (remaining != null && remaining in 1..30_000L) {
-                            val linearFactor = (remaining / 30_000f).coerceIn(0f, 1f)
+                        } else if (sleepTimerFadeOutEnabled && remaining != null && remaining in 1..10_000L) {
+                            val linearFactor = (remaining / 10_000f).coerceIn(0f, 1f)
                             val fadeFactor = (kotlin.math.expm1(linearFactor * 2f) / kotlin.math.expm1(2f)).coerceIn(0f, 1f)
                             if (playerDelegate.isInitialized()) player.volume = fadeFactor
-                        } else if (remaining != null && remaining > 30_000L) {
+                        } else if (remaining != null && (remaining > 10_000L || !sleepTimerFadeOutEnabled)) {
                             if (playerDelegate.isInitialized() && player.volume < 1f) player.volume = 1f
                         }
                         if (player.currentMediaItem?.mediaId != _state.value.current?.mediaIdKey()) {
@@ -1207,8 +1217,29 @@ class MusicPlayer @Inject constructor(
                             }
                             if (segmentToSkip != null) {
                                 lastSkippedSegmentStartMs = segmentToSkip.startMs
+                                sponsorSkipNoticeUntilMs = SystemClock.elapsedRealtime() + 3_200L
                                 android.util.Log.d("MusicPlayer", "SponsorBlock: skipping ${segmentToSkip.category} [${segmentToSkip.startMs}ms -> ${segmentToSkip.endMs}ms]")
+                                _state.update { it.copy(sponsorSkipNotice = "Skipped fluff • SponsorBlock") }
                                 player.seekTo(segmentToSkip.endMs)
+                            }
+                        }
+                        if (sponsorSkipNoticeUntilMs > 0L && SystemClock.elapsedRealtime() >= sponsorSkipNoticeUntilMs) {
+                            sponsorSkipNoticeUntilMs = 0L
+                            _state.update { it.copy(sponsorSkipNotice = null) }
+                        }
+
+                        if (bassHapticsEnabled && player.isPlaying && !bitPerfectEnabled) {
+                            val hapticNow = SystemClock.elapsedRealtime()
+                            if (hapticNow - lastBassPulseCheckMs >= 110L) {
+                                lastBassPulseCheckMs = hapticNow
+                                val meters = runCatching { nativeAudioEngine.get().getAudioMeters(bassMeterScratch) }.getOrNull()
+                                if (meters != null && meters.size >= 2) {
+                                    val energy = maxOf(meters[0], meters[1]).coerceIn(0f, 1f)
+                                    val driver = com.lastwave.app.playback.haptics.BassHapticDriver.getInstance(context)
+                                    driver.enabled = true
+                                    driver.intensity = bassHapticsIntensity
+                                    driver.processLowFrequencyTransient(energy, true)
+                                }
                             }
                         }
 
@@ -1279,6 +1310,13 @@ class MusicPlayer @Inject constructor(
                 skipSilenceEnabled = settings.skipSilenceEnabled
                 sponsorBlockEnabled = settings.sponsorBlockEnabled
                 skipMusicVideoIntros = settings.skipMusicVideoIntros
+                sleepTimerFadeOutEnabled = settings.sleepTimerFadeOutEnabled
+                bassHapticsEnabled = settings.bassHapticsEnabled
+                bassHapticsIntensity = settings.bassHapticsIntensity
+                com.lastwave.app.playback.haptics.BassHapticDriver.getInstance(context).apply {
+                    enabled = settings.bassHapticsEnabled
+                    intensity = settings.bassHapticsIntensity
+                }
                 bitPerfectEnabled = settings.isBitPerfectEnabled
                 audioEffectsEngine.setLoudnessNormalizationEnabled(settings.loudnessNormalizationEnabled)
                 secondaryEffects?.setLoudnessNormalizationEnabled(settings.loudnessNormalizationEnabled)
@@ -1749,6 +1787,7 @@ class MusicPlayer @Inject constructor(
     }
     fun seekTo(positionMs: Long) = onMain {
         cancelCrossfade()
+        lastSkippedSegmentStartMs = -1L
         val target = positionMs.coerceAtLeast(0)
         player.seekTo(target)
         _state.update { it.copy(positionMs = target) }

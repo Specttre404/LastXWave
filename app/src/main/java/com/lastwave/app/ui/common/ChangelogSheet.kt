@@ -42,11 +42,19 @@ data class ChangelogCategory(
 
 object ChangelogRegistry {
 
-    const val CURRENT_VERSION_TAG = "2.1"
+    const val CURRENT_VERSION_TAG = "2.5"
 
-    fun cleanDisplayVersion(rawVersion: String): String = rawVersion.trim().removePrefix("v").removePrefix("V").substringBefore("-").substringBefore("+").trim().ifBlank { "2.1" }
+    fun cleanDisplayVersion(rawVersion: String): String = rawVersion.trim().removePrefix("v").removePrefix("V").substringBefore("-").substringBefore("+").trim().ifBlank { "2.5" }
 
     val UPGRADES_SINCE_V1_7_0 = listOf(
+        ChangelogCategory(
+            title = "v2.5 — Prism Ascension, Android 15–18 & Outward Symbiote",
+            highlights = listOf(
+                "Bumped natively to Android 15 through Android 18 & Android Canary (minSdk 35) — purged pre-API-33 RemoteViews, legacy storage permissions, unused ktor-client-cio, and desugaring bloat.",
+                "Rebuilt Dark -> Light Symbiote transition as a silky outward burst from your tap origin with clamped frame dt and zero-GC rewind() paths.",
+                "Upgraded Harmonious Prism diagonal glass reflections, Explore Genres Light/Dark contrast, persistent Bass Haptics & Sleep Timer 10s fade-out, Auto Speed / OST / Lo-Fi / Slowed + Reverb sheet, SponsorBlock selfpromo skip pill, and tracker-scrubbed Share links.",
+            ),
+        ),
         ChangelogCategory(
             title = "v2.4 — Symbiote 1:1, Plush Icons & Algo-Proof Polish",
             highlights = listOf(

@@ -13,12 +13,7 @@ import android.net.wifi.WifiManager
 import android.os.PowerManager
 import android.os.SystemClock
 import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.drawable.Icon
-import android.graphics.LinearGradient
-import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.Shader
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.PlaybackState as PlatformPlaybackState
@@ -31,9 +26,7 @@ import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.view.View
-import android.widget.RemoteViews
 import androidx.compose.ui.graphics.toArgb
-import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toBitmap
 import androidx.media.MediaBrowserServiceCompat
 import kotlinx.coroutines.flow.combine
@@ -305,7 +298,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                 val newPalette = NotificationPalette.from(theme.colorScheme)
                 // Only force a notification rebuild when the palette actually
                 // changed — unrelated DataStore settings also flow through this
-                // state and used to trigger pointless RemoteViews rebuilds.
+                // state and used to trigger pointless notification rebuilds.
                 if (newPalette != notificationPalette) {
                     notificationPalette = newPalette
                     notificationSignature = ""
@@ -1034,10 +1027,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             decorateExpressiveNotification(builder, art)
         }
 
-        // On Android 13+ (API 33+, Tiramisu), SystemUI / Samsung One UI 5/6/7
-        // hosts the media player natively via MediaStyle and SecMediaHost.
-        // Providing custom RemoteViews conflicts with the system media carousel
-        // causing notifications to be dropped or rejected by Samsung SystemUI.
+        // Android 15+ (API 35+): SystemUI hosts the media player natively via MediaStyle.
         val telemetrySubText = when {
             state.isLossless && state.bitDepth != null -> "FLAC · ${state.bitDepth}-bit"
             state.audioCodec != null && state.bitrateKbps != null -> "${state.audioCodec} · ${state.bitrateKbps} kbps"
@@ -1045,83 +1035,21 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             else -> "LastXWave"
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val mediaStyle = Notification.MediaStyle()
-                .setShowActionsInCompactView(0, 1, 2)
-            platformSessionToken?.let { mediaStyle.setMediaSession(it) }
+        val mediaStyle = Notification.MediaStyle()
+            .setShowActionsInCompactView(0, 1, 2)
+        platformSessionToken?.let { mediaStyle.setMediaSession(it) }
 
-            val repeatIcon = when (state.repeatMode) {
-                androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.media3_icon_repeat_one
-                androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.media3_icon_repeat_all
-                else -> R.drawable.media3_icon_repeat_off
-            }
-            val shuffleIcon = if (state.shuffleEnabled) R.drawable.media3_icon_shuffle_on else R.drawable.media3_icon_shuffle_off
-            val playPauseIcon = if (state.isPlaying) R.drawable.media3_icon_pause else R.drawable.media3_icon_play
-            val repeatLabel = when (state.repeatMode) {
-                androidx.media3.common.Player.REPEAT_MODE_ONE -> "Repeat one"
-                androidx.media3.common.Player.REPEAT_MODE_ALL -> "Repeat all"
-                else -> "Repeat off"
-            }
-
-            return builder
-                .setSmallIcon(R.drawable.ic_launcher_monochrome)
-                .setContentTitle(state.current?.title ?: "LastXWave")
-                .setContentText(state.current?.artist ?: "Music player")
-                .setSubText(telemetrySubText)
-                .setContentIntent(openAppPendingIntent())
-                .setLargeIcon(scaledBitmap(art, 384))
-                .setOnlyAlertOnce(true)
-                .setOngoing(state.isPlaying)
-                .setShowWhen(false)
-                .setCategory(Notification.CATEGORY_TRANSPORT)
-                .setColor(notificationPalette.primary)
-                .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setStyle(mediaStyle)
-                .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, shuffleIcon), if (state.shuffleEnabled) "Shuffle on" else "Shuffle off", serviceAction(ACTION_SHUFFLE, 5)).build())
-                .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, playPauseIcon), "Play or pause", serviceAction(ACTION_TOGGLE, 2)).build())
-                .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, repeatIcon), repeatLabel, serviceAction(ACTION_REPEAT, 6)).build())
-                .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, R.drawable.ic_widget_stop), "Stop", serviceAction(ACTION_STOP, 4)).build())
-                .apply {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-                    }
-                }
-                .build()
+        val repeatIcon = when (state.repeatMode) {
+            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.media3_icon_repeat_one
+            androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.media3_icon_repeat_all
+            else -> R.drawable.media3_icon_repeat_off
         }
-
-        val compact = notificationRemoteViews(
-            layout = R.layout.notification_player_compact,
-            widthDp = 520,
-            heightDp = 72,
-            state = state,
-            art = art,
-            expanded = false,
-        )
-        val expanded = notificationRemoteViews(
-            layout = R.layout.notification_player_expanded,
-            widthDp = 520,
-            heightDp = 128,
-            state = state,
-            art = art,
-            expanded = true,
-        )
-        // On Android 10 and below (One UI 2.x especially), attaching a
-        // MediaSession to DecoratedMediaCustomViewStyle causes SystemUI's
-        // older media-notification renderer to draw its own full media
-        // chrome as a second layer on top of our custom RemoteViews,
-        // instead of just framing it — producing two overlapping players.
-        // Our compact/expanded RemoteViews already draw everything (art,
-        // title, artist, transport buttons), so the system's own media
-        // decoration is redundant; drop just the session tag on affected
-        // versions. Lock screen, Bluetooth, Android Auto, and the in-app
-        // widget are unaffected — they all read from `mediaSession`
-        // directly, never from this notification Style object.
-        val style = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Notification.DecoratedMediaCustomViewStyle()
-                .setShowActionsInCompactView(0, 1, 2)
-                .also { s -> platformSessionToken?.let(s::setMediaSession) }
-        } else {
-            Notification.DecoratedCustomViewStyle()
+        val shuffleIcon = if (state.shuffleEnabled) R.drawable.media3_icon_shuffle_on else R.drawable.media3_icon_shuffle_off
+        val playPauseIcon = if (state.isPlaying) R.drawable.media3_icon_pause else R.drawable.media3_icon_play
+        val repeatLabel = when (state.repeatMode) {
+            androidx.media3.common.Player.REPEAT_MODE_ONE -> "Repeat one"
+            androidx.media3.common.Player.REPEAT_MODE_ALL -> "Repeat all"
+            else -> "Repeat off"
         }
 
         return builder
@@ -1137,128 +1065,13 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             .setCategory(Notification.CATEGORY_TRANSPORT)
             .setColor(notificationPalette.primary)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setStyle(style)
-            .setCustomContentView(compact)
-            .setCustomBigContentView(expanded)
-            .setCustomHeadsUpContentView(compact)
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, if (state.shuffleEnabled) R.drawable.media3_icon_shuffle_on else R.drawable.media3_icon_shuffle_off), "Shuffle", serviceAction(ACTION_SHUFFLE, 5)).build())
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, if (state.isPlaying) R.drawable.media3_icon_pause else R.drawable.media3_icon_play), "Play or pause", serviceAction(ACTION_TOGGLE, 2)).build())
-            .addAction(
-                Notification.Action.Builder(
-                    Icon.createWithResource(
-                        this@MusicPlaybackService,
-                        when (state.repeatMode) {
-                            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.media3_icon_repeat_one
-                            androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.media3_icon_repeat_all
-                            else -> R.drawable.media3_icon_repeat_off
-                        },
-                    ),
-                    "Repeat",
-                    serviceAction(ACTION_REPEAT, 6),
-                ).build(),
-            )
+            .setStyle(mediaStyle)
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, shuffleIcon), if (state.shuffleEnabled) "Shuffle on" else "Shuffle off", serviceAction(ACTION_SHUFFLE, 5)).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, playPauseIcon), "Play or pause", serviceAction(ACTION_TOGGLE, 2)).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, repeatIcon), repeatLabel, serviceAction(ACTION_REPEAT, 6)).build())
             .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, R.drawable.ic_widget_stop), "Stop", serviceAction(ACTION_STOP, 4)).build())
-            .apply {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-                }
-            }
+            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
-    }
-
-    private fun notificationRemoteViews(
-        layout: Int,
-        widthDp: Int,
-        heightDp: Int,
-        state: MusicPlayerState,
-        art: Bitmap?,
-        expanded: Boolean,
-    ): RemoteViews = RemoteViews(packageName, layout).apply {
-        val palette = notificationPalette
-        setImageViewBitmap(R.id.notification_background, glassBackground(widthDp, heightDp, palette))
-        if (art != null) setImageViewBitmap(R.id.notification_artwork, scaledBitmap(art, 192))
-        else setImageViewResource(R.id.notification_artwork, R.mipmap.ic_launcher)
-        setTextViewText(R.id.notification_title, state.current?.title ?: "LastXWave")
-        setTextViewText(R.id.notification_artist, state.current?.artist ?: "Music player")
-        setTextColor(R.id.notification_title, palette.onSurface)
-        setTextColor(R.id.notification_artist, palette.onSurfaceVariant)
-        setImageViewResource(
-            R.id.notification_play_pause,
-            if (state.isPlaying) R.drawable.media3_icon_pause else R.drawable.media3_icon_play,
-        )
-        setImageViewResource(
-            R.id.notification_shuffle,
-            if (state.shuffleEnabled) R.drawable.media3_icon_shuffle_on else R.drawable.media3_icon_shuffle_off,
-        )
-        setImageViewResource(
-            R.id.notification_repeat,
-            when (state.repeatMode) {
-                androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.media3_icon_repeat_one
-                androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.media3_icon_repeat_all
-                else -> R.drawable.media3_icon_repeat_off
-            },
-        )
-        setInt(
-            R.id.notification_shuffle,
-            "setColorFilter",
-            if (state.shuffleEnabled) palette.primary else palette.onSurface,
-        )
-        setInt(
-            R.id.notification_repeat,
-            "setColorFilter",
-            if (state.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) palette.primary else palette.onSurface,
-        )
-        setInt(R.id.notification_play_surface, "setColorFilter", palette.primary)
-        setInt(R.id.notification_play_pause, "setColorFilter", palette.onPrimary)
-        setOnClickPendingIntent(R.id.notification_root, openAppPendingIntent())
-        setOnClickPendingIntent(R.id.notification_shuffle, serviceAction(ACTION_SHUFFLE, 5))
-        setOnClickPendingIntent(R.id.notification_play_pause, serviceAction(ACTION_TOGGLE, 2))
-        setOnClickPendingIntent(R.id.notification_repeat, serviceAction(ACTION_REPEAT, 6))
-        if (expanded) {
-            setTextColor(R.id.notification_brand, palette.primary)
-            setTextViewText(R.id.notification_album, state.current?.album.orEmpty())
-            setTextColor(R.id.notification_album, palette.onSurfaceVariant)
-            setViewVisibility(
-                R.id.notification_album,
-                if (state.current?.album.isNullOrBlank()) View.GONE else View.VISIBLE,
-            )
-        }
-    }
-
-    private fun glassBackground(widthDp: Int, heightDp: Int, palette: NotificationPalette): Bitmap {
-        // Keep these bitmaps intentionally pixel-sized, not density-scaled:
-        // RemoteViews crosses Binder and oversized bitmaps can exceed its
-        // transaction limit. The ImageView stretches this small gradient.
-        val width = widthDp.coerceAtLeast(1)
-        val height = heightDp.coerceAtLeast(1)
-        val radius = 26f
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val bounds = RectF(0f, 0f, width.toFloat(), height.toFloat())
-        val start = ColorUtils.setAlphaComponent(
-            ColorUtils.blendARGB(palette.surface, palette.primary, 0.20f),
-            232,
-        )
-        val end = ColorUtils.setAlphaComponent(
-            ColorUtils.blendARGB(palette.surface, palette.tertiary, 0.13f),
-            218,
-        )
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, 0f, width.toFloat(), height.toFloat(), start, end, Shader.TileMode.CLAMP)
-        }
-        canvas.drawRoundRect(bounds, radius, radius, fill)
-        val highlight = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = ColorUtils.setAlphaComponent(palette.onSurface, 35)
-            style = Paint.Style.STROKE
-            strokeWidth = 1f
-        }
-        canvas.drawRoundRect(
-            RectF(1f, 1f, width - 1f, height - 1f),
-            radius,
-            radius,
-            highlight,
-        )
-        return bitmap
     }
 
     private fun scaledBitmap(source: Bitmap?, maxEdge: Int): Bitmap? {

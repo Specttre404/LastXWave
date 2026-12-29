@@ -127,7 +127,7 @@ fun DiagnosticsScreen(
                                     color = MaterialTheme.colorScheme.primary,
                                 )
                                 Text(
-                                    "Harmonic Glass v1.0 • 240Hz Wide-Gamut HDR",
+                                    "Harmonious Prism • 240Hz 12-Bit Wide-Gamut",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -135,7 +135,7 @@ fun DiagnosticsScreen(
                             }
                         }
                         Text(
-                            "Platforms: Android 10 – Android 18 & Android Canary (API 29–38+)",
+                            "Platforms: Android 15 – Android 18 & Android Canary (API 35–38+)",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface,

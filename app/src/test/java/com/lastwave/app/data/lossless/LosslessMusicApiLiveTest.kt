@@ -99,7 +99,7 @@ class LosslessMusicApiLiveTest {
             val source = response.body.source()
             assertNotNull("Response body source should not be null", source)
             val buffer = okio.Buffer()
-            source?.read(buffer, 4096)
+            source.read(buffer, 4096)
             val bytes = buffer.readByteArray()
             val hasFlacHeader = bytes.size >= 4 && bytes[0] == 'f'.code.toByte() && bytes[1] == 'L'.code.toByte() && bytes[2] == 'a'.code.toByte() && bytes[3] == 'C'.code.toByte()
             println("  [Stream Verified] HTTP ${response.code} | Content-Type: $contentType | First ${bytes.size} bytes | Native FLAC Header: $hasFlacHeader")

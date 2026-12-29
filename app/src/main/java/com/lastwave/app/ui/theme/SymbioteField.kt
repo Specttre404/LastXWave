@@ -90,7 +90,7 @@ class SymbioteField(
         widthFn: (Int) -> Float,
     ) {
         if (count <= 0) return
-        ribbonPath.reset()
+        ribbonPath.rewind()
         var started = false
         val limit = if (closed) count else count - 1
         for (side in sideSigns) {
@@ -299,7 +299,7 @@ class SymbioteField(
         val wave = progress * 7.5f
         val bend = 0.55f + 0.45f * sin(PI.toFloat() * progress)
 
-        outBoundaryPath.reset()
+        outBoundaryPath.rewind()
         for (i in 0 until segments) {
             val a = segAngle[i]
             val r = radius + boundaryWaveDisp(a, wave) * strength

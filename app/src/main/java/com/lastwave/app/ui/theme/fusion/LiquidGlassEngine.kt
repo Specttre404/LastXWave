@@ -205,17 +205,28 @@ fun Modifier.liquidGlassChrome(
     } else {
         this
     }
-    return base.canvasLiquidGlassChrome(shape, isDark, isBackdropFrozen || isPitchBlack)
+    return base.canvasLiquidGlassChrome(
+        shape = shape,
+        isDark = isDark,
+        isBackdropFrozen = isBackdropFrozen || isPitchBlack,
+        accentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary,
+    )
 }
 
-fun Modifier.canvasLiquidGlassChrome(shape: Shape, isDark: Boolean = true, isBackdropFrozen: Boolean = false): Modifier = drawWithCache {
+fun Modifier.canvasLiquidGlassChrome(
+    shape: Shape,
+    isDark: Boolean = true,
+    isBackdropFrozen: Boolean = false,
+    accentColor: Color = Color(0xFF8B9DFF),
+): Modifier = drawWithCache {
     onDrawWithContent {
         drawContent()
         val highlightColor = if (isDark) {
-            Color.White.copy(alpha = 0.16f)
+            Color.White.copy(alpha = 0.22f)
         } else {
-            Color.White.copy(alpha = 0.45f)
+            Color.White.copy(alpha = 0.62f)
         }
+        val prismSheen = accentColor.copy(alpha = if (isDark) 0.14f else 0.18f)
         if (isBackdropFrozen) {
             drawOutline(
                 outline = shape.createOutline(size, layoutDirection, this),
@@ -225,20 +236,28 @@ fun Modifier.canvasLiquidGlassChrome(shape: Shape, isDark: Boolean = true, isBac
             return@onDrawWithContent
         }
         val shadowColor = if (isDark) {
-            Color.Black.copy(alpha = 0.35f)
+            Color.Black.copy(alpha = 0.36f)
         } else {
-            Color.Black.copy(alpha = 0.12f)
+            accentColor.copy(alpha = 0.14f)
         }
+        val diagonalReflection = Brush.linearGradient(
+            colors = listOf(
+                highlightColor.copy(alpha = if (isDark) 0.08f else 0.16f),
+                Color.Transparent,
+                prismSheen.copy(alpha = if (isDark) 0.05f else 0.08f),
+                Color.Transparent,
+            ),
+            start = Offset(0f, 0f),
+            end = Offset(size.width * 0.85f, size.height),
+        )
         val borderBrush = Brush.linearGradient(
-            colors = listOf(highlightColor, Color.Transparent, shadowColor),
+            colors = listOf(highlightColor, prismSheen, Color.Transparent, shadowColor),
             start = Offset(0f, 0f),
             end = Offset(size.width, size.height),
         )
-        drawOutline(
-            outline = shape.createOutline(size, layoutDirection, this),
-            brush = borderBrush,
-            style = Stroke(width = 1.dp.toPx()),
-        )
+        val outline = shape.createOutline(size, layoutDirection, this)
+        drawOutline(outline = outline, brush = diagonalReflection)
+        drawOutline(outline = outline, brush = borderBrush, style = Stroke(width = 1.dp.toPx()))
     }
 }
 

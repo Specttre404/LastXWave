@@ -32,7 +32,7 @@ class SponsorBlockRepository @Inject constructor() {
         }
 
         runCatching {
-            val categoriesJson = URLEncoder.encode("[\"music_offtopic\",\"intro\",\"outro\",\"preview\",\"filler\",\"sponsor\"]", "UTF-8")
+            val categoriesJson = URLEncoder.encode("[\"music_offtopic\",\"intro\",\"outro\",\"sponsor\",\"selfpromo\",\"preview\",\"filler\"]", "UTF-8")
             val urlString = "https://sponsor.ajay.app/api/skipSegments?videoID=$videoId&categories=$categoriesJson"
             val url = URL(urlString)
             val connection = (url.openConnection() as HttpURLConnection).apply {

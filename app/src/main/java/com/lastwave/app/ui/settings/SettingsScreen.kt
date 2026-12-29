@@ -1044,6 +1044,8 @@ fun SettingsScreen(
                 val knownAiCount by viewModel.aiMusicShield.knownAiArtistCount.collectAsStateWithLifecycle()
                 val knownChannelCount by viewModel.aiMusicShield.knownAiChannelCount.collectAsStateWithLifecycle()
                 val sessionBlockedCount by viewModel.aiMusicShield.sessionBlockedCount.collectAsStateWithLifecycle()
+                val globalBlockedSlopCount by com.lastwave.app.data.filter.AiMusicShield.blockedSlopCount.collectAsStateWithLifecycle()
+                val displayBlocked = maxOf(sessionBlockedCount, globalBlockedSlopCount)
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -1053,7 +1055,7 @@ fun SettingsScreen(
                     ) {
                         SectionLabel("Anti-AI Music Shield", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
                         com.lastwave.app.ui.common.RollingMetricBadge(
-                            value = "$knownAiCount artists • $knownChannelCount channels • $sessionBlockedCount blocked",
+                            value = "$knownAiCount artists • $knownChannelCount channels • $displayBlocked ghosted",
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -5093,19 +5095,20 @@ private fun AboutCard(versionName: String) {
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "100% Offline & Open-Source Architecture",
+                        text = "Gatekeep-Free · Touch-Grass Offline Sound Rig",
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = "Zero cloud analytics · Zero proprietary AI SDKs · Tink AEAD-256 local vault",
+                        text = "No-cap lossless bops built exclusively for Android 15 through Android 18 & Android Canary (API 35–38+, arm64-v8a). Zero snoops, un-alived trackers, algo-proof feeds, and your secrets stay locked inside a local Tink AEAD-256 vault.",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = "True Bit-Exact Audio Telemetry · Real-time codec, bitrate & DAC bit-depth",
+                        text = "True Bit-Exact Audio Telemetry · Pure vibe-check: live C++20 Oboe 31-band DSP, static libFLAC 1.5.0 lossless ringtones, Haze 2.3.0 glass-drip optics, 12-bit extended luminance, outward Symbiote stealth morph, and SponsorBlock fluff-skipping — zero fluff, zero slop.",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -5113,17 +5116,17 @@ private fun AboutCard(versionName: String) {
 
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Canary & Developer Stack",
+                        text = "Canary Rig & Stack",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                     )
 
                     val techChips = listOf(
-                        "AGP 9.7 Canary", "Gradle 9.10-M3", "Kotlin 2.5.20-Beta1",
-                        "Compose 2026.12 Alpha", "AGSL GPU", "Media3 1.12-rc02",
-                        "Nav3 1.3 Alpha", "Room3 3.1-rc01", "Ktor 3.6.3",
-                        "Coil 3.7 HTTP/3", "C++20 Oboe", "16 KB Aligned"
+                        "Android 15–18 & Canary", "AGP 9.7.0-alpha02", "Gradle 9.10-M3",
+                        "Kotlin 2.5.20-Beta1", "Compose 2026.12", "AGSL GPU", "Haze 2.3.0",
+                        "libFLAC 1.5.0", "Media3 1.12-rc02", "Room3 3.1-rc01",
+                        "Ktor 3.6.3", "C++20 Oboe", "16 KB Aligned",
                     )
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -5145,6 +5148,13 @@ private fun AboutCard(versionName: String) {
                             }
                         }
                     }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Props to Vishal Kaithoju (Symbiote, MIT) for the liquid theme morph origin that inspired our outward obsidian/silver burst.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
 
@@ -5160,7 +5170,7 @@ private fun AboutCard(versionName: String) {
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "High-Fidelity Audiophile Player for Android",
+                "Cooked by Ishan · Main-character sound, zero snoops",
                 style = MaterialTheme.typography.bodySmall,
                 color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -6685,8 +6695,8 @@ private fun SecurityPrivacyAdShieldCard(
                 Icon(Icons.Filled.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Ad & Tracker Blocker", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Zero tracking, local secret redaction & encrypted vault", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Ad & Tracker Blocker (Zero-Snoop Shield)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Un-alived trackers, scrubbed share links & encrypted local vault", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -6698,13 +6708,13 @@ private fun SecurityPrivacyAdShieldCard(
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        "$blockedCount ad & telemetry requests blocked this session",
+                        "$blockedCount snoop & tracker pings ghosted this session",
                         style = TabularNumericStyle,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        "Blocks ad networks, YouTube telemetry & URL tracking parameters locally with zero network latency.",
+                        "Ghosts ad hosts, telemetry beacons & tracking params (si, igsh, utm_*, fbclid, gclid, ref) on-device with zero lag.",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                     )

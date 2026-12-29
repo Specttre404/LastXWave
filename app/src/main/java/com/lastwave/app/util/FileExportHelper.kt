@@ -69,7 +69,7 @@ class FileExportHelper @Inject constructor(
      *  to later. */
     suspend fun writeTextToUri(uri: Uri, content: String): Long = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
-        runCatching {
+        val _ = runCatching {
             resolver.takePersistableUriPermission(
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
@@ -202,11 +202,7 @@ class FileExportHelper @Inject constructor(
                 val filename = "${sanitizeFilename(title)}.m3u"
                 val content = PlaylistExportFormat.toM3u(title, tracks)
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    saveViaMediaStore(filename, content)
-                } else {
-                    saveViaLegacyFile(filename, content)
-                }
+                saveViaMediaStore(filename, content)
                 Result.success(Unit)
             } catch (e: Exception) {
                 Result.failure(e)
@@ -220,22 +216,14 @@ class FileExportHelper @Inject constructor(
         // device stops while the primary is being replaced, startup can
         // still recover the same snapshot from this companion file.
         val _ = runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                writeMirrorViaMediaStore(PLAYLIST_RECOVERY_FILENAME, content)
-            } else {
-                writeMirrorViaLegacyFile(PLAYLIST_RECOVERY_FILENAME, content)
-            }
+            writeMirrorViaMediaStore(PLAYLIST_RECOVERY_FILENAME, content)
         }
         persistedPlaylistMirrorUri()?.let { uri ->
             runCatching { writeTextToUri(uri, content) }
                 .onSuccess { return@withContext Result.success(Unit) }
         }
         runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                writeMirrorViaMediaStore(PLAYLIST_MIRROR_FILENAME, content)
-            } else {
-                writeMirrorViaLegacyFile(PLAYLIST_MIRROR_FILENAME, content)
-            }
+            writeMirrorViaMediaStore(PLAYLIST_MIRROR_FILENAME, content)
         }
     }
 
@@ -248,15 +236,13 @@ class FileExportHelper @Inject constructor(
             }.getOrNull()?.let { return@withContext Result.success(it) }
         }
         runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) readMirrorViaMediaStore(PLAYLIST_MIRROR_FILENAME)
-            else readMirrorViaLegacyFile(PLAYLIST_MIRROR_FILENAME)
+            readMirrorViaMediaStore(PLAYLIST_MIRROR_FILENAME)
         }
     }
 
     suspend fun readPublicPlaylistRecovery(): Result<String?> = withContext(Dispatchers.IO) {
         runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) readMirrorViaMediaStore(PLAYLIST_RECOVERY_FILENAME)
-            else readMirrorViaLegacyFile(PLAYLIST_RECOVERY_FILENAME)
+            readMirrorViaMediaStore(PLAYLIST_RECOVERY_FILENAME)
         }
     }
 
@@ -334,30 +320,7 @@ class FileExportHelper @Inject constructor(
         return context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
     }
 
-    private fun writeMirrorViaLegacyFile(filename: String, content: String) {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-        if (!granted) throw SecurityException("Storage permission is required")
-        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), PUBLIC_BACKUP_SUBDIR)
-        if (!dir.exists() && !dir.mkdirs()) throw IOException("Couldn't create ${dir.path}")
-        File(dir, filename).writeText(content)
-    }
-
-    private fun readMirrorViaLegacyFile(filename: String): String? {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-        if (!granted) throw SecurityException("Storage permission is required")
-        val candidateDirs = listOf(
-            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), PUBLIC_BACKUP_SUBDIR),
-            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), PUBLIC_EXPORT_SUBDIR),
-        )
-        for (dir in candidateDirs) {
-            val file = File(dir, filename)
-            if (file.exists()) return file.readText()
-        }
-        return null
-    }
-
-    /** API 29+: MediaStore Downloads; no permission is needed for files
-     * created by the current app installation. */
+    /** Android 15+ (API 35+): MediaStore Downloads; zero legacy storage permissions needed. */
     private fun saveViaMediaStore(filename: String, content: String) {
         val resolver = context.contentResolver
         val relativePath = "${Environment.DIRECTORY_DOWNLOADS}/$PUBLIC_PLAYLIST_SUBDIR"
@@ -380,23 +343,6 @@ class FileExportHelper @Inject constructor(
             ?: throw IOException("MediaStore refused to create $filename")
         resolver.openOutputStream(uri)?.use { it.write(content.toByteArray()) }
             ?: throw IOException("Couldn't open output stream for $filename")
-    }
-
-    /** API 24-28: legacy public-storage File access, gated on the
-     *  (dangerous, runtime-requested) WRITE_EXTERNAL_STORAGE permission.
-     *  There's no Activity/UI context available from this layer to prompt
-     *  for that permission, so if it isn't already granted this is a
-     *  silent no-op rather than a crash or a confusing background error —
-     *  the playlist is already safely stored in Room either way. */
-    private fun saveViaLegacyFile(filename: String, content: String) {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
-        if (!granted) return
-
-        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), PUBLIC_PLAYLIST_SUBDIR)
-        if (!dir.exists() && !dir.mkdirs()) throw IOException("Couldn't create ${dir.path}")
-        val file = File(dir, filename)
-        if (file.exists()) return
-        file.writeText(content)
     }
 }
 

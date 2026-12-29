@@ -310,7 +310,7 @@ data class MiscSettings(
     /** In-app language override tag: "system" (default), "en", "tr", "zh-Hans". */
     val appLanguageTag: String = AppLanguage.SYSTEM.tag,
     /** Subfolder name under public Music/ where downloads are saved.
-     *  Default "LastWave" -> Music/LastWave. Scoped storage (API 29+)
+     *  Default "LastWave" -> Music/LastWave. Scoped storage (API 35+)
      *  forbids arbitrary paths, so only the leaf folder name is configurable. */
     val downloadFolder: String = DEFAULT_DOWNLOAD_FOLDER,
     /** Subfolder layout under Music/<downloadFolder>/ (flat by default). */
@@ -416,6 +416,9 @@ data class MiscSettings(
     val externalApiBaseUrl: String = "",
     val externalApiLyricsTranslation: Boolean = false,
     val externalApiTrackInsights: Boolean = false,
+    val bassHapticsEnabled: Boolean = false,
+    val bassHapticsIntensity: Float = 0.7f,
+    val sleepTimerFadeOutEnabled: Boolean = true,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -615,6 +618,9 @@ class SettingsPreferences @Inject constructor(
         val EXTERNAL_API_BASE_URL = stringPreferencesKey("lw_external_api_base_url")
         val EXTERNAL_API_LYRICS_TRANSLATION = booleanPreferencesKey("lw_external_api_lyrics_translation")
         val EXTERNAL_API_TRACK_INSIGHTS = booleanPreferencesKey("lw_external_api_track_insights")
+        val BASS_HAPTICS_ENABLED = booleanPreferencesKey("lw_bass_haptics_enabled")
+        val BASS_HAPTICS_INTENSITY = floatPreferencesKey("lw_bass_haptics_intensity")
+        val SLEEP_TIMER_FADE_OUT_ENABLED = booleanPreferencesKey("lw_sleep_timer_fade_out_enabled")
     }
 
     val settings: Flow<MiscSettings> = dataStore.data
@@ -755,6 +761,9 @@ class SettingsPreferences @Inject constructor(
                 externalApiBaseUrl = p.readSafely(Keys.EXTERNAL_API_BASE_URL).orEmpty(),
                 externalApiLyricsTranslation = p.readSafely(Keys.EXTERNAL_API_LYRICS_TRANSLATION) ?: false,
                 externalApiTrackInsights = p.readSafely(Keys.EXTERNAL_API_TRACK_INSIGHTS) ?: false,
+                bassHapticsEnabled = p.readSafely(Keys.BASS_HAPTICS_ENABLED) ?: false,
+                bassHapticsIntensity = (p.readSafely(Keys.BASS_HAPTICS_INTENSITY) ?: 0.7f).coerceIn(0.2f, 1.0f),
+                sleepTimerFadeOutEnabled = p.readSafely(Keys.SLEEP_TIMER_FADE_OUT_ENABLED) ?: true,
             )
         }
 
@@ -1240,6 +1249,18 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setHighContrastEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.HIGH_CONTRAST_ENABLED] = enabled }
+    }
+
+    suspend fun setBassHapticsEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.BASS_HAPTICS_ENABLED] = enabled }
+    }
+
+    suspend fun setBassHapticsIntensity(intensity: Float) {
+        dataStore.edit { it[Keys.BASS_HAPTICS_INTENSITY] = intensity.coerceIn(0.2f, 1.0f) }
+    }
+
+    suspend fun setSleepTimerFadeOutEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.SLEEP_TIMER_FADE_OUT_ENABLED] = enabled }
     }
 
     suspend fun recordOffloadFailure(fingerprint: String) {

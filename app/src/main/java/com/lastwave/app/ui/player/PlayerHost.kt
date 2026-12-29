@@ -243,6 +243,7 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SurroundSound
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -585,6 +586,30 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    fun saveQueueAsCrate(queue: List<PlayableTrack>, crateTitle: String) {
+        if (queue.isEmpty() || crateTitle.isBlank()) return
+        viewModelScope.launch {
+            runCatchingCancellable {
+                val playlist = playlistRepository.createCustom(crateTitle.trim())
+                queue.forEach { track ->
+                    playlistRepository.addTrack(playlist.id, track.toGeneratedTrack())
+                }
+            }
+        }
+    }
+
+    fun setBassHapticsEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsPreferences.setBassHapticsEnabled(enabled) }
+    }
+
+    fun setBassHapticsIntensity(intensity: Float) {
+        viewModelScope.launch { settingsPreferences.setBassHapticsIntensity(intensity) }
+    }
+
+    fun setSleepTimerFadeOutEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsPreferences.setSleepTimerFadeOutEnabled(enabled) }
+    }
+
     /** Toggles the liked state of [track]. */
     fun toggleLiked(track: PlayableTrack) {
         viewModelScope.launch {
@@ -661,7 +686,12 @@ internal fun PlayerArtwork(
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-internal fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: Modifier = Modifier) {
+internal fun QueuePanel(
+    state: MusicPlayerState,
+    player: MusicPlayer,
+    modifier: Modifier = Modifier,
+    onSaveQueueAsCrate: ((String) -> Unit)? = null,
+) {
     val listState = rememberLazyListState()
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -714,6 +744,18 @@ internal fun QueuePanel(state: MusicPlayerState, player: MusicPlayer, modifier: 
                         color = Color(0xFF94A3B8),
                     )
                 }
+            }
+            if (state.queue.isNotEmpty() && onSaveQueueAsCrate != null) {
+                IconButton(
+                    onClick = { onSaveQueueAsCrate("Queue Crate (${state.queue.size})") },
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, "Save Queue as Crate", tint = Color.White)
+                }
+                Spacer(Modifier.width(6.dp))
             }
             IconButton(
                 onClick = player::clearUpcoming,
@@ -898,7 +940,8 @@ internal fun SpatialAudioPuckSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -911,7 +954,7 @@ internal fun SpatialAudioPuckSheet(
                 color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = "Interactive HRTF 3D spatial acoustic positioning & room reverberation radar",
+                text = "Interactive HRTF 3D spatial acoustic positioning, damping & room reverb radar",
                 style = MaterialTheme.typography.bodySmall,
                 color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -970,7 +1013,7 @@ internal fun SpatialAudioPuckSheet(
                 }
             }
 
-            Text("Acoustic Room Volume Size: ${"%.2f".format(roomSize)}", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+            Text("Room Size: ${"%.2f".format(roomSize)}", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
             Slider(
                 value = roomSize,
                 onValueChange = {
@@ -980,7 +1023,7 @@ internal fun SpatialAudioPuckSheet(
                 valueRange = 0.1f..1.5f,
             )
 
-            Text("Azimuth Orientation Angle: ${((azimuthAngle - 0.5f) * 180f).toInt()}°", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+            Text("Damping: ${(azimuthAngle * 100).toInt()}%", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
             Slider(
                 value = azimuthAngle,
                 onValueChange = {
@@ -990,15 +1033,26 @@ internal fun SpatialAudioPuckSheet(
                 valueRange = 0.0f..1.0f,
             )
 
-            Text("Acoustic Elevation Angle: ${elevationAngle.toInt()}°", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+            Text("Haas Delay: ${"%.1f".format(elevationAngle.coerceIn(1f, 35f))} ms", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
             Slider(
-                value = elevationAngle,
+                value = elevationAngle.coerceIn(1f, 35f),
                 onValueChange = {
                     elevationAngle = it
                     player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
                 },
-                valueRange = -30f..60f,
+                valueRange = 1f..35f,
             )
+
+            Text("Stereo Width: ${"%.2f".format(headTrackingGain)}x", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+            Slider(
+                value = headTrackingGain,
+                onValueChange = {
+                    headTrackingGain = it
+                    player.setSpatialAudio(true, roomSize, azimuthAngle, elevationAngle, headTrackingGain)
+                },
+                valueRange = 0.5f..2.0f,
+            )
+            Spacer(Modifier.height(12.dp))
         }
     }
 }
@@ -1152,10 +1206,17 @@ internal fun PlayerAudioControlsSheet(
     onDismiss: () -> Unit,
     onSavePreset: (key: String, speed: Float, pitch: Float, vol: Float) -> Unit,
     onResetPreset: (key: String) -> Unit,
+    bassHapticsEnabled: Boolean = false,
+    bassHapticsIntensity: Float = 0.7f,
+    onToggleBassHaptics: (Boolean) -> Unit = {},
+    onChangeBassIntensity: (Float) -> Unit = {},
 ) {
     var speed by remember(state.speed) { mutableFloatStateOf(state.speed) }
     var softwareVol by remember(state.softwareVolume) { mutableFloatStateOf(state.softwareVolume) }
     var pitchSemitones by remember { mutableFloatStateOf(0f) }
+    var lofiPresetOn by remember { mutableStateOf(false) }
+    var slowedPresetOn by remember { mutableStateOf(false) }
+    val keyLockOn by player.keyLockEnabled.collectAsStateWithLifecycle()
     val signalPath by player.signalPath.collectAsStateWithLifecycle()
 
     ModalBottomSheet(
@@ -1166,10 +1227,12 @@ internal fun PlayerAudioControlsSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Text("Player Audio & Speed Controls", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Audio, DSP & Speed Console", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
 
             // 1. A-B Loop Controls
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1236,9 +1299,25 @@ internal fun PlayerAudioControlsSheet(
                 )
             }
 
-            // 4. Playback Speed & Pitch Sliders + Presets
+            // 4. Auto Speed, OST / Pitch Tuning & 1-Tap Vibes
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Playback Speed (${"%.2f".format(speed)}x)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text("Auto Speed (${"%.2f".format(speed)}x)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                val autoSpeeds = listOf(0.85f, 0.95f, 1.00f, 1.05f, 1.15f, 1.25f)
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    autoSpeeds.forEach { preset ->
+                        FilterChip(
+                            selected = kotlin.math.abs(speed - preset) < 0.01f,
+                            onClick = {
+                                speed = preset
+                                player.setPlaybackSpeed(preset)
+                            },
+                            label = { Text("${"%.2f".format(preset)}x", style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
                 Slider(
                     value = speed,
                     onValueChange = {
@@ -1247,27 +1326,95 @@ internal fun PlayerAudioControlsSheet(
                     },
                     valueRange = 0.5f..2.0f,
                 )
-                Text(
-                    text = if (pitchSemitones == 0f) "Pitch Tuning (0 st)" else "Pitch Tuning (${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)} st)",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = if (pitchSemitones == 0f) "Pitch / OST Tuning (0 st)" else "Pitch / OST Tuning (${if (pitchSemitones > 0) "+" else ""}${"%.1f".format(pitchSemitones)} st)",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    FilterChip(
+                        selected = keyLockOn,
+                        onClick = { player.toggleKeyLock() },
+                        label = { Text("Key Lock", style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
                 Slider(
                     value = pitchSemitones,
                     onValueChange = {
                         pitchSemitones = it
                         player.setDecoupledSpeedAndPitch(speed, it)
                     },
-                    valueRange = -12f..12f,
+                    valueRange = -6f..6f,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = speed == 1.0f && pitchSemitones == 0f, onClick = { speed = 1.0f; pitchSemitones = 0f; player.setDecoupledSpeedAndPitch(1.0f, 0f) }, label = { Text("Normal (1x, 0st)") })
-                    FilterChip(selected = pitchSemitones == -0.3176f, onClick = { pitchSemitones = -0.3176f; player.setPlaybackPitch(-0.3176f) }, label = { Text("432 Hz Preset") })
-                    FilterChip(selected = false, onClick = { speed = 0.85f; pitchSemitones = 0f; player.setSlowedReverb(true) }, label = { Text("Slowed + Reverb") })
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FilterChip(
+                        selected = speed == 1.0f && pitchSemitones == 0f && !lofiPresetOn && !slowedPresetOn,
+                        onClick = {
+                            speed = 1.0f
+                            pitchSemitones = 0f
+                            lofiPresetOn = false
+                            slowedPresetOn = false
+                            player.setBitcrusher(false, 10, 4)
+                            player.setSlowedReverb(false)
+                            player.setDecoupledSpeedAndPitch(1.0f, 0f)
+                        },
+                        label = { Text("OST Original (0 st)") },
+                    )
+                    FilterChip(
+                        selected = kotlin.math.abs(pitchSemitones + 0.3176f) < 0.02f,
+                        onClick = {
+                            pitchSemitones = -0.3176f
+                            player.setPlaybackPitch(-0.3176f)
+                        },
+                        label = { Text("432 Hz") },
+                    )
+                    FilterChip(
+                        selected = lofiPresetOn,
+                        onClick = {
+                            lofiPresetOn = !lofiPresetOn
+                            player.setBitcrusher(lofiPresetOn, 10, 4)
+                        },
+                        label = { Text("Lo-Fi") },
+                    )
+                    FilterChip(
+                        selected = slowedPresetOn,
+                        onClick = {
+                            slowedPresetOn = !slowedPresetOn
+                            speed = if (slowedPresetOn) 0.85f else 1.0f
+                            pitchSemitones = 0f
+                            player.setSlowedReverb(slowedPresetOn)
+                        },
+                        label = { Text("Slowed + Reverb") },
+                    )
                 }
             }
 
-            // 5. Sing / Vocal Attenuation Slider
+            // 5. Persistent Bass Haptics
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Bass Haptics", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                        Text("Live low-end meter pulses throttled cleanly", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(
+                        checked = bassHapticsEnabled,
+                        onCheckedChange = onToggleBassHaptics,
+                    )
+                }
+                if (bassHapticsEnabled) {
+                    Slider(
+                        value = bassHapticsIntensity,
+                        onValueChange = onChangeBassIntensity,
+                        valueRange = 0.2f..1.0f,
+                    )
+                }
+            }
+
+            // 6. Sing / Vocal Attenuation Slider
             var vocalStrength by remember { mutableFloatStateOf(0.85f) }
             var vocalEnabled by remember { mutableStateOf(false) }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1293,7 +1440,7 @@ internal fun PlayerAudioControlsSheet(
                 }
             }
 
-            // 6. Track Audio Presets
+            // 7. Track Audio Presets
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = {
@@ -1316,6 +1463,7 @@ internal fun PlayerAudioControlsSheet(
                     Text("Reset Preset", style = MaterialTheme.typography.labelSmall)
                 }
             }
+            Spacer(Modifier.height(16.dp))
         }
     }
 }
@@ -1353,6 +1501,8 @@ private fun QuickPlayerEqualizerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -1363,8 +1513,8 @@ private fun QuickPlayerEqualizerSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("5-Band Sculpting Equalizer", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
-                    Text("Real-time C++ audio DSP equalization", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Quick EQ · 31-Band Engine", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+                    Text("Real-time C++20 Oboe DSP shaping", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = eqEnabled, onCheckedChange = { eqEnabled = it; updateEq() })
             }
@@ -1431,6 +1581,12 @@ internal fun PlayerUtilityControls(
     onSavePreset: (key: String, speed: Float, pitch: Float, vol: Float) -> Unit = { _, _, _, _ -> },
     onResetPreset: (key: String) -> Unit = {},
     onOpenLyrics: () -> Unit = {},
+    bassHapticsEnabled: Boolean = false,
+    bassHapticsIntensity: Float = 0.7f,
+    sleepTimerFadeOutEnabled: Boolean = true,
+    onToggleBassHaptics: (Boolean) -> Unit = {},
+    onChangeBassIntensity: (Float) -> Unit = {},
+    onToggleSleepFadeOut: (Boolean) -> Unit = {},
 ) {
     var showSignalPath by remember { mutableStateOf(false) }
     var showAudioControlsSheet by remember { mutableStateOf(false) }
@@ -1580,19 +1736,24 @@ internal fun PlayerUtilityControls(
                 onDismiss = { showAudioControlsSheet = false },
                 onSavePreset = onSavePreset,
                 onResetPreset = onResetPreset,
+                bassHapticsEnabled = bassHapticsEnabled,
+                bassHapticsIntensity = bassHapticsIntensity,
+                onToggleBassHaptics = onToggleBassHaptics,
+                onChangeBassIntensity = onChangeBassIntensity,
             )
         }
 
-        // 4. Bass Haptics
+        // 4. Bass Haptics (persistent via SettingsPreferences)
         val context = LocalContext.current
-        var bassHapticsEnabled by remember { mutableStateOf(false) }
         FilterChip(
             selected = bassHapticsEnabled,
             onClick = {
                 com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
-                bassHapticsEnabled = !bassHapticsEnabled
+                val next = !bassHapticsEnabled
+                onToggleBassHaptics(next)
                 val driver = BassHapticDriver.getInstance(context)
-                driver.enabled = bassHapticsEnabled
+                driver.enabled = next
+                driver.intensity = bassHapticsIntensity
             },
             colors = chipColors,
             border = chipBorder,
@@ -1762,7 +1923,7 @@ internal fun PlayerUtilityControls(
             },
         )
 
-        // 11. Share Track
+        // 11. Share Track (tracker-scrubbed)
         FilterChip(
             selected = false,
             onClick = {
@@ -1772,7 +1933,8 @@ internal fun PlayerUtilityControls(
                     val shareText = buildString {
                         append("${activeTrack.title} — ${activeTrack.artist}")
                         if (!activeTrack.videoId.isNullOrBlank()) {
-                            append("\nhttps://music.youtube.com/watch?v=${activeTrack.videoId}")
+                            val cleanLink = com.lastwave.app.util.PrivacyAndAdShield.stripTrackingParams("https://music.youtube.com/watch?v=${activeTrack.videoId}")
+                            append("\n$cleanLink")
                         }
                     }
                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -1796,6 +1958,20 @@ internal fun PlayerUtilityControls(
             },
         )
 
+        state.sponsorSkipNotice?.let { notice ->
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f),
+            ) {
+                Text(
+                    text = notice,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
+        }
+
         if (showSleepTimerSheet) {
             ModalBottomSheet(
                 onDismissRequest = { showSleepTimerSheet = false },
@@ -1804,12 +1980,35 @@ internal fun PlayerUtilityControls(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .navigationBarsPadding()
                         .padding(horizontal = 24.dp, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text("Sleep Timer", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Text("Sleep Timer", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                        if (sleepTimerRemainingMs != null && sleepTimerRemainingMs > 0L) {
+                            val totalSec = sleepTimerRemainingMs / 1000L
+                            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                                Text(
+                                    "%d:%02d".format(totalSec / 60L, totalSec % 60L),
+                                    style = com.lastwave.app.ui.theme.TabularNumericStyle,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                )
+                            }
+                        }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Gentle 10s Fade-Out", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface)
+                            Text("Smoothly tapers volume before pausing", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Switch(checked = sleepTimerFadeOutEnabled, onCheckedChange = onToggleSleepFadeOut)
+                    }
                     val options = listOf(
                         "Off" to { player.clearSleepTimer() },
+                        "10 Minutes" to { player.setSleepTimerMinutes(10) },
                         "15 Minutes" to { player.setSleepTimerMinutes(15) },
                         "30 Minutes" to { player.setSleepTimerMinutes(30) },
                         "45 Minutes" to { player.setSleepTimerMinutes(45) },
@@ -1830,6 +2029,7 @@ internal fun PlayerUtilityControls(
                             Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(16.dp))
                         }
                     }
+                    Spacer(Modifier.height(12.dp))
                 }
             }
         }
@@ -3330,6 +3530,12 @@ private fun FullPlayer(
                                 iconOnly = false,
                                 onSavePreset = viewModel::saveTrackAudioPreset,
                                 onResetPreset = viewModel::resetTrackAudioPreset,
+                                bassHapticsEnabled = settings.bassHapticsEnabled,
+                                bassHapticsIntensity = settings.bassHapticsIntensity,
+                                sleepTimerFadeOutEnabled = settings.sleepTimerFadeOutEnabled,
+                                onToggleBassHaptics = viewModel::setBassHapticsEnabled,
+                                onChangeBassIntensity = viewModel::setBassHapticsIntensity,
+                                onToggleSleepFadeOut = viewModel::setSleepTimerFadeOutEnabled,
                             )
                         }
                         Column(
@@ -3400,6 +3606,7 @@ private fun FullPlayer(
                                     .fillMaxSize()
                                     .adaptiveContentWidth(maxWidth = 720.dp)
                                     .padding(horizontal = 20.dp),
+                                onSaveQueueAsCrate = { title -> viewModel.saveQueueAsCrate(state.queue, title) },
                             )
                         }
 
@@ -3730,6 +3937,12 @@ private fun FullPlayer(
                                             onSavePreset = viewModel::saveTrackAudioPreset,
                                             onResetPreset = viewModel::resetTrackAudioPreset,
                                             onOpenLyrics = { onTabChange(FullPlayerTab.LYRICS) },
+                                            bassHapticsEnabled = settings.bassHapticsEnabled,
+                                            bassHapticsIntensity = settings.bassHapticsIntensity,
+                                            sleepTimerFadeOutEnabled = settings.sleepTimerFadeOutEnabled,
+                                            onToggleBassHaptics = viewModel::setBassHapticsEnabled,
+                                            onChangeBassIntensity = viewModel::setBassHapticsIntensity,
+                                            onToggleSleepFadeOut = viewModel::setSleepTimerFadeOutEnabled,
                                         )
                                     }
                                 }

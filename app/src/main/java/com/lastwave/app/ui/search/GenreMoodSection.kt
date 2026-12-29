@@ -115,25 +115,36 @@ private fun GenreCard(
 
     val containerColor = when {
         isPitchBlack -> Color.Black
-        isDark -> Color(0xFF121726)
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+        isDark -> Color(0xCC121726)
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.90f)
     }
 
     val border = when {
         isPitchBlack -> BorderStroke(1.dp, Color.White.copy(alpha = 0.28f))
-        isDark -> BorderStroke(1.dp, Color.White.copy(alpha = 0.10f))
-        else -> BorderStroke(1.dp, item.accentColor.copy(alpha = 0.22f))
+        isDark -> BorderStroke(1.dp, item.accentColor.copy(alpha = 0.30f))
+        else -> BorderStroke(1.dp, item.accentColor.copy(alpha = 0.34f))
     }
 
     val gradientWash = when {
         isPitchBlack -> Color.Transparent
-        isDark -> item.accentColor.copy(alpha = 0.22f)
-        else -> item.accentColor.copy(alpha = 0.14f)
+        isDark -> item.accentColor.copy(alpha = 0.26f)
+        else -> item.accentColor.copy(alpha = 0.16f)
     }
 
-    val textColor = when {
-        isPitchBlack || isDark -> Color.White
-        else -> MaterialTheme.colorScheme.onSurface
+    val baseInk = if (isPitchBlack || isDark) Color.White else MaterialTheme.colorScheme.onSurface
+    val textColor = com.lastwave.app.ui.theme.ContrastUtils.ensureContrast(
+        foreground = baseInk,
+        background = if (isPitchBlack) Color.Black else containerColor.copy(alpha = 1f),
+        minRatio = 4.5f,
+    )
+    val iconTint = if (isPitchBlack) {
+        Color.White
+    } else {
+        com.lastwave.app.ui.theme.ContrastUtils.ensureContrast(
+            foreground = item.accentColor,
+            background = if (isDark) Color(0xFF121726) else Color(0xFFF1F5F9),
+            minRatio = 3.0f,
+        )
     }
 
     Surface(
@@ -141,9 +152,10 @@ private fun GenreCard(
         shape = RoundedCornerShape(18.dp),
         color = containerColor,
         border = border,
+        shadowElevation = if (isPitchBlack) 0.dp else 4.dp,
         interactionSource = interactionSource,
         modifier = modifier
-            .height(66.dp)
+            .height(64.dp)
             .expressivePressScale(interactionSource),
     ) {
         Box(
@@ -152,8 +164,8 @@ private fun GenreCard(
                 .then(
                     if (!isPitchBlack) {
                         Modifier.background(
-                            Brush.horizontalGradient(
-                                colors = listOf(gradientWash, Color.Transparent),
+                            Brush.linearGradient(
+                                colors = listOf(gradientWash, Color.Transparent, item.accentColor.copy(alpha = if (isDark) 0.08f else 0.05f)),
                             ),
                         )
                     } else Modifier
@@ -164,14 +176,14 @@ private fun GenreCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Surface(
                     shape = CircleShape,
-                    color = if (isPitchBlack) Color.White.copy(alpha = 0.16f) else item.accentColor.copy(alpha = 0.18f),
+                    color = if (isPitchBlack) Color.White.copy(alpha = 0.16f) else item.accentColor.copy(alpha = 0.20f),
                     modifier = Modifier.size(36.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = item.icon,
                             contentDescription = item.name,
-                            tint = if (isPitchBlack) Color.White else item.accentColor,
+                            tint = iconTint,
                             modifier = Modifier.size(20.dp),
                         )
                     }

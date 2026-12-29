@@ -123,8 +123,25 @@ private class SymbioteFieldCache {
     val boundaryPath: Path = Path()
 }
 
+private fun easeInOutQuint(u: Float): Float {
+    val t = u.coerceIn(0f, 1f)
+    return if (t < 0.5f) {
+        16f * t * t * t * t * t
+    } else {
+        val inv = -2f * t + 2f
+        1f - (inv * inv * inv * inv * inv) * 0.5f
+    }
+}
+
 val LocalSymbioteToggleController = staticCompositionLocalOf<SymbioteToggleController?> { null }
 
+/**
+ * Outward-burst Venom Symbiote theme morph for BOTH Light -> Dark and Dark -> Light.
+ *
+ * Always expands **outward (`0f -> 1f`)** from `(originX, originY)` punching out the
+ * captured old-theme snapshot via `ClipOp.Difference` so the new theme erupts smoothly
+ * from the user's finger with zero 4-corner inward collapse.
+ */
 @Composable
 fun SymbioteThemeTransition(
     isDark: Boolean,
@@ -134,8 +151,7 @@ fun SymbioteThemeTransition(
 ) {
     var isAnimating by remember { mutableStateOf(false) }
     var committedIsDark by remember { mutableStateOf(isDark) }
-    var snapshotIsDark by remember { mutableStateOf(isDark) }
-    var progress by remember { mutableFloatStateOf(if (isDark) 1f else 0f) }
+    var sweepProgress by remember { mutableFloatStateOf(0f) }
     var lastSize by remember { mutableStateOf(IntSize.Zero) }
     val controller = LocalSymbioteToggleController.current
     val fieldCache = remember { SymbioteFieldCache() }
@@ -147,8 +163,7 @@ fun SymbioteThemeTransition(
     fun finishImmediately() {
         isAnimating = false
         committedIsDark = isDark
-        snapshotIsDark = isDark
-        progress = if (isDark) 1f else 0f
+        sweepProgress = 0f
         if (controller != null) {
             controller.isRunning = false
             controller.capturedSnapshot = null
@@ -195,15 +210,14 @@ fun SymbioteThemeTransition(
             return@LaunchedEffect
         }
 
-        if (!isAnimating) {
-            snapshotIsDark = committedIsDark
-        }
+        // Always burst outward from 0f -> 1f; if reversed mid-sweep, continue cleanly from remaining radius
+        sweepProgress = if (isAnimating) (1f - sweepProgress).coerceIn(0f, 1f) else 0f
         isAnimating = true
         controller.isRunning = true
         controller.targetIsDark = isDark
 
         var lastNanos = 0L
-        val durationMs = if (isDark) 1280f else 1140f
+        val durationMs = if (isDark) 1180f else 1080f
 
         while (isAnimating) {
             val frameNanos = withFrameNanos { it }
@@ -211,23 +225,15 @@ fun SymbioteThemeTransition(
                 lastNanos = frameNanos
                 continue
             }
-            val dtMs = (frameNanos - lastNanos) / 1_000_000f
+            // Clamp frame dt to prevent post-PixelCopy jumps while keeping 240Hz silkiness
+            val rawDtMs = (frameNanos - lastNanos) / 1_000_000f
             lastNanos = frameNanos
 
-            if (dtMs <= 0f) continue
-            if (dtMs > 250f) {
-                finishImmediately()
-                break
-            }
+            if (rawDtMs <= 0f) continue
+            val dtMs = rawDtMs.coerceAtMost(48f)
 
-            val delta = dtMs / durationMs
-            progress = if (isDark) {
-                (progress + delta).coerceAtMost(1f)
-            } else {
-                (progress - delta).coerceAtLeast(0f)
-            }
-
-            if ((isDark && progress >= 1f) || (!isDark && progress <= 0f)) {
+            sweepProgress = (sweepProgress + dtMs / durationMs).coerceAtMost(1f)
+            if (sweepProgress >= 1f) {
                 finishImmediately()
                 break
             }
@@ -282,22 +288,24 @@ fun SymbioteThemeTransition(
                 }
 
                 val boundaryPath = fieldCache.boundaryPath
-                val clipOp = if (snapshotIsDark) ClipOp.Intersect else ClipOp.Difference
+                boundaryPath.rewind()
+                val eased = easeInOutQuint(sweepProgress)
                 val fullDstSize = IntSize(
                     width = size.width.toInt().coerceAtLeast(1),
                     height = size.height.toInt().coerceAtLeast(1),
                 )
 
+                // BOTH Light -> Dark and Dark -> Light punch out the OLD snapshot OUTWARD from tap origin!
                 field.render(
                     scope = this,
-                    t = progress,
+                    t = eased,
                     spreading = activeDirIsDark,
                     density = density,
                     outBoundaryPath = boundaryPath,
                     onDrawClippedSnapshot = {
                         clipPath(
                             path = boundaryPath,
-                            clipOp = clipOp,
+                            clipOp = ClipOp.Difference,
                         ) {
                             drawImage(
                                 image = snap,

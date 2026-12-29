@@ -142,7 +142,6 @@ internal object SettingsPreferencesKeys {
     val BASS_HAPTICS_ENABLED = booleanPreferencesKey("lw_bass_haptics_enabled")
     val BASS_HAPTICS_INTENSITY = floatPreferencesKey("lw_bass_haptics_intensity")
     val SLEEP_TIMER_FADE_OUT_ENABLED = booleanPreferencesKey("lw_sleep_timer_fade_out_enabled")
-    val USE_ALGO_SPEAK = booleanPreferencesKey("lw_use_algo_speak")
     val PRISM_REFLECTIONS_ENABLED = booleanPreferencesKey("lw_prism_reflections_enabled")
     val PRISM_BOKEH_DENSITY = floatPreferencesKey("lw_prism_bokeh_density")
 }

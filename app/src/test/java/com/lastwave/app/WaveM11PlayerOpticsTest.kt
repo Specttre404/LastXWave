@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.ui.theme.DisplayCapabilities
 import org.junit.Assert.assertEquals
@@ -41,7 +41,7 @@ class WaveM11PlayerOpticsTest {
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
-        val playerHostText = playerHostFile.readText()
+        val playerHostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         assertTrue("PlayerHost must pass lyricsAnimation to ModernLyricsPanel", playerHostText.contains("lyricsAnimation = lyricsAnimation"))
         assertFalse("PlayerHost must not have duplicate PlayerModeButton shuffle row in PlayerUtilityControls", playerHostText.contains("description = if (state.shuffleEnabled)"))
 
@@ -81,7 +81,7 @@ class WaveM11PlayerOpticsTest {
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
-        val playerHostText = playerHostFile.readText()
+        val playerHostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         assertTrue("PlayerHost must pass lyricsAnimation = lyricsAnimation", playerHostText.contains("lyricsAnimation = lyricsAnimation"))
         assertTrue("PlayerHost must use horizontalScroll on Listening Brief pill", playerHostText.contains(".horizontalScroll(rememberScrollState())"))
         assertTrue("PlayerHost must render rememberMagneticSegmentShape for tab switcher", playerHostText.contains("rememberMagneticSegmentShape("))
@@ -103,3 +103,4 @@ class WaveM11PlayerOpticsTest {
         assertTrue("ExpressivePrimitives must define nowPlayingPulseRing", primitivesText.contains("nowPlayingPulseRing("))
     }
 }
+

@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.data.local.computeAutoPreampDb
 import com.lastwave.app.data.local.snapBandGainDb
@@ -26,7 +26,7 @@ class WaveM13EqualizerTest {
     fun testWaveM13B_EqualizerSheetAndMonochromeIconGuardrails() {
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
-        val settingsText = settingsFile.readText() +
+        val settingsText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText()) +
             File("src/main/java/com/lastwave/app/ui/settings/SettingsEqualizerSheet.kt").readText()
         assertTrue("SettingsScreen must contain Bit-Perfect active banner", settingsText.contains("Bit-Perfect active"))
         assertTrue("SettingsScreen must contain Auto Preamp button", settingsText.contains("Auto Preamp"))
@@ -62,3 +62,4 @@ class WaveM13EqualizerTest {
         }
     }
 }
+

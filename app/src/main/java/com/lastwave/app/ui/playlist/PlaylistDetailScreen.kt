@@ -183,7 +183,7 @@ fun PlaylistDetailScreen(
 
     if (playlist == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            ExpressiveLoadingIndicator(message = "Loading playlist...")
+            ExpressiveLoadingIndicator(message = "Opening crate...")
         }
         return
     }
@@ -256,7 +256,7 @@ fun PlaylistDetailScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(440.dp)
+                .height(360.dp)
                 .graphicsLayer {
                     translationY = -scrollOffset * 0.45f
                     alpha = (1f - (scrollOffset / 520f)).coerceIn(0.1f, 1f)
@@ -307,7 +307,7 @@ fun PlaylistDetailScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 150.dp)
+                        .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 108.dp)
                         .padding(horizontal = 4.dp),
                 ) {
                     // Big Bold Playlist Title (overlaid in hero)
@@ -391,7 +391,7 @@ fun PlaylistDetailScreen(
                         }
                     }
 
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(10.dp))
 
                     val playlistNote = misc.playlistNotes[playlistId].orEmpty()
                     var noteInput by remember(playlistNote) { mutableStateOf(playlistNote) }
@@ -433,7 +433,7 @@ fun PlaylistDetailScreen(
                         }
                     }
 
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(10.dp))
 
                     // Hero Action Buttons (Shuffle • Big Play Pill)
                     Row(
@@ -510,7 +510,7 @@ fun PlaylistDetailScreen(
                         }
                     }
 
-                    Spacer(Modifier.height(18.dp))
+                    Spacer(Modifier.height(12.dp))
 
                     // Sort Filter Pill & Lock Icon Row (Custom order, Date added, Name, Artist, Play time)
                     Row(
@@ -646,14 +646,14 @@ fun PlaylistDetailScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 48.dp),
+                            .padding(vertical = 28.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (state.isDetailLoading) {
-                            ExpressiveLoadingIndicator(message = "Loading tracks...")
+                            ExpressiveLoadingIndicator(message = "Loading bops...")
                         } else {
                             Text(
-                                "No tracks in this playlist yet.",
+                                "Empty crate — drop some bops in here.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

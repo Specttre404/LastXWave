@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,13 +21,13 @@ class WaveM11BFunctionalFixesTest {
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
-        val playerHostText = playerHostFile.readText()
+        val playerHostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         assertTrue("PlayerHost must render PlayingWaveBars", playerHostText.contains("PlayingWaveBars("))
         assertTrue("PlayerHost must use barCount = 4 in PlayingWaveBars", playerHostText.contains("val barCount = 4"))
 
         val settingsScreenFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsScreenFile.exists())
-        val settingsText = settingsScreenFile.readText()
+        val settingsText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen must pass pitchBlackMonochrome to LiquidGlassOpticsCard", settingsText.contains("pitchBlackMonochrome = misc.pitchBlackMonochrome"))
         assertTrue("SettingsScreen must pass persistedMbcPreset to AudiophileDspLabCard", settingsText.contains("persistedMbcPreset = misc.mbcPreset"))
         assertTrue("SettingsScreen must pass persistedStereoBalance to AudiophileDspLabCard", settingsText.contains("persistedStereoBalance = misc.stereoBalance"))
@@ -59,13 +59,13 @@ class WaveM11BFunctionalFixesTest {
     @Test
     fun testWaveM11C_PolishGuardrails() {
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
-        val settingsText = settingsFile.readText() +
+        val settingsText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText()) +
             File("src/main/java/com/lastwave/app/ui/settings/SettingsAudioDspSection.kt").readText()
         assertTrue("SettingsScreen must pass pitchBlackMonochrome to CacheQuotaCard", settingsText.contains("pitchBlackMonochrome = misc.pitchBlackMonochrome"))
         assertTrue("SettingsScreen must render Center (0.0) reset inside AudiophileDspLabCard", settingsText.contains("Center (0.0)"))
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
-        val playerHostText = playerHostFile.readText()
+        val playerHostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         assertTrue("PlayerHost must use Icons.Rounded.KeyboardArrowDown", playerHostText.contains("Icons.Rounded.KeyboardArrowDown"))
         assertTrue("PlayerHost must pass effectivePitchBlack to LastWaveXPlayerRoot", playerHostText.contains("pitchBlackMonochrome = effectivePitchBlack"))
 
@@ -82,3 +82,4 @@ class WaveM11BFunctionalFixesTest {
         assertTrue("GenresScreen must call expressivePressScale", genresScreenText.contains(".expressivePressScale("))
     }
 }
+

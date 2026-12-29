@@ -385,11 +385,11 @@ internal fun AddToPlaylistDialog(
             val playlist = duplicatePlaylists.first()
             AlertDialog(
                 onDismissRequest = { duplicateConfirmation = null },
-                title = { Text("Song already in playlist") },
+                title = { Text("Bop already in crate") },
                 text = {
                     Text(
-                        "${track.title} by ${track.artist} is already present in ${playlist.title}. " +
-                            "You can leave the playlist unchanged or add another copy.",
+                        "${track.title} by ${track.artist} is already chilling in ${playlist.title}. " +
+                            "Keep it clean or drop a second copy.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 },
@@ -400,12 +400,12 @@ internal fun AddToPlaylistDialog(
                             duplicateConfirmation = null
                         },
                     ) {
-                        Text("Add anyway")
+                        Text("Drop anyway")
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { duplicateConfirmation = null }) {
-                        Text("Leave unchanged")
+                        Text("Leave it")
                     }
                 },
             )
@@ -416,12 +416,12 @@ internal fun AddToPlaylistDialog(
         AlertDialog(
             onDismissRequest = { duplicateConfirmation = null },
             title = {
-                Text("${duplicates.size} playlists already have this song")
+                Text("${duplicates.size} crates already stash this bop")
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "Existing copies stay unchanged. Select only the playlists where you want another copy.",
+                        "Locked copies stay untouched. Pick only crates that should get a dupe.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     LazyColumn(
@@ -663,7 +663,7 @@ internal fun AddToPlaylistDialog(
             OutlinedTextField(
                 value = newPlaylistName,
                 onValueChange = { newPlaylistName = it },
-                label = { Text("New playlist name") },
+                label = { Text("Fresh crate name") },
                 singleLine = true,
                 trailingIcon = {
                     IconButton(
@@ -692,7 +692,7 @@ internal fun AddToPlaylistDialog(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text("Nah, Cancel") }
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = { requestAdd(selectedPlaylistIds) },

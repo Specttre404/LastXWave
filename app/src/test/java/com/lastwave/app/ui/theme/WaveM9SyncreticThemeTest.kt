@@ -1,4 +1,4 @@
-package com.lastwave.app.ui.theme
+﻿package com.lastwave.app.ui.theme
 
 import com.lastwave.app.ui.theme.fusion.SmartLightSensing
 import com.lastwave.app.ui.theme.fusion.SyncreticThemeTokens
@@ -101,7 +101,7 @@ class WaveM9SyncreticThemeTest {
 
         val settingsScreenFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue(settingsScreenFile.exists())
-        val settingsText = settingsScreenFile.readText()
+        val settingsText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen must wire pitchBlackMonochrome", settingsText.contains("pitchBlackMonochrome"))
         assertTrue("SettingsScreen must wire compactFourColumnGrid", settingsText.contains("compactFourColumnGrid"))
         assertTrue("SettingsScreen must wire ambientBriefEnabled", settingsText.contains("ambientBriefEnabled"))
@@ -116,3 +116,4 @@ class WaveM9SyncreticThemeTest {
         assertFalse("SettingsRedesignComponents must contain zero DEPRECATION suppressions", redesignText.contains("@Suppress(\"DEPRECATION\")"))
     }
 }
+

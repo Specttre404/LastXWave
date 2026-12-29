@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.data.artwork.LastFmTrackInfoProvider
 import com.lastwave.app.data.local.SessionData
@@ -169,7 +169,7 @@ class ListenBrainzAndKeylessMetadataTest {
 
         assertNull("Unconfigured Last.fm should return null immediately without network calls", artUrl)
 
-        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        val settingsText = (findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen must render ListenBrainz", settingsText.contains("ListenBrainz"))
         assertTrue("SettingsScreen must call validateAndSaveListenBrainzToken", settingsText.contains("validateAndSaveListenBrainzToken"))
 
@@ -196,3 +196,6 @@ class ListenBrainzAndKeylessMetadataTest {
         }
     }
 }
+
+
+

@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.data.audio.HearPrintEqEngine
 import com.lastwave.app.data.local.EQ_BAND_FREQS_HZ
@@ -108,7 +108,7 @@ class WaveV24MasterGuardrailTest {
         assertTrue("LyricsView must apply navigationBarsPadding() to controls", lyricsText.contains("navigationBarsPadding()"))
         assertTrue("LyricsView must pass explicit tint = to AnimatedPlayPauseIcon", Regex("AnimatedPlayPauseIcon\\([\\s\\S]{0,200}tint\\s*=").containsMatchIn(lyricsText))
 
-        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        val settingsText = (findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertFalse("SettingsScreen must NOT use ExpressiveTonalCard for showDownloadsNavTab", settingsText.contains("ExpressiveTonalCard(\n                        modifier = Modifier.fillMaxWidth(),\n                        onClick = { viewModel.setShowDownloadsNavTab(!misc.showDownloadsNavTab) }"))
         assertTrue("SettingsScreen must have MiniPlayer clearance padding", settingsText.contains("bottom = 120.dp") || settingsText.contains("bottom = 112.dp") || settingsText.contains("LocalPlayerAwareWindowInsets"))
     }
@@ -121,7 +121,7 @@ class WaveV24MasterGuardrailTest {
         assertFalse("LastXWaveIcons must NOT contain stock 2014 Pause stub", iconsText.contains("moveTo(6f, 19f)"))
         assertFalse("LastXWaveIcons must NOT contain stock 2014 Play stub", iconsText.contains("moveTo(8f, 5.14f)"))
 
-        val playerHostText = findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
+        val playerHostText = (findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         assertTrue("PlayerHost must use LastXWaveIcons for SkipPrevious", playerHostText.contains("LastXWaveIcons.SkipPrevious"))
         assertTrue("PlayerHost must use LastXWaveIcons for Shuffle", playerHostText.contains("LastXWaveIcons.Shuffle"))
         assertTrue("PlayerHost must use LastXWaveIcons for Repeat", playerHostText.contains("LastXWaveIcons.Repeat"))
@@ -151,7 +151,7 @@ class WaveV24MasterGuardrailTest {
 
     @Test
     fun testFullPlayerSkipWhenCoveredAndBackdropFreeze() {
-        val playerHostText = findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
+        val playerHostText = (findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         assertTrue("PlayerHost must use coveredByPlayer overdraw bypass", playerHostText.contains("coveredByPlayer") && playerHostText.contains("drawWithContent"))
 
         val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
@@ -285,7 +285,7 @@ class WaveV24MasterGuardrailTest {
         assertFalse("SymbioteThemeTransition must NOT call SymbioteField.drawSymbiote per frame", transitionText.contains("SymbioteField.drawSymbiote("))
         assertFalse("SymbioteThemeTransition must NOT call SymbioteField.buildBoundaryPath per frame", transitionText.contains("SymbioteField.buildBoundaryPath("))
 
-        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        val settingsText = (findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen must contain UI Density Scale", settingsText.contains("UI Density Scale"))
 
         val playerText = findFile("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").readText()
@@ -360,3 +360,6 @@ class WaveV24MasterGuardrailTest {
         assertFalse("PrivacyAndAdShield must NOT use deprecated ResponseBody.create(", shieldText.contains("ResponseBody.create("))
     }
 }
+
+
+

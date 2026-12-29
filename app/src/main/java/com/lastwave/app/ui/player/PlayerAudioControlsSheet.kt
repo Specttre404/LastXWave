@@ -469,11 +469,11 @@ internal fun PlayerAudioControlsSheet(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Text("Audio, DSP & Speed Console", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Sound Rig, DSP & Speed Deck", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
 
             // 1. A-B Loop Controls
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("A–B Loop Markers", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text("A–B Loop Pins", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     OutlinedButton(
                         onClick = { player.setLoopA(state.positionMs) },
@@ -501,7 +501,7 @@ internal fun PlayerAudioControlsSheet(
             // 2. Repeat N Times
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Repeat N Times", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text("Spin N Times", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     if (state.repeatNRemaining > 0) {
                         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
                             Text("x${state.repeatNRemaining}", modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -518,9 +518,9 @@ internal fun PlayerAudioControlsSheet(
             // 3. Software Volume Slider
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("In-App Software Volume", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text("In-App Gain Trim", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     if (signalPath.bitPerfect) {
-                        Text("Bypassed (Bit-Perfect)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        Text("Bypassed (No-Cap Passthrough)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                     } else {
                         Text("${(softwareVol * 100).toInt()}%", style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"))
                     }

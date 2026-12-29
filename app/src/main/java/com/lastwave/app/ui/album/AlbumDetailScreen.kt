@@ -138,7 +138,7 @@ fun AlbumDetailScreen(
         when (val state = uiState) {
             is AlbumUiState.Loading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ExpressiveLoadingIndicator(message = "Loading $albumTitle...")
+                    ExpressiveLoadingIndicator(message = "Pulling $albumTitle...")
                 }
             }
             is AlbumUiState.Error -> {
@@ -150,16 +150,16 @@ fun AlbumDetailScreen(
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center,
                         )
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Button(onClick = { viewModel.loadAlbum(albumTitle, artistName, browseId) }) {
-                                Text("Retry")
+                                Text("Run it back")
                             }
                             Button(onClick = {
                                 val playable = PlayableTrack(title = albumTitle, artist = artistName, videoId = browseId ?: "")
                                 musicPlayer.play(playable, sourceLabel = "Single Release")
                             }) {
-                                Text("Play Track")
+                                Text("Spin track")
                             }
                         }
                     }
@@ -174,7 +174,7 @@ fun AlbumDetailScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(380.dp),
+                        .height(320.dp),
                 ) {
                     Box(
                         modifier = Modifier
@@ -199,7 +199,7 @@ fun AlbumDetailScreen(
                         start = 16.dp,
                         end = 16.dp,
                         top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp,
-                        bottom = 32.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
+                        bottom = 16.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                     ),
                     modifier = Modifier
                         .fillMaxSize()
@@ -220,10 +220,10 @@ fun AlbumDetailScreen(
                                 modifier = Modifier
                                     .size(208.dp)
                                     .shadow(
-                                        elevation = 20.dp,
+                                        elevation = if (isPitchBlackAlbum) 0.dp else 24.dp,
                                         shape = RoundedCornerShape(26.dp),
-                                        ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                                        spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                                        ambientColor = if (isPitchBlackAlbum) Color.Black else MaterialTheme.colorScheme.primary.copy(alpha = 0.42f),
+                                        spotColor = if (isPitchBlackAlbum) Color.Black else MaterialTheme.colorScheme.tertiary.copy(alpha = 0.48f),
                                     ),
                             ) {
                                 ArtworkImage(
@@ -255,7 +255,7 @@ fun AlbumDetailScreen(
                                 }
                             }
 
-                            Spacer(Modifier.height(18.dp))
+                            Spacer(Modifier.height(12.dp))
 
                             // Album Title
                             Text(
@@ -321,7 +321,7 @@ fun AlbumDetailScreen(
                                 }
                             }
 
-                            Spacer(Modifier.height(18.dp))
+                            Spacer(Modifier.height(12.dp))
 
                             // Native Music App Action Bar (Shuffle, Download, Primary Play FAB)
                             Row(
@@ -384,7 +384,7 @@ fun AlbumDetailScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "Tracks",
+                                text = "Tracklist",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                             )

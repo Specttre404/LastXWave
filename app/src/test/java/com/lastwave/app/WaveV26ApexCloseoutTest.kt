@@ -6,7 +6,6 @@ import com.lastwave.app.data.audio.WavImpulseResponseParser
 import com.lastwave.app.data.filter.AiMusicShield
 import com.lastwave.app.data.local.CipherBackend
 import com.lastwave.app.data.local.EncryptedPreferenceCodec
-import com.lastwave.app.ui.common.AlgoSpeakCopy
 import com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath
 import com.lastwave.app.util.PrivacyAndAdShield
 import org.junit.Assert.assertEquals
@@ -110,13 +109,14 @@ class WaveV26ApexCloseoutTest {
     }
 
     @Test
-    fun testAlgoSpeakCopyBehavioral() {
-        val algo = "No-cap lossless bops — zero snoops, pure touch-grass vibe"
-        val std = "Lossless audio playback — zero telemetry, local-first design"
-        assertEquals(algo, AlgoSpeakCopy.resolve(algoSpeak = true, algoText = algo, standardText = std))
-        assertEquals(std, AlgoSpeakCopy.resolve(algoSpeak = false, algoText = algo, standardText = std))
-        val slangRegex = Regex("(?i)\\b(bops|no-cap|touch-grass|snoops|slop|algo-proof|glass-drip)\\b")
-        assertFalse("Standard English mode must contain zero slang markers", slangRegex.containsMatchIn(AlgoSpeakCopy.resolve(false, algo, std)))
+    fun testStrictAlgoSpeakOnlyNoEnglishToggle() {
+        assertFalse("AlgoSpeakCopy.kt must be deleted (100% AlgoSpeak-only)", findFile("src/main/java/com/lastwave/app/ui/common/AlgoSpeakCopy.kt").exists())
+        val prefsText = findFile("src/main/java/com/lastwave/app/data/local/SettingsPreferences.kt").readText()
+        assertFalse("SettingsPreferences must NOT contain useAlgoSpeak", prefsText.contains("useAlgoSpeak"))
+        val keysText = findFile("src/main/java/com/lastwave/app/data/local/SettingsPreferencesKeys.kt").readText()
+        assertFalse("SettingsPreferencesKeys must NOT contain USE_ALGO_SPEAK", keysText.contains("USE_ALGO_SPEAK"))
+        val componentsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsRedesignComponents.kt").readText()
+        assertFalse("Standard English toggle must be removed", componentsText.contains("Standard Technical English"))
     }
 
     @Test
@@ -202,7 +202,7 @@ class WaveV26ApexCloseoutTest {
 
         val prefsText = findFile("src/main/java/com/lastwave/app/data/local/SettingsPreferences.kt").readText()
         assertTrue("SettingsPreferences must use EncryptedPreferenceCodec", prefsText.contains("EncryptedPreferenceCodec"))
-        assertTrue("SettingsPreferences must persist useAlgoSpeak", prefsText.contains("useAlgoSpeak"))
+        assertFalse("SettingsPreferences must NOT persist useAlgoSpeak toggle", prefsText.contains("useAlgoSpeak"))
 
         val lyricsText = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").readText()
         assertTrue("LyricsView must apply extendedLuminanceColor", lyricsText.contains("extendedLuminanceColor"))

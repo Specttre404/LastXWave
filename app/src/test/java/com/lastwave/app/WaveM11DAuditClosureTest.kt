@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,7 +16,7 @@ class WaveM11DAuditClosureTest {
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
-        val playerHostText = playerHostFile.readText()
+        val playerHostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         assertTrue("PlayerHost must guard vertical scrim with !pitchBlackMonochrome", playerHostText.contains("if (!pitchBlackMonochrome)"))
         assertTrue("PlayerHost must compute dynamic artworkCorner", playerHostText.contains("artworkCorner"))
 
@@ -60,3 +60,4 @@ class WaveM11DAuditClosureTest {
         }
     }
 }
+

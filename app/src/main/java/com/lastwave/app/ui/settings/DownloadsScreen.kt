@@ -423,7 +423,7 @@ fun DownloadsScreen(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            text = "Offline Mode \u2022 Playing downloaded local tracks",
+                            text = "Touch-grass mode \u2022 Local vault unlocked",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
@@ -1342,7 +1342,7 @@ private fun DownloadedSongsList(
                             modifier = Modifier.size(36.dp),
                         )
                         Text(
-                            "No matching downloaded songs",
+                            "Ghost town — zero local bops match",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1398,7 +1398,7 @@ private fun DownloadedArtistsList(
                     ) {
                         Icon(Icons.Filled.Shuffle, contentDescription = "Shuffle all", modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Shuffle All", style = MaterialTheme.typography.labelMedium)
+                        Text("Mix vault", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -1479,7 +1479,7 @@ private fun DownloadedArtistsList(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 48.dp),
+                        .padding(vertical = 28.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(
@@ -1493,12 +1493,12 @@ private fun DownloadedArtistsList(
                             modifier = Modifier.size(36.dp),
                         )
                         Text(
-                            "No downloaded artists found",
+                            "Zero local creators tucked in yet",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            "Tracks downloaded for offline listening will automatically appear here",
+                            "Stash bops offline to spin them anywhere with zero signal",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1554,7 +1554,7 @@ private fun DownloadedAlbumsList(
                     ) {
                         Icon(Icons.Filled.Shuffle, contentDescription = "Shuffle all", modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Shuffle All", style = MaterialTheme.typography.labelMedium)
+                        Text("Mix vault", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -1636,7 +1636,7 @@ private fun DownloadedAlbumsList(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 48.dp),
+                        .padding(vertical = 28.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(
@@ -1650,12 +1650,12 @@ private fun DownloadedAlbumsList(
                             modifier = Modifier.size(36.dp),
                         )
                         Text(
-                            "No downloaded albums found",
+                            "Zero offline records tucked in yet",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            "Tracks downloaded for offline listening will automatically appear here",
+                            "Stash bops offline to spin them anywhere with zero signal",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -1925,7 +1925,7 @@ private fun AlbumDetailView(
                         )
                     }
 
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(10.dp))
 
                     Text(
                         text = albumTitle,
@@ -1952,7 +1952,7 @@ private fun AlbumDetailView(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(12.dp))
 
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -2338,12 +2338,12 @@ private fun EmptyDownloadsState() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Surface(
                 shape = CircleShape,

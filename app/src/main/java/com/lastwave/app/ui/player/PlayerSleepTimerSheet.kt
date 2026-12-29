@@ -53,7 +53,7 @@ internal fun SleepTimerModalSheet(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "Sleep Timer",
+                    "Snooze Timer",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
@@ -74,13 +74,13 @@ internal fun SleepTimerModalSheet(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "Gentle 10s Fade-Out",
+                        "Soft 10s Fade-Out",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        "Smoothly tapers volume before pausing",
+                        "Dips the vibe gently before pausing — zero jump-scares",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -94,7 +94,7 @@ internal fun SleepTimerModalSheet(
                 "30 Minutes" to { player.setSleepTimerMinutes(30) },
                 "45 Minutes" to { player.setSleepTimerMinutes(45) },
                 "60 Minutes" to { player.setSleepTimerMinutes(60) },
-                "End of Current Track" to { player.setSleepTimerAfterCurrentTrack() },
+                "End of Current Bop" to { player.setSleepTimerAfterCurrentTrack() },
             )
             options.forEach { (label, action) ->
                 Surface(

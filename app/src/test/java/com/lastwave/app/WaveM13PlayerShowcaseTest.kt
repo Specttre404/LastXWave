@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.data.local.LyricsAnimation
 import com.lastwave.app.data.local.PlayerBackgroundStyle
@@ -42,7 +42,7 @@ class WaveM13PlayerShowcaseTest {
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
-        val hostText = playerHostFile.readText()
+        val hostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         val spatialCount = Regex("""Text\("3D Spatial"""").findAll(hostText).count()
         assertEquals("PlayerHost must contain exactly ONE Text(\"3D Spatial\")", 1, spatialCount)
         assertTrue("PlayerHost must handle iconOnly on Surround Virtualizer", hostText.contains("contentDescription = \"Surround Virtualizer\""))
@@ -70,3 +70,4 @@ class WaveM13PlayerShowcaseTest {
         }
     }
 }
+

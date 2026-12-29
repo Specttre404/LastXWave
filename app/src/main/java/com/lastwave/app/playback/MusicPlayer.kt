@@ -1,4 +1,4 @@
-@file:OptIn(UnstableApi::class)
+﻿@file:OptIn(UnstableApi::class)
 
 package com.lastwave.app.playback
 
@@ -201,32 +201,32 @@ data class PlaybackProgressState(
 @Singleton
 class MusicPlayer @Inject constructor(
     @ApplicationContext context: Context,
-    private val innerTube: InnerTubeMusicApi,
-    private val losslessMusicApi: LosslessMusicApi,
-    private val moduleResolver: ModulePlaybackResolver,
+    internal val innerTube: InnerTubeMusicApi,
+    internal val losslessMusicApi: LosslessMusicApi,
+    internal val moduleResolver: ModulePlaybackResolver,
     private val moduleDrmFactory: ModuleDrmFactory,
-    private val moduleManager: com.lastwave.app.data.plugin.ModuleManager,
-    private val offlineLicense: com.lastwave.app.data.plugin.ModuleOfflineLicense,
-    private val segBridge: SegmentedDashBridge,
-    private val settingsPreferences: SettingsPreferences,
+    internal val moduleManager: com.lastwave.app.data.plugin.ModuleManager,
+    internal val offlineLicense: com.lastwave.app.data.plugin.ModuleOfflineLicense,
+    internal val segBridge: SegmentedDashBridge,
+    internal val settingsPreferences: SettingsPreferences,
     private val equalizerPreferences: EqualizerPreferences,
-    private val discoverRepository: DiscoverRepository,
-    private val nativeAudioEngine: dagger.Lazy<NativeAudioEngine>,
-    private val audioEffectsEngine: AudioEffectsEngine,
-    private val applicationScope: CoroutineScope,
-    private val downloadedTrackDao: dagger.Lazy<com.lastwave.app.data.local.db.DownloadedTrackDao>,
-    private val usbDacMonitor: UsbDacMonitor,
+    internal val discoverRepository: DiscoverRepository,
+    internal val nativeAudioEngine: dagger.Lazy<NativeAudioEngine>,
+    internal val audioEffectsEngine: AudioEffectsEngine,
+    internal val applicationScope: CoroutineScope,
+    internal val downloadedTrackDao: dagger.Lazy<com.lastwave.app.data.local.db.DownloadedTrackDao>,
+    internal val usbDacMonitor: UsbDacMonitor,
     private val songPlayStatsRepository: dagger.Lazy<com.lastwave.app.data.repository.SongPlayStatsRepository>,
-    private val sponsorBlockRepository: com.lastwave.app.data.sponsorblock.SponsorBlockRepository,
+    internal val sponsorBlockRepository: com.lastwave.app.data.sponsorblock.SponsorBlockRepository,
     private val audioDeviceManager: AudioDeviceManager,
-    private val autoHardwareAudioTuner: com.lastwave.app.audio.AutoHardwareAudioTuner,
+    internal val autoHardwareAudioTuner: com.lastwave.app.audio.AutoHardwareAudioTuner,
     private val bluetoothCodecMonitor: com.lastwave.app.audio.BluetoothCodecMonitor,
     private val trackAudioPresetDao: com.lastwave.app.data.local.db.TrackAudioPresetDao,
     private val smartAutomixEngine: com.lastwave.app.playback.automix.SmartAutomixEngine,
     private val statusBarLyricsBridge: com.lastwave.app.playback.lyrics.StatusBarLyricsBridge,
     private val bitPerfectOutputRouter: dagger.Lazy<BitPerfectOutputRouter>,
     private val spatialAudioCapabilityProbe: dagger.Lazy<SpatialAudioCapabilityProbe>,
-    private val aiMusicShield: dagger.Lazy<com.lastwave.app.data.filter.AiMusicShield>,
+    internal val aiMusicShield: dagger.Lazy<com.lastwave.app.data.filter.AiMusicShield>,
 ) {
     val deviceTelemetry: StateFlow<AudioDeviceTelemetry> = audioDeviceManager.telemetry
     val bluetoothTelemetry: StateFlow<com.lastwave.app.audio.BluetoothCodecTelemetry> = bluetoothCodecMonitor.telemetry
@@ -248,26 +248,27 @@ class MusicPlayer @Inject constructor(
     private val _resolvedStreamTelemetry = MutableStateFlow(ResolvedStreamTelemetry())
     val resolvedStreamTelemetry: StateFlow<ResolvedStreamTelemetry> = _resolvedStreamTelemetry.asStateFlow()
 
-    @Volatile private var cachedMiscSettings: MiscSettings = MiscSettings()
+    @Volatile internal var cachedMiscSettings: MiscSettings = MiscSettings()
+    internal var lastInsertedIndex: Int = -1
 
     private var rememberRepeatMode: Boolean = true
     private var restoredPermanentRepeat: Boolean = false
 
-    private val hotCues = androidx.compose.runtime.mutableStateMapOf<Int, Long>()
+    internal val hotCues = androidx.compose.runtime.mutableStateMapOf<Int, Long>()
     val activeHotCues: Map<Int, Long> get() = hotCues
 
-    private val _activeLoopBars = MutableStateFlow(0)
+    internal val _activeLoopBars = MutableStateFlow(0)
     val activeLoopBars: StateFlow<Int> = _activeLoopBars.asStateFlow()
-    private var loopStartMs: Long = -1L
-    private var loopEndMs: Long = -1L
-    private var isLooping: Boolean = false
+    internal var loopStartMs: Long = -1L
+    internal var loopEndMs: Long = -1L
+    internal var isLooping: Boolean = false
     private var lastLoopSeekTimeMs: Long = 0L
 
     fun toggleKeyLock() = onMain {
         _keyLockEnabled.value = !_keyLockEnabled.value
     }
-    private val appContext = context.applicationContext
-    private val streamResolutionWakeLock by lazy {
+    internal val appContext = context.applicationContext
+    internal val streamResolutionWakeLock by lazy {
         (appContext.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK,
             "LastWave:StreamResolutionWakeLock",
@@ -277,7 +278,7 @@ class MusicPlayer @Inject constructor(
         PLAYBACK_PREFERENCES_NAME,
         Context.MODE_PRIVATE,
     )
-    private val persistenceJson = Json { ignoreUnknownKeys = true }
+    internal val persistenceJson = Json { ignoreUnknownKeys = true }
     private var lastPersistedSignature = ""
     private var playbackPersistenceJob: Job? = null
     private var pendingRestoredSession: PersistedPlaybackSession? = null
@@ -286,20 +287,20 @@ class MusicPlayer @Inject constructor(
     private var ticker: Job? = null
     private var playRequest: Job? = null
     private val playRequestGeneration = AtomicLong()
-    private var queueEnrichmentJob: Job? = null
-    private var preloadJob: Job? = null
-    private var currentTrackCacheJob: Job? = null
-    private val resolutionRequests = ConcurrentHashMap<List<Any?>, Pair<Long, Deferred<ResolvedStream>>>()
-    private var discoverQueueLoadJob: Job? = null
-    private var discoverQueueActive = false
-    private var radioQueueLoadJob: Job? = null
-    private var radioQueueActive = false
-    private val radioUsedSeeds = ConcurrentHashMap.newKeySet<String>()
+    internal var queueEnrichmentJob: Job? = null
+    internal var preloadJob: Job? = null
+    internal var currentTrackCacheJob: Job? = null
+    internal val resolutionRequests = ConcurrentHashMap<List<Any?>, Pair<Long, Deferred<ResolvedStream>>>()
+    internal var discoverQueueLoadJob: Job? = null
+    internal var discoverQueueActive = false
+    internal var radioQueueLoadJob: Job? = null
+    internal var radioQueueActive = false
+    internal val radioUsedSeeds = ConcurrentHashMap.newKeySet<String>()
     private var unavailableSkipJob: Job? = null
     private val unavailableMediaIds = mutableSetOf<String>()
-    private var sleepTimerDeadlineMs: Long? = null
-    private var sleepTimerStep = 0
-    private var sleepTimerRemainingTracks: Int? = null
+    internal var sleepTimerDeadlineMs: Long? = null
+    internal var sleepTimerStep = 0
+    internal var sleepTimerRemainingTracks: Int? = null
     @Volatile
     private var sleepTimerFadeOutEnabled = true
     @Volatile
@@ -316,10 +317,10 @@ class MusicPlayer @Inject constructor(
     @Volatile
     private var skipSilenceEnabled = false
     @Volatile
-    private var sponsorBlockEnabled = true
+    internal var sponsorBlockEnabled = true
     @Volatile
     private var skipMusicVideoIntros = true
-    private val skipSegmentsCache = java.util.concurrent.ConcurrentHashMap<String, List<com.lastwave.app.data.sponsorblock.SkipSegment>>()
+    internal val skipSegmentsCache = java.util.concurrent.ConcurrentHashMap<String, List<com.lastwave.app.data.sponsorblock.SkipSegment>>()
     private var currentSkipSegments: List<com.lastwave.app.data.sponsorblock.SkipSegment> = emptyList()
     private var sponsorBlockJob: Job? = null
     private var lastSkippedSegmentStartMs: Long = -1L
@@ -352,7 +353,7 @@ class MusicPlayer @Inject constructor(
     private var overlapDurationMs = 0L
     private var standbyQueue: List<MediaItem> = emptyList()
     private var standbyIndex = C.INDEX_UNSET
-    private val _state = MutableStateFlow(MusicPlayerState())
+    internal val _state = MutableStateFlow(MusicPlayerState())
     val state: StateFlow<MusicPlayerState> = _state.asStateFlow()
     val chromeState: StateFlow<PlaybackChromeState> = state
         .map {
@@ -376,7 +377,7 @@ class MusicPlayer @Inject constructor(
     private val losslessBypassMediaIds = ConcurrentHashMap.newKeySet<String>()
     // Written by the settings collector, read on the main thread.
     @Volatile
-    private var bitPerfectEnabled = false
+    internal var bitPerfectEnabled = false
     /**
      * Whether the native layer actually honors the current Bit-Perfect
      * request (read back after every [updateBitPerfectState], not just the
@@ -407,9 +408,9 @@ class MusicPlayer @Inject constructor(
     val spatialDecision: StateFlow<SpatialPlaybackDecision> = _spatialDecision.asStateFlow()
     val usbDacState: StateFlow<UsbDacMonitor.State> = usbDacMonitor.state
     private val resolvingMediaIds = ConcurrentHashMap<String, Long>()
-    private val preparedStreams = ConcurrentHashMap<String, ResolvedStream>()
+    internal val preparedStreams = ConcurrentHashMap<String, ResolvedStream>()
 
-    private val mediaCache: Cache? by lazy {
+    internal val mediaCache: Cache? by lazy {
         val cacheDir = java.io.File(appContext.cacheDir, "media_stream_cache")
         val quotaMb = cachedMiscSettings.cacheQuotaMb.toLong()
         val maxBytes = if (quotaMb < 0) Long.MAX_VALUE else (quotaMb * 1024 * 1024).coerceAtLeast(100 * 1024 * 1024)
@@ -420,7 +421,7 @@ class MusicPlayer @Inject constructor(
         }.getOrNull()
     }
 
-    private val cacheDataSourceFactory: CacheDataSource.Factory by lazy {
+    internal val cacheDataSourceFactory: CacheDataSource.Factory by lazy {
         val httpUpstream = DefaultHttpDataSource.Factory()
             .setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36")
             .setAllowCrossProtocolRedirects(true)
@@ -877,7 +878,7 @@ class MusicPlayer @Inject constructor(
     // Do not initialize ExoPlayer/audio/cache merely to draw the launcher.
     // Several Android 11 OEM audio stacks are fragile during cold start; the
     // engine is needed only when the user actually operates playback.
-    private fun createPlayer(
+    internal fun createPlayer(
         engineProvider: () -> NativeAudioEngine?,
         effects: AudioEffectsEngine,
         handleAudioFocus: Boolean,
@@ -1087,7 +1088,7 @@ class MusicPlayer @Inject constructor(
             }
     }
 
-    private val playerDelegate: Lazy<ExoPlayer> = lazy {
+    internal val playerDelegate: Lazy<ExoPlayer> = lazy {
         createPlayer({ nativeAudioEngine.get() }, audioEffectsEngine, true)
             .also { restoredPlayer ->
                 activePlayer = restoredPlayer
@@ -1119,7 +1120,7 @@ class MusicPlayer @Inject constructor(
             }
     }
 
-    private val player: ExoPlayer
+    internal val player: ExoPlayer
         get() = activePlayer ?: playerDelegate.value
 
     init {
@@ -1402,7 +1403,7 @@ class MusicPlayer @Inject constructor(
         playQueueInternal(tracks, startIndex, endlessDiscover = true, sourceLabel = "Discover", startShuffled = false)
     }
 
-    private fun playQueueInternal(
+    internal fun playQueueInternal(
         tracks: List<PlayableTrack>,
         startIndex: Int,
         endlessDiscover: Boolean,
@@ -1789,7 +1790,7 @@ class MusicPlayer @Inject constructor(
     }
 
     @MainThread
-    private fun cancelCrossfade() {
+    internal fun cancelCrossfade() {
         if (!playerDelegate.isInitialized()) return
         val outgoing = outgoingPlayer
         outgoingPlayer = null
@@ -1887,7 +1888,7 @@ class MusicPlayer @Inject constructor(
         return true
     }
 
-    private fun updateBitPerfectState() {
+    internal fun updateBitPerfectState() {
         // Bit-Perfect applies to every stream (Lossless, YouTube Music, local downloads)
         // Completely bypassing native DSP and Android AudioFX processing.
         val effectiveBitPerfect = bitPerfectEnabled
@@ -2337,322 +2338,55 @@ class MusicPlayer @Inject constructor(
         _state.update { it.copy(repeatMode = supportedMode) }
         persistPlaybackSession()
     }
-    fun setPlaybackSpeed(speed: Float) = onMain {
-        val targetSpeed = speed.coerceIn(0.5f, 2.0f)
-        cancelCrossfade()
-        if (playerDelegate.isInitialized()) {
-            player.setPlaybackSpeed(targetSpeed)
-        }
-        _state.update { it.copy(speed = targetSpeed) }
-        persistPlaybackSession()
-    }
-
-    fun setSpatialAudio(enabled: Boolean, roomSize: Float = 0.6f, damping: Float = 0.5f, haasDelayMs: Float = 18.0f, widthRatio: Float = 1.3f) {
-        runCatching { nativeAudioEngine.get().setSpatialAudio(enabled, roomSize, damping, haasDelayMs, widthRatio) }
-    }
-
-    fun setVocalRemover(enabled: Boolean, strength: Float = 0.85f) {
-        runCatching { nativeAudioEngine.get().setVocalRemover(enabled, strength) }
-    }
-
-    fun getAudioMeters(outputMeters: FloatArray = FloatArray(4)): FloatArray {
-        return runCatching { nativeAudioEngine.get().getAudioMeters(outputMeters) }.getOrDefault(outputMeters)
-    }
-
-    fun setMbcPreset(presetId: Int) {
-        runCatching { nativeAudioEngine.get().setMbcPreset(presetId) }
-    }
-
-    fun setStereoBalance(balance: Float) {
-        runCatching { nativeAudioEngine.get().setStereoBalance(balance) }
-    }
-
-    fun setMonoDownmix(enabled: Boolean) {
-        runCatching { nativeAudioEngine.get().setMonoDownmix(enabled) }
-    }
-
-    fun setHearingGuardLimitDb(limitDb: Float) {
-        runCatching { nativeAudioEngine.get().setHearingGuardLimitDb(limitDb) }
-    }
-
-    fun setCorrectionEqBands(gainsDb: FloatArray) {
-        runCatching { nativeAudioEngine.get().setCorrectionEqBands(gainsDb) }
-    }
-
-    fun setLiveprogGainDb(gainDb: Float) {
-        runCatching { nativeAudioEngine.get().setLiveprogGainDb(gainDb) }
-    }
-
-    fun setCrossfeedPreset(presetId: Int) {
-        runCatching { nativeAudioEngine.get().setCrossfeedPreset(presetId) }
-    }
-
-    fun applyAutoTunedRouting(profile: com.lastwave.app.audio.AutoHardwareAudioTuner.HardwareAudioProfile) {
-        // 1. Crossfeed
-        if (profile.crossfeedRecommended) {
-            runCatching { nativeAudioEngine.get().setCrossfeed(enabled = true, levelDb = 4.5f, cutoffHz = 700f) }
-        } else {
-            runCatching { nativeAudioEngine.get().setCrossfeed(enabled = false) }
-        }
-
-        // 2. Sub-Bass Haptics based on hardware profile
-        runCatching {
-            audioEffectsEngine.setSubBassHapticsEnabled(profile.hapticsEnabled)
-        }
-
-        // 3. AutoEQ Headphone Target Profile
-        com.lastwave.app.audio.AutoEqDatabase.findProfile(profile.connectedDeviceName)?.let { gains ->
-            runCatching { audioEffectsEngine.setParametricEqBands(gains) }
-        }
-    }
-
-    fun setSlowedReverb(enabled: Boolean) {
-        if (enabled) {
-            setPlaybackSpeed(0.85f)
-            runCatching { nativeAudioEngine.get().setSpatialAudio(true, roomSize = 0.75f, damping = 0.4f, haasDelayMs = 22.0f, widthRatio = 1.4f) }
-        } else {
-            setPlaybackSpeed(1.0f)
-            runCatching { nativeAudioEngine.get().setSpatialAudio(false, 0f, 0f, 0f, 1f) }
-        }
-    }
-
-    private var lastInsertedIndex: Int = -1
-
-    fun insertAfterLatest(tracks: List<PlayableTrack>) = onMain {
-        if (tracks.isEmpty()) return@onMain
-        val currentQueue = _state.value.queue
-        val insertPos = if (lastInsertedIndex in 0..currentQueue.size) {
-            (lastInsertedIndex + 1).coerceAtMost(currentQueue.size)
-        } else {
-            (player.currentMediaItemIndex + 1).coerceIn(0, currentQueue.size)
-        }
-        val mediaItems = tracks.map { it.toMediaItem() }
-        if (playerDelegate.isInitialized()) {
-            player.addMediaItems(insertPos, mediaItems)
-        }
-        val mutableQueue = currentQueue.toMutableList()
-        mutableQueue.addAll(insertPos, tracks)
-        lastInsertedIndex = insertPos + tracks.size - 1
-        _state.update { it.copy(queue = mutableQueue) }
-        persistPlaybackSession()
-    }
-
-    fun startFlowEndlessQueue(tracks: List<PlayableTrack>, fallback: List<PlayableTrack> = emptyList()) = onMain {
-        val list = if (tracks.isNotEmpty()) tracks else fallback
-        if (list.isNotEmpty()) {
-            playQueueInternal(list, startIndex = 0, endlessDiscover = true, sourceLabel = "FLOW Endless Radio")
-        }
-    }
-
-    fun setRepeatN(count: Int) = onMain {
-        val validCount = count.coerceAtLeast(0)
-        _state.update { it.copy(repeatNRemaining = validCount) }
-    }
-
-    fun setLoopA(posMs: Long?) = onMain {
-        _state.update { it.copy(loopA = posMs) }
-    }
-
-    fun setLoopB(posMs: Long?) = onMain {
-        _state.update { it.copy(loopB = posMs) }
-    }
-
-    fun clearABLoop() = onMain {
-        _state.update { it.copy(loopA = null, loopB = null) }
-    }
-
-    fun setSoftwareVolume(vol: Float) = onMain {
-        val target = vol.coerceIn(0f, 1f)
-        _state.update { it.copy(softwareVolume = target) }
-        usbDacMonitor.setUsbDacHardwareVolume(target)
-        if (playerDelegate.isInitialized() && !bitPerfectEnabled) {
-            player.volume = target
-        }
-    }
-
-    fun getAudioCacheUsageMb(): Long {
-        return runCatching { (mediaCache?.cacheSpace ?: 0L) / (1024 * 1024) }.getOrDefault(0L)
-    }
-
-    fun clearAudioCache() {
-        applicationScope.launch(Dispatchers.IO) {
-            runCatching {
-                val cache = mediaCache ?: return@launch
-                cache.keys.forEach { key ->
-                    cache.removeResource(key)
-                }
-            }
-        }
-    }
-
-    fun setBitcrusher(enabled: Boolean, bits: Int = 10, downsampleFactor: Int = 4) {
-        runCatching { nativeAudioEngine.get().setBitcrusher(enabled, bits, downsampleFactor) }
-    }
-
-    fun setSurroundVirtualizer(enabled: Boolean, strength: Int = 800) {
-        runCatching { nativeAudioEngine.get().setSpatialAudio(enabled, roomSize = 0.8f, damping = 0.3f, haasDelayMs = 24.0f, widthRatio = 1.8f) }
-    }
-
-    fun setHotCue(index: Int) {
-        val currentPos = player.currentPosition
-        hotCues[index] = currentPos
-    }
-
-    fun jumpToHotCue(index: Int) {
-        hotCues[index]?.let { targetPos ->
-            seekTo(targetPos)
-        }
-    }
-
-    fun clearHotCue(index: Int) {
-        hotCues.remove(index)
-    }
-
-    fun startPhraseLoop(bars: Int, bpm: Float) {
-        if (_activeLoopBars.value == bars && isLooping) {
-            exitLoop()
-            return
-        }
-        val currentPos = player.currentPosition.coerceAtLeast(0L)
-        val barDurationMs = ((60000f / bpm.coerceIn(70f, 160f)) * 4f).toLong().coerceAtLeast(3500L)
-        loopStartMs = currentPos
-        loopEndMs = currentPos + (bars * barDurationMs)
-        isLooping = true
-        _activeLoopBars.value = bars
-    }
-
-    fun exitLoop() {
-        isLooping = false
-        loopStartMs = -1L
-        loopEndMs = -1L
-        _activeLoopBars.value = 0
-    }
-
-    fun updateCurrentTrackMetadata(newTitle: String, newArtist: String, newAlbum: String) {
-        _state.update { st ->
-            st.copy(current = st.current?.copy(title = newTitle, artist = newArtist, album = newAlbum))
-        }
-    }
-
-    fun nudgePlayback(forward: Boolean) {
-        val currentSpeed = player.playbackParameters.speed
-        val nudgeFactor = if (forward) 1.03f else 0.97f
-        player.setPlaybackSpeed(currentSpeed * nudgeFactor)
-        applicationScope.launch {
-            kotlinx.coroutines.delay(350)
-            player.setPlaybackSpeed(currentSpeed)
-        }
-    }
-
-    fun setChannelBalance(pan: Float) {
-        val clampedPan = pan.coerceIn(-1.0f, 1.0f)
-        val angle = (clampedPan + 1.0f) * (Math.PI.toFloat() / 4.0f)
-        val leftVol = kotlin.math.cos(angle)
-        val rightVol = kotlin.math.sin(angle)
-        runCatching { nativeAudioEngine.get().setSpatialAudio(true, roomSize = 0.5f, damping = 0.5f, haasDelayMs = 0f, widthRatio = rightVol / (leftVol.coerceAtLeast(0.01f))) }
-    }
-
+    fun setPlaybackSpeed(speed: Float) = setPlaybackSpeedImpl(speed)
+    fun setSpatialAudio(enabled: Boolean, roomSize: Float = 0.6f, damping: Float = 0.5f, haasDelayMs: Float = 18.0f, widthRatio: Float = 1.3f) = setSpatialAudioImpl(enabled, roomSize, damping, haasDelayMs, widthRatio)
+    fun setVocalRemover(enabled: Boolean, strength: Float = 0.85f) = setVocalRemoverImpl(enabled, strength)
+    fun getAudioMeters(outputMeters: FloatArray = FloatArray(4)): FloatArray = getAudioMetersImpl(outputMeters)
+    fun setMbcPreset(presetId: Int) = setMbcPresetImpl(presetId)
+    fun setStereoBalance(balance: Float) = setStereoBalanceImpl(balance)
+    fun setMonoDownmix(enabled: Boolean) = setMonoDownmixImpl(enabled)
+    fun setHearingGuardLimitDb(limitDb: Float) = setHearingGuardLimitDbImpl(limitDb)
+    fun setCorrectionEqBands(gainsDb: FloatArray) = setCorrectionEqBandsImpl(gainsDb)
+    fun setLiveprogGainDb(gainDb: Float) = setLiveprogGainDbImpl(gainDb)
+    fun setCrossfeedPreset(presetId: Int) = setCrossfeedPresetImpl(presetId)
+    fun applyAutoTunedRouting(profile: com.lastwave.app.audio.AutoHardwareAudioTuner.HardwareAudioProfile) = applyAutoTunedRoutingImpl(profile)
+    fun setSlowedReverb(enabled: Boolean) = setSlowedReverbImpl(enabled)
+    fun insertAfterLatest(tracks: List<PlayableTrack>) = insertAfterLatestImpl(tracks)
+    fun startFlowEndlessQueue(tracks: List<PlayableTrack>, fallback: List<PlayableTrack> = emptyList()) = startFlowEndlessQueueImpl(tracks, fallback)
+    fun setRepeatN(count: Int) = setRepeatNImpl(count)
+    fun setLoopA(posMs: Long?) = setLoopAImpl(posMs)
+    fun setLoopB(posMs: Long?) = setLoopBImpl(posMs)
+    fun clearABLoop() = clearABLoopImpl()
+    fun setSoftwareVolume(vol: Float) = setSoftwareVolumeImpl(vol)
+    fun getAudioCacheUsageMb(): Long = getAudioCacheUsageMbImpl()
+    fun clearAudioCache() = clearAudioCacheImpl()
+    fun setBitcrusher(enabled: Boolean, bits: Int = 10, downsampleFactor: Int = 4) = setBitcrusherImpl(enabled, bits, downsampleFactor)
+    fun setSurroundVirtualizer(enabled: Boolean, strength: Int = 800) = setSurroundVirtualizerImpl(enabled, strength)
+    fun setHotCue(index: Int) = setHotCueImpl(index)
+    fun jumpToHotCue(index: Int) = jumpToHotCueImpl(index)
+    fun clearHotCue(index: Int) = clearHotCueImpl(index)
+    fun startPhraseLoop(bars: Int, bpm: Float) = startPhraseLoopImpl(bars, bpm)
+    fun exitLoop() = exitLoopImpl()
+    fun updateCurrentTrackMetadata(newTitle: String, newArtist: String, newAlbum: String) = updateCurrentTrackMetadataImpl(newTitle, newArtist, newAlbum)
+    fun nudgePlayback(forward: Boolean) = nudgePlaybackImpl(forward)
+    fun setChannelBalance(pan: Float) = setChannelBalanceImpl(pan)
     fun setConvolutionParams(
         preDelayMs: Float,
         tailTrimPercent: Float,
         stereoWidth: Float,
         lowCutHz: Float,
         highCutHz: Float
-    ) {
-        runCatching {
-            nativeAudioEngine.get().setSpatialAudio(
-                true,
-                roomSize = tailTrimPercent.coerceIn(0.1f, 1.0f),
-                damping = (highCutHz / 20000f).coerceIn(0.1f, 0.9f),
-                haasDelayMs = preDelayMs.coerceIn(0f, 100f),
-                widthRatio = stereoWidth.coerceIn(0.5f, 2.5f)
-            )
-        }
-    }
-
-    fun setDecoupledSpeedAndPitch(speed: Float, pitchSemitones: Float) = onMain {
-        val pitchFactor = Math.pow(2.0, (pitchSemitones.coerceIn(-12f, 12f) / 12.0).toDouble()).toFloat()
-        if (playerDelegate.isInitialized()) {
-            player.playbackParameters = androidx.media3.common.PlaybackParameters(speed.coerceIn(0.5f, 2.0f), pitchFactor)
-        }
-    }
-
-    fun setPlaybackPitch(semitones: Float) = onMain {
-        val factor = Math.pow(2.0, (semitones.coerceIn(-12f, 12f) / 12.0).toDouble()).toFloat()
-        if (playerDelegate.isInitialized()) {
-            val currentSpeed = player.playbackParameters.speed
-            player.playbackParameters = androidx.media3.common.PlaybackParameters(currentSpeed, factor)
-        }
-    }
-
-    fun isBlacklisted(track: PlayableTrack): Boolean {
-        val misc = cachedMiscSettings
-        val isMuted = track.videoId != null && track.videoId in misc.mutedTrackIds
-        val isBlocked = misc.blockedArtists.any { it.equals(track.artist.trim(), ignoreCase = true) }
-        return isMuted || isBlocked
-    }
-
-    fun cycleSpeed() = onMain {
-        val current = if (playerDelegate.isInitialized()) player.playbackParameters.speed else 1f
-        val next = when {
-            current < 1f -> 1f
-            current < 1.25f -> 1.25f
-            current < 1.5f -> 1.5f
-            current < 2f -> 2f
-            else -> 0.75f
-        }
-        setPlaybackSpeed(next)
-    }
-    fun cycleSleepTimer() = onMain {
-        setSleepTimerMinutes(SLEEP_TIMER_MINUTES[(sleepTimerStep + 1) % SLEEP_TIMER_MINUTES.size])
-    }
-
-    fun setSleepTimerMinutes(minutes: Int) = onMain {
-        if (minutes <= 0) {
-            clearSleepTimer()
-            return@onMain
-        }
-        sleepTimerStep = SLEEP_TIMER_MINUTES.indexOf(minutes).coerceAtLeast(0)
-        sleepTimerDeadlineMs = SystemClock.elapsedRealtime() + minutes * 60_000L
-        sleepTimerRemainingTracks = null
-        _state.update {
-            it.copy(
-                sleepTimerRemainingMs = sleepTimerDeadlineMs?.minus(SystemClock.elapsedRealtime()),
-                sleepTimerRemainingTracks = null,
-            )
-        }
-    }
-
-    fun setSleepTimerTracks(tracks: Int) = onMain {
-        if (tracks <= 0) {
-            clearSleepTimer()
-            return@onMain
-        }
-        sleepTimerDeadlineMs = null
-        sleepTimerStep = 0
-        sleepTimerRemainingTracks = tracks
-        _state.update {
-            it.copy(
-                sleepTimerRemainingMs = null,
-                sleepTimerRemainingTracks = tracks,
-            )
-        }
-    }
-
+    ) = setConvolutionParamsImpl(preDelayMs, tailTrimPercent, stereoWidth, lowCutHz, highCutHz)
+    fun setDecoupledSpeedAndPitch(speed: Float, pitchSemitones: Float) = setDecoupledSpeedAndPitchImpl(speed, pitchSemitones)
+    fun setPlaybackPitch(semitones: Float) = setPlaybackPitchImpl(semitones)
+    fun isBlacklisted(track: PlayableTrack): Boolean = isBlacklistedImpl(track)
+    fun cycleSpeed() = cycleSpeedImpl()
+    fun cycleSleepTimer() = cycleSleepTimerImpl()
+    fun setSleepTimerMinutes(minutes: Int) = setSleepTimerMinutesImpl(minutes)
+    fun setSleepTimerTracks(tracks: Int) = setSleepTimerTracksImpl(tracks)
     fun setSleepTimerAfterCurrentTrack() = setSleepTimerTracks(1)
+    fun clearSleepTimer() = clearSleepTimerImpl()
 
-    fun clearSleepTimer() = onMain {
-        sleepTimerDeadlineMs = null
-        sleepTimerStep = 0
-        sleepTimerRemainingTracks = null
-        if (playerDelegate.isInitialized()) player.volume = 1f
-        _state.update {
-            it.copy(
-                sleepTimerRemainingMs = null,
-                sleepTimerRemainingTracks = null,
-            )
-        }
-    }
 
     fun clearUpcoming() = onMain {
         cancelCrossfade()
@@ -2725,7 +2459,7 @@ class MusicPlayer @Inject constructor(
      * Keeps Last.fm's canonical display naming while attaching the exact
      * YouTube Music identity, album and high-resolution catalog artwork.
      */
-    private suspend fun matchMetadata(track: PlayableTrack): PlayableTrack {
+    internal suspend fun matchMetadata(track: PlayableTrack): PlayableTrack {
         if (!track.videoId.isNullOrBlank() && !track.artworkUrl.isNullOrBlank()) return track
         track.videoId?.takeIf(String::isNotBlank)?.let { videoId ->
             return track.copy(
@@ -2743,490 +2477,9 @@ class MusicPlayer @Inject constructor(
         )
     }
 
-    private fun warmArtwork(track: PlayableTrack) {
+    internal fun warmArtwork(track: PlayableTrack) {
         val url = track.withYoutubeArtwork().artworkUrl?.takeIf(String::isNotBlank) ?: return
         appContext.imageLoader.enqueue(ImageRequest.Builder(appContext).data(url).size(512).build())
-    }
-
-    private fun enrichUpcomingQueue(currentIndex: Int) {
-        queueEnrichmentJob?.cancel()
-        queueEnrichmentJob = applicationScope.launch {
-            val targetIndices = withContext(Dispatchers.Main.immediate) {
-                val list = mutableListOf<Int>()
-                for (i in (currentIndex + 1) until minOf(currentIndex + 3, player.mediaItemCount)) {
-                    list.add(i)
-                }
-                if (player.shuffleModeEnabled) {
-                    val next = player.nextMediaItemIndex
-                    if (next != C.INDEX_UNSET && next !in list && next in 0 until player.mediaItemCount) {
-                        list.add(0, next)
-                    }
-                }
-                list
-            }
-            data class PendingEnrich(val index: Int, val original: PlayableTrack, val expectedMediaId: String)
-            val pending = targetIndices.mapNotNull { index ->
-                val original = withContext(Dispatchers.Main.immediate) {
-                    if (index >= player.mediaItemCount) null else player.getMediaItemAt(index).toPlayableTrack()
-                } ?: return@mapNotNull null
-                if (original.playbackUrl != null || (!original.videoId.isNullOrBlank() && !original.artworkUrl.isNullOrBlank())) return@mapNotNull null
-                PendingEnrich(
-                    index = index,
-                    original = original,
-                    expectedMediaId = original.videoId ?: "query:${original.artist.lowercase()}|${original.title.lowercase()}",
-                )
-            }
-            if (pending.isEmpty()) return@launch
-            coroutineScope {
-                pending.forEach { item ->
-                    launch(Dispatchers.IO) {
-                        val enriched = try {
-                            matchMetadata(item.original)
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (_: Exception) {
-                            return@launch
-                        }
-                        val expectedMediaId = item.expectedMediaId
-                        val index = item.index
-                        withContext(Dispatchers.Main.immediate) {
-                            val queuedItem = if (index in 0 until player.mediaItemCount) player.getMediaItemAt(index) else null
-                            if (index != player.currentMediaItemIndex && queuedItem?.mediaId == expectedMediaId) {
-                                val prepared = queuedItem.localConfiguration
-                                    ?.customCacheKey
-                                    ?.let(preparedStreams::get)
-                                    ?.takeUnless { it.isExpired() }
-                                    ?.takeIf { stream ->
-                                        val streamVideoId = stream.youtubeCandidate?.videoId
-                                        streamVideoId == null || enriched.videoId == null || streamVideoId == enriched.videoId
-                                    }
-                                player.replaceMediaItem(index, enriched.toMediaItem(prepared))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-
-    /**
-     * Pre-resolves a useful opening window of the upcoming track into the disk
-     * cache. This reduces transition stalls without downloading the full track
-     * or competing indefinitely with current playback.
-     */
-    @MainThread
-    private fun preloadNextQueueItem(currentIndex: Int) {
-        val nextIndex = if (player.shuffleModeEnabled) player.nextMediaItemIndex else currentIndex + 1
-        if (nextIndex == C.INDEX_UNSET || nextIndex !in 0 until player.mediaItemCount) return
-        val nextItem = player.getMediaItemAt(nextIndex)
-        if (nextItem.localConfiguration?.uri?.scheme != "lastwave") return
-        preloadNextTrack(nextIndex, nextItem.toPlayableTrack())
-    }
-
-    private fun preloadNextTrack(nextIndex: Int, nextTrack: PlayableTrack?) {
-        if (nextTrack == null) return
-        val nextVid = nextTrack.videoId
-        if (!nextVid.isNullOrBlank() && sponsorBlockEnabled && !skipSegmentsCache.containsKey(nextVid)) {
-            applicationScope.launch(Dispatchers.IO) {
-                runCatching {
-                    val segments = sponsorBlockRepository.getSkipSegments(nextVid)
-                    if (segments.isNotEmpty()) skipSegmentsCache[nextVid] = segments
-                }
-            }
-        }
-        if (nextTrack.playbackUrl != null) return
-        warmArtwork(nextTrack)
-        val expectedQueueKey = nextTrack.queueKey()
-        preloadJob?.cancel()
-        preloadJob = applicationScope.launch(Dispatchers.IO) {
-            delay(NEXT_TRACK_PREFETCH_DELAY_MS)
-            if (!_state.value.isPlaying) return@launch
-            val resolved = runCatching {
-                resolveTrackAudioStream(nextTrack, nextTrack.videoId)
-            }.onFailure { logResolutionFailure(nextTrack, "next-preload", 0, it) }
-                .getOrNull() ?: return@launch
-
-            val installed = withContext(Dispatchers.Main.immediate) {
-                val queuedTrack = (if (nextIndex in 0 until player.mediaItemCount) {
-                    player.getMediaItemAt(nextIndex).toPlayableTrack()
-                } else null) ?: return@withContext false
-                if (queuedTrack.queueKey() != expectedQueueKey || nextIndex == player.currentMediaItemIndex) {
-                    return@withContext false
-                }
-                val resolvedVideoId = resolved.youtubeCandidate?.videoId
-                if (resolvedVideoId != null && queuedTrack.videoId != null &&
-                    resolvedVideoId != queuedTrack.videoId
-                ) {
-                    return@withContext false
-                }
-                registerPreparedStream(resolved)
-                player.replaceMediaItem(nextIndex, queuedTrack.toMediaItem(resolved))
-                logStreamEvent("next-prepared", resolved, retry = 0)
-                true
-            }
-            if (!installed) return@launch
-
-            val dataSpec = DataSpec.Builder()
-                .setUri(Uri.parse(resolved.url))
-                .setPosition(0)
-                .setLength(NEXT_TRACK_PREFETCH_BYTES)
-                .setKey(resolved.cacheKey)
-                .build()
-                .withRequestHeaders(resolved.requestHeaders)
-
-            runCatching {
-                val cacheWriter = CacheWriter(
-                    cacheDataSourceFactory.createDataSource(),
-                    dataSpec,
-                    null,
-                    null,
-                )
-                val cancellationHandle = currentCoroutineContext()[Job]?.invokeOnCompletion { cause ->
-                    if (cause is CancellationException) cacheWriter.cancel()
-                }
-                try {
-                    cacheWriter.cache()
-                } finally {
-                    cancellationHandle?.dispose()
-                }
-            }.onFailure { logResolutionFailure(nextTrack, "next-cache", 0, it) }
-        }
-    }
-
-    /**
-     * Progressively caches the current stream ahead of playback under one
-     * stable [ResolvedStream.cacheKey].
-     *
-     * Startup stays streaming-immediate: playback is prepared/started first
-     * and this job begins only after [CURRENT_TRACK_CACHE_START_DELAY_MS],
-     * then fills bounded [CURRENT_TRACK_CACHE_CHUNK_BYTES] windows with
-     * [CURRENT_TRACK_CACHE_CHUNK_DELAY_MS] yields so it never competes as a
-     * full-track predownload. Playback reads go through the same
-     * CacheDataSource key (see [createPlayer]'s ResolvingDataSource), so
-     * backward seeks hit ranges ExoPlayer already buffered and forward seeks
-     * increasingly hit progressively cached ranges locally. YouTube fallback
-     * resolution/playback is untouched; this job only adds cache.
-     */
-    private fun cacheCurrentTrackStream(stream: ResolvedStream?) {
-        currentTrackCacheJob?.cancel()
-        if (stream == null) return
-        val uri = Uri.parse(stream.url)
-        if (uri.scheme !in setOf("http", "https")) return
-        val cacheKey = stream.cacheKey
-        val requestHeaders = stream.requestHeaders
-        currentTrackCacheJob = applicationScope.launch(Dispatchers.IO) {
-            // Let ExoPlayer open the stream and buffer the opening window
-            // first; background caching must never delay audibility.
-            delay(CURRENT_TRACK_CACHE_START_DELAY_MS)
-            currentCoroutineContext().ensureActive()
-            var offset = 0L
-            while (isActive) {
-                currentCoroutineContext().ensureActive()
-                // Skip windows ExoPlayer already cached while playing so we
-                // extend ahead of playback instead of re-downloading it.
-                var skippedWindows = 0
-                while (isActive && skippedWindows < CURRENT_TRACK_CACHE_MAX_SKIP_WINDOWS &&
-                    runCatching { mediaCache?.isCached(cacheKey, offset, CURRENT_TRACK_CACHE_CHUNK_BYTES) ?: false }.getOrDefault(false)
-                ) {
-                    offset += CURRENT_TRACK_CACHE_CHUNK_BYTES
-                    skippedWindows++
-                    if (offset >= CURRENT_TRACK_CACHE_MAX_BYTES) return@launch
-                }
-                if (offset >= CURRENT_TRACK_CACHE_MAX_BYTES) return@launch
-                currentCoroutineContext().ensureActive()
-                val dataSpec = DataSpec.Builder()
-                    .setUri(uri)
-                    .setPosition(offset)
-                    .setLength(CURRENT_TRACK_CACHE_CHUNK_BYTES)
-                    .setKey(cacheKey)
-                    .build()
-                    .withRequestHeaders(requestHeaders)
-                try {
-                    cacheSingleChunk(dataSpec)
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (_: Exception) {
-                    // Upstream range failure (e.g. rotated signed URL) must
-                    // never break playback; ExoPlayer keeps streaming and the
-                    // next resolve restarts this job with the same stable key.
-                    break
-                }
-                offset += CURRENT_TRACK_CACHE_CHUNK_BYTES
-                if (offset >= CURRENT_TRACK_CACHE_MAX_BYTES) break
-                delay(CURRENT_TRACK_CACHE_CHUNK_DELAY_MS)
-            }
-        }
-    }
-
-    /** Caches one bounded [dataSpec] window; cancellable via the parent job. */
-    private suspend fun cacheSingleChunk(dataSpec: DataSpec) {
-        val cacheWriter = CacheWriter(
-            cacheDataSourceFactory.createDataSource(),
-            dataSpec,
-            null,
-            null,
-        )
-        val cancellationHandle = currentCoroutineContext()[Job]?.invokeOnCompletion { cause ->
-            if (cause is CancellationException) cacheWriter.cancel()
-        }
-        try {
-            cacheWriter.cache()
-        } finally {
-            cancellationHandle?.dispose()
-        }
-    }
-
-    /** Keeps a Discover-started queue supplied before its loaded tail is reached. */
-    private fun extendDiscoverQueueIfNeeded(currentIndex: Int) {
-        if (!discoverQueueActive || discoverQueueLoadJob?.isActive == true) return
-        discoverQueueLoadJob = applicationScope.launch {
-            try {
-                val shouldLoad = withContext(Dispatchers.Main.immediate) {
-                    discoverQueueActive &&
-                        currentIndex >= 0 &&
-                        player.mediaItemCount - currentIndex - 1 <= DISCOVER_QUEUE_REFILL_THRESHOLD
-                }
-                if (!shouldLoad) return@launch
-
-                val batch = runCatching {
-                    discoverRepository.nextBatch(DISCOVER_QUEUE_BATCH_SIZE)
-                }.onFailure { error ->
-                    android.util.Log.d("MusicPlayer", "Discover queue refill failed", error)
-                }.getOrDefault(emptyList())
-                appendMissingDiscoverTracks(batch.map(GeneratedTrack::toPlayableTrack))
-            } finally {
-                discoverQueueLoadJob = null
-            }
-        }
-    }
-
-    private fun appendMissingDiscoverTracks(tracks: List<PlayableTrack>) {
-        if (tracks.isEmpty()) return
-        onMain {
-            val known = (0 until player.mediaItemCount).map {
-                player.getMediaItemAt(it).toPlayableTrack().queueKey()
-            }.toSet()
-            val fresh = tracks.filterNot { it.queueKey() in known || aiMusicShield.get().isAiTrack(it.title, it.artist, it.album) }
-            if (fresh.isNotEmpty()) {
-                player.addMediaItems(fresh.map(PlayableTrack::toMediaItem))
-            }
-        }
-    }
-
-    private fun disableDiscoverQueue() {
-        discoverQueueActive = false
-        discoverQueueLoadJob?.cancel()
-        discoverQueueLoadJob = null
-    }
-
-    private fun disableRadioQueue() {
-        radioQueueActive = false
-        radioQueueLoadJob?.cancel()
-        radioQueueLoadJob = null
-        radioUsedSeeds.clear()
-    }
-
-    private fun isDisallowedRadioTitle(titleLower: String): Boolean =
-        MusicPlayerQueueOps.isDisallowedRadioTitle(titleLower)
-
-    private fun isSameCoreSong(titleLower: String, seedTitleLower: String): Boolean =
-        MusicPlayerQueueOps.isSameCoreSong(titleLower, seedTitleLower)
-
-    private fun startRadioQueue(seed: PlayableTrack) {
-        radioQueueLoadJob?.cancel()
-        radioUsedSeeds.clear()
-        seed.videoId?.takeIf(String::isNotBlank)?.let { radioUsedSeeds.add(it) }
-
-        radioQueueLoadJob = applicationScope.launch(Dispatchers.IO) {
-            try {
-                val seedVideoId = seed.videoId?.takeIf(String::isNotBlank)
-                    ?: innerTube.findBestMatchOrNull(seed.title, seed.artist, prefetchStreams = false)?.videoId
-                    ?: runCatching { innerTube.fetchCharts().firstOrNull()?.videoId }.getOrNull()
-                    ?: return@launch
-
-                radioUsedSeeds.add(seedVideoId)
-                // Smoothly handles both YouTube Music connected and
-                // accountless states: fetchRelatedSongs works with or without
-                // cookies (InnerTube falls back to anonymous). When it comes
-                // back empty (offline / guest with no seed match), public
-                // charts + home songs keep the endless queue alive.
-                val relatedPrimary = runCatching {
-                    innerTube.fetchRelatedSongs(seedVideoId, limit = RADIO_QUEUE_BATCH_SIZE, prefetchStreams = false)
-                }.getOrDefault(emptyList())
-                val related = relatedPrimary.ifEmpty {
-                    if (!radioQueueActive) return@launch
-                    runCatching { innerTube.fetchCharts().take(RADIO_QUEUE_BATCH_SIZE) }
-                        .getOrDefault(emptyList())
-                        .ifEmpty {
-                            runCatching { innerTube.fetchHomeSongs().take(RADIO_QUEUE_BATCH_SIZE) }
-                                .getOrDefault(emptyList())
-                        }
-                }
-                if (related.isEmpty() || !radioQueueActive) return@launch
-
-                val seedTitleLower = seed.title.trim().lowercase()
-                val seedArtistLower = seed.artist.trim().lowercase()
-
-                val fresh = related.mapNotNull { yt ->
-                    val title = yt.title.trim()
-                    val titleLower = title.lowercase()
-                    val artist = yt.artist.trim()
-                    val artistLower = artist.lowercase()
-
-                    val isSameTrack = yt.videoId == seedVideoId ||
-                        (titleLower == seedTitleLower && artistLower == seedArtistLower) ||
-                        isSameCoreSong(titleLower, seedTitleLower)
-                    val isJunk = isDisallowedRadioTitle(titleLower)
-                    val isAi = aiMusicShield.get().isAiTrack(title, artist, yt.album)
-
-                    if (isSameTrack || isJunk || isAi || title.isBlank() || artist.isBlank()) {
-                        null
-                    } else {
-                        PlayableTrack(
-                            title = title,
-                            artist = artist,
-                            album = yt.album,
-                            artworkUrl = yt.artworkUrl,
-                            videoId = yt.videoId,
-                        )
-                    }
-                }
-
-                if (fresh.isEmpty() || !radioQueueActive) return@launch
-
-                withContext(Dispatchers.Main.immediate) {
-                    if (!radioQueueActive || !playerDelegate.isInitialized()) return@withContext
-                    val current = player.currentMediaItem?.toPlayableTrack()
-                    val stillCurrentSeed = current?.videoId == seedVideoId ||
-                        (current?.title.equals(seed.title, ignoreCase = true) && current?.artist.equals(seed.artist, ignoreCase = true))
-                    if (!stillCurrentSeed) return@withContext
-
-                    val existingVideoIds = (0 until player.mediaItemCount).mapNotNullTo(mutableSetOf()) {
-                        player.getMediaItemAt(it).toPlayableTrack().videoId
-                    }
-                    val existingKeys = (0 until player.mediaItemCount).mapTo(mutableSetOf()) {
-                        player.getMediaItemAt(it).toPlayableTrack().queueKey()
-                    }
-
-                    val toAdd = fresh.filter {
-                        (it.videoId == null || it.videoId !in existingVideoIds) && it.queueKey() !in existingKeys
-                    }
-
-                    if (toAdd.isNotEmpty()) {
-                        player.addMediaItems(toAdd.map(PlayableTrack::toMediaItem))
-                        refresh(player)
-                        _state.update { it.copy(isEndlessQueue = true) }
-                        enrichUpcomingQueue(player.currentMediaItemIndex)
-                        val nextIndex = player.currentMediaItemIndex + 1
-                        if (nextIndex in 0 until player.mediaItemCount) {
-                            preloadNextTrack(nextIndex, player.getMediaItemAt(nextIndex).toPlayableTrack())
-                        }
-                    }
-                }
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (e: Exception) {
-                android.util.Log.d("MusicPlayer", "Failed to start radio queue", e)
-            }
-        }
-    }
-
-    private fun extendRadioQueueIfNeeded(currentIndex: Int) {
-        if (radioQueueLoadJob?.isActive == true) return
-        val currentCount = player.mediaItemCount
-        if (currentIndex < 0 || (currentCount - currentIndex - 1 > RADIO_QUEUE_REFILL_THRESHOLD && !radioQueueActive)) return
-
-        radioQueueActive = true
-        _state.update { it.copy(isEndlessQueue = true) }
-
-        radioQueueLoadJob = applicationScope.launch(Dispatchers.IO) {
-            try {
-                val currentQueue = withContext(Dispatchers.Main.immediate) {
-                    if (!playerDelegate.isInitialized()) emptyList()
-                    else (0 until player.mediaItemCount).map { player.getMediaItemAt(it).toPlayableTrack() }
-                }
-                if (currentQueue.isEmpty()) return@launch
-
-                val nextSeed = currentQueue
-                    .drop(currentIndex.coerceAtLeast(0))
-                    .firstOrNull { it.videoId != null && it.videoId !in radioUsedSeeds }
-                    ?: currentQueue.firstOrNull { it.videoId != null && it.videoId !in radioUsedSeeds }
-
-                val seedVideoId = nextSeed?.videoId
-                    ?: currentQueue.getOrNull(currentIndex)?.let { track ->
-                        innerTube.findBestMatchOrNull(track.title, track.artist, prefetchStreams = false)?.videoId
-                    }
-                    ?: return@launch
-
-                radioUsedSeeds.add(seedVideoId)
-                // Same connected/accountless contract as startRadioQueue:
-                // related radio first, public charts/home as the offline pad.
-                val relatedPrimaryExtend = runCatching {
-                    innerTube.fetchRelatedSongs(seedVideoId, limit = RADIO_QUEUE_BATCH_SIZE, prefetchStreams = false)
-                }.getOrDefault(emptyList())
-                val related = relatedPrimaryExtend.ifEmpty {
-                    runCatching { innerTube.fetchCharts().take(RADIO_QUEUE_BATCH_SIZE) }
-                        .getOrDefault(emptyList())
-                        .ifEmpty {
-                            runCatching { innerTube.fetchHomeSongs().take(RADIO_QUEUE_BATCH_SIZE) }
-                                .getOrDefault(emptyList())
-                        }
-                }
-                if (related.isEmpty()) return@launch
-
-                val knownVideoIds = currentQueue.mapNotNullTo(mutableSetOf()) { it.videoId }
-                val knownTitleArtists = currentQueue.mapTo(mutableSetOf()) {
-                    "${it.title.trim().lowercase()}|${it.artist.trim().lowercase()}"
-                }
-                val currentSeedTitle = nextSeed?.title?.trim()?.lowercase().orEmpty()
-
-                val fresh = related.mapNotNull { yt ->
-                    val title = yt.title.trim()
-                    val titleLower = title.lowercase()
-                    val artist = yt.artist.trim()
-                    val artistLower = artist.lowercase()
-
-                    val isSameTrack = yt.videoId in knownVideoIds ||
-                        "$titleLower|$artistLower" in knownTitleArtists ||
-                        (currentSeedTitle.isNotBlank() && isSameCoreSong(titleLower, currentSeedTitle))
-                    val isJunk = isDisallowedRadioTitle(titleLower)
-                    val isAi = aiMusicShield.get().isAiTrack(title, artist, yt.album)
-
-                    if (isSameTrack || isJunk || isAi || title.isBlank() || artist.isBlank()) {
-                        null
-                    } else {
-                        PlayableTrack(
-                            title = title,
-                            artist = artist,
-                            album = yt.album,
-                            artworkUrl = yt.artworkUrl,
-                            videoId = yt.videoId,
-                        )
-                    }
-                }
-
-                if (fresh.isEmpty()) return@launch
-
-                withContext(Dispatchers.Main.immediate) {
-                    if (!playerDelegate.isInitialized()) return@withContext
-                    val existingKeys = (0 until player.mediaItemCount).mapTo(mutableSetOf()) {
-                        player.getMediaItemAt(it).toPlayableTrack().queueKey()
-                    }
-                    val toAdd = fresh.filter { it.queueKey() !in existingKeys }
-                    if (toAdd.isNotEmpty()) {
-                        player.addMediaItems(toAdd.map(PlayableTrack::toMediaItem))
-                        refresh(player)
-                        _state.update { it.copy(isEndlessQueue = true) }
-                        enrichUpcomingQueue(currentIndex)
-                    }
-                }
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (e: Exception) {
-                android.util.Log.d("MusicPlayer", "Failed to extend radio queue", e)
-            }
-        }
     }
 
     @MainThread
@@ -3303,7 +2556,7 @@ class MusicPlayer @Inject constructor(
         }
     }
 
-    private fun onMain(action: () -> Unit) {
+    internal fun onMain(action: () -> Unit) {
         applicationScope.launch(Dispatchers.Main.immediate) { action() }
     }
 
@@ -3339,779 +2592,15 @@ class MusicPlayer @Inject constructor(
         return false
     }
 
-    private fun cleanTrackTitle(raw: String): String =
+    internal fun cleanTrackTitle(raw: String): String =
         MusicPlayerQueueOps.cleanTrackTitle(raw)
 
-    private fun cleanTrackArtist(raw: String): String =
+    internal fun cleanTrackArtist(raw: String): String =
         MusicPlayerQueueOps.cleanTrackArtist(raw)
 
-    private fun sanitizeFilename(title: String): String =
+    internal fun sanitizeFilename(title: String): String =
         MusicPlayerQueueOps.sanitizeFilename(title)
 
-    private suspend fun checkAndBuildLocalStream(
-        targetUrl: String,
-        displayTitle: String,
-        displayArtist: String,
-        badge: String? = null,
-        isLosslessTrack: Boolean? = null,
-        knownBitrate: Int? = null,
-        fallbackMime: String? = null,
-    ): ResolvedStream? {
-        val uri = if (targetUrl.startsWith("/") && !targetUrl.startsWith("file://")) {
-            Uri.fromFile(File(targetUrl))
-        } else {
-            Uri.parse(targetUrl)
-        }
-
-        val isAccessible = when {
-            targetUrl.startsWith("content://") -> runCatching {
-                appContext.contentResolver.openInputStream(uri)?.use { it.read() != -1 } == true
-            }.getOrDefault(false)
-            else -> runCatching {
-                val file = if (targetUrl.startsWith("file://")) {
-                    File(uri.path.orEmpty())
-                } else {
-                    File(targetUrl)
-                }
-                file.inputStream().use { it.read() != -1 }
-            }.getOrDefault(false)
-        }
-
-        if (!isAccessible) return null
-
-        // Module offline download: same bytes as streaming, keys in the
-        // sidecar. Unusable here (no keys / unrenewable expiry) -> null so
-        // playback falls through to streaming instead of failing on ciphertext.
-        offlineModuleStream(
-            targetUrl = targetUrl,
-            uri = uri,
-            displayTitle = displayTitle,
-            displayArtist = displayArtist,
-        )?.let { return it }
-
-        val pathLower = (uri.path ?: targetUrl).lowercase()
-        val mime = fallbackMime?.takeIf(String::isNotBlank) ?: when {
-            pathLower.endsWith(".flac") -> "audio/flac"
-            pathLower.endsWith(".m4a") || pathLower.endsWith(".mp4") || pathLower.endsWith(".aac") -> "audio/mp4"
-            pathLower.endsWith(".opus") || pathLower.endsWith(".ogg") -> "audio/ogg"
-            pathLower.endsWith(".mp3") -> "audio/mpeg"
-            pathLower.endsWith(".webm") -> "audio/webm"
-            pathLower.endsWith(".wav") -> "audio/x-wav"
-            targetUrl.startsWith("content://") -> runCatching { appContext.contentResolver.getType(uri) }.getOrNull() ?: "audio/flac"
-            else -> "audio/flac"
-        }
-
-        var bitrateKbps: Int? = knownBitrate
-        var bitDepth: Int? = null
-        var samplingRateKHz: Double? = null
-
-        runCatching {
-            val retriever = android.media.MediaMetadataRetriever()
-            try {
-                if (targetUrl.startsWith("content://")) {
-                    retriever.setDataSource(appContext, uri)
-                } else {
-                    retriever.setDataSource(uri.path ?: targetUrl.removePrefix("file://"))
-                }
-                if (bitrateKbps == null || bitrateKbps == 0) {
-                    bitrateKbps = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_BITRATE)
-                        ?.toIntOrNull()?.let { it / 1000 }
-                }
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    samplingRateKHz = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_SAMPLERATE)
-                        ?.toDoubleOrNull()?.let { it / 1000.0 }
-                    bitDepth = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_BITS_PER_SAMPLE)
-                        ?.toIntOrNull()
-                }
-            } finally {
-                retriever.release()
-            }
-        }
-
-        val resolvedBadge = badge ?: when {
-            mime.contains("flac") -> if ((bitDepth ?: 0) > 16 || (samplingRateKHz ?: 0.0) > 48.0) "HI-RES FLAC" else "FLAC"
-            mime.contains("mp4") || mime.contains("m4a") || mime.contains("aac") -> "M4A AAC"
-            mime.contains("opus") || mime.contains("ogg") -> "OPUS"
-            mime.contains("mp3") || mime.contains("mpeg") -> "320k MP3"
-            else -> "AUDIO"
-        }
-
-        val isLossless = isLosslessTrack ?: mime.contains("flac")
-        val trackKey = "${displayArtist.lowercase()}_${displayTitle.lowercase()}"
-
-        return ResolvedStream(
-            url = uri.toString(),
-            mimeType = mime,
-            bitrateKbps = bitrateKbps,
-            audioCodec = resolvedBadge,
-            cacheKey = "local:$trackKey",
-            isLossless = isLossless,
-            bitDepth = bitDepth,
-            samplingRateKHz = samplingRateKHz,
-        )
-    }
-
-    /**
-     * Offline playback for module downloads: local MPD over the downloaded
-     * bytes + persisted CDM keys. Returns null unless this exact file has
-     * usable keys (fresh or renewed), letting remote streaming take over.
-     */
-    private suspend fun offlineModuleStream(
-        targetUrl: String,
-        uri: Uri,
-        displayTitle: String,
-        displayArtist: String,
-    ): ResolvedStream? {
-        val sidecar = moduleManager.readOfflineSidecar(displayTitle, displayArtist) ?: return null
-        if (sidecar.keySetIdB64.isBlank()) return null
-        val filePath = when {
-            targetUrl.startsWith("content://") -> null
-            targetUrl.startsWith("file://") -> uri.path
-            else -> targetUrl
-        }
-        val matches = (filePath != null && sidecar.audioFilePath == filePath) ||
-            (sidecar.mediaStoreUri.isNotBlank() && sidecar.mediaStoreUri == targetUrl) ||
-            (sidecar.bytes > 0 && filePath != null &&
-                runCatching { File(filePath).length() == sidecar.bytes }.getOrDefault(false))
-        if (!matches) return null
-        val initialDesc = runCatching {
-            persistenceJson.decodeFromString<com.lastwave.app.data.plugin.SegmentedStreamDescriptor>(
-                sidecar.descriptorJson,
-            )
-        }.getOrNull()
-        val drm = initialDesc?.drm ?: return null
-        val readyDesc = initialDesc.copy(drm = drm.copy(keySetIdB64 = sidecar.keySetIdB64, licenseUrl = sidecar.licenseUrl))
-        val finalDesc = if (System.currentTimeMillis() > sidecar.licenseExpiresAtMs) {
-            val renewed = withTimeoutOrNull(OFFLINE_LICENSE_RENEW_TIMEOUT_MS) {
-                offlineLicense.renew(readyDesc, sidecar.keySetIdB64)
-            } ?: return null
-            val updated = readyDesc.copy(
-                drm = readyDesc.drm?.copy(keySetIdB64 = renewed.keySetIdB64),
-            )
-            moduleManager.writeOfflineSidecar(
-                displayTitle, displayArtist,
-                sidecar.copy(
-                    keySetIdB64 = renewed.keySetIdB64,
-                    licenseExpiresAtMs = renewed.licenseExpiresAtMs,
-                    descriptorJson = moduleManager.encodeDescriptor(updated),
-                ),
-            )
-            updated
-        } else {
-            readyDesc
-        }
-        var descriptor = finalDesc
-        val s = descriptor.stream
-        return ResolvedStream(
-            url = segBridge.mpdUriForBase(descriptor, targetUrl).toString(),
-            mimeType = MimeTypes.APPLICATION_MPD,
-            bitrateKbps = s.bandwidth.takeIf { it > 0 }?.div(1000),
-            audioCodec = segBridge.audioBadge(descriptor),
-            cacheKey = "offline:${displayArtist.lowercase()}_${displayTitle.lowercase()}",
-            isLossless = !s.codec.equals("opus", ignoreCase = true),
-            bitDepth = s.bitDepth.takeIf { it > 0 },
-            samplingRateKHz = s.sampleRate.takeIf { it > 0 }?.div(1000.0),
-            segmentedDrm = descriptor,
-        )
-    }
-
-    private suspend fun resolveLocalDownloadedAudioStream(track: PlayableTrack): ResolvedStream? {
-        val title = track.title.trim()
-        val artist = track.artist.trim()
-
-        // 1. If track already carries a playbackUrl (e.g. from Downloads screen), check it first
-        track.playbackUrl?.takeIf(String::isNotBlank)?.let { preUrl ->
-            val resolved = checkAndBuildLocalStream(
-                targetUrl = preUrl,
-                displayTitle = title,
-                displayArtist = artist,
-                fallbackMime = track.playbackMimeType,
-            )
-            if (resolved != null) return resolved
-        }
-
-        if (title.isBlank()) return null
-
-        val cleanTitle = cleanTrackTitle(title)
-        val cleanArtist = cleanTrackArtist(artist)
-        val downloadFolder = runCatching {
-            com.lastwave.app.data.local.sanitizeDownloadFolderName(settingsPreferences.settings.first().downloadFolder)
-        }.getOrDefault(com.lastwave.app.data.local.DEFAULT_DOWNLOAD_FOLDER)
-        val downloadDirs = listOf(downloadFolder, com.lastwave.app.data.local.DEFAULT_DOWNLOAD_FOLDER)
-            .distinct()
-            .map { File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), it) }
-        val appMusicDir = appContext.getExternalFilesDir(Environment.DIRECTORY_MUSIC)
-
-        // 2. Query Room database with multiple fallbacks
-        val dao = runCatching { downloadedTrackDao.get() }.getOrNull()
-        var downloaded: DownloadedTrackEntity? = null
-        if (dao != null) {
-            val key = "${artist.lowercase()}_${title.lowercase()}"
-            val cleanKey = "${cleanArtist.lowercase()}_${cleanTitle.lowercase()}"
-            downloaded = runCatching {
-                dao.findByTrackKey(key)
-                    ?: dao.findByTitleAndArtist(title, artist)
-                    ?: (if (cleanKey != key) dao.findByTrackKey(cleanKey) else null)
-                    ?: (if (cleanTitle != title || cleanArtist != artist) dao.findByTitleAndArtist(cleanTitle, cleanArtist) else null)
-                    ?: dao.getAllList().firstOrNull { entity ->
-                        val eTitle = entity.title.trim()
-                        val eArtist = entity.artist.trim()
-                        eTitle.equals(title, ignoreCase = true) && eArtist.equals(artist, ignoreCase = true) ||
-                            cleanTrackTitle(eTitle).equals(cleanTitle, ignoreCase = true) &&
-                            (cleanTrackArtist(eArtist).equals(cleanArtist, ignoreCase = true) ||
-                             eArtist.contains(cleanArtist, ignoreCase = true) ||
-                             cleanArtist.contains(eArtist, ignoreCase = true))
-                    }
-            }.getOrNull()
-        }
-
-        // 3. If entity found in DB, check its mediaStoreUri and filePath
-        if (downloaded != null) {
-            val candidates = mutableListOf<String>()
-            downloaded.mediaStoreUri?.takeIf(String::isNotBlank)?.let { candidates.add(it) }
-            downloaded.filePath.takeIf(String::isNotBlank)?.let { if (!candidates.contains(it)) candidates.add(it) }
-            val fileName = File(downloaded.filePath).name
-            findDownloadFileByName(downloadDirs, fileName)?.absolutePath
-                ?.takeIf { !candidates.contains(it) }?.let { candidates.add(it) }
-
-            for (candidate in candidates) {
-                val resolved = checkAndBuildLocalStream(
-                    targetUrl = candidate,
-                    displayTitle = downloaded.title,
-                    displayArtist = downloaded.artist,
-                    badge = downloaded.formatBadge,
-                    isLosslessTrack = downloaded.isLossless,
-                    knownBitrate = downloaded.bitrateKbps,
-                )
-                if (resolved != null) {
-                    if (candidate != downloaded.filePath && candidate.startsWith("/")) {
-                        runCatching { dao?.insert(downloaded.copy(filePath = candidate)) }
-                    }
-                    return resolved
-                }
-            }
-        }
-
-        // 4. Fallback: Search physical download directories (Music/<folder> + legacy Music/LastWave)
-        val candidateExtensions = listOf("flac", "m4a", "mp3", "opus", "ogg", "webm", "wav")
-        val candidateBases = listOf(
-            "$artist - $title",
-            "$cleanArtist - $cleanTitle",
-            "$artist - $cleanTitle",
-            title,
-            cleanTitle,
-        ).map { sanitizeFilename(it) }.distinct()
-
-        val searchDirs = (downloadDirs.filter { it.exists() } + listOfNotNull(appMusicDir?.takeIf { it.exists() })).distinctBy { it.absolutePath }
-        // Index each dir once (organized subfolders can hold many files).
-        val indexedByName = mutableMapOf<String, File>()
-        for (dir in searchDirs) {
-            runCatching {
-                dir.walkTopDown().maxDepth(6).forEach { f ->
-                    if (f.isFile && f.length() > 0) indexedByName.getOrPut(f.name) { f }
-                }
-            }
-        }
-        for (base in candidateBases) {
-            for (ext in candidateExtensions) {
-                val candidateFile = indexedByName["$base.$ext"] ?: continue
-                val resolved = checkAndBuildLocalStream(
-                    targetUrl = candidateFile.absolutePath,
-                    displayTitle = title,
-                    displayArtist = artist,
-                )
-                if (resolved != null) {
-                    runCatching {
-                        dao?.insert(
-                            DownloadedTrackEntity(
-                                trackKey = "${cleanArtist.lowercase()}_${cleanTitle.lowercase()}",
-                                title = title,
-                                artist = artist,
-                                album = track.album.orEmpty(),
-                                artworkUrl = track.artworkUrl,
-                                filePath = candidateFile.absolutePath,
-                                fileSizeBytes = candidateFile.length(),
-                                formatBadge = ext.uppercase(),
-                                isLossless = ext.equals("flac", ignoreCase = true),
-                                downloadedAtMillis = candidateFile.lastModified(),
-                            )
-                        )
-                    }
-                    return resolved
-                }
-            }
-        }
-
-        return null
-    }
-
-    /** Finds a file by name under the given roots (top level first, then
-     *  organized subfolders). Null when missing or empty. */
-    private fun findDownloadFileByName(dirs: List<File>, fileName: String): File? {
-        if (fileName.isBlank()) return null
-        for (dir in dirs) {
-            if (!dir.exists()) continue
-            val direct = File(dir, fileName)
-            if (direct.exists() && direct.length() > 0) return direct
-            val nested = runCatching {
-                dir.walkTopDown().maxDepth(6)
-                    .firstOrNull { it.isFile && it.name == fileName && it.length() > 0 }
-            }.getOrNull()
-            if (nested != null) return nested
-        }
-        return null
-    }
-
-    private fun getEffectiveStreamingQuality(misc: MiscSettings): Int {
-        if (!misc.autoDataSaverEnabled) return misc.losslessQuality
-        val isWifi = isConnectedToWifi(appContext)
-        return if (isWifi) misc.wifiStreamingQuality else misc.cellularStreamingQuality
-    }
-
-    private fun isConnectedToWifi(context: Context): Boolean {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return false
-        val network = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(network) ?: return false
-        return caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
-               caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET)
-    }
-
-    private suspend fun resolveTrackAudioStream(
-        track: PlayableTrack,
-        videoId: String?,
-        allowLossless: Boolean = true,
-        excludedLosslessUrls: Set<String> = emptySet(),
-        allowLocalDownloads: Boolean = true,
-    ): ResolvedStream = withContext(Dispatchers.IO) {
-        // Prioritize locally downloaded file if already saved to storage — enables
-        // seamless offline playback across all screens and saves mobile data (Issue #31).
-        if (allowLocalDownloads) {
-            resolveLocalDownloadedAudioStream(track)?.let { localStream ->
-                return@withContext localStream
-            }
-        }
-
-        val rawMisc = runCatching { settingsPreferences.settings.first() }.getOrDefault(MiscSettings())
-        val effectiveQuality = getEffectiveStreamingQuality(rawMisc)
-        val misc = rawMisc.copy(losslessQuality = effectiveQuality)
-        val key = listOf(track.title, track.artist, track.album, videoId, allowLossless, misc.losslessQuality, misc.preferLosslessStreaming, excludedLosslessUrls, allowLocalDownloads)
-        val now = SystemClock.elapsedRealtime()
-        resolutionRequests.entries.removeIf { now - it.value.first > 60_000L }
-        if (resolutionRequests.size >= 64) {
-            resolutionRequests.entries.removeIf { it.value.second.isCompleted }
-        }
-        resolutionRequests[key]?.let { existing ->
-            if (existing.second.isCancelled || existing.second.isCompleted || (now - existing.first > 50_000L)) {
-                resolutionRequests.remove(key, existing)
-            }
-        }
-
-        val request = resolutionRequests.computeIfAbsent(key) {
-            now to applicationScope.async(Dispatchers.IO) {
-                resolveRemoteTrackAudioStream(track, videoId, allowLossless, misc, excludedLosslessUrls)
-            }
-        }
-        try {
-            val resolved = request.second.await()
-            if (resolved.isExpired()) {
-                resolutionRequests.remove(key, request)
-                throw java.io.IOException("Prepared stream expired")
-            }
-            resolved
-        } catch (error: Throwable) {
-            if (error is CancellationException) throw error
-            resolutionRequests.remove(key, request)
-            throw error
-        }
-    }
-
-    private suspend fun resolveRemoteTrackAudioStream(
-        track: PlayableTrack,
-        videoId: String?,
-        allowLossless: Boolean,
-        misc: MiscSettings,
-        excludedLosslessUrls: Set<String>,
-    ): ResolvedStream {
-        val isYouTubeRequested = misc.losslessQuality == com.lastwave.app.data.lossless.LosslessMusicApi.QUALITY_YOUTUBE || !misc.preferLosslessStreaming
-        if (isYouTubeRequested || (!videoId.isNullOrBlank() &&
-                (track.artist.isBlank() || track.artist.equals("Unknown artist", ignoreCase = true)))
-        ) return resolveYoutubeTrackAudioStream(track, videoId)
-
-        // Resolve YouTube in background as ultimate fallback
-        val youtubeDeferred = applicationScope.async(Dispatchers.IO) {
-            resolveYoutubeTrackAudioStream(track, videoId)
-        }
-        // Provider modules queried in parallel with backend; priority is Backend -> Module -> YouTube
-        val moduleDeferred = applicationScope.async(Dispatchers.IO) {
-            if (!misc.preferProviderModules) null
-            else resolveModuleTrackAudioStream(track, misc)
-        }
-        return try {
-            val backendStream = if (allowLossless) {
-                resolveLosslessTrackAudioStream(track, misc, excludedLosslessUrls)
-            } else null
-
-            backendStream
-                ?: runCatching {
-                    withTimeoutOrNull(MODULE_RESOLVE_TIMEOUT_MS) { moduleDeferred.await() }
-                }.getOrNull()
-                ?: youtubeDeferred.await()
-        } finally {
-            youtubeDeferred.cancel()
-            moduleDeferred.cancel()
-        }
-    }
-
-    private suspend fun resolveModuleTrackAudioStream(
-        track: PlayableTrack,
-        misc: MiscSettings,
-    ): ResolvedStream? {
-        val descriptor = moduleResolver.resolve(track.title, track.artist, misc.losslessQuality)
-            ?: return null
-        val s = descriptor.stream
-        // Progressive clear module streams play directly like backend URLs.
-        if (s.type == "progressive" || (s.baseUrl.isNotBlank() && s.segments.isEmpty())) {
-            val lossless = !s.codec.equals("opus", ignoreCase = true) &&
-                !s.codec.equals("mp3", ignoreCase = true) &&
-                !s.codec.equals("aac", ignoreCase = true)
-            return ResolvedStream(
-                url = s.baseUrl,
-                mimeType = s.mimeType.ifBlank { "audio/flac" },
-                bitrateKbps = s.bandwidth.takeIf { it > 0 }?.div(1000),
-                audioCodec = if (lossless) {
-                    if ((s.bitDepth) > 16 || (s.sampleRate) > 48000) "HI-RES FLAC" else "LOSSLESS"
-                } else s.codec.uppercase(),
-                cacheKey = "modprog:${descriptor.trackId}:${s.quality}",
-                requestHeaders = descriptor.headers,
-                isLossless = lossless,
-                bitDepth = s.bitDepth.takeIf { it > 0 },
-                samplingRateKHz = s.sampleRate.takeIf { it > 0 }?.div(1000.0),
-            )
-        }
-        return ResolvedStream(
-            url = segBridge.mpdUri(descriptor).toString(),
-            mimeType = MimeTypes.APPLICATION_MPD,
-            bitrateKbps = s.bandwidth.takeIf { it > 0 }?.div(1000),
-            audioCodec = try {
-                moduleResolver.badgeFor(descriptor, segBridge.audioBadge(descriptor))
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (_: Exception) {
-                segBridge.audioBadge(descriptor)
-            },
-            cacheKey = descriptor.stableCacheKey(),
-            isLossless = !s.codec.equals("opus", ignoreCase = true),
-            bitDepth = s.bitDepth.takeIf { it > 0 },
-            samplingRateKHz = s.sampleRate.takeIf { it > 0 }?.div(1000.0),
-            segmentedDrm = descriptor,
-        )
-    }
-
-    private suspend fun resolveLosslessTrackAudioStream(
-        track: PlayableTrack,
-        misc: MiscSettings,
-        excludedUrls: Set<String>,
-    ): ResolvedStream? {
-        val losslessStream = try {
-            losslessMusicApi.resolveStream(
-                title = track.title,
-                artist = track.artist,
-                expectedAlbum = track.album,
-                preferredQuality = misc.losslessQuality,
-                excludedUrls = excludedUrls,
-            )
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (_: Exception) {
-            return null
-        } ?: return null
-        val codec = when {
-            losslessStream.bitDepth > 16 || losslessStream.samplingRate > 48.0 -> "HI-RES FLAC"
-            losslessStream.formatId == LosslessMusicApi.QUALITY_CD_LOSSLESS -> "LOSSLESS"
-            losslessStream.formatId == LosslessMusicApi.QUALITY_MP3_320 -> "MP3 320k"
-            else -> "LOSSLESS"
-        }
-        // One stable CacheDataSource key per track + quality (no per-URL hash).
-        // Provider FLAC URLs are signed and rotate; keying by URL fragments the
-        // disk cache so backward/forward seeks can never hit locally cached
-        // ranges. Playback reads (via ResolvingDataSource customCacheKey) and
-        // the progressive current-stream cacher below share this key, so
-        // cached ranges are served locally across seeks and URL refreshes.
-        return ResolvedStream(
-            url = losslessStream.url,
-            mimeType = losslessStream.mimeType,
-            bitrateKbps = losslessStream.bitrateKbps,
-            audioCodec = codec,
-            cacheKey = "lossless:${track.mediaIdKey()}:${losslessStream.formatId}",
-            isLossless = true,
-            bitDepth = losslessStream.bitDepth.takeIf { it > 0 },
-            samplingRateKHz = losslessStream.samplingRate.takeIf { it > 0 },
-        )
-    }
-
-    private suspend fun resolveYoutubeTrackAudioStream(
-        track: PlayableTrack,
-        videoId: String?,
-    ): ResolvedStream {
-        val canSearch = track.title.isNotBlank() && track.artist.isNotBlank() &&
-            !track.artist.equals("Unknown artist", ignoreCase = true)
-        val rejectedVideoIds = mutableSetOf<String>()
-        var lastFailure: java.io.IOException? = null
-        var resolved: YouTubeAudioStream? = null
-        for (attempt in 0 until 3) {
-            try {
-                val targetVideoId = videoId?.takeIf { attempt == 0 && it.isNotBlank() }
-                    ?: innerTube.findBestMatch(
-                        title = track.title,
-                        artist = track.artist,
-                        prefetchStreams = false,
-                        excludedVideoIds = rejectedVideoIds,
-                    ).videoId
-                rejectedVideoIds += targetVideoId
-                resolved = innerTube.resolveAudioStream(targetVideoId)
-                break
-            } catch (cancellation: CancellationException) {
-                throw cancellation
-            } catch (failure: java.io.IOException) {
-                lastFailure?.takeIf { it !== failure }?.let(failure::addSuppressed)
-                lastFailure = failure
-                if (!canSearch) throw failure
-            }
-        }
-        val ytStream = resolved ?: throw (lastFailure ?: java.io.IOException("No playable match found"))
-        val trueBitrate = ytStream.bitrate.takeIf { it > 0 }?.let { (it + 500) / 1_000 }
-        val rawCodec = ytStream.codec?.substringBefore(',')?.trim()?.uppercase()?.ifBlank {
-            ytStream.mimeType?.substringAfter("audio/")?.substringBefore(';')?.uppercase()?.ifBlank { "WEBM" } ?: "WEBM"
-        } ?: "WEBM"
-        val codec = when {
-            rawCodec.contains("OPUS") || rawCodec == "WEBM" -> "OPUS"
-            rawCodec.contains("M4A") || rawCodec.contains("MP4") || rawCodec.contains("MP4A") || rawCodec.contains("AAC") -> "AAC"
-            else -> rawCodec
-        }
-        return ResolvedStream(
-            url = ytStream.url,
-            mimeType = ytStream.mimeType.orEmpty(),
-            bitrateKbps = trueBitrate,
-            audioCodec = codec,
-            cacheKey = ytStream.mediaCacheKey,
-            requestHeaders = ytStream.requestHeaders,
-            isLossless = false,
-            samplingRateKHz = ytStream.sampleRateHz?.let { it / 1_000.0 },
-            youtubeCandidate = ytStream,
-        )
-    }
-
-    private fun publishResolvedQuality(resolved: ResolvedStream) {
-        _state.update {
-            it.copy(
-                bitrateKbps = resolved.bitrateKbps,
-                audioCodec = resolved.audioCodec,
-                isLossless = resolved.isLossless,
-                bitDepth = resolved.bitDepth,
-                samplingRateKHz = resolved.samplingRateKHz,
-            )
-        }
-        updateBitPerfectState()
-    }
-
-    private suspend fun resolveTrackAudioStreamWithRetry(
-        track: PlayableTrack,
-        videoId: String?,
-        allowLossless: Boolean,
-    ): ResolvedStream {
-        runCatching { streamResolutionWakeLock?.acquire(60_000L) }
-        try {
-            var lastFailure: Throwable? = null
-            repeat(2) { attempt ->
-                try {
-                    return resolveTrackAudioStream(track, videoId, allowLossless)
-                } catch (cancellation: CancellationException) {
-                    throw cancellation
-                } catch (error: Throwable) {
-                    lastFailure = error
-                    if (attempt == 0 && error is java.io.IOException) {
-                        delay(PLAYBACK_RETRY_BASE_DELAY_MS + Random.nextLong(PLAYBACK_RETRY_JITTER_MS + 1L))
-                    } else {
-                        throw error
-                    }
-                }
-            }
-            throw lastFailure ?: java.io.IOException("Unable to resolve audio")
-        } finally {
-            runCatching {
-                if (streamResolutionWakeLock?.isHeld == true) streamResolutionWakeLock?.release()
-            }
-        }
-    }
-
-    private fun registerPreparedStream(stream: ResolvedStream) {
-        preparedStreams.entries.removeIf { it.value.isExpired() }
-        preparedStreams[stream.cacheKey] = stream
-        if (preparedStreams.size <= MAX_PREPARED_STREAMS) return
-        val activeKeys = if (playerDelegate.isInitialized()) {
-            (0 until player.mediaItemCount).mapNotNullTo(mutableSetOf()) {
-                player.getMediaItemAt(it).localConfiguration?.customCacheKey
-            }
-        } else {
-            emptySet()
-        }
-        preparedStreams.keys
-            .asSequence()
-            .filterNot(activeKeys::contains)
-            .take(preparedStreams.size - MAX_PREPARED_STREAMS)
-            .forEach(preparedStreams::remove)
-    }
-
-    private fun logStreamEvent(
-        stage: String,
-        stream: ResolvedStream,
-        retry: Int,
-        httpStatus: Int? = null,
-        error: Throwable? = null,
-    ) {
-        val candidate = stream.youtubeCandidate
-        val expiry = when {
-            candidate?.expiresAtEpochMs == null -> "unknown"
-            candidate.expiresAtEpochMs <= System.currentTimeMillis() -> "expired"
-            else -> "fresh"
-        }
-        PlaybackDiagnostics.event(
-            "Stream",
-            "stage=$stage videoId=${candidate?.videoId.orEmpty()} " +
-                "client=${candidate?.clientProfile ?: if (stream.isLossless) "LOSSLESS" else "unknown"} " +
-                "itag=${candidate?.itag ?: -1} mime=${stream.mimeType} expiry=$expiry " +
-                "retry=$retry http=${httpStatus ?: 0} error=${error?.javaClass?.simpleName.orEmpty()}",
-        )
-    }
-
-    private fun logResolutionFailure(
-        track: PlayableTrack,
-        stage: String,
-        retry: Int,
-        error: Throwable,
-    ) {
-        PlaybackDiagnostics.event(
-            "Stream",
-            "stage=$stage videoId=${track.videoId.orEmpty()} client=unresolved itag=-1 " +
-                "mime=unknown expiry=unknown retry=$retry http=${error.httpStatusCodeOrNull() ?: 0} " +
-                "error=${error.javaClass.simpleName}",
-        )
-        android.util.Log.e(
-            "MusicPlayer",
-            "Playback stream failure at $stage (${error.javaClass.simpleName})",
-        )
-    }
-
-    private fun ResolvedStream.isExpired(now: Long = System.currentTimeMillis()): Boolean =
-        youtubeCandidate?.expiresAtEpochMs?.let { it - now <= RESOLVED_URL_EXPIRY_MARGIN_MS } == true
-
-    private fun Throwable.httpStatusCodeOrNull(): Int? = causeChain()
-        .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
-        .firstOrNull()
-        ?.responseCode
-
-    private fun playbackRetryDelayMs(error: PlaybackException, retry: Int): Long {
-        val status = error.httpStatusCodeOrNull()
-        val transientHttp = status == 408 || status == 429 || (status != null && status in 500..599)
-        val transientNetwork = error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
-            error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
-            error.errorCode == PlaybackException.ERROR_CODE_IO_UNSPECIFIED
-        if (!transientHttp && !transientNetwork) return 0L
-        val exponential = PLAYBACK_RETRY_BASE_DELAY_MS * (1L shl (retry - 1).coerceAtMost(3))
-        return exponential + Random.nextLong(PLAYBACK_RETRY_JITTER_MS + 1L)
-    }
-
-    private fun isRetryablePlaybackFailure(error: PlaybackException): Boolean {
-        if (isUnsupportedMediaFailure(error)) return true
-        val status = error.httpStatusCodeOrNull()
-        if (status == 401 || status == 403 || status == 404 || status == 410 ||
-            status == 408 || status == 429 || (status != null && status in 500..599)
-        ) return true
-        return error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
-            error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
-            error.errorCode == PlaybackException.ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE ||
-            error.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ||
-            error.errorCode == PlaybackException.ERROR_CODE_IO_UNSPECIFIED
-    }
-
-    private fun publishStreamQuality(stream: com.lastwave.app.data.music.YouTubeAudioStream) {
-        val trueBitrate = stream.bitrate.takeIf { value -> value > 0 }?.let { (it + 500) / 1_000 }
-        val rawCodec = stream.mimeType?.substringAfter("audio/")?.substringBefore(';')?.uppercase()?.ifBlank { "WEBM" } ?: "WEBM"
-        val codec = when {
-            rawCodec.contains("OPUS") || rawCodec == "WEBM" -> "WEBM"
-            rawCodec.contains("M4A") || rawCodec.contains("MP4") || rawCodec.contains("AAC") -> "M4A"
-            else -> rawCodec
-        }
-        _state.update {
-            it.copy(
-                bitrateKbps = trueBitrate,
-                audioCodec = codec,
-                isLossless = false,
-            )
-        }
-        updateBitPerfectState()
-    }
-
-    private fun publishLocalTrackQuality(track: PlayableTrack) {
-        val url = track.playbackUrl ?: return
-        val retriever = android.media.MediaMetadataRetriever()
-        try {
-            if (url.startsWith("content://")) {
-                retriever.setDataSource(appContext, Uri.parse(url))
-            } else {
-                retriever.setDataSource(url.removePrefix("file://"))
-            }
-            val mime = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_MIMETYPE)?.lowercase().orEmpty()
-            val bitrateStr = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_BITRATE)
-            val bitrateKbps = bitrateStr?.toIntOrNull()?.let { it / 1000 }
-            val sampleRateStr = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_SAMPLERATE)
-            } else null
-            val sampleRateKHz = sampleRateStr?.toDoubleOrNull()?.let { it / 1000.0 }
-            val bitDepthStr = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_BITS_PER_SAMPLE)
-            } else null
-            val bitDepth = bitDepthStr?.toIntOrNull()
-
-            val isFlac = mime.contains("flac") || url.endsWith(".flac", ignoreCase = true)
-            val isM4a = mime.contains("mp4") || mime.contains("m4a") || mime.contains("aac") || url.endsWith(".m4a", ignoreCase = true)
-            val isOpus = mime.contains("opus") || mime.contains("ogg") || url.endsWith(".opus", ignoreCase = true)
-            val isMp3 = mime.contains("mp3") || mime.contains("mpeg") || url.endsWith(".mp3", ignoreCase = true)
-
-            val codec = when {
-                isFlac && ((bitDepth ?: 0) > 16 || (sampleRateKHz ?: 0.0) > 48.0) -> "HI-RES FLAC"
-                isFlac -> "FLAC"
-                isM4a -> "AAC"
-                isOpus -> "OPUS"
-                isMp3 -> "MP3"
-                else -> "LOCAL AUDIO"
-            }
-
-            _state.update {
-                it.copy(
-                    audioCodec = codec,
-                    bitrateKbps = bitrateKbps,
-                    bitDepth = bitDepth ?: if (isFlac) 16 else null,
-                    samplingRateKHz = sampleRateKHz ?: if (isFlac) 44.1 else null,
-                    isLossless = isFlac && (bitDepth ?: 0) > 16,
-                )
-            }
-            updateBitPerfectState()
-        } catch (_: Exception) {
-            val isFlac = url.endsWith(".flac", ignoreCase = true)
-            _state.update {
-                it.copy(
-                    audioCodec = if (isFlac) "FLAC" else "AUDIO",
-                    bitDepth = if (isFlac) 16 else null,
-                    samplingRateKHz = if (isFlac) 44.1 else null,
-                    isLossless = isFlac,
-                )
-            }
-            updateBitPerfectState()
-        } finally {
-            runCatching { retriever.release() }
-        }
-    }
 
     private fun ensureForegroundService() {
         val intent = Intent(appContext, MusicPlaybackService::class.java)
@@ -4169,15 +2658,15 @@ class MusicPlayer @Inject constructor(
     private fun isExplicitlyUnplayableFailure(error: Throwable): Boolean =
         error.causeChain().filterIsInstance<java.io.IOException>().firstOrNull() is ConfirmedUnplayableMediaException
 
-    private fun isUnsupportedMediaFailure(error: Throwable): Boolean =
+    internal fun isUnsupportedMediaFailure(error: Throwable): Boolean =
         error.causeChain().filterIsInstance<PlaybackException>().any {
             it.errorCode in PERMANENT_PLAYBACK_ERROR_CODES
         }
 
-    private fun Throwable.causeChain(): Sequence<Throwable> =
+    internal fun Throwable.causeChain(): Sequence<Throwable> =
         generateSequence(this) { it.cause }.take(12)
 
-    private fun persistPlaybackSession() {
+    internal fun persistPlaybackSession() {
         val snapshot = _state.value
         val sourceQueue = snapshot.queue.ifEmpty {
             snapshot.current?.let(::listOf).orEmpty()
@@ -4245,7 +2734,7 @@ class MusicPlayer @Inject constructor(
 
 
     @MainThread
-    private fun refresh(player: Player) {
+    internal fun refresh(player: Player) {
         
         val previous = _state.value
         val selectedMediaId = previous.current?.mediaIdKey()
@@ -4296,7 +2785,7 @@ class MusicPlayer @Inject constructor(
         updateSignalPath()
     }
 
-    private companion object {
+    internal companion object {
         const val DISCOVER_QUEUE_BATCH_SIZE = 16
         const val DISCOVER_QUEUE_REFILL_THRESHOLD = 8
         const val RADIO_QUEUE_BATCH_SIZE = 25
@@ -4341,147 +2830,4 @@ class MusicPlayer @Inject constructor(
     }
 }
 
-private fun PlayableTrack.withYoutubeArtwork(): PlayableTrack =
-    if (artworkUrl.isNullOrBlank() && !videoId.isNullOrBlank()) {
-        copy(artworkUrl = "https://i.ytimg.com/vi/$videoId/hqdefault.jpg")
-    } else this
 
-private fun PlayableTrack.toMediaItem(resolved: MusicPlayer.ResolvedStream? = null): MediaItem {
-    val playbackUri = if (resolved != null) {
-        Uri.parse(resolved.url)
-    } else if (playbackUrl?.isNotBlank() == true) {
-        if (playbackUrl.startsWith("/")) {
-            Uri.fromFile(java.io.File(playbackUrl))
-        } else {
-            Uri.parse(playbackUrl)
-        }
-    } else if (!videoId.isNullOrBlank()) {
-        Uri.Builder().scheme("lastwave").authority("youtube").appendPath(videoId)
-            .appendQueryParameter("title", title)
-            .appendQueryParameter("artist", artist)
-            .build()
-    } else {
-        Uri.Builder().scheme("lastwave").authority("search")
-            .appendQueryParameter("title", title)
-            .appendQueryParameter("artist", artist)
-            .build()
-    }
-    val mediaIdKey = mediaIdKey()
-    return MediaItem.Builder()
-        .setMediaId(mediaIdKey)
-        .setUri(playbackUri)
-        .apply {
-            (resolved?.mimeType ?: playbackMimeType)?.takeIf(String::isNotBlank)?.let(::setMimeType)
-            resolved?.let {
-                setCustomCacheKey(it.cacheKey)
-                // Segmented provider module: MPD uri + Widevine config so the
-                // stock DASH source decrypts chunk-by-chunk via MediaCrypto.
-                it.segmentedDrm?.let { descriptor ->
-                    SegmentedDashBridge.drmConfigurationFor(descriptor)?.let(::setDrmConfiguration)
-                }
-            }
-        }
-        .setMediaMetadata(
-            MediaMetadata.Builder()
-                .setTitle(title)
-                .setArtist(artist)
-                .setAlbumTitle(album)
-                .setArtworkUri((artworkUrl?.takeIf(String::isNotBlank)
-                    ?: (videoId ?: resolved?.youtubeCandidate?.videoId)?.let {
-                        "https://i.ytimg.com/vi/$it/hqdefault.jpg"
-                    })?.let(Uri::parse))
-                .setIsPlayable(true)
-                .build(),
-        )
-        .build()
-}
-
-    private fun PlayableTrack.mediaIdKey(): String = when {
-    !playbackUrl.isNullOrBlank() -> "local:${playbackUrl}"
-    !videoId.isNullOrBlank() -> videoId
-    else -> "query:${artist.lowercase()}|${title.lowercase()}"
-}
-
-private fun MediaItem.toPlayableTrack(): PlayableTrack {
-    val uriStr = localConfiguration?.uri?.toString()
-    val localUri = when {
-        uriStr?.startsWith("content://") == true || uriStr?.startsWith("file://") == true || uriStr?.startsWith("/") == true -> uriStr
-        mediaId.startsWith("local:") -> mediaId.removePrefix("local:")
-        else -> null
-    }
-    return PlayableTrack(
-        title = mediaMetadata.title?.toString().orEmpty().ifBlank { "Unknown track" },
-        artist = mediaMetadata.artist?.toString().orEmpty().ifBlank { "Unknown artist" },
-        album = mediaMetadata.albumTitle?.toString(),
-        artworkUrl = mediaMetadata.artworkUri?.toString(),
-        videoId = mediaId.takeUnless { it.startsWith("query:") || it.startsWith("local:") },
-        playbackUrl = localUri,
-        playbackMimeType = localConfiguration?.mimeType,
-    )
-}
-
-fun GeneratedTrack.toPlayableTrack(): PlayableTrack {
-    val videoId = youtubeVideoIdOrNull()
-    return PlayableTrack(
-        title = name,
-        artist = artist,
-        album = album,
-        artworkUrl = artworkUrl ?: videoId?.let { "https://i.ytimg.com/vi/$it/hqdefault.jpg" },
-        videoId = videoId,
-    )
-}
-
-private fun PlayableTrack.queueKey(): String = "$title|$artist".lowercase()
-
-/**
- * Samsung One UI ships vendor FLAC decoders (c2.sec.flac.decoder,
- * OMX.SEC.FLAC.Decoder, OMX.Exynos.FLAC.Decoder) that decode 24-bit hi-res
- * FLAC to packed 24-bit PCM while failing to advertise
- * KEY_PCM_ENCODING = ENCODING_PCM_24BIT_PACKED in the output MediaFormat.
- * The 3-byte samples are then consumed as 2-byte: buffers drain exactly
- * 3/2 faster — chipmunk pitch at ~1.5x speed — and broken Left/Right byte
- * boundaries surface as harsh digital noise. Only FLAC is affected;
- * Opus/AAC/MP3 play normally, which is why the fault isolated to Samsung
- * hardware playing lossless files.
- *
- * Demotes Samsung vendor decoders to the end of the FLAC codec list so the
- * reliable reference AOSP software decoder (c2.android.flac.decoder) wins.
- * Every other mime type keeps Android's default codec order untouched.
- */
-@get:OptIn(UnstableApi::class)
-@OptIn(UnstableApi::class)
-private val accurateAudioMediaCodecSelector =
-    MediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
-        val decoderInfos = runCatching {
-            MediaCodecSelector.DEFAULT.getDecoderInfos(
-                mimeType,
-                requiresSecureDecoder,
-                requiresTunnelingDecoder,
-            )
-        }.getOrDefault(emptyList())
-        if (decoderInfos.isEmpty()) {
-            emptyList()
-        } else {
-            // Deprioritize buggy vendor decoders (Samsung One UI / Exynos hardware decoders)
-            // across audio MIME types to avoid misreported sample rates, 1.5x fast pitch shifts,
-            // or digital boundary distortion. Standard AOSP/Google reference decoders take priority.
-            decoderInfos.sortedBy { info -> audioDecoderPriority(info.name) }
-        }
-    }
-
-/** 0 = trusted reference decoder, 1 = proprietary vendor decoder (demoted to avoid clock skew). */
-private fun audioDecoderPriority(name: String): Int {
-    val lower = name.lowercase()
-    return if (lower.contains("sec.") || lower.contains("exynos")) 1 else 0
-}
-
-private fun PlayableTrack.searchQueueTitleKey(): String = title
-    .lowercase()
-    .replace(SEARCH_TITLE_VARIANT, " ")
-    .replace(SEARCH_TITLE_NON_CHARACTER, "")
-
-private val SEARCH_TITLE_VARIANT = Regex(
-    """\s*[\[(][^)\]]*\b(?:official|video|audio|lyrics?|cover|karaoke|remaster(?:ed)?|live|version|edit|mix|slowed|reverb)[^)\]]*[])]""",
-    RegexOption.IGNORE_CASE,
-)
-private val SEARCH_TITLE_NON_CHARACTER = Regex("[^\\p{L}\\p{N}]+")

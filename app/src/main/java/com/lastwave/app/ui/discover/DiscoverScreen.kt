@@ -170,11 +170,11 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
                 .adaptiveContentWidth(maxWidth = 860.dp),
         ) {
             ExpressiveHeader(
-                title = com.lastwave.app.ui.common.AlgoSpeakCopy.copy("Discover Radar", "Discover"),
+                title = "Discover Radar",
                 subtitle = if (state.isYtConnected) {
-                    com.lastwave.app.ui.common.AlgoSpeakCopy.copy("Fresh bops, algo-proof scouting", "Fresh recommendations powered by Last.fm & YouTube Music")
+                    "Fresh bops, algo-proof scouting"
                 } else {
-                    com.lastwave.app.ui.common.AlgoSpeakCopy.copy("Fresh bops, zero snoops", "Fresh recommendations powered by Last.fm")
+                    "Fresh bops, zero snoops"
                 },
             onBack = onBack,
             actions = {

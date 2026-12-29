@@ -174,7 +174,7 @@ fun HearPrintSheet(
                     onClick = { isPlayingTone = !isPlayingTone },
                     colors = if (isPlayingTone) ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary) else ButtonDefaults.buttonColors(),
                 ) {
-                    Text(if (isPlayingTone) "Stop Test Tone" else "Play Test Tone")
+                    Text(if (isPlayingTone) "Hush Tone" else "Spin Test Tone")
                 }
                 Button(
                     onClick = {
@@ -191,7 +191,7 @@ fun HearPrintSheet(
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text(if (stepIndex < HearPrintEqEngine.CALIBRATION_FREQS.lastIndex) "Next Frequency" else "Apply 31-Band EQ")
+                    Text(if (stepIndex < HearPrintEqEngine.CALIBRATION_FREQS.lastIndex) "Next Band" else "Lock 31-Band EQ")
                 }
             }
         }

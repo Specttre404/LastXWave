@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,7 +18,7 @@ class WaveUiOptics3Test {
 
     @Test
     fun testPlayerHostAndLiquidGlassEngineOpticsPipeline() {
-        val hostText = findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
+        val hostText = (findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         assertTrue("PlayerHost must pass seekbarStyle to ExpressiveMiniPlayer", hostText.contains("seekbarStyle = hostSettings.seekbarStyle"))
         assertTrue("PlayerHost must pass pitchBlackMonochrome to ExpressiveMiniPlayer", hostText.contains("pitchBlackMonochrome = hostSettings.pitchBlackMonochrome"))
         assertTrue("PlayerHost must evaluate isDarkBackdrop", hostText.contains("isDarkBackdrop"))
@@ -70,3 +70,6 @@ class WaveUiOptics3Test {
         assertFalse("Legacy pre-API-33 notification_player_expanded.xml must be purged", notifExpanded.exists())
     }
 }
+
+
+

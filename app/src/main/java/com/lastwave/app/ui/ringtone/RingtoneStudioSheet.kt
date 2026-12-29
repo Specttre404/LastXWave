@@ -163,19 +163,13 @@ fun RingtoneStudioSheet(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            text = com.lastwave.app.ui.common.AlgoSpeakCopy.copy(
-                                algoText = "Stash Offline First to Slice",
-                                standardText = "Download Track First to Trim",
-                            ),
+                            text = "Stash Offline First to Slice",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Black,
                             color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            text = com.lastwave.app.ui.common.AlgoSpeakCopy.copy(
-                                algoText = "Online streams can't be sliced straight off the wire. Grab it offline first to unlock full-song RMS peaks and lossless FLAC/M4A cuts.",
-                                standardText = "Online streams require a local copy before waveform scanning and lossless FLAC/M4A trimming.",
-                            ),
+                            text = "Online streams can't be sliced straight off the wire. Grab it offline first to unlock full-song RMS peaks and lossless FLAC/M4A cuts.",
                             style = MaterialTheme.typography.bodySmall,
                             color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -190,7 +184,7 @@ fun RingtoneStudioSheet(
                         ) {
                             Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Download Now", fontWeight = FontWeight.Bold)
+                            Text("Stash Locally First", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -198,7 +192,7 @@ fun RingtoneStudioSheet(
 
             // Suggestions
             if (!isOnlineStream && suggestions.isNotEmpty()) {
-                Text("Peak & Hook Suggestions", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text("Drop & Hook Picks", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(suggestions) { sug ->
                         Surface(
@@ -270,14 +264,14 @@ fun RingtoneStudioSheet(
                         }
                     }
 
-                    Text("Start Position", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Start Pin", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Slider(
                         value = startMs,
                         onValueChange = { startMs = it.coerceAtMost(endMs - 5000f) },
                         valueRange = 0f..totalDurationMs.toFloat(),
                     )
 
-                    Text("End Position", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("End Pin", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Slider(
                         value = endMs,
                         onValueChange = { endMs = it.coerceAtLeast(startMs + 5000f) },
@@ -294,8 +288,8 @@ fun RingtoneStudioSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Smooth Crossfade (300ms / 1.5s)", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
-                    Text("Prevents clicks/pops at clip edges", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Silk Fade Edges (300ms / 1.5s)", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                    Text("Zero pops or harsh clicks at clip cuts", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = applyFades, onCheckedChange = { applyFades = it })
             }

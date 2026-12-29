@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.ui.common.ChangelogRegistry
 import com.lastwave.app.data.update.AppHealthChecker
@@ -62,7 +62,7 @@ class WaveM17UpdateHealthTest {
         val manifestText = File("src/main/AndroidManifest.xml").readText()
         assertFalse("AndroidManifest must NOT declare REQUEST_INSTALL_PACKAGES", manifestText.contains("REQUEST_INSTALL_PACKAGES"))
 
-        val settingsText = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        val settingsText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen must render Overall App Health Check", settingsText.contains("Overall App Health Check"))
         assertTrue("SettingsScreen must render Patch Notes & Changelogs", settingsText.contains("Patch Notes & Changelogs"))
 
@@ -101,3 +101,4 @@ class WaveM17UpdateHealthTest {
         }
     }
 }
+

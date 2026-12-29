@@ -115,8 +115,6 @@ fun LiquidGlassOpticsCard(
     onTogglePrismReflections: (Boolean) -> Unit = {},
     persistedPrismBokehDensity: Float = 0.75f,
     onCommitPrismBokehDensity: (Float) -> Unit = {},
-    useAlgoSpeak: Boolean = true,
-    onToggleAlgoSpeak: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var isDragging by remember { mutableStateOf(false) }
@@ -419,10 +417,7 @@ fun LiquidGlassOpticsCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Prism Specular Reflections", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text(
-                        com.lastwave.app.ui.common.AlgoSpeakCopy.copy(
-                            algoText = "Diagonal glass-drip light sheen & 12-bit edge glints",
-                            standardText = "Diagonal specular surface reflections and extended-luminance rim highlights",
-                        ),
+                        "Diagonal glass-drip light sheen & 12-bit edge glints",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -451,25 +446,6 @@ fun LiquidGlassOpticsCard(
                     },
                     enabled = glassControlsEnabled,
                     valueRange = 0.2f..1.0f,
-                )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Copy Vibe (AlgoSpeak / Standard English)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                    Text(
-                        if (useAlgoSpeak) "Signature AlgoSpeak active (default)" else "Standard Technical English active",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = useAlgoSpeak,
-                    onCheckedChange = onToggleAlgoSpeak,
                 )
             }
 

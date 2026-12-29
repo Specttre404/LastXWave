@@ -333,9 +333,9 @@ internal fun QueuePanel(
                 Text("Up next", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
                 Text(
                     if (state.isEndlessQueue) {
-                        "Unlimited songs · ${state.currentIndex.coerceAtLeast(0) + 1} playing"
+                        "Endless bops · #${state.currentIndex.coerceAtLeast(0) + 1} spinning"
                     } else {
-                        "${state.queue.size} songs · ${state.currentIndex.coerceAtLeast(0) + 1} playing"
+                        "${state.queue.size} bops · #${state.currentIndex.coerceAtLeast(0) + 1} spinning"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFFCBD5E1),

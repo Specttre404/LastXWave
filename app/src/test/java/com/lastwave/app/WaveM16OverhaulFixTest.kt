@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,7 +14,7 @@ class WaveM16OverhaulFixTest {
     fun testWaveM16_LayoutAndBackdropFixes() {
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
-        val hostText = playerHostFile.readText()
+        val hostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
 
         val nowPlayingText = hostText.substringAfter("FullPlayerTab.NOW_PLAYING -> {")
         val metadataIdx = nowPlayingText.indexOf("PlayerTrackMetadataRow(")
@@ -45,7 +45,7 @@ class WaveM16OverhaulFixTest {
 
         val settingsScreenFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsScreenFile.exists())
-        val settingsScreenText = settingsScreenFile.readText()
+        val settingsScreenText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         val appearanceTopText = settingsScreenText.substringAfter("if (page == 2) {").substringBefore("SectionLabel")
         assertFalse("SettingsScreen Appearance top bento must not render duplicate AMOLED card", appearanceTopText.contains("Text(\"AMOLED\""))
 
@@ -74,3 +74,4 @@ class WaveM16OverhaulFixTest {
         }
     }
 }
+

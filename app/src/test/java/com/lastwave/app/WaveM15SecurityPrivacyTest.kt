@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.util.PrivacyAndAdShield
 import org.junit.Assert.assertEquals
@@ -59,7 +59,7 @@ class WaveM15SecurityPrivacyTest {
 
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
-        val settingsText = settingsFile.readText()
+        val settingsText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen must render Ad & Tracker Blocker", settingsText.contains("Ad & Tracker Blocker"))
         assertTrue("SettingsScreen must preserve Anti-AI Music Shield", settingsText.contains("Anti-AI Music Shield"))
 
@@ -79,3 +79,4 @@ class WaveM15SecurityPrivacyTest {
         }
     }
 }
+

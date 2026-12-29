@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.ui.common.FestiveGreetingEngine
 import com.lastwave.app.ui.theme.DisplayCapabilities
@@ -80,7 +80,7 @@ class WaveM10DisplayLyricsGreetingTest {
     fun testSourceGuardrails_LyricsActionDisplayAndZeroAigc() {
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
-        val playerHostText = playerHostFile.readText()
+        val playerHostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         assertTrue("PlayerHost must support FullPlayerTab.LYRICS", playerHostText.contains("FullPlayerTab.LYRICS"))
         assertTrue("PlayerHost must contain onTabChange with FullPlayerTab.LYRICS", playerHostText.contains("onTabChange(") && playerHostText.contains("FullPlayerTab.LYRICS"))
         assertTrue("PlayerHost must call fluidContentTransform", playerHostText.contains("fluidContentTransform("))
@@ -135,3 +135,4 @@ class WaveM10DisplayLyricsGreetingTest {
         assertTrue("DownloadsScreen must use rememberMagneticSegmentShape", downloadsText.contains("rememberMagneticSegmentShape("))
     }
 }
+

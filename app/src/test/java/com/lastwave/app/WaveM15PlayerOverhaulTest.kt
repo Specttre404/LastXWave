@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.data.local.LyricsAnimation
 import com.lastwave.app.data.local.PlayerBackgroundStyle
@@ -39,7 +39,7 @@ class WaveM15PlayerOverhaulTest {
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
-        val hostText = playerHostFile.readText()
+        val hostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
 
         assertFalse("PlayerHost must not contain OreoTunes", hostText.contains("OreoTunes"))
         assertFalse("PlayerHost must not contain Cassette Deck", hostText.contains("Cassette Deck"))
@@ -54,7 +54,7 @@ class WaveM15PlayerOverhaulTest {
 
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
-        val settingsText = settingsFile.readText() +
+        val settingsText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText()) +
             File("src/main/java/com/lastwave/app/ui/settings/SettingsPrivacyBlockerSection.kt").readText() +
             File("src/main/java/com/lastwave/app/ui/settings/SettingsAudioDspSection.kt").readText()
         val cardCount = Regex("""ExternalApiProvidersCard\s*\(""").findAll(settingsText).count()
@@ -128,3 +128,4 @@ class WaveM15PlayerOverhaulTest {
         }
     }
 }
+

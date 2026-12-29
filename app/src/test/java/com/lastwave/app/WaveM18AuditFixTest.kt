@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.ui.common.ChangelogRegistry
 import org.junit.Assert.assertEquals
@@ -46,7 +46,7 @@ class WaveM18AuditFixTest {
 
     @Test
     fun testPlayerHostAndTrackSheetFixes() {
-        val hostText = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
+        val hostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         val topPillText = hostText.substringAfter("ambientBriefEnabled").substringBefore("PlayerUtilityControls")
         assertFalse("Listening Brief top pill must not contain duplicate value = codecLabel", topPillText.contains("value = codecLabel"))
         assertTrue("PlayerHost must pass iconOnly = false to PlayerUtilityControls", hostText.contains("iconOnly = false"))
@@ -75,3 +75,4 @@ class WaveM18AuditFixTest {
         }
     }
 }
+

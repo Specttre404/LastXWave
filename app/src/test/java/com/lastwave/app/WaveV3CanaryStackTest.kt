@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.data.update.AppHealthChecker
 import com.lastwave.app.data.update.AppUpdateChecker
@@ -83,7 +83,7 @@ class WaveV3CanaryStackTest {
         val extractorText = findFile("src/main/java/com/lastwave/app/data/music/YouTubeStreamExtractor.kt").readText()
         assertFalse("YouTubeStreamExtractor must have zero RustJsEngineBridge references", extractorText.contains("RustJsEngineBridge"))
 
-        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        val settingsText = (findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen AboutCard must display AGSL GPU", settingsText.contains("AGSL GPU"))
         assertTrue("SettingsScreen AboutCard must display Room3 3.1-rc01", settingsText.contains("Room3 3.1-rc01"))
         assertTrue("SettingsScreen AboutCard must display Ktor 3.6.3", settingsText.contains("Ktor 3.6.3"))
@@ -131,7 +131,7 @@ class WaveV3CanaryStackTest {
         assertFalse("proguard-rules.pro must not contain io.coil_kt.coil3", proguardText.contains("io.coil_kt.coil3"))
         assertFalse("proguard-rules.pro must not contain androidx.glance", proguardText.contains("androidx.glance"))
 
-        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        val settingsText = (findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen must use produceState for diskCacheBytes", settingsText.contains("produceState"))
         assertFalse("SettingsScreen must not contain Icon-Only Player Buttons switch", settingsText.contains("Icon-Only Player Buttons"))
 
@@ -170,3 +170,6 @@ class WaveV3CanaryStackTest {
         assertEquals("Over-quota item should be ADVISORY", HealthLevel.ADVISORY, cacheItem.level)
     }
 }
+
+
+

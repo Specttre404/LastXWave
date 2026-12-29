@@ -349,7 +349,7 @@ fun SearchScreen(
                     }
                 }
 
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(6.dp))
 
                 // Modern Segmented Filter Pills
                 SearchFilterPills(
@@ -373,7 +373,7 @@ fun SearchScreen(
                     LazyColumn(
                         contentPadding = PaddingValues(
                             top = 8.dp,
-                            bottom = 24.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
+                            bottom = 12.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                         ),
                         modifier = Modifier.fillMaxSize(),
                     ) {
@@ -411,8 +411,8 @@ fun SearchScreen(
                 state.query.isBlank() -> {
                     LazyColumn(
                         contentPadding = PaddingValues(
-                            top = 12.dp,
-                            bottom = 24.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
+                            top = 8.dp,
+                            bottom = 12.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                         ),
                         modifier = Modifier.fillMaxSize(),
                     ) {
@@ -426,13 +426,13 @@ fun SearchScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        "Recent searches",
+                                        "Recent digs",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                     TextButton(onClick = viewModel::clearRecentSearches) {
-                                        Text("Clear all", style = MaterialTheme.typography.labelMedium)
+                                        Text("Wipe log", style = MaterialTheme.typography.labelMedium)
                                     }
                                 }
                             }
@@ -447,7 +447,7 @@ fun SearchScreen(
                                 )
                             }
                             item(key = "history_spacer") {
-                                Spacer(Modifier.height(16.dp))
+                                Spacer(Modifier.height(10.dp))
                             }
                         }
 
@@ -1068,12 +1068,12 @@ private fun SearchFilterPills(
 ) {
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val tabs = listOf(
-        SearchTab.TRACKS to "Tracks",
-        SearchTab.ARTISTS to "Artists",
-        SearchTab.ALBUMS to "Albums",
-        SearchTab.PLAYLISTS to "Playlists",
-        SearchTab.LOCAL to "Local Files",
-        SearchTab.USERS to "Users",
+        SearchTab.TRACKS to "Bops",
+        SearchTab.ARTISTS to "Creators",
+        SearchTab.ALBUMS to "Records",
+        SearchTab.PLAYLISTS to "Crates",
+        SearchTab.LOCAL to "On-device",
+        SearchTab.USERS to "Listeners",
     )
     Row(
         modifier = modifier

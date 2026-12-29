@@ -862,10 +862,6 @@ class SettingsViewModel @Inject constructor(
         audioEngine.get().setConvolutionWetMix(level)
     }
 
-    fun setUseAlgoSpeak(enabled: Boolean) = launchSettingsAction("update copy vibe") {
-        settingsPreferences.setUseAlgoSpeak(enabled)
-    }
-
     fun setPrismReflectionsEnabled(enabled: Boolean) = launchSettingsAction("update prism reflections") {
         settingsPreferences.setPrismReflectionsEnabled(enabled)
     }

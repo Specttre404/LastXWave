@@ -183,11 +183,11 @@ fun PlaylistScreen(
         ) {
             var sortMenuExpanded by remember { mutableStateOf(false) }
             ExpressiveHeader(
-                title = "Playlist",
+                title = "Crates",
                 subtitle = if (state.playlists.any { it.isYouTubeOnly && it.remoteTrackCount == null }) {
-                    "${state.playlists.size} Playlists"
+                    "${state.playlists.size} Crates"
                 } else {
-                    "${state.playlists.size} Playlists \u00b7 ${state.playlists.sumOf { it.remoteTrackCount ?: it.tracks.size }} Tracks"
+                    "${state.playlists.size} Crates \u00b7 ${state.playlists.sumOf { it.remoteTrackCount ?: it.tracks.size }} Bops"
                 },
                 actions = {
                     IconButton(
@@ -472,12 +472,12 @@ fun PlaylistScreen(
         var title by remember(playlistId) { mutableStateOf(playlist?.title.orEmpty()) }
         AlertDialog(
             onDismissRequest = viewModel::dismissRename,
-            title = { Text("Rename playlist") },
+            title = { Text("Rename crate") },
             text = {
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Playlist name") },
+                    label = { Text("Crate name") },
                     singleLine = true,
                 )
             },
@@ -492,19 +492,19 @@ fun PlaylistScreen(
         state.playlists.firstOrNull { it.id == playlistId }?.let { playlist ->
             AlertDialog(
                 onDismissRequest = { coverEditorPlaylistId = null },
-                title = { Text("Playlist cover") },
+                title = { Text("Crate cover") },
                 text = {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         PlaylistCover(playlist = playlist, modifier = Modifier.size(132.dp), cornerRadius = 26.dp)
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(10.dp))
                         Text(
                             if (playlist.customCoverUri.isNullOrBlank()) {
-                                "Automatic cover uses the first song with available artwork metadata."
+                                "Auto-art pulls the cover from your first bop with artwork tags."
                             } else {
-                                "This playlist is using your selected image."
+                                "Custom cover locked onto this crate."
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -599,11 +599,11 @@ private fun EmptyState() {
                     Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(40.dp))
                 }
             }
-            Spacer(Modifier.height(20.dp))
-            Text("No playlists yet", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(14.dp))
+            Text("No crates cooked yet", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.height(6.dp))
             Text(
-                "Create a new playlist or import public playlists from Spotify, Apple Music, or YouTube Music",
+                "Cook a fresh crate or yank public stacks over from Spotify, Apple Music, or YouTube Music",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -955,24 +955,24 @@ internal fun ExportBottomSheet(
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.padding(20.dp)) {
-            Text("Export Playlist", style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(16.dp))
+            Text("Export Crate", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(10.dp))
 
             FormatOptionRow(
                 title = "CSV",
-                description = "Spreadsheet-compatible",
+                description = "Spreadsheet-ready bop sheet",
                 selected = selected == ExportFormat.CSV,
                 onClick = { selected = ExportFormat.CSV },
             )
             Spacer(Modifier.height(8.dp))
             FormatOptionRow(
                 title = "M3U",
-                description = "Media-player playlist file",
+                description = "Universal deck crate file",
                 selected = selected == ExportFormat.M3U,
                 onClick = { selected = ExportFormat.M3U },
             )
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Cancel") }
                 TextButton(

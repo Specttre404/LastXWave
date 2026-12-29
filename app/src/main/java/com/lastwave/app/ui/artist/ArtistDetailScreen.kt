@@ -150,7 +150,7 @@ fun ArtistDetailScreen(
         when (val state = uiState) {
             is ArtistUiState.Loading -> {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    ExpressiveLoadingIndicator(message = "Loading $artistName...")
+                    ExpressiveLoadingIndicator(message = "Pulling $artistName...")
                 }
             }
             is ArtistUiState.Error -> {
@@ -162,9 +162,9 @@ fun ArtistDetailScreen(
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center,
                         )
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(12.dp))
                         Button(onClick = { viewModel.loadArtist(artistName, browseId) }) {
-                            Text("Retry")
+                            Text("Run it back")
                         }
                     }
                 }
@@ -178,7 +178,7 @@ fun ArtistDetailScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(380.dp)
+                        .height(320.dp)
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
@@ -198,9 +198,9 @@ fun ArtistDetailScreen(
                         start = 16.dp,
                         end = 16.dp,
                         top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp,
-                        bottom = 24.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
+                        bottom = 16.dp + LocalMiniPlayerScrollClearance.current + safeDrawingBottomPadding(),
                     ),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier
                         .fillMaxSize()
                         .adaptiveContentWidth(maxWidth = 860.dp)
@@ -217,7 +217,7 @@ fun ArtistDetailScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(260.dp)
+                                    .height(232.dp)
                                     .shadow(
                                         elevation = 16.dp,
                                         shape = RoundedCornerShape(28.dp),
@@ -334,7 +334,7 @@ fun ArtistDetailScreen(
                                 }
                             }
 
-                            Spacer(Modifier.height(16.dp))
+                            Spacer(Modifier.height(12.dp))
 
                             // Native Music App Action Bar (Shuffle, Radio, Primary Play FAB)
                             Row(
@@ -494,7 +494,7 @@ fun ArtistDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "Songs",
+                                    text = "Top bops",
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -615,7 +615,7 @@ fun ArtistDetailScreen(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         ) {
                                             Text(
-                                                text = if (showAllSongs) "Show less" else "Show all songs",
+                                                text = if (showAllSongs) "Trim list" else "Drop full list",
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.primary,
@@ -637,10 +637,10 @@ fun ArtistDetailScreen(
                     if (data.albums.isNotEmpty()) {
                         item(key = "albums_header") {
                             Text(
-                                text = "Albums",
+                                text = "Records",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(top = 10.dp),
+                                modifier = Modifier.padding(top = 6.dp),
                             )
                         }
 
@@ -665,10 +665,10 @@ fun ArtistDetailScreen(
                     if (data.singles.isNotEmpty()) {
                         item(key = "singles_header") {
                             Text(
-                                text = "Singles & EPs",
+                                text = "Drops & EPs",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(top = 10.dp),
+                                modifier = Modifier.padding(top = 6.dp),
                             )
                         }
 

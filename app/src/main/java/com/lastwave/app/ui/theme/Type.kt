@@ -80,17 +80,17 @@ val LastWaveTypography = Typography(
 
     // Tier 2: Plus Jakarta Sans SS02 (Titles, Headers, Pills & Chips)
     headlineSmall = TextStyle(fontFamily = plusJakarta(FontWeight.Bold), fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 32.sp, letterSpacing = (-0.2).sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
-    titleLarge = TextStyle(fontFamily = plusJakarta(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 28.sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
+    titleLarge = TextStyle(fontFamily = plusJakarta(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 22.sp, lineHeight = 30.sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
     titleMedium = TextStyle(fontFamily = plusJakarta(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 24.sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
     titleSmall = TextStyle(fontFamily = plusJakarta(FontWeight.Medium), fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
     labelLarge = TextStyle(fontFamily = plusJakarta(FontWeight.Bold), fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.8.sp, fontFeatureSettings = "ss02, tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
 
     // Tier 3: Inter SF Pro (Body, Subtitles, Telemetry & Technical Readouts)
-    bodyLarge = TextStyle(fontFamily = interUi(FontWeight.Normal), fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
-    bodyMedium = TextStyle(fontFamily = interUi(FontWeight.Normal), fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
-    bodySmall = TextStyle(fontFamily = interUi(FontWeight.Normal), fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
-    labelMedium = TextStyle(fontFamily = interUi(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.8.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
-    labelSmall = TextStyle(fontFamily = interUi(FontWeight.SemiBold), fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
+    bodyLarge = TextStyle(fontFamily = interUi(FontWeight.Normal, opticalSize = 16f), fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
+    bodyMedium = TextStyle(fontFamily = interUi(FontWeight.Normal, opticalSize = 15f), fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 22.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
+    bodySmall = TextStyle(fontFamily = interUi(FontWeight.Normal, opticalSize = 13f), fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
+    labelMedium = TextStyle(fontFamily = interUi(FontWeight.SemiBold, opticalSize = 12f), fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 17.sp, letterSpacing = 0.8.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
+    labelSmall = TextStyle(fontFamily = interUi(FontWeight.SemiBold, opticalSize = 11f), fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.5.sp, fontFeatureSettings = "tnum", lineHeightStyle = expressiveLineHeightStyle, platformStyle = platformNoFontPadding),
 )
 
 val SystemTypography = Typography(
@@ -129,9 +129,9 @@ val PlusJakartaSansTextStyle = TextStyle(
 
 /** Tabular numeric style for seekbar timers, Hz/bit-depth readouts, EQ dB values, storage metrics */
 val TabularNumericStyle = TextStyle(
-    fontFamily = interUi(FontWeight.SemiBold),
+    fontFamily = interUi(FontWeight.SemiBold, opticalSize = 12f),
     fontSize = 12.sp,
-    lineHeight = 16.sp,
+    lineHeight = 17.sp,
     fontFeatureSettings = "tnum",
     lineHeightStyle = expressiveLineHeightStyle,
     platformStyle = platformNoFontPadding,
@@ -139,7 +139,7 @@ val TabularNumericStyle = TextStyle(
 
 /** Micro badge style for chips and status pills */
 val MicroBadgeStyle = TextStyle(
-    fontFamily = interUi(FontWeight.Bold),
+    fontFamily = interUi(FontWeight.Bold, opticalSize = 10f),
     fontSize = 10.sp,
     lineHeight = 14.sp,
     letterSpacing = 0.5.sp,
@@ -152,29 +152,29 @@ val MicroBadgeStyle = TextStyle(
 val SectionKickerStyle = TextStyle(
     fontFamily = plusJakarta(FontWeight.Bold),
     fontSize = 11.sp,
-    lineHeight = 15.sp,
+    lineHeight = 16.sp,
     letterSpacing = 0.8.sp,
     fontFeatureSettings = "ss02, tnum",
     lineHeightStyle = expressiveLineHeightStyle,
     platformStyle = platformNoFontPadding,
 )
 
-/** Player title typography */
+/** Player title typography — generous line height prevents clipping at 1.15x UI density */
 val PlayerTitleStyle = TextStyle(
     fontFamily = plusJakarta(FontWeight.ExtraBold),
     fontSize = 22.sp,
-    lineHeight = 28.sp,
+    lineHeight = 30.sp,
     letterSpacing = (-0.3).sp,
-    fontFeatureSettings = "ss02",
+    fontFeatureSettings = "ss02, tnum",
     lineHeightStyle = expressiveLineHeightStyle,
     platformStyle = platformNoFontPadding,
 )
 
 /** Player artist typography */
 val PlayerArtistStyle = TextStyle(
-    fontFamily = interUi(FontWeight.Medium),
+    fontFamily = interUi(FontWeight.Medium, opticalSize = 15f),
     fontSize = 15.sp,
-    lineHeight = 20.sp,
+    lineHeight = 22.sp,
     lineHeightStyle = expressiveLineHeightStyle,
     platformStyle = platformNoFontPadding,
 )

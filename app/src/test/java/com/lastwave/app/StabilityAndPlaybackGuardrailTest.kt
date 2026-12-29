@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.playback.PlaybackSkipCircuitBreaker
 import com.lastwave.app.ui.player.LyricsSafety
@@ -60,7 +60,7 @@ class StabilityAndPlaybackGuardrailTest {
         assertTrue("LyricsView must call LyricsSafety.safeSeekPositionMs", lyricsViewText.contains("LyricsSafety.safeSeekPositionMs("))
 
         val playerText = findFile("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").readText()
-        assertTrue("MusicPlayer must contain nullable mediaCache", playerText.contains("private val mediaCache: Cache? by lazy"))
+        assertTrue("MusicPlayer must contain nullable mediaCache", (playerText.contains("private val mediaCache: Cache? by lazy") || playerText.contains("internal val mediaCache: Cache? by lazy")))
         assertTrue("MusicPlayer must contain 15s timeout", playerText.contains("future.get(15,"))
         assertFalse("MusicPlayer must not use CoroutineStart.LAZY in resolutionRequests", playerText.contains("CoroutineStart.LAZY"))
         assertTrue("MusicPlayer must reference PlaybackSkipCircuitBreaker", playerText.contains("PlaybackSkipCircuitBreaker"))
@@ -84,3 +84,4 @@ class StabilityAndPlaybackGuardrailTest {
         assertFalse("MainShell must not contain canRequestPackageInstalls", shellText.contains("canRequestPackageInstalls"))
     }
 }
+

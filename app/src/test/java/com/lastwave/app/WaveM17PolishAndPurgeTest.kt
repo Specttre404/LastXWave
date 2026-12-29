@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,7 +20,7 @@ class WaveM17PolishAndPurgeTest {
         val serviceText = File("src/main/java/com/lastwave/app/playback/MusicPlaybackService.kt").readText()
         assertFalse("MusicPlaybackService must not reference WidgetStateBridge", serviceText.contains("WidgetStateBridge"))
 
-        val playerHostText = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
+        val playerHostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
         assertFalse("PlayerHost Listening Brief must not contain 12-bit display telemetry badge", playerHostText.contains("targetBitDepth}-bit"))
         assertTrue("PlayerHost must wire var showQuickEqSheet", playerHostText.contains("var showQuickEqSheet"))
         assertTrue("PlayerHost must define QuickPlayerEqualizerSheet", playerHostText.contains("QuickPlayerEqualizerSheet("))
@@ -68,3 +68,4 @@ class WaveM17PolishAndPurgeTest {
         }
     }
 }
+

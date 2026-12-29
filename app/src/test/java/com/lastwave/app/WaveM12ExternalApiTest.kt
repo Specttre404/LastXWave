@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.data.api.ExternalApiProvider
 import com.lastwave.app.data.api.buildModelsProbeUrl
@@ -34,7 +34,7 @@ class WaveM12ExternalApiTest {
 
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
-        val settingsText = settingsFile.readText()
+        val settingsText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen must render ExternalApiProvidersCard", settingsText.contains("ExternalApiProvidersCard("))
 
         val mainSourceDir = File("src/main/java")
@@ -56,7 +56,7 @@ class WaveM12ExternalApiTest {
     @Test
     fun testWaveM12CFix_SystemTabAndClientClosureGuardrails() {
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
-        val settingsText = settingsFile.readText()
+        val settingsText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen System tab must contain sub-tabs switcher API & System and Diagnostics", settingsText.contains("API & System") && settingsText.contains("Diagnostics"))
 
         val clientFile = File("src/main/java/com/lastwave/app/data/api/ExternalApiClient.kt")
@@ -68,3 +68,4 @@ class WaveM12ExternalApiTest {
         assertTrue("SettingsViewModel must use _hasExternalApiKey", vmText.contains("_hasExternalApiKey"))
     }
 }
+

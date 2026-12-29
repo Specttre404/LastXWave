@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,7 +12,7 @@ class WaveM13SettingsRestructureTest {
     fun testWaveM13D_SettingsRestructureAndGuardrails() {
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
-        val settingsText = settingsFile.readText()
+        val settingsText = (File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen must contain showSeekbarStyleSheet state", settingsText.contains("showSeekbarStyleSheet"))
         assertTrue("SettingsScreen must render SeekbarStyleSheet", settingsText.contains("SeekbarStyleSheet("))
         assertFalse("SettingsScreen must contain zero Morphe clutter strings", settingsText.contains("Morphe"))
@@ -52,3 +52,4 @@ class WaveM13SettingsRestructureTest {
         }
     }
 }
+

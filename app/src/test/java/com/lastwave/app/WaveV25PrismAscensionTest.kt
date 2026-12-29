@@ -1,4 +1,4 @@
-package com.lastwave.app
+﻿package com.lastwave.app
 
 import com.lastwave.app.data.filter.AiMusicShield
 import com.lastwave.app.util.PrivacyAndAdShield
@@ -90,7 +90,7 @@ class WaveV25PrismAscensionTest {
         assertTrue("SettingsPreferences must persist bassHapticsEnabled", prefs.contains("bassHapticsEnabled"))
         assertTrue("SettingsPreferences must persist bassHapticsIntensity", prefs.contains("bassHapticsIntensity"))
 
-        val playerHost = findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() +
+        val playerHost = (findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText()) +
             findFile("src/main/java/com/lastwave/app/ui/player/PlayerAudioControlsSheet.kt").let { if (it.exists()) it.readText() else "" }
         assertTrue("PlayerHost must expose Auto Speed presets", playerHost.contains("Auto Speed"))
         assertTrue("PlayerHost must expose OST / Pitch tuning", playerHost.contains("OST") && playerHost.contains("432 Hz"))
@@ -123,9 +123,9 @@ class WaveV25PrismAscensionTest {
         assertTrue("AiMusicShield blockedSlopCount must be accessible", AiMusicShield.blockedSlopCount.value >= 0)
 
         // About card non-generic AlgoSpeak + Android 15..18 + Vishal Kaithoju
-        val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
+        val settingsText = (findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsIntegrationsSection.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         val aboutStart = settingsText.indexOf("private fun AboutCard(")
-        assertTrue("AboutCard must exist in SettingsScreen.kt", aboutStart >= 0)
+        assertTrue("AboutCard must exist in SettingsScreen/SettingsAboutSection", aboutStart >= 0)
         val aboutSlice = settingsText.substring(aboutStart, minOf(settingsText.length, aboutStart + 8000))
         assertTrue("AboutCard must contain >= 10 AlgoSpeak markers", countAlgoSpeakMarkers(aboutSlice) >= 10)
         assertTrue("AboutCard must credit Vishal Kaithoju", aboutSlice.contains("Vishal Kaithoju"))
@@ -144,3 +144,6 @@ class WaveV25PrismAscensionTest {
         assertTrue("docs/index.html must state Android 18", docsHtml.contains("Android 18"))
     }
 }
+
+
+

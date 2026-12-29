@@ -216,7 +216,7 @@ fun FeedScreen(
     LaunchedEffect(state.error, hasFeedContent) {
         val error = state.error ?: return@LaunchedEffect
         if (hasFeedContent) {
-            val result = snackbarHostState.showSnackbar(error, actionLabel = "Retry", withDismissAction = true)
+            val result = snackbarHostState.showSnackbar(error, actionLabel = "Run it", withDismissAction = true)
             viewModel.dismissError()
             if (result == SnackbarResult.ActionPerformed) viewModel.refresh()
         }
@@ -396,10 +396,10 @@ fun FeedScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().safeHorizontalContentPadding(),
                     contentPadding = PaddingValues(
-                        bottom = FloatingNavDefaults.contentBottomPadding() + 24.dp,
-                        top = 12.dp,
+                        bottom = FloatingNavDefaults.contentBottomPadding() + 8.dp,
+                        top = 8.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     if (isSectionVisible(HomeSection.HERO) && activeFilter == FeedCategoryFilter.ALL) {
                         item(key = "hero_greeting") {
@@ -534,7 +534,7 @@ fun FeedScreen(
                             FeedSectionHeader(
                                 title = title,
                                 subtitle = subtitle,
-                                actionText = "Play all",
+                                actionText = "Spin all",
                                 actionIcon = Icons.Filled.PlayArrow,
                                 onActionClick = { viewModel.playTracksQueue(state.feedData.quickPicks, 0, "Quick Picks") },
                                 onShuffleClick = { viewModel.shuffleTracksQueue(state.feedData.quickPicks, "Quick Picks") },
@@ -556,7 +556,7 @@ fun FeedScreen(
                             FeedSectionHeader(
                                 title = section.title,
                                 subtitle = section.subtitle,
-                                actionText = "Play all",
+                                actionText = "Spin all",
                                 actionIcon = Icons.Filled.PlayArrow,
                                 onActionClick = { viewModel.playTracksQueue(section.items, 0, section.title) },
                                 onShuffleClick = { viewModel.shuffleTracksQueue(section.items, section.title) },
@@ -584,7 +584,7 @@ fun FeedScreen(
                             FeedSectionHeader(
                                 title = "Fresh sonic drops",
                                 subtitle = "New bops beyond your usual loop",
-                                actionText = "Play all",
+                                actionText = "Spin all",
                                 actionIcon = Icons.Filled.PlayArrow,
                                 onActionClick = { viewModel.playTracksQueue(state.feedData.freshFinds, 0, "Fresh Finds") },
                                 onShuffleClick = { viewModel.shuffleTracksQueue(state.feedData.freshFinds, "Fresh Finds") },
@@ -612,7 +612,7 @@ fun FeedScreen(
                             FeedSectionHeader(
                                 title = "Run it back",
                                 subtitle = "Recent spins ready for another round",
-                                actionText = "Play all",
+                                actionText = "Spin all",
                                 actionIcon = Icons.Filled.PlayArrow,
                                 onActionClick = { viewModel.playRecentQueue(state.feedData.jumpBackIn, 0) },
                             )
@@ -704,7 +704,7 @@ fun FeedScreen(
                             FeedSectionHeader(
                                 title = "Favorites to revisit",
                                 subtitle = "From your listening profile",
-                                actionText = "Play all",
+                                actionText = "Spin all",
                                 actionIcon = Icons.Filled.PlayArrow,
                                 onActionClick = { viewModel.playGeneratedQueue(state.feedData.heavyRotation, 0, "Heavy Rotation") },
                             )
@@ -1095,9 +1095,9 @@ private fun FeedLoadingSkeleton() {
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             bottom = FloatingNavDefaults.contentBottomPadding(),
-            top = 12.dp,
+            top = 8.dp,
         ),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
             Box(
@@ -1998,9 +1998,9 @@ private fun FeedEmptyState(
                 )
             }
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(14.dp))
         Text(
-            text = "Find your next favorite",
+            text = "Scout your next obsession",
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -2013,7 +2013,7 @@ private fun FeedEmptyState(
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 16.dp),
         )
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Button(
                 onClick = onOpenSearch,
@@ -2026,7 +2026,7 @@ private fun FeedEmptyState(
             ) {
                 Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Search music", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Text("Dig for bops", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             }
             LiquidGlassSurface(
                 glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current),
@@ -2047,7 +2047,7 @@ private fun FeedEmptyState(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        "Try again",
+                        "Spin again",
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,

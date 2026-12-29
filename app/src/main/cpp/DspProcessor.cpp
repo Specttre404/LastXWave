@@ -1,7 +1,10 @@
 #include "DspProcessor.h"
 
+#include <soxr.h>
+
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace lastwave::audio {
 namespace {
@@ -194,15 +197,61 @@ void DspProcessor::PartitionedConvolver::loadImpulseResponse(
     }
     IrBank& bank = *bankPtr;
 
-    const double ratio = engineSampleRate > 0.0
-        ? static_cast<double>(irSampleRate) / engineSampleRate
-        : 1.0;
-    const std::size_t resampledFrames = std::min(
+    const double safeEngineRate = engineSampleRate > 0.0 ? engineSampleRate : 48000.0;
+    const double ratio = safeEngineRate / static_cast<double>(irSampleRate);
+    const std::size_t targetFrames = std::min(
         kMaxIrFrames,
-        std::max<std::size_t>(1, static_cast<std::size_t>(static_cast<double>(frameCount) / ratio)));
+        std::max<std::size_t>(1, static_cast<std::size_t>(std::llround(static_cast<double>(frameCount) * ratio))));
+
+    std::vector<float> resampledL;
+    std::vector<float> resampledR;
+    const float* srcL = leftIr;
+    const float* srcR = rightIr;
+    std::size_t usableFrames = std::min(frameCount, kMaxIrFrames);
+
+    if (static_cast<int>(std::llround(safeEngineRate)) != irSampleRate && frameCount > 1U) {
+        resampledL.assign(targetFrames, 0.0f);
+        resampledR.assign(targetFrames, 0.0f);
+        std::size_t odoneL = 0;
+        std::size_t odoneR = 0;
+        const soxr_io_spec_t ioSpec = soxr_io_spec(SOXR_FLOAT32_I, SOXR_FLOAT32_I);
+        const soxr_quality_spec_t qSpec = soxr_quality_spec(SOXR_HQ, 0);
+        const soxr_error_t errL = soxr_oneshot(
+            static_cast<double>(irSampleRate),
+            safeEngineRate,
+            1,
+            leftIr,
+            frameCount,
+            nullptr,
+            resampledL.data(),
+            targetFrames,
+            &odoneL,
+            &ioSpec,
+            &qSpec,
+            nullptr);
+        const soxr_error_t errR = soxr_oneshot(
+            static_cast<double>(irSampleRate),
+            safeEngineRate,
+            1,
+            rightIr,
+            frameCount,
+            nullptr,
+            resampledR.data(),
+            targetFrames,
+            &odoneR,
+            &ioSpec,
+            &qSpec,
+            nullptr);
+        if (errL == nullptr && errR == nullptr && odoneL > 0U && odoneR > 0U) {
+            srcL = resampledL.data();
+            srcR = resampledR.data();
+            usableFrames = std::min(targetFrames, std::min(odoneL, odoneR));
+        }
+    }
+
     const std::size_t partitions = std::min(
         kMaxPartitions,
-        (resampledFrames + kBlockSize - 1U) / kBlockSize);
+        (usableFrames + kBlockSize - 1U) / kBlockSize);
 
     bank.partitionCount = partitions;
     bank.generation = nextGeneration_++;
@@ -219,13 +268,9 @@ void DspProcessor::PartitionedConvolver::loadImpulseResponse(
 
         for (std::size_t n = 0; n < kBlockSize; ++n) {
             const std::size_t outIdx = p * kBlockSize + n;
-            if (outIdx >= resampledFrames) break;
-            const double srcPos = static_cast<double>(outIdx) * ratio;
-            const std::size_t i0 = std::min(frameCount - 1U, static_cast<std::size_t>(srcPos));
-            const std::size_t i1 = std::min(frameCount - 1U, i0 + 1U);
-            const float frac = static_cast<float>(srcPos - static_cast<double>(i0));
-            const float sL = leftIr[i0] + (leftIr[i1] - leftIr[i0]) * frac;
-            const float sR = rightIr[i0] + (rightIr[i1] - rightIr[i0]) * frac;
+            if (outIdx >= usableFrames) break;
+            const float sL = srcL[outIdx];
+            const float sR = srcR[outIdx];
             reL[n] = std::isfinite(sL) ? sL : 0.0f;
             reR[n] = std::isfinite(sR) ? sR : 0.0f;
         }
@@ -305,12 +350,21 @@ void DspProcessor::PartitionedConvolver::process(float& left, float& right, doub
     const float wet = wetLevel_.load(std::memory_order_acquire);
     if (wet <= 0.0001f) return;
 
+    const float delayMs = preDelayMs_.load(std::memory_order_relaxed);
     if (bank->generation != observedGeneration_) {
         observedGeneration_ = bank->generation;
+        observedPreDelayMs_ = delayMs;
         resetState();
+        fadeInTotal_ = std::max<std::size_t>(1U, static_cast<std::size_t>(std::max(engineSampleRate, 8000.0) * 0.015));
+        fadeInRemaining_ = fadeInTotal_;
+    } else if (observedPreDelayMs_ >= 0.0f && std::abs(delayMs - observedPreDelayMs_) > 0.25f) {
+        observedPreDelayMs_ = delayMs;
+        fadeInTotal_ = std::max<std::size_t>(1U, static_cast<std::size_t>(std::max(engineSampleRate, 8000.0) * 0.015));
+        fadeInRemaining_ = fadeInTotal_;
+    } else if (observedPreDelayMs_ < 0.0f) {
+        observedPreDelayMs_ = delayMs;
     }
 
-    const float delayMs = preDelayMs_.load(std::memory_order_relaxed);
     const std::size_t delayFrames = std::min(
         kMaxPreDelaySamples - 1U,
         static_cast<std::size_t>(std::max(0.0, (static_cast<double>(delayMs) * engineSampleRate) / 1000.0)));
@@ -330,8 +384,15 @@ void DspProcessor::PartitionedConvolver::process(float& left, float& right, doub
     const float convL = std::isfinite(outL_[blockPos_]) ? std::clamp(outL_[blockPos_], -1.5f, 1.5f) : 0.0f;
     const float convR = std::isfinite(outR_[blockPos_]) ? std::clamp(outR_[blockPos_], -1.5f, 1.5f) : 0.0f;
 
-    left = left * (1.0f - wet) + convL * wet;
-    right = right * (1.0f - wet) + convR * wet;
+    float rampGain = 1.0f;
+    if (fadeInRemaining_ > 0U) {
+        const std::size_t elapsed = fadeInTotal_ - fadeInRemaining_;
+        rampGain = std::clamp(static_cast<float>(elapsed) / static_cast<float>(fadeInTotal_), 0.0f, 1.0f);
+        fadeInRemaining_--;
+    }
+    const float effectiveWet = wet * rampGain;
+    left = left * (1.0f - effectiveWet) + convL * effectiveWet;
+    right = right * (1.0f - effectiveWet) + convR * effectiveWet;
 
     blockPos_++;
     if (blockPos_ >= kBlockSize) {

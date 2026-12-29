@@ -881,7 +881,7 @@ fun DownloadsScreen(
                     ) {
                         Text("History Only")
                     }
-                    TextButton(onClick = { trackToDelete = null }) { Text("Cancel") }
+                    TextButton(onClick = { trackToDelete = null }) { Text("Bail") }
                 }
             },
         )
@@ -2566,7 +2566,7 @@ private fun DownloadedTrackCard(
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                        text = { Text("Nuke", color = MaterialTheme.colorScheme.error) },
                         leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                         onClick = {
                             menuExpanded = false

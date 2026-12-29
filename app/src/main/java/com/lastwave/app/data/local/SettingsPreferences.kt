@@ -395,6 +395,7 @@ data class MiscSettings(
     val automixPhraseBars: Int = 8,
     /** Screen Privacy Lock (FLAG_SECURE) to block screenshots and recents preview. */
     val screenPrivacyLock: Boolean = false,
+    val flagSecureAlwaysOn: Boolean = false,
     /** Chroma accent intensity scale (0.55f..1.35f, default 1.0f). */
     val accentIntensity: Float = 1.0f,
     /** Wave M9: Unified Optics & Theme Tokens. */
@@ -656,6 +657,7 @@ class SettingsPreferences @Inject constructor(
                 automixEnabled = p.readSafely(Keys.AUTOMIX_ENABLED) ?: false,
                 automixPhraseBars = (p.readSafely(Keys.AUTOMIX_PHRASE_BARS) ?: 8).coerceIn(4, 16),
                 screenPrivacyLock = p.readSafely(Keys.SCREEN_PRIVACY_LOCK) ?: false,
+        flagSecureAlwaysOn = p.readSafely(Keys.FLAG_SECURE_ALWAYS_ON) ?: false,
                 accentIntensity = (p.readSafely(Keys.ACCENT_INTENSITY) ?: 1.0f).coerceIn(0.55f, 1.35f),
                 aiMusicShieldEnabled = p.readSafely(Keys.AI_MUSIC_SHIELD_ENABLED) ?: true,
                 aiShieldStrictSearch = p.readSafely(Keys.AI_SHIELD_STRICT_SEARCH) ?: true,
@@ -837,6 +839,10 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setScreenPrivacyLock(enabled: Boolean) {
         dataStore.edit { it[Keys.SCREEN_PRIVACY_LOCK] = enabled }
+    }
+
+    suspend fun setFlagSecureAlwaysOn(enabled: Boolean) {
+        dataStore.edit { it[Keys.FLAG_SECURE_ALWAYS_ON] = enabled }
     }
 
     suspend fun setDynamicNowPlaying(enabled: Boolean) {

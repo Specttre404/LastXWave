@@ -74,3 +74,30 @@
 # 6. Quick Settings TileService
 -keep class com.lastwave.app.service.SongRecognitionTileService { *; }
 -keep class com.lastwave.app.service.tiles.** { *; }
+
+# 7. Wave V2.8A R8 Full Mode JNI, Alias & Serializable Keeps
+-keep class com.lastwave.app.data.ringtone.** { *; }
+-keep class com.lastwave.app.data.metadata.** { *; }
+-keep class com.lastwave.app.playback.NativeAudioEngine { *; }
+-keep class com.lastwave.app.playback.AudioOutputType { *; }
+-keep class com.lastwave.app.playback.AudioFocusMode { *; }
+-keep class com.lastwave.app.playback.OutputAudioProfile { *; }
+-keep class com.lastwave.app.playback.ReplayGainMode { *; }
+-keep class com.lastwave.app.util.BlockedDomainEntry { *; }
+-keep class com.lastwave.app.data.filter.QuarantinedTrackEntry { *; }
+-keep class com.lastwave.app.network.DohProvider { *; }
+-keep class com.lastwave.app.network.ProxyType { *; }
+-keep class com.lastwave.app.network.PrivacyNetworkConfig { *; }
+-keep class com.lastwave.app.data.sponsorblock.SponsorBlockCategory { *; }
+-keep class com.lastwave.app.ui.theme.AppIconStyle { *; }
+-keep class com.lastwave.app.ui.theme.fusion.GlassPerformanceMode { *; }
+-keep class com.lastwave.app.ui.theme.fusion.PrismCornerScale { *; }
+-keep class com.lastwave.app.ui.theme.fusion.UiDensityMode { *; }
+-keep class com.lastwave.app.ui.theme.fusion.SymbioteSpeedStyle { *; }
+-keep class com.lastwave.app.ui.theme.fusion.CodecPillStyle { *; }
+-keep class com.lastwave.app.ui.common.TrackSwipeAction { *; }
+-keep class com.lastwave.app.ui.player.LyricsEnhancements { *; }
+-keep class com.lastwave.app.MainActivity*Alias { *; }
+-keepclassmembers class * implements kotlinx.serialization.KSerializer {
+    public static ** INSTANCE;
+}

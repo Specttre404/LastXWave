@@ -1,4 +1,4 @@
-﻿@file:OptIn(UnstableApi::class)
+@file:OptIn(UnstableApi::class)
 
 package com.lastwave.app.playback
 
@@ -167,7 +167,7 @@ internal suspend fun MusicPlayer.checkAndBuildLocalStream(
     var bitDepth: Int? = null
     var samplingRateKHz: Double? = null
 
-    runCatching {
+    val _ = runCatching {
         val retriever = android.media.MediaMetadataRetriever()
         try {
             if (targetUrl.startsWith("content://")) {
@@ -347,7 +347,7 @@ internal suspend fun MusicPlayer.resolveLocalDownloadedAudioStream(track: Playab
             )
             if (resolved != null) {
                 if (candidate != downloaded.filePath && candidate.startsWith("/")) {
-                    runCatching { dao?.insert(downloaded.copy(filePath = candidate)) }
+                    val _ = runCatching { dao?.insert(downloaded.copy(filePath = candidate)) }
                 }
                 return resolved
             }
@@ -368,7 +368,7 @@ internal suspend fun MusicPlayer.resolveLocalDownloadedAudioStream(track: Playab
     // Index each dir once (organized subfolders can hold many files).
     val indexedByName = mutableMapOf<String, File>()
     for (dir in searchDirs) {
-        runCatching {
+        val _ = runCatching {
             dir.walkTopDown().maxDepth(6).forEach { f ->
                 if (f.isFile && f.length() > 0) indexedByName.getOrPut(f.name) { f }
             }
@@ -383,7 +383,7 @@ internal suspend fun MusicPlayer.resolveLocalDownloadedAudioStream(track: Playab
                 displayArtist = artist,
             )
             if (resolved != null) {
-                runCatching {
+                val _ = runCatching {
                     dao?.insert(
                         DownloadedTrackEntity(
                             trackKey = "${cleanArtist.lowercase()}_${cleanTitle.lowercase()}",
@@ -681,7 +681,7 @@ internal suspend fun MusicPlayer.resolveTrackAudioStreamWithRetry(
     videoId: String?,
     allowLossless: Boolean,
 ): ResolvedStream {
-    runCatching { streamResolutionWakeLock?.acquire(60_000L) }
+    val _ = runCatching { streamResolutionWakeLock?.acquire(60_000L) }
     try {
         var lastFailure: Throwable? = null
         repeat(2) { attempt ->
@@ -700,7 +700,7 @@ internal suspend fun MusicPlayer.resolveTrackAudioStreamWithRetry(
         }
         throw lastFailure ?: java.io.IOException("Unable to resolve audio")
     } finally {
-        runCatching {
+        val _ = runCatching {
             if (streamResolutionWakeLock?.isHeld == true) streamResolutionWakeLock?.release()
         }
     }
@@ -874,7 +874,7 @@ internal fun MusicPlayer.publishLocalTrackQuality(track: PlayableTrack) {
         }
         updateBitPerfectState()
     } finally {
-        runCatching { retriever.release() }
+        val _ = runCatching { retriever.release() }
     }
 }
 

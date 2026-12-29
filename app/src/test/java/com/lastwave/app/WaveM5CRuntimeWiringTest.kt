@@ -12,8 +12,10 @@ class WaveM5CRuntimeWiringTest {
     @Test
     fun testMusicPlayer_OverridesBuildAudioRenderersWithLinkageGuardAndWiresLiveTelemetry() {
         val playerFile = File("src/main/java/com/lastwave/app/playback/MusicPlayer.kt")
+        val sessionOpsFile = File("src/main/java/com/lastwave/app/playback/MusicPlayerSessionOps.kt")
         assertTrue(playerFile.exists())
-        val content = playerFile.readText()
+        assertTrue(sessionOpsFile.exists())
+        val content = playerFile.readText() + "\n" + sessionOpsFile.readText()
 
         assertTrue(
             "MusicPlayer must override buildAudioRenderers",

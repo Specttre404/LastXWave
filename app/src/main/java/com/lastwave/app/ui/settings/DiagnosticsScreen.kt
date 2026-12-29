@@ -211,13 +211,13 @@ fun DiagnosticsScreen(
 
                 val optics = com.lastwave.app.ui.theme.LocalDisplayOptics.current
                 DiagnosticSection(
-                    title = "Display & 12-Bit HDR Optics",
+                    title = "Display & 12-Bit Wide-Gamut Optics",
                     icon = Icons.Filled.HighQuality,
                 ) {
                     DiagnosticItem("Active / Max Refresh Rate", "${optics.activeRefreshRateHz.toInt()} / ${optics.maxSupportedRefreshRateHz.toInt()} Hz")
                     DiagnosticItem("Target Color Depth", "${optics.targetBitDepth}-bit FP16")
                     DiagnosticItem("Active Color Space", optics.activeColorSpace)
-                    DiagnosticItem("HDR Headroom", "${"%.1f".format(optics.hdrHeadroom)}x")
+                    DiagnosticItem("Extended Luminance Headroom", "${"%.1f".format(optics.hdrHeadroom)}x")
                 }
 
                 // Signal Path Flow Architecture Card
@@ -303,7 +303,7 @@ fun DiagnosticsScreen(
                     DiagnosticItem("Bit-Perfect Direct Mode", if (signalPath.bitPerfect) "Active (Passthrough)" else "Disabled (Software Mixed)")
                     DiagnosticItem("Display Refresh Rate", "${optics.activeRefreshRateHz.toInt()} Hz / Peak ${optics.maxSupportedRefreshRateHz.toInt()} Hz")
                     DiagnosticItem("Color Space & Depth", "${optics.targetBitDepth}-bit · ${optics.activeColorSpace}")
-                    DiagnosticItem("HDR Optics Status", if (optics.supportsHdr) "Active (${optics.hdrHeadroom}x Headroom)" else "SDR Standard")
+                    DiagnosticItem("Extended Luminance Status", if (optics.supportsHdr) "Active (${optics.hdrHeadroom}x Headroom)" else "Standard Range")
                     DiagnosticItem("Ad & Tracker Shield", "$blockedCount blocked this session")
                     DiagnosticItem("JVM Memory Usage", "$usedMemMb MB / $maxMemMb MB")
                     DiagnosticItem("Active Engine Threads", Thread.activeCount().toString())

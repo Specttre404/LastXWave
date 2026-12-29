@@ -194,7 +194,7 @@ fun PlaylistDetailScreen(
     var coverPickerPending by remember { mutableStateOf(false) }
     val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            runCatching {
+            val _ = runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             viewModel.setCustomCover(playlistId, uri.toString())
@@ -1132,9 +1132,9 @@ fun PlaylistDetailScreen(
                 TextButton(onClick = {
                     viewModel.confirmDelete()
                     onBack()
-                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                }) { Text("Nuke", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = viewModel::dismissDeleteConfirm) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = viewModel::dismissDeleteConfirm) { Text("Bail") } },
         )
     }
 
@@ -1202,11 +1202,11 @@ fun PlaylistDetailScreen(
                     },
                     enabled = title.isNotBlank(),
                 ) {
-                    Text("Save")
+                    Text("Lock In")
                 }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::dismissRename) { Text("Cancel") }
+                TextButton(onClick = viewModel::dismissRename) { Text("Bail") }
             },
         )
     }

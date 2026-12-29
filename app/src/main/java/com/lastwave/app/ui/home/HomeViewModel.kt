@@ -806,7 +806,7 @@ class HomeViewModel @Inject constructor(
         val target = _uiState.value.viewingUsername
         if (target.isBlank() || target.equals("Guest User", ignoreCase = true)) return
         viewModelScope.launch(Dispatchers.IO) {
-            runCatching {
+            val _ = runCatching {
                 var recentTotalScrobbles = 0L
                 val recent = homeRepository.fetchRecentTracks(username = target, forceRefresh = true)
                 recent.onSuccess { page ->

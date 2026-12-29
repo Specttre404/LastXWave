@@ -32,7 +32,7 @@ object EncryptedPreferenceCodec {
     fun encode(plaintext: String, backend: CipherBackend): String {
         if (plaintext.isEmpty()) return ""
         if (plaintext.startsWith(PREFIX)) return plaintext
-        val cipher = backend.encrypt(plaintext, ASSOCIATED_DATA)
+        val cipher = runCatching { backend.encrypt(plaintext, ASSOCIATED_DATA) }.getOrNull().orEmpty()
         return if (cipher.isEmpty() || cipher == plaintext) plaintext else "$PREFIX$cipher"
     }
 
@@ -41,7 +41,7 @@ object EncryptedPreferenceCodec {
         if (!stored.startsWith(PREFIX)) return stored
         val payload = stored.removePrefix(PREFIX)
         if (payload.isEmpty()) return ""
-        return backend.decrypt(payload, ASSOCIATED_DATA)
+        return runCatching { backend.decrypt(payload, ASSOCIATED_DATA) }.getOrDefault("")
     }
 
     fun encryptForStorage(context: Context, plaintext: String): String =

@@ -76,7 +76,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
-        runCatching {
+        val _ = runCatching {
             val flagsClass = Class.forName("androidx.compose.ui.ComposeUiFlags")
             val field = flagsClass.getField("isAdaptiveRefreshRateEnabled")
             field.setBoolean(null, false)
@@ -93,7 +93,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         }
         super.onCreate(savedInstanceState)
         displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this)
-        runCatching {
+        val _ = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 if (resources.configuration.isScreenHdr) {
                     window.colorMode = android.content.pm.ActivityInfo.COLOR_MODE_HDR
@@ -124,7 +124,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.value = true
         }
         lifecycleScope.launch {
-            runCatching {
+            val _ = runCatching {
                 settingsPreferences.settings
                     .map { it.forcePortraitOrientation }
                     .distinctUntilChanged()
@@ -137,22 +137,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     }
             }
         }
+        // FLAG_SECURE is enforced dynamically inside setContent from screenPrivacyLock,
+        // flagSecureAlwaysOn, incognitoGhostMode, and appLocked state.
         lifecycleScope.launch {
-            runCatching {
-                settingsPreferences.settings
-                    .map { it.screenPrivacyLock }
-                    .distinctUntilChanged()
-                    .collect { lockEnabled ->
-                        if (lockEnabled) {
-                            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-                        } else {
-                            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-                        }
-                    }
-            }
-        }
-        lifecycleScope.launch {
-            runCatching {
+            val _ = runCatching {
                 settingsPreferences.settings
                     .map { it.isBitPerfectEnabled }
                     .distinctUntilChanged()
@@ -160,7 +148,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         com.lastwave.app.playback.UsbDacVolumeController.isBitPerfectUsbActive = bitPerfect
                         if (bitPerfect) {
                             com.lastwave.app.playback.UsbDacVolumeController.onDacGainChanged = { dacGainDb ->
-                                runCatching {
+                                val _ = runCatching {
                                     val linearGain = Math.pow(10.0, dacGainDb / 20.0).toFloat().coerceIn(0.004f, 1.0f)
                                     nativeAudioEngine.get().setOutputVolume(linearGain)
                                 }
@@ -182,11 +170,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             lifecycleScope.launch {
-                runCatching { appLocaleManager.syncFromSystemIfNeeded() }
+                val _ = runCatching { appLocaleManager.syncFromSystemIfNeeded() }
             }
         } else {
             lifecycleScope.launch {
-                runCatching {
+                val _ = runCatching {
                     settingsPreferences.settings
                         .map { it.appLanguageTag }
                         .distinctUntilChanged()
@@ -199,7 +187,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             .onFailure { android.util.Log.e(STARTUP_TAG, "Auth callback ignored during startup", it) }
         handlePlaybackIntent(intent)
         handleNavigationIntent(intent)
-        runCatching {
+        val _ = runCatching {
             androidx.core.view.WindowCompat.enableEdgeToEdge(window)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -216,17 +204,23 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             var prismReflectionsEnabled by remember { androidx.compose.runtime.mutableStateOf(true) }
             var prismBokehDensity by remember { androidx.compose.runtime.mutableFloatStateOf(0.75f) }
             var vaultLockAppEnabled by remember { androidx.compose.runtime.mutableStateOf(false) }
+            var screenPrivacyLock by remember { androidx.compose.runtime.mutableStateOf(false) }
+            var flagSecureAlwaysOn by remember { androidx.compose.runtime.mutableStateOf(false) }
+            var incognitoGhostMode by remember { androidx.compose.runtime.mutableStateOf(false) }
             var vaultErrorMsg by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
             val unlockedScopes by com.lastwave.app.security.VaultBiometricLock.unlockedScopes.collectAsStateWithLifecycle()
             val resumeTick by vaultResumeTick.collectAsStateWithLifecycle()
 
             androidx.compose.runtime.LaunchedEffect(Unit) {
-                runCatching {
+                val _ = runCatching {
                     settingsPreferences.settings
                         .collect { misc ->
                             prismReflectionsEnabled = misc.prismReflectionsEnabled
                             prismBokehDensity = misc.prismBokehDensity
                             vaultLockAppEnabled = misc.vaultLockAppEnabled
+                            screenPrivacyLock = misc.screenPrivacyLock
+                            flagSecureAlwaysOn = misc.flagSecureAlwaysOn
+                            incognitoGhostMode = misc.isIncognitoMode
                             if (currentPitchBlackMonochrome != misc.pitchBlackMonochrome) {
                                 currentPitchBlackMonochrome = misc.pitchBlackMonochrome
                                 displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(
@@ -246,9 +240,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             }
             androidx.compose.runtime.SideEffect {
                 isFirstFrameComposed = true
-                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
-                    isAppearanceLightStatusBars = !isDarkTheme
-                    isAppearanceLightNavigationBars = !isDarkTheme
+                val _ = runCatching {
+                    androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = !isDarkTheme
+                        isAppearanceLightNavigationBars = !isDarkTheme
+                    }
                 }
             }
 
@@ -354,15 +350,33 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                             }
                             com.lastwave.app.ui.common.LaunchBrandAnimationOverlay()
 
-                            val appLocked = remember(vaultLockAppEnabled, unlockedScopes, resumeTick) {
-                                val scopes = if (vaultLockAppEnabled) setOf(com.lastwave.app.security.VaultLockScope.APP_LAUNCH) else emptySet()
-                                !com.lastwave.app.security.VaultBiometricLock.isScopeUnlocked(
-                                    scope = com.lastwave.app.security.VaultLockScope.APP_LAUNCH,
-                                    enabledScopes = scopes,
-                                )
+                            val canUseLock = remember(resumeTick) {
+                                runCatching {
+                                    com.lastwave.app.security.VaultBiometricLock.canUseDeviceLock(this@MainActivity)
+                                }.getOrDefault(false)
+                            }
+                            val appLocked = remember(vaultLockAppEnabled, unlockedScopes, resumeTick, canUseLock) {
+                                if (!vaultLockAppEnabled || !canUseLock) {
+                                    false
+                                } else {
+                                    !com.lastwave.app.security.VaultBiometricLock.isScopeUnlocked(
+                                        scope = com.lastwave.app.security.VaultLockScope.APP_LAUNCH,
+                                        enabledScopes = setOf(com.lastwave.app.security.VaultLockScope.APP_LAUNCH),
+                                    )
+                                }
+                            }
+                            androidx.compose.runtime.LaunchedEffect(screenPrivacyLock, flagSecureAlwaysOn, appLocked, incognitoGhostMode) {
+                                val enforceSecure = screenPrivacyLock || flagSecureAlwaysOn || appLocked || incognitoGhostMode
+                                val _ = runCatching {
+                                    if (enforceSecure) {
+                                        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                                    } else {
+                                        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                                    }
+                                }
                             }
                             androidx.compose.runtime.LaunchedEffect(appLocked, resumeTick) {
-                                if (appLocked && com.lastwave.app.security.VaultBiometricLock.canUseDeviceLock(this@MainActivity)) {
+                                if (appLocked && canUseLock) {
                                     com.lastwave.app.security.VaultBiometricLock.authenticate(
                                         activity = this@MainActivity,
                                         scope = com.lastwave.app.security.VaultLockScope.APP_LAUNCH,
@@ -445,7 +459,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         super.onResume()
         vaultResumeTick.value = System.currentTimeMillis()
         displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this, currentPitchBlackMonochrome)
-        runCatching {
+        val _ = runCatching {
             val hasAccess = androidx.core.app.NotificationManagerCompat
                 .getEnabledListenerPackages(this)
                 .contains(packageName)
@@ -476,18 +490,20 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             return
         }
         val uri = intent?.data
-        val parsedTarget = com.lastwave.app.navigation.DeepLinkRouter.parseIncomingUri(uri?.toString())
+        val parsedTarget = runCatching {
+            com.lastwave.app.navigation.DeepLinkRouter.parseIncomingUri(uri?.toString())
+        }.getOrNull()
         if (parsedTarget != null) {
             when (parsedTarget) {
                 is com.lastwave.app.navigation.DeepLinkTarget.PlayVideo,
                 is com.lastwave.app.navigation.DeepLinkTarget.OpenPlaylist,
                 is com.lastwave.app.navigation.DeepLinkTarget.ImportExternalUrl,
                 -> {
-                    runCatching { linkPlaybackResolver.get().handleIntent(intent) }
+                    val _ = runCatching { linkPlaybackResolver.get().handleIntent(intent) }
                 }
                 is com.lastwave.app.navigation.DeepLinkTarget.OpenLocalAudio -> {
                     val label = uri?.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.')?.ifBlank { "Local Bop" } ?: "Local Bop"
-                    runCatching {
+                    val _ = runCatching {
                         val playIntent = Intent(this, com.lastwave.app.playback.MusicPlaybackService::class.java)
                         androidx.core.content.ContextCompat.startForegroundService(this, playIntent)
                         appRouteNavigator.get().navigateTo(Screen.Downloads.route)
@@ -495,14 +511,14 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     android.widget.Toast.makeText(this, "Opened local audio: $label", android.widget.Toast.LENGTH_SHORT).show()
                 }
                 is com.lastwave.app.navigation.DeepLinkTarget.ImportPlaylistFile -> {
-                    runCatching { appRouteNavigator.get().navigateTo(Screen.Downloads.route) }
+                    val _ = runCatching { appRouteNavigator.get().navigateTo(Screen.Downloads.route) }
                     android.widget.Toast.makeText(this, "Playlist file ready in Downloads", android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
             return
         }
         if (intent?.action == Intent.ACTION_SEND) {
-            runCatching { linkPlaybackResolver.get().handleIntent(intent) }
+            val _ = runCatching { linkPlaybackResolver.get().handleIntent(intent) }
         }
     }
 
@@ -511,7 +527,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         val isDownloadsTarget = intent.action == com.lastwave.app.data.download.TrackDownloadManager.ACTION_VIEW_DOWNLOADS ||
             intent.getStringExtra(com.lastwave.app.data.download.TrackDownloadManager.EXTRA_NAVIGATE_TO) == Screen.Downloads.route
         if (isDownloadsTarget) {
-            runCatching { appRouteNavigator.get().navigateTo(Screen.Downloads.route) }
+            val _ = runCatching { appRouteNavigator.get().navigateTo(Screen.Downloads.route) }
         }
     }
 
@@ -521,7 +537,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         if (intent.getBooleanExtra("EXTRA_LAUNCH_RECOGNITION", false)) {
             com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.value = true
         }
-        runCatching { lastFmAuthCallback.capture(intent) }
+        val _ = runCatching { lastFmAuthCallback.capture(intent) }
         handlePlaybackIntent(intent)
         handleNavigationIntent(intent)
     }

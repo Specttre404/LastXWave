@@ -104,7 +104,7 @@ class WaveM12OnDeviceFixesTest {
         val diagFile = File("src/main/java/com/lastwave/app/ui/settings/DiagnosticsScreen.kt")
         assertTrue("DiagnosticsScreen.kt must exist", diagFile.exists())
         val diagText = diagFile.readText()
-        assertTrue("DiagnosticsScreen must render Display & 12-Bit HDR Optics section", diagText.contains("Display & 12-Bit HDR Optics"))
+        assertTrue("DiagnosticsScreen must render Display & 12-Bit Wide-Gamut Optics section", diagText.contains("Display & 12-Bit Wide-Gamut Optics"))
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         val playerHostText = (File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText()) +

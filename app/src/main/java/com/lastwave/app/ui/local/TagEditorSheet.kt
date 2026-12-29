@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +53,8 @@ fun TagEditorSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .imePadding()
                     .padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -103,10 +107,10 @@ fun TagEditorSheet(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                     OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
-                        Text("Cancel", color = Color(0xFF94A3B8))
+                        Text("Bail", color = Color(0xFF94A3B8))
                     }
                     Button(onClick = { onSave(title, artist, album) }, modifier = Modifier.weight(1f)) {
-                        Text("Save", fontWeight = FontWeight.Bold, color = Color.Black)
+                        Text("Stamp Tags", fontWeight = FontWeight.Bold, color = Color.Black)
                     }
                 }
             }

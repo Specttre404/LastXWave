@@ -53,7 +53,8 @@ bool AudioEngine::startLocked(std::int32_t preferredOutputSampleRate) {
     std::shared_ptr<oboe::AudioStream> openedStream;
     bool usingOffload = false;
     const bool tryOffload = offloadRequested_.load(std::memory_order_acquire) &&
-        oboeDsp_.isBitPerfectEnabled();
+        oboeDsp_.isBitPerfectEnabled() &&
+        !oboeDsp_.isAnySoftwareDspActive();
     auto configureBuilder = [&](oboe::AudioStreamBuilder& b, oboe::PerformanceMode mode) {
         b.setDirection(oboe::Direction::Output)
             ->setPerformanceMode(mode)

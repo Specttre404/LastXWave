@@ -55,7 +55,7 @@ object SecureVault {
                 associatedData.toByteArray(StandardCharsets.UTF_8),
             )
             Base64.getEncoder().encodeToString(ciphertext)
-        } catch (_: Exception) {
+        } catch (_: Throwable) {
             plaintext
         }
     }
@@ -73,8 +73,8 @@ object SecureVault {
                 associatedData.toByteArray(StandardCharsets.UTF_8),
             )
             String(plaintextBytes, StandardCharsets.UTF_8)
-        } catch (_: Exception) {
-            ciphertextBase64
+        } catch (_: Throwable) {
+            ""
         }
     }
 }

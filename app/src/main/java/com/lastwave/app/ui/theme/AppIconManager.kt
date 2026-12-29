@@ -30,23 +30,28 @@ object AppIconManager {
             style.aliasClassName to (style == selected)
         }
 
-    fun applyAppIcon(context: Context, style: AppIconStyle): Boolean {
+    /**
+     * Enables the target alias BEFORE disabling the remaining 3 so Android's launcher
+     * never observes zero enabled icons mid-switch. Uses explicit com.lastwave.app.*
+     * component class names (independent of applicationId com.specttre404.lastwavex).
+     */
+    fun applyAppIcon(context: Context, style: AppIconStyle): Result<Unit> = runCatching {
         val pm = context.packageManager
         val plan = buildComponentTogglePlan(style)
-        return runCatching {
-            plan.forEach { (className, enabled) ->
-                val state = if (enabled) {
-                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                } else {
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                }
-                pm.setComponentEnabledSetting(
-                    ComponentName(context.packageName, className),
-                    state,
-                    PackageManager.DONT_KILL_APP,
-                )
-            }
-            true
-        }.getOrDefault(false)
+        // 1. Enable target alias first
+        val enableEntry = plan.entries.first { it.value }
+        pm.setComponentEnabledSetting(
+            ComponentName(context.packageName, enableEntry.key),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            PackageManager.DONT_KILL_APP,
+        )
+        // 2. Disable all other aliases afterwards
+        plan.entries.filterNot { it.value }.forEach { (className, _) ->
+            pm.setComponentEnabledSetting(
+                ComponentName(context.packageName, className),
+                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                PackageManager.DONT_KILL_APP,
+            )
+        }
     }
 }

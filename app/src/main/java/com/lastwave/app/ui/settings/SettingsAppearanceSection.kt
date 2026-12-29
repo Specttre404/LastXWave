@@ -69,6 +69,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -755,6 +757,8 @@ internal fun ColorWheelSheet(onDismiss: () -> Unit, onApply: (Color) -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
+                .imePadding()
                 .adaptiveContentWidth(maxWidth = 560.dp)
                 .align(Alignment.CenterHorizontally)
                 .padding(20.dp),
@@ -777,8 +781,8 @@ internal fun ColorWheelSheet(onDismiss: () -> Unit, onApply: (Color) -> Unit) {
             Slider(value = lightness, onValueChange = { lightness = it }, valueRange = 0.15f..0.85f)
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = onDismiss, shape = ExpressivePillShape, modifier = Modifier.weight(1f).height(48.dp)) { Text("Cancel") }
-                Button(onClick = { onApply(previewColor) }, shape = ExpressivePillShape, modifier = Modifier.weight(1f).height(48.dp)) { Text("Apply") }
+                OutlinedButton(onClick = onDismiss, shape = ExpressivePillShape, modifier = Modifier.weight(1f).height(48.dp)) { Text("Bail") }
+                Button(onClick = { onApply(previewColor) }, shape = ExpressivePillShape, modifier = Modifier.weight(1f).height(48.dp)) { Text("Lock Tint") }
             }
             Spacer(Modifier.height(8.dp))
         }

@@ -40,6 +40,25 @@ object NetworkModule {
         return (retryAfterHeader?.toLongOrNull()?.times(1000L) ?: 1000L).coerceIn(250L, 5000L)
     }
 
+    private val EPHEMERAL_CACHE_QUERY_PARAMS = setOf("sqp", "rs", "expire", "sig")
+
+    internal fun stripEphemeralCacheParams(url: okhttp3.HttpUrl): okhttp3.HttpUrl {
+        val host = url.host.lowercase()
+        val isEphemeralArtworkCdn = host.endsWith("ytimg.com") ||
+            host.endsWith("googleusercontent.com") ||
+            host.endsWith("ggpht.com")
+        if (!isEphemeralArtworkCdn || url.querySize == 0) return url
+        val builder = url.newBuilder()
+        var removedAny = false
+        for (name in url.queryParameterNames) {
+            if (name.lowercase() in EPHEMERAL_CACHE_QUERY_PARAMS) {
+                builder.removeAllQueryParameters(name)
+                removedAny = true
+            }
+        }
+        return if (removedAny) builder.build() else url
+    }
+
     /**
      * Enforces TLS 1.3-first ConnectionSpec and enables Android 17+ (API 37+)
      * platform SSLSocket session tickets & ECH (Encrypted Client Hello) hook
@@ -96,6 +115,7 @@ object NetworkModule {
             } else {
                 HttpLoggingInterceptor.Level.NONE
             }
+            redactQueryParams("key", "token", "auth", "sig", "si", "pp")
         }
 
         val dispatcher = Dispatcher().apply {
@@ -171,7 +191,7 @@ object NetworkModule {
     }
 
     private fun Response.closeQuietly() {
-        runCatching { close() }
+        val _ = runCatching { close() }
     }
 
     @Provides

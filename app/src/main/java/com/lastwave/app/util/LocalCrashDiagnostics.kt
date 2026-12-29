@@ -58,21 +58,26 @@ object LocalCrashDiagnostics {
         }
     }
 
-    fun getCrashLogFile(context: Context): File {
-        val extDir = context.getExternalFilesDir(null)
-        return if (extDir != null) File(extDir, CRASH_FILE_NAME) else File(context.filesDir, CRASH_FILE_NAME)
-    }
+    fun getCrashLogFile(context: Context): File =
+        File(context.noBackupFilesDir, CRASH_FILE_NAME)
 
     fun readCrashLog(context: Context): String? {
         val file = getCrashLogFile(context)
-        return if (file.exists() && file.length() > 0) {
-            runCatching { file.readText() }.getOrNull()
+        if (file.exists() && file.length() > 0) {
+            return runCatching { file.readText() }.getOrNull()
+        }
+        val legacy = context.getExternalFilesDir(null)?.let { File(it, CRASH_FILE_NAME) }
+        return if (legacy != null && legacy.exists() && legacy.length() > 0) {
+            runCatching { legacy.readText() }.getOrNull()
         } else null
     }
 
     fun clearCrashLog(context: Context): Boolean {
         val file = getCrashLogFile(context)
-        return if (file.exists()) runCatching { file.delete() }.getOrDefault(false) else true
+        val legacy = context.getExternalFilesDir(null)?.let { File(it, CRASH_FILE_NAME) }
+        val r1 = if (file.exists()) runCatching { file.delete() }.getOrDefault(false) else true
+        val r2 = if (legacy != null && legacy.exists()) runCatching { legacy.delete() }.getOrDefault(false) else true
+        return r1 && r2
     }
 
     fun generateSummary(context: Context): String {

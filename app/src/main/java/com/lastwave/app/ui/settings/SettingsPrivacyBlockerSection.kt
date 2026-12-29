@@ -69,6 +69,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -941,7 +942,7 @@ internal fun DohAndProxyRigCard(
         border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent),
         modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.imePadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
@@ -970,7 +971,7 @@ internal fun DohAndProxyRigCard(
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                     )
-                    Button(onClick = { onSaveCustomDohUrl(dohInput) }) { Text("Save") }
+                    Button(onClick = { onSaveCustomDohUrl(dohInput) }) { Text("Lock In") }
                 }
             }
 

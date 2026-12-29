@@ -1402,7 +1402,7 @@ fun SettingsScreen(
                     }
                 }
             },
-            dismissButton = { TextButton(onClick = viewModel::dismissSessionKeyDialog) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = viewModel::dismissSessionKeyDialog) { Text("Bail") } },
         )
     }
 

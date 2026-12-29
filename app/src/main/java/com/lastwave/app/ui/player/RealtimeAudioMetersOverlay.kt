@@ -33,7 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lastwave.app.ui.theme.LocalPitchBlackOled
+import com.lastwave.app.ui.theme.LocalReducedMotion
 import com.lastwave.app.ui.theme.TabularNumericStyle
+import com.lastwave.app.ui.theme.fusion.GlassPerformanceMode
+import com.lastwave.app.ui.theme.fusion.LocalGlassPerformanceMode
 import com.lastwave.app.ui.theme.fusion.LocalLiquidGlass
 import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
 import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
@@ -55,8 +58,11 @@ fun RealtimeAudioMetersOverlay(
     compact: Boolean = false,
 ) {
     val isPitchBlack = LocalPitchBlackOled.current
+    val isReducedMotion = LocalReducedMotion.current
+    val glassPerfMode = LocalGlassPerformanceMode.current
     val isScreenOn = rememberIsScreenOn()
     val liquidGlass = LocalLiquidGlass.current
+    val pollDelayMs = if (isReducedMotion || glassPerfMode == GlassPerformanceMode.BATTERY_SAVER) 67L else 20L
 
     val scratch = remember { FloatArray(4) }
     val spectrumBins = remember { FloatArray(16) }
@@ -69,7 +75,7 @@ fun RealtimeAudioMetersOverlay(
     var correlation by remember { mutableFloatStateOf(1f) }
     var tickPhase by remember { mutableFloatStateOf(0f) }
 
-    LaunchedEffect(isPlaying, isScreenOn) {
+    LaunchedEffect(isPlaying, isScreenOn, pollDelayMs) {
         if (!isPlaying || !isScreenOn) {
             // Smoothly decay meters to floor when paused
             while (peakL > -90f || peakR > -90f || holdL > -90f || holdR > -90f) {
@@ -100,7 +106,7 @@ fun RealtimeAudioMetersOverlay(
                 val target = (avg * shape * (1.1f - i / 28f)).coerceIn(0.04f, 1f)
                 spectrumBins[i] = spectrumBins[i] * 0.55f + target * 0.45f
             }
-            delay(20L) // ~50 Hz smooth ballistic polling (<= 60 Hz budget)
+            delay(pollDelayMs) // <= 15 Hz in Reduced Motion / Battery Saver, ~50 Hz normal
         }
     }
 

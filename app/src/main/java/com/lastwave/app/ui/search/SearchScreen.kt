@@ -684,7 +684,7 @@ private fun SongRecognizerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Bail")
             }
         },
         icon = {

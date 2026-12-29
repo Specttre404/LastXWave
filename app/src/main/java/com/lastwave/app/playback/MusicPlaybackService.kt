@@ -177,8 +177,24 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         }
         registerReceiver(screenStateReceiver, screenFilter)
         scope.launch {
+            var activeVolumeProviderSteps = -1
             settingsPreferences.settings.collect { settings ->
                 currentMiscSettings = settings
+                val session = mediaSession
+                if (session != null) {
+                    val useDacProvider = settings.isBitPerfectEnabled && settings.hardwareVolumeSteps > 15
+                    if (useDacProvider && activeVolumeProviderSteps != settings.hardwareVolumeSteps) {
+                        val _ = runCatching {
+                            session.setPlaybackToRemote(UsbDacVolumeController.createVolumeProvider(settings.hardwareVolumeSteps))
+                            activeVolumeProviderSteps = settings.hardwareVolumeSteps
+                        }
+                    } else if (!useDacProvider && activeVolumeProviderSteps != -1) {
+                        val _ = runCatching {
+                            session.setPlaybackToLocal(android.media.AudioManager.STREAM_MUSIC)
+                            activeVolumeProviderSteps = -1
+                        }
+                    }
+                }
             }
         }
         val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
@@ -197,7 +213,17 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         runCatching {
             val session = MediaSessionCompat(this, "LastWavePlayer").apply {
                 setCallback(object : MediaSessionCompat.Callback() {
-                    override fun onPlay() = musicPlayer.resume()
+                    private fun isVaultBlocked(): Boolean {
+                        if (!currentMiscSettings.vaultLockAppEnabled) return false
+                        return !com.lastwave.app.security.VaultBiometricLock.isScopeUnlocked(
+                            scope = com.lastwave.app.security.VaultLockScope.APP_LAUNCH,
+                            enabledScopes = setOf(com.lastwave.app.security.VaultLockScope.APP_LAUNCH),
+                        )
+                    }
+                    override fun onPlay() {
+                        if (isVaultBlocked()) return
+                        musicPlayer.resume()
+                    }
                     override fun onPause() = musicPlayer.pause()
                     override fun onSkipToNext() = musicPlayer.next()
                     override fun onSkipToPrevious() = musicPlayer.previous()
@@ -255,11 +281,13 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                         )
                     }
                     override fun onPlayFromMediaId(mediaId: String?, extras: Bundle?) {
+                        if (isVaultBlocked()) return
                         if (!mediaId.isNullOrBlank()) {
                             musicPlayer.play(PlayableTrack(title = mediaId, artist = "", videoId = mediaId))
                         }
                     }
                     override fun onPlayFromSearch(query: String?, extras: Bundle?) {
+                        if (isVaultBlocked()) return
                         if (!query.isNullOrBlank()) musicPlayer.resume()
                     }
                 })
@@ -286,7 +314,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             ownController = platformSessionToken?.let { token -> MediaController(this, token) }
         }.onFailure { error ->
             android.util.Log.e("MusicPlaybackService", "System media integration unavailable; continuing audio-only", error)
-            runCatching { mediaSession?.release() }
+            val _ = runCatching { mediaSession?.release() }
             mediaSession = null
             platformSessionToken = null
             ownController = null
@@ -384,6 +412,15 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         parentId: String,
         result: Result<List<MediaBrowserCompat.MediaItem>>,
     ) {
+        if (currentMiscSettings.vaultLockAppEnabled &&
+            !com.lastwave.app.security.VaultBiometricLock.isScopeUnlocked(
+                scope = com.lastwave.app.security.VaultLockScope.APP_LAUNCH,
+                enabledScopes = setOf(com.lastwave.app.security.VaultLockScope.APP_LAUNCH),
+            )
+        ) {
+            result.sendResult(emptyList())
+            return
+        }
         result.sendResult(emptyList())
     }
 
@@ -461,7 +498,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     private fun updateWakeLocks(state: MusicPlayerState) {
         val shouldHold = state.isPlaying || state.isBuffering
         if (shouldHold) {
-            runCatching {
+            val _ = runCatching {
                 if (playbackWakeLock?.isHeld == false) {
                     playbackWakeLock?.acquire(60 * 60 * 1000L)
                 }
@@ -470,7 +507,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                 }
             }
         } else {
-            runCatching {
+            val _ = runCatching {
                 if (playbackWakeLock?.isHeld == true) playbackWakeLock?.release()
                 if (playbackWifiLock?.isHeld == true) playbackWifiLock?.release()
             }
@@ -555,18 +592,20 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         // and still clears the session as before.
         musicPlayer.stopAndClear(clearSession = false)
         if (currentMiscSettings.autoClearCacheOnExit) {
-            val _ = runCatching { musicPlayer.clearAudioCache() }
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                val _ = runCatching { musicPlayer.clearAudioCache() }
+            }
         }
         super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
         displaySleepPowerGuard.unregister()
-        runCatching { unregisterReceiver(screenStateReceiver) }
+        val _ = runCatching { unregisterReceiver(screenStateReceiver) }
         shakeDetector?.stop()
         shakeDetector = null
-        runCatching { if (playbackWakeLock?.isHeld == true) playbackWakeLock?.release() }
-        runCatching { if (playbackWifiLock?.isHeld == true) playbackWifiLock?.release() }
+        val _ = runCatching { if (playbackWakeLock?.isHeld == true) playbackWakeLock?.release() }
+        val _ = runCatching { if (playbackWifiLock?.isHeld == true) playbackWifiLock?.release() }
         detectorJob?.cancel()
         artworkJob?.cancel()
         if (isPlaybackForeground) {
@@ -575,10 +614,10 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         }
         getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
         val releasedToken = platformSessionToken
-        runCatching { mediaSession?.isActive = false }
-        runCatching { mediaSession?.release() }
+        val _ = runCatching { mediaSession?.isActive = false }
+        val _ = runCatching { mediaSession?.release() }
         // Let KWGT-style listeners clear their cached track on service death.
-        runCatching { sendBroadcast(Intent("com.android.music.playbackcomplete")) }
+        val _ = runCatching { sendBroadcast(Intent("com.android.music.playbackcomplete")) }
         platformSessionToken = null
         scope.cancel()
         super.onDestroy()
@@ -1086,10 +1125,11 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         }
 
         // Android 15+ (API 35+): SystemUI hosts the media player natively via MediaStyle.
+        val trackAlbum = state.current?.album
         val telemetrySubText = when {
             state.isLossless && state.bitDepth != null -> "FLAC · ${state.bitDepth}-bit"
             state.audioCodec != null && state.bitrateKbps != null -> "${state.audioCodec} · ${state.bitrateKbps} kbps"
-            !state.current?.album.isNullOrBlank() -> state.current?.album
+            !trackAlbum.isNullOrBlank() -> trackAlbum
             else -> "LastXWave"
         }
 

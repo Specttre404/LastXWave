@@ -96,7 +96,7 @@ class ScrobbleRepository @Inject constructor(
 
         if (hasListenBrainz) {
             applicationScope.launch(Dispatchers.IO) {
-                runCatching {
+                val _ = runCatching {
                     listenBrainzClient.submitPlayingNow(
                         userToken = settings.listenBrainzToken,
                         track = track,
@@ -133,7 +133,7 @@ class ScrobbleRepository @Inject constructor(
 
         if (hasListenBrainz) {
             applicationScope.launch(Dispatchers.IO) {
-                runCatching {
+                val _ = runCatching {
                     listenBrainzClient.submitListen(
                         userToken = settings.listenBrainzToken,
                         track = track,

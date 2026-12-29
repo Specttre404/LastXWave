@@ -322,7 +322,7 @@ class SettingsViewModel @Inject constructor(
     fun calculateCacheSize() {
         viewModelScope.launch(Dispatchers.IO) {
             var totalBytes = musicPlayer.getAudioCacheUsageMb() * 1024 * 1024
-            runCatching {
+            val _ = runCatching {
                 context.cacheDir?.walkTopDown()?.forEach { file ->
                     if (file.isFile && !file.absolutePath.contains("download", ignoreCase = true)) {
                         totalBytes += file.length()
@@ -338,7 +338,7 @@ class SettingsViewModel @Inject constructor(
     fun clearCache() {
         viewModelScope.launch(Dispatchers.IO) {
             musicPlayer.clearAudioCache()
-            runCatching {
+            val _ = runCatching {
                 context.cacheDir?.listFiles()?.forEach { file: java.io.File ->
                     if (file.isDirectory && !file.name.contains("download", ignoreCase = true)) {
                         file.deleteRecursively()
@@ -416,7 +416,7 @@ class SettingsViewModel @Inject constructor(
                             it.copy(toastMessage = result.exceptionOrNull()?.message ?: "Could not connect Last.fm")
                         }
                     } else {
-                        runCatching { sessionPreferences.exitGuestMode() }
+                        val _ = runCatching { sessionPreferences.exitGuestMode() }
                         _uiState.update { it.copy(toastMessage = "Last.fm connected") }
                     }
                 } finally {
@@ -753,7 +753,7 @@ class SettingsViewModel @Inject constructor(
             }
 
             var title = "Imported CSV Playlist"
-            runCatching {
+            val _ = runCatching {
                 context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
                     if (cursor.moveToFirst()) {
                         val nameIdx = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
@@ -1578,7 +1578,7 @@ class SettingsViewModel @Inject constructor(
             }
         }
         if (!process.waitFor(LOGCAT_TIMEOUT_SEC, java.util.concurrent.TimeUnit.SECONDS)) {
-            runCatching { process.destroy() }
+            val _ = runCatching { process.destroy() }
         }
         lines.joinToString("\n").ifBlank { "(empty log buffer)" }
     }.getOrElse { "(logcat unavailable: ${it.message})" }
@@ -1642,7 +1642,7 @@ class SettingsViewModel @Inject constructor(
             val allIds = allPlaylists.value.map { it.id }
             ytMusicPreferences.togglePlaylistSync(allIds, playlistId, enabled)
             if (ytSyncEnabled.value) {
-                runCatching { ytMusicSyncManager.syncNow("selection_change") }
+                val _ = runCatching { ytMusicSyncManager.syncNow("selection_change") }
             }
         }
     }
@@ -1652,7 +1652,7 @@ class SettingsViewModel @Inject constructor(
             val allIds = if (select) allPlaylists.value.map { it.id }.toSet() else emptySet()
             ytMusicPreferences.setSyncedPlaylistIds(allIds)
             if (ytSyncEnabled.value) {
-                runCatching { ytMusicSyncManager.syncNow("selection_change") }
+                val _ = runCatching { ytMusicSyncManager.syncNow("selection_change") }
             }
         }
     }
@@ -1743,6 +1743,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setScreenPrivacyLock(enabled: Boolean) = launchSettingsAction("update screen privacy lock") {
         settingsPreferences.setScreenPrivacyLock(enabled)
+    }
+
+    fun setFlagSecureAlwaysOn(enabled: Boolean) = launchSettingsAction("update always-on screen shield") {
+        settingsPreferences.setFlagSecureAlwaysOn(enabled)
     }
 
     fun setAccentIntensity(intensity: Float) = launchSettingsAction("update accent intensity") {

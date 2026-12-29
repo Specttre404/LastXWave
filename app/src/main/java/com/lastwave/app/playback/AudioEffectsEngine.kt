@@ -173,7 +173,7 @@ class AudioEffectsEngine @Inject constructor(
     }
 
     private fun releaseLoudnessEnhancerInternal() {
-        runCatching {
+        val _ = runCatching {
             loudnessEnhancer?.enabled = false
             loudnessEnhancer?.release()
         }
@@ -252,7 +252,7 @@ class AudioEffectsEngine @Inject constructor(
             EQ_BAND_FREQS_HZ.forEachIndexed { index, frequency ->
                 preEq.setBand(
                     index,
-                    DynamicsProcessing.EqBand(true, frequency.toFloat(), gainsDb.getOrElse(index) { 0f }),
+                    DynamicsProcessing.EqBand(true, frequency, gainsDb.getOrElse(index) { 0f }),
                 )
             }
             processor.setPreEqAllChannelsTo(preEq)
@@ -272,7 +272,7 @@ class AudioEffectsEngine @Inject constructor(
         }.onFailure { Log.w(TAG, "DynamicsProcessing apply failed", it) }.isSuccess
 
         override fun release() {
-            runCatching {
+            val _ = runCatching {
                 processor.enabled = false
                 processor.release()
             }
@@ -316,7 +316,7 @@ class AudioEffectsEngine @Inject constructor(
         }.onFailure { Log.w(TAG, "Legacy Equalizer apply failed", it) }.isSuccess
 
         override fun release() {
-            runCatching {
+            val _ = runCatching {
                 equalizer.enabled = false
                 equalizer.release()
             }

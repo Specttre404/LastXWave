@@ -64,6 +64,23 @@ public:
         return bitPerfectEnabled_.load(std::memory_order_acquire);
     }
 
+    [[nodiscard]] bool isAnySoftwareDspActive() const noexcept {
+        return targetEnabled_.load(std::memory_order_acquire) ||
+            targetEqualizerEnabled_.load(std::memory_order_acquire) ||
+            activeEqualizerBands_ != 0U ||
+            activeCorrectionBands_ != 0U ||
+            targetCrossfeedEnabled_.load(std::memory_order_acquire) ||
+            targetSpatialEnabled_.load(std::memory_order_acquire) ||
+            targetBitcrusherEnabled_.load(std::memory_order_acquire) ||
+            vocalRemoverEnabled_.load(std::memory_order_acquire) ||
+            mbcPreset_.load(std::memory_order_acquire) != 0 ||
+            monoDownmixEnabled_.load(std::memory_order_acquire) ||
+            std::abs(stereoBalance_.load(std::memory_order_acquire)) > 0.001f ||
+            std::abs(liveprogGainDb_.load(std::memory_order_acquire)) > 0.01f ||
+            volumeBoostDb_.load(std::memory_order_acquire) > 0.01f ||
+            convolver_.isActive();
+    }
+
 private:
     struct Biquad final {
         double b0{1.0};
@@ -268,6 +285,10 @@ private:
         }
         void resetState() noexcept;
         void process(float& left, float& right, double engineSampleRate) noexcept;
+        [[nodiscard]] bool isActive() const noexcept {
+            return activeBank_.load(std::memory_order_acquire) != nullptr &&
+                wetLevel_.load(std::memory_order_acquire) > 0.0001f;
+        }
 
     private:
         struct IrBank {
@@ -300,6 +321,9 @@ private:
 
         // RT audio-thread state (zero allocations in process)
         std::uint64_t observedGeneration_{0};
+        float observedPreDelayMs_{-1.0f};
+        std::size_t fadeInRemaining_{0};
+        std::size_t fadeInTotal_{1};
         std::size_t blockPos_{0};
         std::size_t fdlWrite_{0};
         std::array<float, kBlockSize> inputL_{};

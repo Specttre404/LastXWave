@@ -143,7 +143,7 @@ fun PlaylistScreen(
     val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val playlistId = coverPickerPlaylistId
         if (uri != null && playlistId != null) {
-            runCatching {
+            val _ = runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             viewModel.setCustomCover(playlistId, uri.toString())
@@ -490,8 +490,8 @@ fun PlaylistScreen(
             onDismissRequest = viewModel::dismissDeleteConfirm,
             title = { Text("Delete playlist?") },
             text = { Text("This can't be undone.") },
-            confirmButton = { TextButton(onClick = viewModel::confirmDelete) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = viewModel::dismissDeleteConfirm) { Text("Cancel") } },
+            confirmButton = { TextButton(onClick = viewModel::confirmDelete) { Text("Nuke") } },
+            dismissButton = { TextButton(onClick = viewModel::dismissDeleteConfirm) { Text("Bail") } },
         )
     }
 
@@ -512,7 +512,7 @@ fun PlaylistScreen(
             confirmButton = {
                 TextButton(onClick = { viewModel.createCustomPlaylist(title) }, enabled = title.isNotBlank()) { Text("Create") }
             },
-            dismissButton = { TextButton(onClick = viewModel::dismissCreateDialog) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = viewModel::dismissCreateDialog) { Text("Bail") } },
         )
     }
 
@@ -533,7 +533,7 @@ fun PlaylistScreen(
             confirmButton = {
                 TextButton(onClick = { viewModel.renamePlaylist(title) }, enabled = title.isNotBlank()) { Text("Rename") }
             },
-            dismissButton = { TextButton(onClick = viewModel::dismissRename) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = viewModel::dismissRename) { Text("Bail") } },
         )
     }
 
@@ -979,7 +979,7 @@ private fun PlaylistCard(
                     }
                     if (!playlist.isYouTubeOnly) {
                         DropdownMenuItem(
-                            text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                            text = { Text("Nuke", color = MaterialTheme.colorScheme.error) },
                             leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
                             onClick = { onDelete(); menuExpanded = false },
                         )
@@ -1023,11 +1023,11 @@ internal fun ExportBottomSheet(
 
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Cancel") }
+                TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Bail") }
                 TextButton(
                     onClick = { if (selected == ExportFormat.CSV) onSaveCsv() else onSaveM3u() },
                     modifier = Modifier.weight(1f),
-                ) { Text("Save") }
+                ) { Text("Stash") }
                 TextButton(
                     onClick = { if (selected == ExportFormat.CSV) onShareCsv() else onShareM3u() },
                     modifier = Modifier.weight(1f),

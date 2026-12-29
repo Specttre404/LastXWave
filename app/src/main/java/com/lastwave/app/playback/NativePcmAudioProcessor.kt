@@ -215,6 +215,50 @@ class NativePcmAudioProcessor(
         }
         output.position(processedFrames * outputAudioFormat.bytesPerFrame)
         output.flip()
+        updateLiveMetersFromFloatPcm(output, processedFrames, outputAudioFormat.channelCount)
+    }
+
+    private fun updateLiveMetersFromFloatPcm(
+        outputBuffer: ByteBuffer,
+        frameCount: Int,
+        channels: Int,
+    ) {
+        if (frameCount <= 0 || channels !in 1..2) return
+        val strideFrames = (frameCount / 64).coerceAtLeast(1)
+        var maxL = 0f
+        var maxR = 0f
+        var sumSqL = 0.0
+        var sumSqR = 0.0
+        var sumCross = 0.0
+        var sampled = 0
+        var frame = 0
+        while (frame < frameCount) {
+            val byteIdx = frame * channels * Float.SIZE_BYTES
+            if (byteIdx + channels * Float.SIZE_BYTES > outputBuffer.limit()) break
+            val l = outputBuffer.getFloat(byteIdx)
+            val r = if (channels == 2) outputBuffer.getFloat(byteIdx + Float.SIZE_BYTES) else l
+            if (l.isFinite() && r.isFinite()) {
+                val al = kotlin.math.abs(l)
+                val ar = kotlin.math.abs(r)
+                if (al > maxL) maxL = al
+                if (ar > maxR) maxR = ar
+                val ld = l.toDouble()
+                val rd = r.toDouble()
+                sumSqL += ld * ld
+                sumSqR += rd * rd
+                sumCross += ld * rd
+                sampled++
+            }
+            frame += strideFrames
+        }
+        if (sampled == 0) return
+        val peakLDb = if (maxL > 1e-5f) (20.0 * kotlin.math.log10(maxL.toDouble())).toFloat().coerceIn(-96f, 0f) else -96f
+        val peakRDb = if (maxR > 1e-5f) (20.0 * kotlin.math.log10(maxR.toDouble())).toFloat().coerceIn(-96f, 0f) else -96f
+        val rms = (sumSqL + sumSqR) / (sampled * 2.0)
+        val lufs = if (rms > 1e-10) (10.0 * kotlin.math.log10(rms)).toFloat().coerceIn(-70f, 0f) else -70f
+        val denom = kotlin.math.sqrt(sumSqL * sumSqR)
+        val corr = if (denom > 1e-10) (sumCross / denom).toFloat().coerceIn(-1f, 1f) else 1f
+        publishMeters(peakLDb, peakRDb, lufs, corr)
     }
 
     override fun onQueueEndOfStream() {
@@ -252,15 +296,40 @@ class NativePcmAudioProcessor(
         retainedEndBytes = 0
     }
 
-    private companion object {
-        const val MIN_OUTPUT_SAMPLE_RATE_HZ = 8_000
+    internal companion object {
+        private const val MIN_OUTPUT_SAMPLE_RATE_HZ = 8_000
         // Matches the native engine's accepted device-rate window (384 kHz):
         // 352.8/384 kHz Hi-Res must pass through to a capable DAC instead of
         // being force-resampled to 192 kHz while calling it Bit-Perfect.
-        const val MAX_OUTPUT_SAMPLE_RATE_HZ = 384_000
-        const val DEFAULT_OUTPUT_SAMPLE_RATE_HZ = 48_000
-        const val MAX_TRIM_FRAMES = 1_000_000
-        const val RESAMPLER_OUTPUT_HEADROOM_FRAMES = 4_096
-        const val RESAMPLER_FLUSH_CAPACITY_FRAMES = 65_536
+        private const val MAX_OUTPUT_SAMPLE_RATE_HZ = 384_000
+        private const val DEFAULT_OUTPUT_SAMPLE_RATE_HZ = 48_000
+        private const val MAX_TRIM_FRAMES = 1_000_000
+        private const val RESAMPLER_OUTPUT_HEADROOM_FRAMES = 4_096
+        private const val RESAMPLER_FLUSH_CAPACITY_FRAMES = 65_536
+
+        private val meterPeakLBits = java.util.concurrent.atomic.AtomicInteger((-96f).toBits())
+        private val meterPeakRBits = java.util.concurrent.atomic.AtomicInteger((-96f).toBits())
+        private val meterLufsBits = java.util.concurrent.atomic.AtomicInteger((-70f).toBits())
+        private val meterCorrBits = java.util.concurrent.atomic.AtomicInteger((1f).toBits())
+        private val meterUpdatedNanos = java.util.concurrent.atomic.AtomicLong(0L)
+
+        fun publishMeters(peakLDb: Float, peakRDb: Float, lufs: Float, corr: Float) {
+            meterPeakLBits.set(peakLDb.toBits())
+            meterPeakRBits.set(peakRDb.toBits())
+            meterLufsBits.set(lufs.toBits())
+            meterCorrBits.set(corr.toBits())
+            meterUpdatedNanos.set(System.nanoTime())
+        }
+
+        fun copyFreshMeters(out: FloatArray, maxAgeNanos: Long = 250_000_000L): Boolean {
+            if (out.size < 4) return false
+            val last = meterUpdatedNanos.get()
+            if (last == 0L || (System.nanoTime() - last) > maxAgeNanos) return false
+            out[0] = Float.fromBits(meterPeakLBits.get())
+            out[1] = Float.fromBits(meterPeakRBits.get())
+            out[2] = Float.fromBits(meterLufsBits.get())
+            out[3] = Float.fromBits(meterCorrBits.get())
+            return true
+        }
     }
 }

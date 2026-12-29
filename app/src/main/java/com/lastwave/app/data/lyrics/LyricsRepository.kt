@@ -277,7 +277,7 @@ class LyricsRepository @Inject constructor(
                         if (result?.isWordSynced == true) return@coroutineScope result
                         if (result != null && lineFallback == null) {
                             if (lineFallback == null) {
-                        runCatching {
+                        val _ = runCatching {
                             val mxText = musixmatchScraper.get().fetchLyrics(title, artist)
                             if (!mxText.isNullOrBlank()) {
                                 val lines = parseLrc(mxText)

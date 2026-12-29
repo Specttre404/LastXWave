@@ -32,6 +32,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -580,7 +581,7 @@ fun LyricsPanel(
                             selectedLineIndices = emptySet()
                             showLyricCardSheet = true
                         }) { Text("Cook Card", fontWeight = FontWeight.Bold) }
-                        TextButton(onClick = { selectedLineIndices = emptySet() }) { Text("Cancel") }
+                        TextButton(onClick = { selectedLineIndices = emptySet() }) { Text("Bail") }
                     }
                 }
             }
@@ -1027,6 +1028,9 @@ private fun SyncedLyricsList(
             val showBreakDots = nextLineTimeMs > line.timeMs &&
                 LyricsEnhancements.isInstrumentalBreak(line.timeMs, nextLineTimeMs) &&
                 currentPositionMs in (line.timeMs + 1_200L) until (nextLineTimeMs - 200L)
+            val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
+            val glassPerfMode = com.lastwave.app.ui.theme.fusion.LocalGlassPerformanceMode.current
+            val skipLyricBlur = isReducedMotion || glassPerfMode == com.lastwave.app.ui.theme.fusion.GlassPerformanceMode.BATTERY_SAVER
             CompositionLocalProvider(LocalLayoutDirection provides lineLayoutDirection) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                 Box(
@@ -1043,7 +1047,7 @@ private fun SyncedLyricsList(
                             if (depthRotation != 0f) cameraDistance = 24f * density
                         }
                         .then(
-                            if (blurDp > 0.dp && !isSelectedLine && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            if (blurDp > 0.dp && !isSelectedLine && !skipLyricBlur && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                 Modifier.blur(blurDp)
                             } else Modifier
                         )
@@ -1861,6 +1865,7 @@ private fun LocalLyricsEditorSheet(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
+                .imePadding()
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -1877,7 +1882,7 @@ private fun LocalLyricsEditorSheet(
                     onClick = { onSaveLocal(draft) },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Save Local")
+                    Text("Stash Local")
                 }
                 if (localAudioPath != null && File(localAudioPath).exists()) {
                     OutlinedButton(

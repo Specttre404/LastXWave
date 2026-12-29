@@ -123,7 +123,7 @@ class AiMusicShield @Inject constructor(
     }
 
     private fun loadLocalCaches() {
-        runCatching {
+        val _ = runCatching {
             if (artistsFile.exists()) {
                 artistsFile.readLines().forEach { line ->
                     val norm = normalizeName(line)
@@ -155,14 +155,14 @@ class AiMusicShield @Inject constructor(
             val fetchedChannels = ConcurrentHashMap.newKeySet<String>()
 
             // Feed 1: CennoxX/spotify-ai-blocker (SpotifyAiArtists.csv)
-            runCatching {
+            val _ = runCatching {
                 val req = Request.Builder()
                     .url("https://raw.githubusercontent.com/CennoxX/spotify-ai-blocker/refs/heads/main/SpotifyAiArtists.csv")
                     .header("User-Agent", "LastXWave/Android")
                     .build()
                 okHttpClient.get().newCall(req).execute().use { res ->
                     if (res.isSuccessful) {
-                        val csvText = res.body?.string().orEmpty()
+                        val csvText = res.body.string()
                         val parsed = parseCennoxCsv(csvText)
                         fetchedArtists.addAll(parsed)
                     }
@@ -170,14 +170,14 @@ class AiMusicShield @Inject constructor(
             }
 
             // Feed 2: flow-tube CDN manifest + snapshot
-            runCatching {
+            val _ = runCatching {
                 val manifestReq = Request.Builder()
                     .url("https://ailist.flow-tube.org/v1/aislist/manifest.json")
                     .header("User-Agent", "LastXWave/Android")
                     .build()
                 val snapshotUrl = okHttpClient.get().newCall(manifestReq).execute().use { res ->
                     if (res.isSuccessful) {
-                        parseFlowTubeManifestSnapshotUrl(res.body?.string().orEmpty())
+                        parseFlowTubeManifestSnapshotUrl(res.body.string())
                     } else null
                 }
 
@@ -189,7 +189,7 @@ class AiMusicShield @Inject constructor(
                         .build()
                     okHttpClient.get().newCall(snapshotReq).execute().use { res ->
                         if (res.isSuccessful) {
-                            val snapshotJson = res.body?.string().orEmpty()
+                            val snapshotJson = res.body.string()
                             val (parsedArtists, parsedChannels) = parseFlowTubeSnapshot(snapshotJson)
                             fetchedArtists.addAll(parsedArtists)
                             fetchedChannels.addAll(parsedChannels)
@@ -211,7 +211,7 @@ class AiMusicShield @Inject constructor(
                 tempChannels.renameTo(channelsFile)
 
                 _lastSyncEpochMs.value = now
-                runCatching { lastSyncFile.writeText(now.toString()) }
+                val _ = runCatching { lastSyncFile.writeText(now.toString()) }
                 _knownAiArtistCount.value = communityAiArtists.size
                 _knownAiChannelCount.value = communityAiChannels.size
             }
@@ -295,7 +295,7 @@ class AiMusicShield @Inject constructor(
             if (clean.isNotBlank() && !userBlockedArtists.contains(clean.lowercase())) {
                 userBlockedArtists.add(clean.lowercase())
                 applicationScope.launch(Dispatchers.IO) {
-                    runCatching { settingsPreferences.addBlockedAiArtist(clean) }
+                    val _ = runCatching { settingsPreferences.addBlockedAiArtist(clean) }
                 }
                 added++
             }
@@ -365,7 +365,7 @@ class AiMusicShield @Inject constructor(
         whitelistedArtists.add(norm)
         userBlockedArtists.remove(norm)
         removeQuarantinedByArtist(artistName)
-        runCatching { settingsPreferences.removeBlockedAiArtist(artistName) }
+        val _ = runCatching { settingsPreferences.removeBlockedAiArtist(artistName) }
         runCatching { settingsPreferences.addWhitelistedHumanArtist(artistName) }
     }
 
@@ -548,7 +548,7 @@ class AiMusicShield @Inject constructor(
             val artists = mutableSetOf<String>()
             val channels = mutableSetOf<String>()
 
-            runCatching {
+            val _ = runCatching {
                 val root = Json.parseToJsonElement(snapshotJson)
                 if (root is kotlinx.serialization.json.JsonObject) {
                     root["ids"]?.jsonArray?.forEach {

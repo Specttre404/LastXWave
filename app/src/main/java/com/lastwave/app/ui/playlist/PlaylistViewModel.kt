@@ -95,7 +95,7 @@ class PlaylistViewModel @Inject constructor(
             val isSynced = playlistId in current
             ytMusicPreferences.togglePlaylistSync(allIds, playlistId, !isSynced)
             if (ytMusicPreferences.syncEnabled.first()) {
-                runCatching { ytMusicSyncManager.syncNow("selection_change") }
+                val _ = runCatching { ytMusicSyncManager.syncNow("selection_change") }
             }
             _uiState.update {
                 it.copy(toastMessage = if (!isSynced) "Playlist added to YouTube Music sync" else "Playlist removed from YouTube Music sync")
@@ -209,7 +209,7 @@ class PlaylistViewModel @Inject constructor(
             } catch (e: Exception) {
                 android.util.Log.e("PlaylistViewModel", "Error refreshing YT library", e)
             }
-            runCatching { ytMusicSyncManager.syncNow("playlist_open") }
+            val _ = runCatching { ytMusicSyncManager.syncNow("playlist_open") }
         }
     }
 
@@ -523,7 +523,7 @@ class PlaylistViewModel @Inject constructor(
                 val sorted = sortPlaylists(updatedPlaylists, current.sortMode)
                 current.copy(
                     playlists = sorted,
-                    detailPlaylist = if (current.detailPlaylist?.id == id) current.detailPlaylist?.copy(isPinned = willBePinned) else current.detailPlaylist,
+                    detailPlaylist = if (current.detailPlaylist?.id == id) current.detailPlaylist.copy(isPinned = willBePinned) else current.detailPlaylist,
                     toastMessage = if (willBePinned) "Playlist pinned to top" else "Playlist unpinned",
                 )
             }

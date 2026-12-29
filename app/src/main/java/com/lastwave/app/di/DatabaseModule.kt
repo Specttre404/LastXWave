@@ -278,10 +278,38 @@ object DatabaseModule {
         }
     }
 
+    /**
+     * Post-update self-heal: inspects the SQLite magic header on an existing database file
+     * and quarantines any truncated/corrupt binary to `*.corrupt.bak` so Room cleanly
+     * recreates instead of entering a permanent startup crash loop.
+     */
+    internal fun quarantineIfCorruptDb(context: Context, dbName: String): Boolean {
+        val dbFile = context.getDatabasePath(dbName)
+        if (!dbFile.exists() || dbFile.length() < 16L) return false
+        val header = ByteArray(16)
+        val read = runCatching {
+            dbFile.inputStream().use { it.read(header) }
+        }.getOrDefault(0)
+        val magic = "SQLite format 3\u0000".toByteArray(Charsets.US_ASCII)
+        val valid = read == 16 && header.contentEquals(magic)
+        if (valid) return false
+        return runCatching {
+            val backup = java.io.File(dbFile.parentFile, "$dbName.corrupt.bak")
+            if (backup.exists()) backup.delete()
+            val moved = dbFile.renameTo(backup)
+            val wal = java.io.File(dbFile.parentFile, "$dbName-wal")
+            val shm = java.io.File(dbFile.parentFile, "$dbName-shm")
+            if (wal.exists()) wal.delete()
+            if (shm.exists()) shm.delete()
+            moved
+        }.getOrDefault(false)
+    }
+
     @Provides
     @Singleton
-    fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "lastwave.db")
+    fun provideAppDatabase(@ApplicationContext context: Context): AppDatabase {
+        quarantineIfCorruptDb(context, "lastwave.db")
+        return Room.databaseBuilder(context, AppDatabase::class.java, "lastwave.db")
             .setDriver(BundledSQLiteDriver())
             .setQueryCoroutineContext(kotlinx.coroutines.Dispatchers.IO)
             .fallbackToDestructiveMigration(dropAllTables = true)
@@ -299,6 +327,7 @@ object DatabaseModule {
                 migration13To14,
             )
             .build()
+    }
 
     @Provides
     @Singleton

@@ -69,6 +69,7 @@ internal object SettingsPreferencesKeys {
     val PERMANENT_REPEAT_MODE = intPreferencesKey("lw_permanent_repeat_mode")
     val REMEMBER_REPEAT_MODE = booleanPreferencesKey("lw_remember_repeat_mode")
     val SCREEN_PRIVACY_LOCK = booleanPreferencesKey("lw_screen_privacy_lock")
+    val FLAG_SECURE_ALWAYS_ON = booleanPreferencesKey("lw_flag_secure_always_on")
     val ACCENT_INTENSITY = floatPreferencesKey("lw_accent_intensity")
     val SANITIZE_SHARED_LINKS = booleanPreferencesKey("lw_sanitize_shared_links")
     val FORCE_PORTRAIT_ORIENTATION = booleanPreferencesKey("lw_force_portrait_orientation")

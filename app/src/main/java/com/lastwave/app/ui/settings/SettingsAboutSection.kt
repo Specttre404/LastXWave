@@ -1,4 +1,4 @@
-﻿package com.lastwave.app.ui.settings
+package com.lastwave.app.ui.settings
 
 import android.content.Context
 import android.content.Intent
@@ -394,7 +394,7 @@ internal fun LazyListScope.settingsAboutAndHealthItem(
                                 aiShieldEnabled = misc.aiMusicShieldEnabled,
                                 aiBlockedCount = aiBlocked,
                                 diskCacheBytes = realDiskCacheBytes,
-                                diskCacheQuotaBytes = misc.cacheQuotaMb.toLong() * 1024L * 1024L,
+                                diskCacheQuotaBytes = misc.cacheQuotaMb * 1024L * 1024L,
                             )
                         }
                         val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current

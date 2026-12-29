@@ -1,4 +1,4 @@
-﻿@file:OptIn(UnstableApi::class)
+@file:OptIn(UnstableApi::class)
 
 package com.lastwave.app.playback
 
@@ -115,11 +115,11 @@ internal fun MusicPlayer.setPlaybackSpeedImpl(speed: Float) = onMain {
     }
 
 internal fun MusicPlayer.setSpatialAudioImpl(enabled: Boolean, roomSize: Float = 0.6f, damping: Float = 0.5f, haasDelayMs: Float = 18.0f, widthRatio: Float = 1.3f) {
-    runCatching { nativeAudioEngine.get().setSpatialAudio(enabled, roomSize, damping, haasDelayMs, widthRatio) }
+    val _ = runCatching { nativeAudioEngine.get().setSpatialAudio(enabled, roomSize, damping, haasDelayMs, widthRatio) }
     }
 
 internal fun MusicPlayer.setVocalRemoverImpl(enabled: Boolean, strength: Float = 0.85f) {
-    runCatching { nativeAudioEngine.get().setVocalRemover(enabled, strength) }
+    val _ = runCatching { nativeAudioEngine.get().setVocalRemover(enabled, strength) }
     }
 
 internal fun MusicPlayer.getAudioMetersImpl(outputMeters: FloatArray = FloatArray(4)): FloatArray {
@@ -127,43 +127,43 @@ internal fun MusicPlayer.getAudioMetersImpl(outputMeters: FloatArray = FloatArra
     }
 
 internal fun MusicPlayer.setMbcPresetImpl(presetId: Int) {
-    runCatching { nativeAudioEngine.get().setMbcPreset(presetId) }
+    val _ = runCatching { nativeAudioEngine.get().setMbcPreset(presetId) }
     }
 
 internal fun MusicPlayer.setStereoBalanceImpl(balance: Float) {
-    runCatching { nativeAudioEngine.get().setStereoBalance(balance) }
+    val _ = runCatching { nativeAudioEngine.get().setStereoBalance(balance) }
     }
 
 internal fun MusicPlayer.setMonoDownmixImpl(enabled: Boolean) {
-    runCatching { nativeAudioEngine.get().setMonoDownmix(enabled) }
+    val _ = runCatching { nativeAudioEngine.get().setMonoDownmix(enabled) }
     }
 
 internal fun MusicPlayer.setHearingGuardLimitDbImpl(limitDb: Float) {
-    runCatching { nativeAudioEngine.get().setHearingGuardLimitDb(limitDb) }
+    val _ = runCatching { nativeAudioEngine.get().setHearingGuardLimitDb(limitDb) }
     }
 
 internal fun MusicPlayer.setCorrectionEqBandsImpl(gainsDb: FloatArray) {
-    runCatching { nativeAudioEngine.get().setCorrectionEqBands(gainsDb) }
+    val _ = runCatching { nativeAudioEngine.get().setCorrectionEqBands(gainsDb) }
     }
 
 internal fun MusicPlayer.setLiveprogGainDbImpl(gainDb: Float) {
-    runCatching { nativeAudioEngine.get().setLiveprogGainDb(gainDb) }
+    val _ = runCatching { nativeAudioEngine.get().setLiveprogGainDb(gainDb) }
     }
 
 internal fun MusicPlayer.setCrossfeedPresetImpl(presetId: Int) {
-    runCatching { nativeAudioEngine.get().setCrossfeedPreset(presetId) }
+    val _ = runCatching { nativeAudioEngine.get().setCrossfeedPreset(presetId) }
     }
 
 internal fun MusicPlayer.applyAutoTunedRoutingImpl(profile: com.lastwave.app.audio.AutoHardwareAudioTuner.HardwareAudioProfile) {
     // 1. Crossfeed
     if (profile.crossfeedRecommended) {
-        runCatching { nativeAudioEngine.get().setCrossfeed(enabled = true, levelDb = 4.5f, cutoffHz = 700f) }
+        val _ = runCatching { nativeAudioEngine.get().setCrossfeed(enabled = true, levelDb = 4.5f, cutoffHz = 700f) }
     } else {
-        runCatching { nativeAudioEngine.get().setCrossfeed(enabled = false) }
+        val _ = runCatching { nativeAudioEngine.get().setCrossfeed(enabled = false) }
     }
 
     // 2. Sub-Bass Haptics based on hardware profile
-    runCatching {
+    val _ = runCatching {
         audioEffectsEngine.setSubBassHapticsEnabled(profile.hapticsEnabled)
     }
 
@@ -176,10 +176,10 @@ internal fun MusicPlayer.applyAutoTunedRoutingImpl(profile: com.lastwave.app.aud
 internal fun MusicPlayer.setSlowedReverbImpl(enabled: Boolean) {
     if (enabled) {
         setPlaybackSpeed(0.85f)
-        runCatching { nativeAudioEngine.get().setSpatialAudio(true, roomSize = 0.75f, damping = 0.4f, haasDelayMs = 22.0f, widthRatio = 1.4f) }
+        val _ = runCatching { nativeAudioEngine.get().setSpatialAudio(true, roomSize = 0.75f, damping = 0.4f, haasDelayMs = 22.0f, widthRatio = 1.4f) }
     } else {
         setPlaybackSpeed(1.0f)
-        runCatching { nativeAudioEngine.get().setSpatialAudio(false, 0f, 0f, 0f, 1f) }
+        val _ = runCatching { nativeAudioEngine.get().setSpatialAudio(false, 0f, 0f, 0f, 1f) }
     }
     }
 
@@ -243,7 +243,7 @@ internal fun MusicPlayer.getAudioCacheUsageMbImpl(): Long {
 
 internal fun MusicPlayer.clearAudioCacheImpl() {
     applicationScope.launch(Dispatchers.IO) {
-        runCatching {
+        val _ = runCatching {
             val cache = mediaCache ?: return@launch
             cache.keys.forEach { key ->
                 cache.removeResource(key)
@@ -253,11 +253,11 @@ internal fun MusicPlayer.clearAudioCacheImpl() {
     }
 
 internal fun MusicPlayer.setBitcrusherImpl(enabled: Boolean, bits: Int = 10, downsampleFactor: Int = 4) {
-    runCatching { nativeAudioEngine.get().setBitcrusher(enabled, bits, downsampleFactor) }
+    val _ = runCatching { nativeAudioEngine.get().setBitcrusher(enabled, bits, downsampleFactor) }
     }
 
 internal fun MusicPlayer.setSurroundVirtualizerImpl(enabled: Boolean, strength: Int = 800) {
-    runCatching { nativeAudioEngine.get().setSpatialAudio(enabled, roomSize = 0.8f, damping = 0.3f, haasDelayMs = 24.0f, widthRatio = 1.8f) }
+    val _ = runCatching { nativeAudioEngine.get().setSpatialAudio(enabled, roomSize = 0.8f, damping = 0.3f, haasDelayMs = 24.0f, widthRatio = 1.8f) }
     }
 
 internal fun MusicPlayer.setHotCueImpl(index: Int) {
@@ -316,7 +316,7 @@ internal fun MusicPlayer.setChannelBalanceImpl(pan: Float) {
     val angle = (clampedPan + 1.0f) * (Math.PI.toFloat() / 4.0f)
     val leftVol = kotlin.math.cos(angle)
     val rightVol = kotlin.math.sin(angle)
-    runCatching { nativeAudioEngine.get().setSpatialAudio(true, roomSize = 0.5f, damping = 0.5f, haasDelayMs = 0f, widthRatio = rightVol / (leftVol.coerceAtLeast(0.01f))) }
+    val _ = runCatching { nativeAudioEngine.get().setSpatialAudio(true, roomSize = 0.5f, damping = 0.5f, haasDelayMs = 0f, widthRatio = rightVol / (leftVol.coerceAtLeast(0.01f))) }
     }
 
 internal fun MusicPlayer.setConvolutionParamsImpl(
@@ -326,7 +326,7 @@ internal fun MusicPlayer.setConvolutionParamsImpl(
     lowCutHz: Float,
     highCutHz: Float
     ) {
-    runCatching {
+    val _ = runCatching {
         nativeAudioEngine.get().setSpatialAudio(
             true,
             roomSize = tailTrimPercent.coerceIn(0.1f, 1.0f),
@@ -338,14 +338,14 @@ internal fun MusicPlayer.setConvolutionParamsImpl(
     }
 
 internal fun MusicPlayer.setDecoupledSpeedAndPitchImpl(speed: Float, pitchSemitones: Float) = onMain {
-    val pitchFactor = Math.pow(2.0, (pitchSemitones.coerceIn(-12f, 12f) / 12.0).toDouble()).toFloat()
+    val pitchFactor = Math.pow(2.0, (pitchSemitones.coerceIn(-12f, 12f) / 12.0)).toFloat()
     if (playerDelegate.isInitialized()) {
         player.playbackParameters = androidx.media3.common.PlaybackParameters(speed.coerceIn(0.5f, 2.0f), pitchFactor)
     }
     }
 
 internal fun MusicPlayer.setPlaybackPitchImpl(semitones: Float) = onMain {
-    val factor = Math.pow(2.0, (semitones.coerceIn(-12f, 12f) / 12.0).toDouble()).toFloat()
+    val factor = Math.pow(2.0, (semitones.coerceIn(-12f, 12f) / 12.0)).toFloat()
     if (playerDelegate.isInitialized()) {
         val currentSpeed = player.playbackParameters.speed
         player.playbackParameters = androidx.media3.common.PlaybackParameters(currentSpeed, factor)

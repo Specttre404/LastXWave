@@ -85,4 +85,30 @@ object UsbDacVolumeController {
             else -> false
         }
     }
+
+    fun applyNormalizedStep(step: Int) {
+        val steps = sanitizeSteps(configuredSteps)
+        val dbStep = (MAX_DB - MIN_DB) / steps.toFloat()
+        currentNormalizedStep = step.coerceIn(0, steps)
+        dacPreampGainDb = (MIN_DB + currentNormalizedStep * dbStep).coerceIn(MIN_DB, MAX_DB)
+        onDacGainChanged?.invoke(dacPreampGainDb)
+    }
+
+    fun createVolumeProvider(maxSteps: Int = configuredSteps): androidx.media.VolumeProviderCompat {
+        val safeMax = sanitizeSteps(maxSteps)
+        setVolumeSteps(safeMax)
+        return object : androidx.media.VolumeProviderCompat(VOLUME_CONTROL_ABSOLUTE, safeMax, currentNormalizedStep) {
+            override fun onAdjustVolume(direction: Int) {
+                if (direction == 0) return
+                val next = (currentNormalizedStep + direction.coerceIn(-1, 1)).coerceIn(0, safeMax)
+                applyNormalizedStep(next)
+                currentVolume = currentNormalizedStep
+            }
+
+            override fun onSetVolumeTo(volume: Int) {
+                applyNormalizedStep(volume)
+                currentVolume = currentNormalizedStep
+            }
+        }
+    }
 }

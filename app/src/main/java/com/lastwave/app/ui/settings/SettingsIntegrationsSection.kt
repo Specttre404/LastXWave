@@ -1,4 +1,4 @@
-﻿package com.lastwave.app.ui.settings
+package com.lastwave.app.ui.settings
 
 import android.content.Context
 import android.content.Intent
@@ -309,7 +309,7 @@ internal fun LazyListScope.settingsIntegrationsPageItems(
                             trailingIcon = {
                                 if (nameInput != misc.userDisplayName) {
                                     TextButton(onClick = { viewModel.setUserDisplayName(nameInput) }) {
-                                        Text("Save", fontWeight = FontWeight.Bold)
+                                        Text("Lock In", fontWeight = FontWeight.Bold)
                                     }
                                 }
                             },
@@ -362,6 +362,21 @@ internal fun LazyListScope.settingsIntegrationsPageItems(
                             Switch(
                                 checked = misc.screenPrivacyLock,
                                 onCheckedChange = viewModel::setScreenPrivacyLock,
+                            )
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Always-On Screen Shield", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Hold FLAG_SECURE on every screen even outside Vault & Ghost", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.flagSecureAlwaysOn,
+                                onCheckedChange = viewModel::setFlagSecureAlwaysOn,
                             )
                         }
 
@@ -938,7 +953,7 @@ internal fun LastFmIntegrationCard(
                         message = if (connecting) "Connecting to Last.fm…" else "Waiting for approval in the browser…",
                     )
                     Spacer(Modifier.height(4.dp))
-                    TextButton(onClick = onCancel) { Text("Cancel") }
+                    TextButton(onClick = onCancel) { Text("Bail") }
                 }
                 else -> {
                     Button(
@@ -1039,8 +1054,8 @@ internal fun LastFmIntegrationCard(
                     showDisconnectConfirm = false
                     onDisconnect()
                 }) { Text("Disconnect") }
-            },
-            dismissButton = { TextButton(onClick = { showDisconnectConfirm = false }) { Text("Cancel") } },
+                        },
+            dismissButton = { TextButton(onClick = { showDisconnectConfirm = false }) { Text("Bail") } },
         )
     }
 }
@@ -1126,7 +1141,7 @@ internal fun ListenBrainzIntegrationCard(
                 }
                 TextButton(
                     onClick = {
-                        runCatching {
+                        val _ = runCatching {
                             val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://listenbrainz.org/settings/")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                             context.startActivity(intent)
                         }

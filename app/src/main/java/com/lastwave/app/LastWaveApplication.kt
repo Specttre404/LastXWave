@@ -98,7 +98,7 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
                 .onFailure { android.util.Log.e("LastWaveStartup", "YT history sync startup disabled", it) }
         }
         applicationScope.launch(Dispatchers.IO) {
-            runCatching {
+            val _ = runCatching {
                 val prefs = settingsPreferences.get()
                 prefs.settings.collect { misc ->
                     com.lastwave.app.security.GhostSessionPolicy.setActive(misc.isIncognitoMode)
@@ -120,7 +120,7 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
             delay(OPTIONAL_STARTUP_DELAY_MS)
             runCatching { trackDownloadManager.get().syncDownloadsFromStorage() }
                 .onFailure { android.util.Log.e("LastWaveStartup", "Download sync startup failed", it) }
-            runCatching {
+            val _ = runCatching {
                 val prefs = settingsPreferences.get()
                 val misc = prefs.settings.firstOrNull() ?: return@runCatching
                 getSharedPreferences("lw_cache_boot", Context.MODE_PRIVATE)
@@ -189,6 +189,16 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
         val fallbackImageClient by lazy {
             try {
                 okHttpClient.get().newBuilder()
+                    .addInterceptor { chain ->
+                        val req = chain.request()
+                        val overrideUrl = com.lastwave.app.di.NetworkModule.stripEphemeralCacheParams(req.url)
+                        val updated = if (overrideUrl != req.url) {
+                            req.newBuilder().cacheUrlOverride(overrideUrl).build()
+                        } else {
+                            req
+                        }
+                        chain.proceed(updated)
+                    }
                     .dispatcher(okhttp3.Dispatcher().apply {
                         maxRequests = if (lowRamDevice) 16 else 48
                         maxRequestsPerHost = if (lowRamDevice) 4 else 8
@@ -226,7 +236,10 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
                     }
                     chain.proceed()
                 })
-                if (isHttpEngineSupported()) {
+                val netCfg = com.lastwave.app.network.PrivacyDnsAndProxy.getCurrentConfig()
+                val customRoutingActive = netCfg.dohProvider != com.lastwave.app.network.DohProvider.SYSTEM ||
+                    netCfg.proxyType != com.lastwave.app.network.ProxyType.NONE
+                if (!customRoutingActive && isHttpEngineSupported()) {
                     runCatching {
                         val httpEngine = android.net.http.HttpEngine.Builder(context)
                             .setEnableHttp2(true)

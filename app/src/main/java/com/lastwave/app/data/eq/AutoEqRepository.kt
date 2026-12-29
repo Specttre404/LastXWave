@@ -54,13 +54,17 @@ class AutoEqRepository @Inject constructor(
 
     suspend fun syncRemoteAutoEqIndex(): Int = withContext(Dispatchers.IO) {
         runCatching {
-            val okHttpClient = okhttp3.OkHttpClient()
+            val okHttpClient = okhttp3.OkHttpClient.Builder()
+                .dns(com.lastwave.app.network.PrivacyDnsAndProxy.dynamicDns)
+                .proxySelector(com.lastwave.app.network.PrivacyDnsAndProxy.dynamicProxySelector)
+                .addInterceptor(com.lastwave.app.util.AdAndTrackerShieldInterceptor())
+                .build()
             val request = okhttp3.Request.Builder()
                 .url("https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/INDEX.md")
                 .build()
             okHttpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@withContext 0
-                val body = response.body?.string().orEmpty()
+                val body = response.body.string()
                 val lines = body.lines()
                 val remoteList = mutableListOf<AutoEqProfile>()
                 for (line in lines) {

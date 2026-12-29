@@ -33,7 +33,7 @@ class LocalAudioScanner @Inject constructor(
 
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
 
-        runCatching {
+        val _ = runCatching {
             context.contentResolver.query(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                 projection,

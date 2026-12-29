@@ -484,7 +484,7 @@ fun TrackContextMenuSheet(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showBlacklistDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showBlacklistDialog = false }) { Text("Bail") }
             },
         )
     }
@@ -538,7 +538,7 @@ fun TrackContextMenuSheet(
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { showTranscodeDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showTranscodeDialog = false }) { Text("Bail") }
             },
             shape = RoundedCornerShape(24.dp),
         )
@@ -1376,7 +1376,7 @@ private fun SleepTimerDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Bail")
             }
         },
     )

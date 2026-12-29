@@ -1,4 +1,4 @@
-﻿@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.lastwave.app.ui.player
 
@@ -1128,7 +1128,7 @@ private fun FullPlayer(
         onDispose {
             if (fullscreenActive) {
                 controller?.show(WindowInsetsCompat.Type.systemBars())
-                previousBehavior?.let { controller?.systemBarsBehavior = it }
+                previousBehavior?.let { controller.systemBarsBehavior = it }
             }
         }
     }
@@ -1184,7 +1184,7 @@ private fun FullPlayer(
     LaunchedEffect(track.videoId, track.artworkUrl, track.title, track.artist) {
         val url = track.artworkUrl?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
         withContext(Dispatchers.IO) {
-            runCatching {
+            val _ = runCatching {
                 val request = ImageRequest.Builder(context)
                     .data(url)
                     .allowHardware(false)
@@ -1269,7 +1269,7 @@ private fun FullPlayer(
             }
             .playerVerticalSwipe(enabled = currentTab == FullPlayerTab.NOW_PLAYING),
     ) {
-        val localCanvasUrl by androidx.compose.runtime.produceState<String?>(initialValue = null, track?.videoId, track?.album, track?.playbackUrl) {
+        val localCanvasUrl by androidx.compose.runtime.produceState<String?>(initialValue = null, track.videoId, track.album, track.playbackUrl) {
             value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 resolveLocalCanvasUrl(track)
             }

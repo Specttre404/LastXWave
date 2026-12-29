@@ -59,6 +59,9 @@ object BotGuardTokenGenerator {
     private const val WARM_TIMEOUT_MS = 3_000L
 
     private val httpClient = OkHttpClient.Builder()
+        .dns(com.lastwave.app.network.PrivacyDnsAndProxy.dynamicDns)
+        .proxySelector(com.lastwave.app.network.PrivacyDnsAndProxy.dynamicProxySelector)
+        .addInterceptor(com.lastwave.app.util.AdAndTrackerShieldInterceptor())
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .build()
@@ -227,7 +230,7 @@ object BotGuardTokenGenerator {
                 runCatching {
                     val requestBody = "[ \"$REQUEST_KEY\" ]".toRequestBody("application/json".toMediaType())
                     val request = Request.Builder().url(CREATE_URL).post(requestBody).build()
-                    val response = httpClient.newCall(request).execute().use { it.body?.string().orEmpty() }
+                    val response = httpClient.newCall(request).execute().use { it.body.string() }
                     val challengeJson = parseCreateChallenge(response)
 
                     withContext(Dispatchers.Main) {
@@ -260,7 +263,7 @@ object BotGuardTokenGenerator {
                     val safeResponse = botguardResponse.replace("\\", "\\\\").replace("\"", "\\\"")
                     val requestBody = "[ \"$REQUEST_KEY\", \"$safeResponse\" ]".toRequestBody("application/json".toMediaType())
                     val request = Request.Builder().url(GENERATE_IT_URL).post(requestBody).build()
-                    val response = httpClient.newCall(request).execute().use { it.body?.string().orEmpty() }
+                    val response = httpClient.newCall(request).execute().use { it.body.string() }
                     val (tokenU8, lifetimeSec) = parseIntegrityToken(response)
                     expiresAtMs = System.currentTimeMillis() + (lifetimeSec - 300L) * 1000L
 
@@ -339,7 +342,7 @@ object BotGuardTokenGenerator {
                     it.completeExceptionally(IllegalStateException("BotGuard engine closed"))
                 }
                 pendingMints.clear()
-                runCatching { scope.cancel() }
+                val _ = runCatching { scope.cancel() }
                 webView.stopLoading()
                 webView.removeJavascriptInterface(JS_BRIDGE)
                 webView.destroy()

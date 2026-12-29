@@ -914,7 +914,7 @@ internal fun SettingsWebDavDialog(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { onDismiss() }) { Text("Cancel") }
+                TextButton(onClick = { onDismiss() }) { Text("Bail") }
             }
         )
     }

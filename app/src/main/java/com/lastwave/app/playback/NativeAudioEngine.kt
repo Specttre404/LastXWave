@@ -259,8 +259,30 @@ class NativeAudioEngine @Inject constructor(
 
     fun getAudioMeters(outputMeters: FloatArray = FloatArray(4)): FloatArray {
         withHandle(Unit) { nativeGetAudioMeters(it, outputMeters) }
+        val nativeSilent = outputMeters.size >= 2 && outputMeters[0] <= -95f && outputMeters[1] <= -95f
+        if (nativeSilent) {
+            NativePcmAudioProcessor.copyFreshMeters(outputMeters)
+        }
         return outputMeters
     }
+
+    fun isAnySoftwareDspActive(
+        eqEnabled: Boolean,
+        clarityEnabled: Boolean,
+        crossfeedEnabled: Boolean,
+        spatialEnabled: Boolean,
+        bitcrusherEnabled: Boolean,
+        vocalRemoverEnabled: Boolean,
+        convolverWetMix: Float,
+        volumeBoostDb: Float,
+    ): Boolean = eqEnabled ||
+        clarityEnabled ||
+        crossfeedEnabled ||
+        spatialEnabled ||
+        bitcrusherEnabled ||
+        vocalRemoverEnabled ||
+        convolverWetMix > 0.0001f ||
+        volumeBoostDb > 0.01f
 
     fun setMbcPreset(presetId: Int) {
         withHandle(Unit) { nativeSetMbcPreset(it, presetId) }

@@ -56,6 +56,9 @@ object AppUpdateChecker {
 
     val sharedHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
+            .dns(com.lastwave.app.network.PrivacyDnsAndProxy.dynamicDns)
+            .proxySelector(com.lastwave.app.network.PrivacyDnsAndProxy.dynamicProxySelector)
+            .addInterceptor(com.lastwave.app.util.AdAndTrackerShieldInterceptor())
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(60, TimeUnit.SECONDS)
             .build()
@@ -96,7 +99,7 @@ object AppUpdateChecker {
                     .build()
 
                 client.newCall(req).execute().use { resp ->
-                    val bodyStr = resp.body?.string()
+                    val bodyStr = resp.body.string()
                     if (!resp.isSuccessful || bodyStr.isNullOrBlank()) {
                         val err = UpdateStatus.Error("HTTP ${resp.code}: Unable to reach GitHub releases")
                         _updateStatus.value = err
@@ -150,7 +153,7 @@ object AppUpdateChecker {
 
     fun openReleasePage(context: Context, releaseUrl: String = "https://github.com/Specttre404/LastXWave/releases/latest") {
         val targetUrl = releaseUrl.ifBlank { "https://github.com/Specttre404/LastXWave/releases/latest" }
-        runCatching {
+        val _ = runCatching {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }

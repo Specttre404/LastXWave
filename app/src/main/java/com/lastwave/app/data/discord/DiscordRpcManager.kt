@@ -194,7 +194,7 @@ class DiscordRpcManager @Inject constructor(
     }
 
     private fun sendGatewayPresence(ws: WebSocket, activity: DiscordActivity) {
-        runCatching {
+        val _ = runCatching {
             val now = System.currentTimeMillis()
             val startTimestamp = if (activity.isPlaying) now - activity.positionMs else null
             val endTimestamp = if (activity.isPlaying && activity.durationMs > 0) now + (activity.durationMs - activity.positionMs) else null
@@ -341,13 +341,13 @@ class DiscordRpcManager @Inject constructor(
     }
 
     private fun disconnectGateway() {
-        runCatching { webSocket?.close(1000, "Disconnecting") }
+        val _ = runCatching { webSocket?.close(1000, "Disconnecting") }
         webSocket = null
         isGatewayConnected = false
     }
 
     private fun disconnectLocal() {
-        runCatching { localSocket?.close() }
+        val _ = runCatching { localSocket?.close() }
         localSocket = null
         isLocalConnected = false
     }

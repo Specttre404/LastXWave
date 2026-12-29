@@ -523,7 +523,7 @@ class TrackDownloadManager @Inject constructor(
                     // Fallback to YouTube Music (prefer M4A/AAC for universal media player compatibility)
                     val bestMatch = preloadedBestMatch
                         ?: innerTube.findBestMatch(title, artist, prefetchStreams = false)
-                    val videoId = bestMatch.videoId ?: error("No audio source found for $title")
+                    val videoId = bestMatch.videoId
                     if (resolvedArtworkUrl == null) {
                         resolvedArtworkUrl = bestMatch.artworkUrl?.takeIf { ArtworkNormalizer.isRealImage(it) }
                     }
@@ -727,7 +727,7 @@ class TrackDownloadManager @Inject constructor(
                         }
                         transcodedFlac = transResult?.file
                         if (transcodedFlac != null) {
-                            runCatching { tempDownloadFile.delete() }
+                            val _ = runCatching { tempDownloadFile.delete() }
                             tempDownloadFile = transcodedFlac
                             moduleLicenseDeferred?.cancel()
                             extension = "flac"
@@ -757,7 +757,7 @@ class TrackDownloadManager @Inject constructor(
                         }
                     } catch (_: Exception) {
                     } finally {
-                        runCatching { durationRetriever.release() }
+                        val _ = runCatching { durationRetriever.release() }
                     }
 
                     // 5. Complete lyrics resolution (using concurrent result or duration-assisted fallback)
@@ -901,7 +901,7 @@ class TrackDownloadManager @Inject constructor(
                     downloadedAtMillis = System.currentTimeMillis(),
                 )
                 // 6a. TagLib C++20 Tagging & Scoped Storage Writer
-                runCatching {
+                val _ = runCatching {
                     val mUri = uri
                     val fFile = java.io.File(finalPath)
                     if (mUri != null) {
@@ -931,13 +931,13 @@ class TrackDownloadManager @Inject constructor(
                 // file plays without network. Skipped when transcoding already
                 // produced a plain FLAC, or the bytes arrived clear (3a).
                 if (moduleDescriptor?.drm != null && transcodedFlac == null && !moduleClear) {
-                    val drm = moduleDescriptor!!.drm!!
+                    val drm = moduleDescriptor.drm
                     val keys = try {
                         moduleLicenseDeferred?.await()
                     } catch (_: Exception) {
                         null
                     } ?: throw IOException("Offline license refused by provider; retry while online")
-                    val withKeys = moduleDescriptor!!.copy(drm = drm.copy(keySetIdB64 = keys.keySetIdB64))
+                    val withKeys = moduleDescriptor.copy(drm = drm.copy(keySetIdB64 = keys.keySetIdB64))
                     moduleManager.writeOfflineSidecar(
                         title, artist,
                         OfflineSidecar(
@@ -1472,7 +1472,7 @@ class TrackDownloadManager @Inject constructor(
             // Remove any pre-existing entry with the same filename IN THE SAME
             // FOLDER to avoid Android appending (1), (2), etc. Scoped to the
             // relative path so identically-named tracks in other album folders survive.
-            runCatching {
+            val _ = runCatching {
                 resolver.query(
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                     arrayOf(MediaStore.Audio.Media._ID),
@@ -1484,7 +1484,7 @@ class TrackDownloadManager @Inject constructor(
                     while (cursor.moveToNext()) {
                         val id = cursor.getLong(idCol)
                         val oldUri = Uri.withAppendedPath(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id.toString())
-                        runCatching { resolver.delete(oldUri, null, null) }
+                        val _ = runCatching { resolver.delete(oldUri, null, null) }
                     }
                 }
             }
@@ -1548,7 +1548,7 @@ class TrackDownloadManager @Inject constructor(
             val contentValues = ContentValues().apply {
                 put(MediaStore.MediaColumns.IS_PENDING, 0)
             }
-            runCatching { context.contentResolver.update(uri, contentValues, null, null) }
+            val _ = runCatching { context.contentResolver.update(uri, contentValues, null, null) }
         }
     }
 
@@ -1596,7 +1596,7 @@ class TrackDownloadManager @Inject constructor(
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Cancel", cancelPendingIntent)
             .build()
 
-        runCatching { notificationManager?.notify(notificationId, notification) }
+        val _ = runCatching { notificationManager?.notify(notificationId, notification) }
     }
 
     private fun showCompletedNotification(
@@ -1614,7 +1614,7 @@ class TrackDownloadManager @Inject constructor(
             .setContentIntent(viewDownloadsPendingIntent(notificationId))
             .build()
 
-        runCatching { notificationManager?.notify(notificationId, notification) }
+        val _ = runCatching { notificationManager?.notify(notificationId, notification) }
     }
 
     private fun showErrorNotification(
@@ -1638,7 +1638,7 @@ class TrackDownloadManager @Inject constructor(
             )
             .build()
 
-        runCatching { notificationManager?.notify(notificationId, notification) }
+        val _ = runCatching { notificationManager?.notify(notificationId, notification) }
     }
 
     private fun viewDownloadsPendingIntent(requestCode: Int): PendingIntent {
@@ -1698,7 +1698,7 @@ class TrackDownloadManager @Inject constructor(
 
                 // Remove pre-existing companion file with the same name IN THE
                 // SAME FOLDER to prevent (1).lrc duplicates.
-                runCatching {
+                val _ = runCatching {
                     resolver.query(
                         MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                         arrayOf(MediaStore.Downloads._ID),
@@ -1710,7 +1710,7 @@ class TrackDownloadManager @Inject constructor(
                         while (cursor.moveToNext()) {
                             val id = cursor.getLong(idCol)
                             val oldUri = Uri.withAppendedPath(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id.toString())
-                            runCatching { resolver.delete(oldUri, null, null) }
+                            val _ = runCatching { resolver.delete(oldUri, null, null) }
                         }
                     }
                 }
@@ -1755,10 +1755,10 @@ class TrackDownloadManager @Inject constructor(
         downloadedTrackDao.delete(track)
         // Delete physical audio file
         if (!track.mediaStoreUri.isNullOrBlank()) {
-            runCatching { context.contentResolver.delete(Uri.parse(track.mediaStoreUri), null, null) }
+            val _ = runCatching { context.contentResolver.delete(Uri.parse(track.mediaStoreUri), null, null) }
         }
         if (track.filePath.isNotBlank()) {
-            runCatching {
+            val _ = runCatching {
                 val f = File(track.filePath)
                 if (f.exists()) f.delete()
             }
@@ -1766,9 +1766,9 @@ class TrackDownloadManager @Inject constructor(
         // Delete companion .lrc file if present
         if (!track.lrcFilePath.isNullOrBlank()) {
             if (track.lrcFilePath.startsWith("content://")) {
-                runCatching { context.contentResolver.delete(Uri.parse(track.lrcFilePath), null, null) }
+                val _ = runCatching { context.contentResolver.delete(Uri.parse(track.lrcFilePath), null, null) }
             } else {
-                runCatching {
+                val _ = runCatching {
                     val lf = File(track.lrcFilePath)
                     if (lf.exists()) lf.delete()
                 }
@@ -1780,19 +1780,19 @@ class TrackDownloadManager @Inject constructor(
         val all = downloadedTrackDao.getAllList()
         all.forEach { track ->
             if (!track.mediaStoreUri.isNullOrBlank()) {
-                runCatching { context.contentResolver.delete(Uri.parse(track.mediaStoreUri), null, null) }
+                val _ = runCatching { context.contentResolver.delete(Uri.parse(track.mediaStoreUri), null, null) }
             }
             if (track.filePath.isNotBlank()) {
-                runCatching {
+                val _ = runCatching {
                     val f = File(track.filePath)
                     if (f.exists()) f.delete()
                 }
             }
             if (!track.lrcFilePath.isNullOrBlank()) {
                 if (track.lrcFilePath.startsWith("content://")) {
-                    runCatching { context.contentResolver.delete(Uri.parse(track.lrcFilePath), null, null) }
+                    val _ = runCatching { context.contentResolver.delete(Uri.parse(track.lrcFilePath), null, null) }
                 } else {
-                    runCatching {
+                    val _ = runCatching {
                         val lf = File(track.lrcFilePath)
                         if (lf.exists()) lf.delete()
                     }
@@ -1874,7 +1874,7 @@ class TrackDownloadManager @Inject constructor(
                 } catch (e: Exception) {
                     android.util.Log.e("TrackDownloadManager", "Failed to import file: ${file.name}", e)
                 } finally {
-                    runCatching { retriever.release() }
+                    val _ = runCatching { retriever.release() }
                 }
             }
         }
@@ -1902,7 +1902,7 @@ class TrackDownloadManager @Inject constructor(
                 selectionArgs = arrayOf("Music/$dirName%")
             }
 
-            runCatching {
+            val _ = runCatching {
                 context.contentResolver.query(
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                     projection,

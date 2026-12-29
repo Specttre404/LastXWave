@@ -1,4 +1,4 @@
-﻿@file:OptIn(UnstableApi::class)
+@file:OptIn(UnstableApi::class)
 
 package com.lastwave.app.playback
 
@@ -195,7 +195,7 @@ internal fun MusicPlayer.preloadNextTrack(nextIndex: Int, nextTrack: PlayableTra
     val nextVid = nextTrack.videoId
     if (!nextVid.isNullOrBlank() && sponsorBlockEnabled && !skipSegmentsCache.containsKey(nextVid)) {
         applicationScope.launch(Dispatchers.IO) {
-            runCatching {
+            val _ = runCatching {
                 val segments = sponsorBlockRepository.getSkipSegments(nextVid)
                 if (segments.isNotEmpty()) skipSegmentsCache[nextVid] = segments
             }
@@ -280,9 +280,17 @@ internal fun MusicPlayer.preloadNextTrack(nextIndex: Int, nextTrack: PlayableTra
  * increasingly hit progressively cached ranges locally. YouTube fallback
  * resolution/playback is untouched; this job only adds cache.
  */
+internal fun MusicPlayer.isWifiTransportActive(): Boolean {
+    val cm = appContext.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+        ?: return false
+    return cm.getNetworkCapabilities(cm.activeNetwork)
+        ?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true
+}
+
 internal fun MusicPlayer.cacheCurrentTrackStream(stream: ResolvedStream?) {
     currentTrackCacheJob?.cancel()
     if (stream == null) return
+    if (cachedMiscSettings.wifiOnlyPrefetch && !isWifiTransportActive()) return
     val uri = Uri.parse(stream.url)
     if (uri.scheme !in setOf("http", "https")) return
     val cacheKey = stream.cacheKey
@@ -295,6 +303,7 @@ internal fun MusicPlayer.cacheCurrentTrackStream(stream: ResolvedStream?) {
         var offset = 0L
         while (isActive) {
             currentCoroutineContext().ensureActive()
+            if (cachedMiscSettings.wifiOnlyPrefetch && !isWifiTransportActive()) return@launch
             // Skip windows ExoPlayer already cached while playing so we
             // extend ahead of playback instead of re-downloading it.
             var skippedWindows = 0

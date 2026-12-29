@@ -1,4 +1,4 @@
-﻿@file:OptIn(UnstableApi::class)
+@file:OptIn(UnstableApi::class)
 
 package com.lastwave.app.playback
 
@@ -224,8 +224,8 @@ class MusicPlayer @Inject constructor(
     private val trackAudioPresetDao: com.lastwave.app.data.local.db.TrackAudioPresetDao,
     private val smartAutomixEngine: com.lastwave.app.playback.automix.SmartAutomixEngine,
     private val statusBarLyricsBridge: com.lastwave.app.playback.lyrics.StatusBarLyricsBridge,
-    private val bitPerfectOutputRouter: dagger.Lazy<BitPerfectOutputRouter>,
-    private val spatialAudioCapabilityProbe: dagger.Lazy<SpatialAudioCapabilityProbe>,
+    internal val bitPerfectOutputRouter: dagger.Lazy<BitPerfectOutputRouter>,
+    internal val spatialAudioCapabilityProbe: dagger.Lazy<SpatialAudioCapabilityProbe>,
     internal val aiMusicShield: dagger.Lazy<com.lastwave.app.data.filter.AiMusicShield>,
 ) {
     val deviceTelemetry: StateFlow<AudioDeviceTelemetry> = audioDeviceManager.telemetry
@@ -245,7 +245,7 @@ class MusicPlayer @Inject constructor(
     private val _keyLockEnabled = MutableStateFlow(false)
     val keyLockEnabled: StateFlow<Boolean> = _keyLockEnabled.asStateFlow()
 
-    private val _resolvedStreamTelemetry = MutableStateFlow(ResolvedStreamTelemetry())
+    internal val _resolvedStreamTelemetry = MutableStateFlow(ResolvedStreamTelemetry())
     val resolvedStreamTelemetry: StateFlow<ResolvedStreamTelemetry> = _resolvedStreamTelemetry.asStateFlow()
 
     @Volatile internal var cachedMiscSettings: MiscSettings = MiscSettings()
@@ -274,19 +274,19 @@ class MusicPlayer @Inject constructor(
             "LastWave:StreamResolutionWakeLock",
         )?.apply { setReferenceCounted(false) }
     }
-    private val playbackPreferences = appContext.getSharedPreferences(
+    internal val playbackPreferences = appContext.getSharedPreferences(
         PLAYBACK_PREFERENCES_NAME,
         Context.MODE_PRIVATE,
     )
     internal val persistenceJson = Json { ignoreUnknownKeys = true }
-    private var lastPersistedSignature = ""
-    private var playbackPersistenceJob: Job? = null
-    private var pendingRestoredSession: PersistedPlaybackSession? = null
-    @Volatile private var persistenceGeneration = 0L
-    private val playbackPersistenceLock = Any()
+    internal var lastPersistedSignature = ""
+    internal var playbackPersistenceJob: Job? = null
+    internal var pendingRestoredSession: PersistedPlaybackSession? = null
+    @Volatile internal var persistenceGeneration = 0L
+    internal val playbackPersistenceLock = Any()
     private var ticker: Job? = null
     private var playRequest: Job? = null
-    private val playRequestGeneration = AtomicLong()
+    internal val playRequestGeneration = AtomicLong()
     internal var queueEnrichmentJob: Job? = null
     internal var preloadJob: Job? = null
     internal var currentTrackCacheJob: Job? = null
@@ -296,8 +296,8 @@ class MusicPlayer @Inject constructor(
     internal var radioQueueLoadJob: Job? = null
     internal var radioQueueActive = false
     internal val radioUsedSeeds = ConcurrentHashMap.newKeySet<String>()
-    private var unavailableSkipJob: Job? = null
-    private val unavailableMediaIds = mutableSetOf<String>()
+    internal var unavailableSkipJob: Job? = null
+    internal val unavailableMediaIds = mutableSetOf<String>()
     internal var sleepTimerDeadlineMs: Long? = null
     internal var sleepTimerStep = 0
     internal var sleepTimerRemainingTracks: Int? = null
@@ -312,8 +312,8 @@ class MusicPlayer @Inject constructor(
     @Volatile internal var replayGainTargetLufs = -14.0f
     @Volatile internal var replayGainFallbackPreampDb = 0.0f
     @Volatile internal var activeOutputType: AudioOutputType = AudioOutputType.SPEAKER
-    private var audioDeviceCallback: android.media.AudioDeviceCallback? = null
-    private var audioFocusRequest: android.media.AudioFocusRequest? = null
+    internal var audioDeviceCallback: android.media.AudioDeviceCallback? = null
+    internal var audioFocusRequest: android.media.AudioFocusRequest? = null
     private val duckFocusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
         when (focusChange) {
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
@@ -331,8 +331,8 @@ class MusicPlayer @Inject constructor(
             }
         }
     }
-    private var noisyReceiverRegistered = false
-    private val becomingNoisyReceiver = object : android.content.BroadcastReceiver() {
+    internal var noisyReceiverRegistered = false
+    internal val becomingNoisyReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && pauseOnOutputUnplug) {
                 if (playerDelegate.isInitialized() && player.isPlaying) {
@@ -375,7 +375,7 @@ class MusicPlayer @Inject constructor(
             if (player.playbackState == Player.STATE_BUFFERING && _state.value.current != null) {
                 android.util.Log.w("MusicPlayer", "Transition watchdog: player stuck buffering for >4.5s; force resuming playback")
                 cancelCrossfade()
-                runCatching { nativeAudioEngine.get().flushOutput() }
+                val _ = runCatching { nativeAudioEngine.get().flushOutput() }
                 val pos = player.currentPosition.coerceAtLeast(0L)
                 player.seekTo(pos)
                 player.play()
@@ -391,7 +391,7 @@ class MusicPlayer @Inject constructor(
     private var secondaryPlayer: ExoPlayer? = null
     private var secondaryNativeEngine: NativeAudioEngine? = null
     private var secondaryEffects: AudioEffectsEngine? = null
-    private var outgoingPlayer: ExoPlayer? = null
+    internal var outgoingPlayer: ExoPlayer? = null
     private var overlapDurationMs = 0L
     private var standbyQueue: List<MediaItem> = emptyList()
     private var standbyIndex = C.INDEX_UNSET
@@ -409,7 +409,7 @@ class MusicPlayer @Inject constructor(
     private var lastAbLoopTrackKey: String = ""
     @Volatile internal var sleepShakeToExtend = false
     @Volatile internal var pauseOnFaceDownPocket = false
-    private val sleepTimerSensorController: SleepTimerSensorController by lazy {
+    internal val sleepTimerSensorController: SleepTimerSensorController by lazy {
         SleepTimerSensorController(
             context = appContext,
             onShakeExtend = {
@@ -457,26 +457,26 @@ class MusicPlayer @Inject constructor(
      * state so the badge can never claim Bit-Perfect on a pref alone.
      */
     @Volatile
-    private var nativeBitPerfectApplied = false
+    internal var nativeBitPerfectApplied = false
     /** Previous system level saved when DAC mode auto-maxed it; -1 = untouched. */
     private var savedSystemVolume = -1
     private var dacVolumeManaged = false
-    private val audioManager: AudioManager? by lazy {
+    internal val audioManager: AudioManager? by lazy {
         appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
     }
     /** Every ExoPlayer audio sink, so DAC routing/rate follow player rebuilds. */
-    private val audioSinks = CopyOnWriteArrayList<NativeProcessingAudioSink>()
+    internal val audioSinks = CopyOnWriteArrayList<NativeProcessingAudioSink>()
     /** AudioDeviceInfo id currently requested via setPreferredDevice, if any. */
-    private var routedDacDeviceId: Int? = null
-    private val healthTracker = StreamHealthTracker()
-    private var lastHealthTrackKey: String? = null
+    internal var routedDacDeviceId: Int? = null
+    internal val healthTracker = StreamHealthTracker()
+    internal var lastHealthTrackKey: String? = null
     private var lastSignalPathMs = 0L
-    private val _signalPath = MutableStateFlow(SignalPathReport.initial())
+    internal val _signalPath = MutableStateFlow(SignalPathReport.initial())
     /** Verified signal-path report; BIT-PERFECT shows only when all checks pass. */
     val signalPath: StateFlow<SignalPathReport> = _signalPath.asStateFlow()
-    private val _signalPathBadge = MutableStateFlow("Standard PCM Pipeline")
+    internal val _signalPathBadge = MutableStateFlow("Standard PCM Pipeline")
     val signalPathBadge: StateFlow<String> = _signalPathBadge.asStateFlow()
-    private val _spatialDecision = MutableStateFlow(SpatialPlaybackDecision.STANDARD_PCM_PIPELINE)
+    internal val _spatialDecision = MutableStateFlow(SpatialPlaybackDecision.STANDARD_PCM_PIPELINE)
     val spatialDecision: StateFlow<SpatialPlaybackDecision> = _spatialDecision.asStateFlow()
     val usbDacState: StateFlow<UsbDacMonitor.State> = usbDacMonitor.state
     private val resolvingMediaIds = ConcurrentHashMap<String, Long>()
@@ -484,7 +484,7 @@ class MusicPlayer @Inject constructor(
 
     internal val mediaCache: Cache? by lazy {
         val cacheDir = java.io.File(appContext.cacheDir, "media_stream_cache")
-        val quotaMb = cachedMiscSettings.cacheQuotaMb.toLong()
+        val quotaMb = cachedMiscSettings.cacheQuotaMb
         val maxBytes = if (quotaMb < 0) Long.MAX_VALUE else (quotaMb * 1024 * 1024).coerceAtLeast(100 * 1024 * 1024)
         val evictor = LeastRecentlyUsedCacheEvictor(maxBytes)
         val dbProvider = StandaloneDatabaseProvider(appContext)
@@ -534,7 +534,7 @@ class MusicPlayer @Inject constructor(
      */
     private fun recordLocalListenSignal(reason: Int) {
         val currentMisc = cachedMiscSettings
-        if (!com.lastwave.app.security.GhostSessionPolicy.shouldRecordActivity(currentMisc?.isIncognitoMode == true)) return
+        if (!com.lastwave.app.security.GhostSessionPolicy.shouldRecordActivity(currentMisc.isIncognitoMode)) return
         val previousTrack = _state.value.current ?: return
         val previousPositionMs = _state.value.positionMs
         val previousDurationMs = _state.value.durationMs
@@ -592,7 +592,7 @@ class MusicPlayer @Inject constructor(
             try {
                 if (!activeCacheKey.isNullOrBlank()) {
                     preparedStreams.remove(activeCacheKey)
-                    runCatching { mediaCache?.removeResource(activeCacheKey) }
+                    val _ = runCatching { mediaCache?.removeResource(activeCacheKey) }
                 }
                 track.videoId?.takeIf { it.isNotBlank() }?.let { innerTube.invalidateCache(it) }
                 val updated = track.copy(playbackUrl = null, playbackMimeType = null)
@@ -760,7 +760,7 @@ class MusicPlayer @Inject constructor(
                                 val deltaMs = (initialSegment.endMs - initialSegment.startMs).coerceAtLeast(0L)
                                 if (deltaMs > 0L) {
                                     applicationScope.launch(Dispatchers.IO) {
-                                        runCatching { settingsPreferences.addSponsorBlockTimeSavedMs(deltaMs) }
+                                        val _ = runCatching { settingsPreferences.addSponsorBlockTimeSavedMs(deltaMs) }
                                     }
                                 }
                             }
@@ -888,7 +888,7 @@ class MusicPlayer @Inject constructor(
                     var retryResolutionFailure: Throwable? = null
                     try {
                         rejectedStream?.cacheKey?.let { cacheKey ->
-                            runCatching { mediaCache?.removeResource(cacheKey) }
+                            val _ = runCatching { mediaCache?.removeResource(cacheKey) }
                             preparedStreams.remove(cacheKey)
                         }
                         val retryDelayMs = if (failedLocalStream) 0L else playbackRetryDelayMs(error, retry)
@@ -946,7 +946,7 @@ class MusicPlayer @Inject constructor(
                             failedIndex = failedIndex,
                             failedMediaId = failedMediaId,
                             expectedGeneration = generation,
-                            failure = retryResolutionFailure ?: error,
+                            failure = retryResolutionFailure,
                             allowAutoSkip = true,
                         )
                     }
@@ -1156,7 +1156,7 @@ class MusicPlayer @Inject constructor(
                         audioSinks.add(sink)
                         // A sink built after routing was requested (e.g. crossfade
                         // player) must join the same DAC route immediately.
-                        runCatching {
+                        val _ = runCatching {
                             routedDacDeviceId?.let { id -> findOutputDevice(id)?.let(sink::setPreferredDevice) }
                         }
                     }
@@ -1259,7 +1259,7 @@ class MusicPlayer @Inject constructor(
             }
         }
         applicationScope.launch(Dispatchers.IO) {
-            runCatching {
+            val _ = runCatching {
                 val shield = aiMusicShield.get()
                 shield.syncCommunityBlocklists(force = false)
             }
@@ -1350,7 +1350,7 @@ class MusicPlayer @Inject constructor(
                                             recoverMidTrack(currentTrack, index, mediaId, pos, cacheKey)
                                         }
                                     } else {
-                                        runCatching { nativeAudioEngine.get().flushOutput() }
+                                        val _ = runCatching { nativeAudioEngine.get().flushOutput() }
                                         player.seekTo(pos)
                                         player.prepare()
                                         player.play()
@@ -1380,7 +1380,7 @@ class MusicPlayer @Inject constructor(
                                 val deltaMs = (segmentToSkip.endMs - segmentToSkip.startMs).coerceAtLeast(0L)
                                 if (skipVid.isNotBlank() && deltaMs > 0L && countedSkippedSegmentKeys.add(segKey)) {
                                     applicationScope.launch(Dispatchers.IO) {
-                                        runCatching { settingsPreferences.addSponsorBlockTimeSavedMs(deltaMs) }
+                                        val _ = runCatching { settingsPreferences.addSponsorBlockTimeSavedMs(deltaMs) }
                                     }
                                 }
                                 android.util.Log.d("MusicPlayer", "SponsorBlock: skipping ${segmentToSkip.category} [${segmentToSkip.startMs}ms -> ${segmentToSkip.endMs}ms]")
@@ -1535,10 +1535,10 @@ class MusicPlayer @Inject constructor(
                             // leftover fade gain scales samples — both defeat
                             // bit-perfect, so engaging the mode resets them.
                             if (runCatching { player.playbackParameters.speed }.getOrDefault(1f) != 1f) {
-                                runCatching { player.setPlaybackSpeed(1f) }
+                                val _ = runCatching { player.setPlaybackSpeed(1f) }
                             }
                             if (runCatching { player.volume }.getOrDefault(1f) != 1f) {
-                                runCatching { player.volume = 1f }
+                                val _ = runCatching { player.volume = 1f }
                             }
                         }
                     }
@@ -1801,7 +1801,7 @@ class MusicPlayer @Inject constructor(
         val videoId = track.videoId
         if (!videoId.isNullOrBlank() && sponsorBlockEnabled && !skipSegmentsCache.containsKey(videoId)) {
             applicationScope.launch(Dispatchers.IO) {
-                runCatching {
+                val _ = runCatching {
                     val segments = sponsorBlockRepository.getSkipSegments(videoId)
                     if (segments.isNotEmpty()) skipSegmentsCache[videoId] = segments
                 }
@@ -2146,8 +2146,8 @@ class MusicPlayer @Inject constructor(
         routedDacDeviceId = device?.id
         audioSinks.forEach { sink ->
             sink.setBitPerfectRequested(bitPerfectEnabled)
-            runCatching { sink.setPreferredDevice(device) }
-            runCatching { sink.setOutputSampleRateOverride(sourceRateHz) }
+            val _ = runCatching { sink.setPreferredDevice(device) }
+            val _ = runCatching { sink.setOutputSampleRateOverride(sourceRateHz) }
         }
         android.util.Log.i(
             "MusicPlayer",
@@ -2173,7 +2173,7 @@ class MusicPlayer @Inject constructor(
             val fixed = runCatching { manager.isVolumeFixed() }.getOrNull() == true
             if (!fixed && max > 0 && current < max) {
                 savedSystemVolume = current
-                runCatching { manager.setStreamVolume(AudioManager.STREAM_MUSIC, max, 0) }
+                val _ = runCatching { manager.setStreamVolume(AudioManager.STREAM_MUSIC, max, 0) }
                 dacVolumeManaged = true
             }
         } else if (!engaged && dacVolumeManaged) {
@@ -2181,136 +2181,14 @@ class MusicPlayer @Inject constructor(
             val max = runCatching { manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0)
             val current = runCatching { manager.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(-1)
             if (savedSystemVolume in 0 until max && current == max) {
-                runCatching { manager.setStreamVolume(AudioManager.STREAM_MUSIC, savedSystemVolume, 0) }
+                val _ = runCatching { manager.setStreamVolume(AudioManager.STREAM_MUSIC, savedSystemVolume, 0) }
             }
             savedSystemVolume = -1
         }
     }
 
     /** Rebuilds the verified signal-path report; main thread (reads player). */
-    private fun updateSignalPath() {
-        val snapshot = _state.value
-        val trackKey = snapshot.current?.mediaIdKey()
-        if (trackKey != lastHealthTrackKey) {
-            lastHealthTrackKey = trackKey
-            healthTracker.reset()
-        }
-        val initialized = playerDelegate.isInitialized()
-        val sourceRateHz = snapshot.samplingRateKHz?.times(1000.0)?.toInt()?.takeIf { it > 0 }
-        val appRateHz = audioSinks.firstNotNullOfOrNull { sink ->
-            runCatching { sink.currentOutputSampleRateHz() }.getOrNull()?.takeIf { it > 0 }
-        } ?: 0
-        val platformRateHz = runCatching { audioManager?.mixerRateHz() }.getOrNull() ?: 0
-        val speed = if (initialized) {
-            runCatching { player.playbackParameters.speed }.getOrDefault(snapshot.speed)
-        } else {
-            snapshot.speed
-        }
-        val playerUnity = if (initialized) {
-            runCatching { player.volume == 1f }.getOrDefault(true)
-        } else {
-            true
-        }
-        // Effective gain is what the sinks forwarded to AudioTrack: ducking
-        // scales it without touching player.volume, so observe the sinks.
-        val appVolume = if (initialized) {
-            val sinkVolume = audioSinks.minOfOrNull { sink ->
-                runCatching { sink.currentVolume() }.getOrDefault(1f)
-            } ?: 1f
-            minOf(if (playerUnity) 1f else 0f, sinkVolume)
-        } else {
-            1f
-        }
-        val sysMax = runCatching {
-            audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-        }.getOrNull() ?: 0
-        val sysVol = runCatching {
-            audioManager?.getStreamVolume(AudioManager.STREAM_MUSIC)
-        }.getOrNull() ?: 0
-        val sysFixed = runCatching {
-            audioManager?.isVolumeFixed()
-        }.getOrNull() == true
-        val dac = usbDacMonitor.state.value.dac
-        val srcLabel = snapshot.audioCodec
-            ?: if (snapshot.isLossless) "LOSSLESS" else "Audio"
-        // Truthful bypass: the DataStore wish AND the native read-back AND an
-        // actually-direct sink configuration — never the toggle alone. A
-        // mid-track toggle (stale) or a compatibility reroute fails closed.
-        val sinkDirect = audioSinks.any { sink ->
-            runCatching { sink.isBitPerfectBypassActive() }.getOrDefault(false)
-        }
-        val sinkStale = audioSinks.any { sink ->
-            runCatching { sink.isBitPerfectConfigStale() }.getOrDefault(false)
-        }
-        val verdict = SignalPathVerifier.evaluate(
-            isBitPerfectRequested = bitPerfectEnabled,
-            isEqActive = snapshot.speed != 1.0f || snapshot.loopA != null,
-            isCrossfeedActive = false,
-            isMbcActive = false,
-            isBalanceActive = false,
-            isMonoActive = false,
-            isVocalAttenuated = false,
-            softwareVolume = snapshot.softwareVolume,
-            speed = speed,
-            pitchSemitones = 0.0f,
-            isResampled = sourceRateHz != null && appRateHz != 0 && sourceRateHz != appRateHz,
-        )
-        val dspBypassActuallyActive =
-            bitPerfectEnabled && nativeBitPerfectApplied && sinkDirect && !sinkStale && verdict.isBitPerfectVerified
-        val telemetry = HiResStreamPolicy.classifyStream(
-            mimeType = snapshot.current?.playbackMimeType,
-            codec = snapshot.audioCodec,
-            sampleRateHz = sourceRateHz ?: 44100,
-            bitDepth = snapshot.bitDepth ?: 16,
-            bitrateKbps = snapshot.bitrateKbps ?: 256,
-            sourceName = srcLabel,
-        )
-        _resolvedStreamTelemetry.value = telemetry
-
-        _signalPath.value = evaluateSignalPath(
-            SignalPathInput(
-                sourceLabel = srcLabel,
-                sourceRateHz = sourceRateHz,
-                sourceBitDepth = snapshot.bitDepth?.takeIf { it > 0 },
-                isLossless = snapshot.isLossless,
-                appOutputRateHz = appRateHz,
-                platformMixerRateHz = platformRateHz,
-                platformBitPerfectConfigured = audioSinks.any {
-                    runCatching { it.isPlatformBitPerfectConfigured() }.getOrDefault(false)
-                },
-                dspBypassEnabled = dspBypassActuallyActive,
-                crossfadeMixing = outgoingPlayer != null,
-                speed = speed,
-                appVolume = appVolume,
-                systemVolume = sysVol,
-                systemVolumeMax = sysMax,
-                systemVolumeFixed = sysFixed,
-                dac = dac,
-                routedToDac = routedDacDeviceId != null && routedDacDeviceId == dac?.deviceId,
-                driftPpm = healthTracker.driftPpm,
-                glitchCount = healthTracker.glitchCount,
-                isPlaying = snapshot.isPlaying,
-            ),
-        )
-
-        val isDsdOrDoP = snapshot.current?.playbackMimeType?.contains("dsd") == true || snapshot.current?.title?.contains("DSD", ignoreCase = true) == true
-        val routingState = bitPerfectOutputRouter.get().evaluateRouting(
-            requestedSampleRate = sourceRateHz ?: 44100,
-            requestedBitDepth = snapshot.bitDepth ?: 16,
-            isDsdOrDoP = isDsdOrDoP,
-            isExclusiveUsbRequested = bitPerfectEnabled,
-            isExclusiveUsbConnected = usbDacMonitor.state.value.dac != null,
-        )
-        val decision = spatialAudioCapabilityProbe.get().makePlaybackDecision(
-            mimeType = snapshot.current?.playbackMimeType,
-        )
-        _signalPathBadge.value = bitPerfectOutputRouter.get().formatSignalPathBadge(routingState, decision)
-        _spatialDecision.value = decision
-
-        if (isDsdOrDoP && routingState.dsdSafetyAction == DsdSafetyAction.FORCE_PCM_DECIMATION) {
-            android.util.Log.i("MusicPlayer", "DSD/DoP safety lock engaged: forcing safe PCM decimation on non-USB route")
-        }
-    }
+    private fun updateSignalPath() = updateSignalPathImpl()
 
     fun seekToQueueItem(index: Int) = onMain {
         if (index in 0 until player.mediaItemCount) {
@@ -2345,7 +2223,7 @@ class MusicPlayer @Inject constructor(
         }
     }
 
-    private fun nextQueueIndex(state: MusicPlayerState): Int {
+    internal fun nextQueueIndex(state: MusicPlayerState): Int {
         val queue = state.queue
         if (queue.isEmpty()) return C.INDEX_UNSET
         val start = (state.currentIndex + 1).coerceAtLeast(0)
@@ -2367,7 +2245,7 @@ class MusicPlayer @Inject constructor(
     }
 
     @MainThread
-    private fun playPendingQueueItem(index: Int, pendingState: MusicPlayerState) {
+    internal fun playPendingQueueItem(index: Int, pendingState: MusicPlayerState) {
         if (index !in pendingState.queue.indices) return
         if (index in 0 until player.mediaItemCount) {
             resolveAndPlayQueueItem(index)
@@ -2384,7 +2262,7 @@ class MusicPlayer @Inject constructor(
     }
 
     @MainThread
-    private fun resolveAndPlayQueueItem(index: Int) {
+    internal fun resolveAndPlayQueueItem(index: Int) {
         if (index !in 0 until player.mediaItemCount) {
             playPendingQueueItem(index, _state.value)
             return
@@ -2494,7 +2372,7 @@ class MusicPlayer @Inject constructor(
         }
     }
 
-    private fun cancelPendingPlaybackResolution() {
+    internal fun cancelPendingPlaybackResolution() {
         playRequestGeneration.incrementAndGet()
         playRequest?.cancel()
         playRequest = null
@@ -2661,42 +2539,7 @@ class MusicPlayer @Inject constructor(
      *   playing) and the last session should still be restorable the next
      *   time the app opens.
      */
-    fun stopAndClear(clearSession: Boolean = true) = onMain {
-        cancelCrossfade()
-        resolutionRequests.values.forEach { it.second.cancel() }
-        resolutionRequests.clear()
-        cancelPendingPlaybackResolution()
-        queueEnrichmentJob?.cancel()
-        disableDiscoverQueue()
-        disableRadioQueue()
-        unavailableSkipJob?.cancel()
-        sleepTimerDeadlineMs = null
-        sleepTimerStep = 0
-        sleepTimerRemainingTracks = null
-        player.stop()
-        player.clearMediaItems()
-        preparedStreams.clear()
-        _state.value = MusicPlayerState()
-        if (clearSession) clearPersistedPlaybackSession()
-        val _ = runCatching {
-            if (noisyReceiverRegistered) {
-                appContext.unregisterReceiver(becomingNoisyReceiver)
-                noisyReceiverRegistered = false
-            }
-        }
-        audioDeviceCallback?.let { cb ->
-            val am = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            val _ = runCatching { am?.unregisterAudioDeviceCallback(cb) }
-            audioDeviceCallback = null
-        }
-        audioFocusRequest?.let { req ->
-            val am = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            val _ = runCatching { am?.abandonAudioFocusRequest(req) }
-            audioFocusRequest = null
-        }
-        sleepTimerSensorController.release()
-        appContext.stopService(Intent(appContext, MusicPlaybackService::class.java))
-    }
+    fun stopAndClear(clearSession: Boolean = true) = stopAndClearImpl(clearSession)
 
     private fun applySavedOutputProfileIfEnabled(type: AudioOutputType) {
         val misc = cachedMiscSettings
@@ -2779,72 +2622,7 @@ class MusicPlayer @Inject constructor(
         expectedGeneration: Long = playRequestGeneration.get(),
         failure: Throwable,
         allowAutoSkip: Boolean = true,
-    ) {
-        if (failure is CancellationException || expectedGeneration != playRequestGeneration.get()) return
-        if (!allowAutoSkip || !PlaybackSkipCircuitBreaker.shouldAllowSkip()) {
-            player.pause()
-            _state.update { it.copy(isPlaying = false, isBuffering = false, error = "Multiple tracks unavailable. Playback paused.") }
-            return
-        }
-        if (failedIndex == C.INDEX_UNSET || failedMediaId == null) return
-        unavailableSkipJob?.cancel()
-        unavailableSkipJob = applicationScope.launch(Dispatchers.Main.immediate) {
-            yield()
-            val snapshot = _state.value
-            val hasTimeline = !player.currentTimeline.isEmpty
-            val failedItemStillQueued = if (hasTimeline) {
-                failedIndex in 0 until player.mediaItemCount && player.getMediaItemAt(failedIndex).mediaId == failedMediaId
-            } else {
-                snapshot.queue.getOrNull(failedIndex)?.mediaIdKey() == failedMediaId
-            }
-            if (expectedGeneration != playRequestGeneration.get() ||
-                !failedItemStillQueued || _state.value.currentIndex != failedIndex || player.isPlaying
-            ) {
-                unavailableSkipJob = null
-                return@launch
-            }
-
-            // A resolver or Media3 load has completed with a failure; advance
-            // only while the same failed item is still selected.
-            unavailableMediaIds += failedMediaId
-            if (!hasTimeline) {
-                unavailableSkipJob = null
-                val nextIndex = nextQueueIndex(snapshot)
-                if (nextIndex == C.INDEX_UNSET) {
-                    player.stop()
-                    _state.update { it.copy(isPlaying = false, isBuffering = false, error = "Track unavailable") }
-                } else {
-                    playPendingQueueItem(nextIndex, snapshot)
-                }
-                return@launch
-            }
-            val timeline = player.currentTimeline
-            val repeatMode = if (player.repeatMode == Player.REPEAT_MODE_ALL) Player.REPEAT_MODE_ALL else Player.REPEAT_MODE_OFF
-            var nextIndex = timeline.getNextWindowIndex(failedIndex, repeatMode, player.shuffleModeEnabled)
-            var visited = 0
-            while (nextIndex != C.INDEX_UNSET && visited < player.mediaItemCount) {
-                if (nextIndex == failedIndex) {
-                    nextIndex = C.INDEX_UNSET
-                    break
-                }
-                if (player.getMediaItemAt(nextIndex).mediaId !in unavailableMediaIds) break
-                nextIndex = timeline.getNextWindowIndex(nextIndex, repeatMode, player.shuffleModeEnabled)
-                visited++
-            }
-            if (visited >= player.mediaItemCount) nextIndex = C.INDEX_UNSET
-            unavailableSkipJob = null
-            if (nextIndex == C.INDEX_UNSET) {
-                player.stop()
-                _state.update {
-                    it.copy(isPlaying = false, isBuffering = false, error = "Track unavailable")
-                }
-                return@launch
-            }
-            ensureForegroundService()
-            _state.update { it.copy(error = null, isBuffering = true) }
-            resolveAndPlayQueueItem(nextIndex)
-        }
-    }
+    ) = scheduleUnavailableMediaSkipImpl(failedIndex, failedMediaId, expectedGeneration, failure, allowAutoSkip)
 
     internal fun onMain(action: () -> Unit) {
         applicationScope.launch(Dispatchers.Main.immediate) { action() }
@@ -2892,7 +2670,7 @@ class MusicPlayer @Inject constructor(
         MusicPlayerQueueOps.sanitizeFilename(title)
 
 
-    private fun ensureForegroundService() {
+    internal fun ensureForegroundService() {
         val intent = Intent(appContext, MusicPlaybackService::class.java)
         // Background-start restrictions (Android 12+) can reject this when
         // playback is triggered from widget/tile paths — that must never take
@@ -2904,46 +2682,7 @@ class MusicPlayer @Inject constructor(
         }
     }
 
-    private fun restorePlaybackSession(): Boolean {
-        val raw = playbackPreferences.getString(PLAYBACK_SESSION_KEY, null) ?: return false
-        val session = runCatching {
-            persistenceJson.decodeFromString<PersistedPlaybackSession>(raw)
-        }.getOrElse {
-            clearPersistedPlaybackSession()
-            return false
-        }
-        val restoredQueue = session.queue
-            .filter { it.title.isNotBlank() && it.artist.isNotBlank() }
-            .map {
-                val isLocal = it.playbackUrl?.let { url ->
-                    url.startsWith("/") || url.startsWith("content://") || url.startsWith("file://")
-                } == true
-                if (isLocal) it else it.copy(playbackUrl = null, playbackMimeType = null)
-            }
-        if (restoredQueue.isEmpty()) {
-            clearPersistedPlaybackSession()
-            return false
-        }
-        val restoredIndex = session.currentIndex.coerceIn(restoredQueue.indices)
-        discoverQueueActive = session.isEndlessQueue && session.sourceLabel == "Discover"
-        radioQueueActive = session.isEndlessQueue && session.sourceLabel != "Discover"
-        _state.value = MusicPlayerState(
-            current = restoredQueue[restoredIndex],
-            queue = restoredQueue,
-            currentIndex = restoredIndex,
-            sourceLabel = session.sourceLabel,
-            isEndlessQueue = session.isEndlessQueue,
-            positionMs = session.positionMs.coerceAtLeast(0),
-            shuffleEnabled = session.shuffleEnabled,
-            repeatMode = session.repeatMode,
-            speed = session.speed,
-        )
-        pendingRestoredSession = session.copy(
-            queue = restoredQueue,
-            currentIndex = restoredIndex,
-        )
-        return true
-    }
+    private fun restorePlaybackSession(): Boolean = restorePlaybackSessionImpl()
 
     private fun isExplicitlyUnplayableFailure(error: Throwable): Boolean =
         error.causeChain().filterIsInstance<java.io.IOException>().firstOrNull() is ConfirmedUnplayableMediaException
@@ -2956,71 +2695,9 @@ class MusicPlayer @Inject constructor(
     internal fun Throwable.causeChain(): Sequence<Throwable> =
         generateSequence(this) { it.cause }.take(12)
 
-    internal fun persistPlaybackSession() {
-        val snapshot = _state.value
-        val sourceQueue = snapshot.queue.ifEmpty {
-            snapshot.current?.let(::listOf).orEmpty()
-        }
-        if (sourceQueue.isEmpty()) {
-            clearPersistedPlaybackSession()
-            return
-        }
-        val sourceIndex = snapshot.currentIndex.coerceIn(sourceQueue.indices)
-        val startIndex = (sourceIndex - RESTORED_PREVIOUS_TRACKS).coerceAtLeast(0)
-        val endIndex = minOf(sourceQueue.size, startIndex + MAX_PERSISTED_QUEUE_SIZE)
-        val persistedQueue = sourceQueue.subList(startIndex, endIndex).map {
-            val isLocal = it.playbackUrl?.let { url ->
-                url.startsWith("/") || url.startsWith("content://") || url.startsWith("file://")
-            } == true
-            if (isLocal) it else it.copy(playbackUrl = null, playbackMimeType = null)
-        }
-        val persistedIndex = sourceIndex - startIndex
-        val signature = buildString {
-            append(persistedQueue.size).append('|')
-            append(persistedIndex).append('|')
-            append(persistedQueue[persistedIndex].queueKey()).append('|')
-            append(snapshot.positionMs / POSITION_PERSIST_INTERVAL_MS).append('|')
-            append(snapshot.sourceLabel).append('|')
-            append(snapshot.isEndlessQueue).append('|')
-            append(snapshot.shuffleEnabled).append('|')
-            append(snapshot.repeatMode).append('|')
-            append(snapshot.speed)
-        }
-        if (signature == lastPersistedSignature) return
-        val session = PersistedPlaybackSession(
-            queue = persistedQueue,
-            currentIndex = persistedIndex,
-            positionMs = snapshot.positionMs.coerceAtLeast(0),
-            sourceLabel = snapshot.sourceLabel,
-            isEndlessQueue = snapshot.isEndlessQueue,
-            shuffleEnabled = snapshot.shuffleEnabled,
-            repeatMode = snapshot.repeatMode,
-            speed = snapshot.speed,
-        )
-        lastPersistedSignature = signature
-        val generation = ++persistenceGeneration
-        playbackPersistenceJob?.cancel()
-        playbackPersistenceJob = applicationScope.launch(Dispatchers.IO) {
-            val encoded = runCatching { persistenceJson.encodeToString(session) }.getOrNull()
-                ?: return@launch
-            synchronized(playbackPersistenceLock) {
-                if (generation == persistenceGeneration) {
-                    playbackPreferences.edit().putString(PLAYBACK_SESSION_KEY, encoded).apply()
-                }
-            }
-        }
-    }
+    internal fun persistPlaybackSession() = persistPlaybackSessionImpl()
 
-    private fun clearPersistedPlaybackSession() {
-        pendingRestoredSession = null
-        persistenceGeneration++
-        playbackPersistenceJob?.cancel()
-        playbackPersistenceJob = null
-        lastPersistedSignature = ""
-        synchronized(playbackPersistenceLock) {
-            playbackPreferences.edit().remove(PLAYBACK_SESSION_KEY).apply()
-        }
-    }
+    internal fun clearPersistedPlaybackSession() = clearPersistedPlaybackSessionImpl()
 
 
     @MainThread

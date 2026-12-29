@@ -80,8 +80,9 @@
 
         <activity
             android:name=".MainActivity"
+            android:enabled="true"
             android:exported="true"
-            android:launchMode="singleTask"
+            android:launchMode="singleTop"
             android:colorMode="hdr"
             android:theme="@style/Theme.LastWave.Splash"
             android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
@@ -162,7 +163,7 @@
         <!-- Dynamic 4-icon launcher picker: exactly ONE alias enabled by default -->
         <activity-alias
             android:name=".MainActivityDefaultAlias"
-            android:targetActivity=".MainActivity"
+            android:targetActivity="com.lastwave.app.MainActivity"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
@@ -176,7 +177,7 @@
 
         <activity-alias
             android:name=".MainActivityStealthAlias"
-            android:targetActivity=".MainActivity"
+            android:targetActivity="com.lastwave.app.MainActivity"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_stealth"
@@ -190,7 +191,7 @@
 
         <activity-alias
             android:name=".MainActivityCyberAlias"
-            android:targetActivity=".MainActivity"
+            android:targetActivity="com.lastwave.app.MainActivity"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_cyber"
@@ -204,7 +205,7 @@
 
         <activity-alias
             android:name=".MainActivityVenomAlias"
-            android:targetActivity=".MainActivity"
+            android:targetActivity="com.lastwave.app.MainActivity"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_venom"

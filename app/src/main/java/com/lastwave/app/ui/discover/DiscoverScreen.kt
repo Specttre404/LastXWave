@@ -144,8 +144,19 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
         if (shouldLoadMore && !state.isLoading && !state.isLoadingMore && !state.endReached && state.tracks.isNotEmpty()) viewModel.loadMore()
     }
 
+    val isPitchBlackDiscover = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val isGlassDiscover = com.lastwave.app.ui.theme.fusion.LocalLiquidGlass.current
+    val isDarkDiscover = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                when {
+                    isPitchBlackDiscover -> Color.Black
+                    isGlassDiscover -> MaterialTheme.colorScheme.background.copy(alpha = if (isDarkDiscover) 0.54f else 0.62f)
+                    else -> MaterialTheme.colorScheme.background
+                },
+            ),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(

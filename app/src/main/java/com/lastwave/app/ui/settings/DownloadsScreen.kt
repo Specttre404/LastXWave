@@ -232,7 +232,21 @@ fun DownloadsScreen(
 
     val totalSizeText = formatBytes(totalBytes ?: 0L)
 
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    val isPitchBlackDownloads = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val isGlassDownloads = com.lastwave.app.ui.theme.fusion.LocalLiquidGlass.current
+    val isDarkDownloads = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                when {
+                    isPitchBlackDownloads -> Color.Black
+                    isGlassDownloads -> MaterialTheme.colorScheme.background.copy(alpha = if (isDarkDownloads) 0.54f else 0.62f)
+                    else -> MaterialTheme.colorScheme.background
+                },
+            ),
+        contentAlignment = Alignment.TopCenter,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

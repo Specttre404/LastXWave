@@ -36,7 +36,7 @@ object SecureVault {
                     .build()
                     .keysetHandle
 
-                val created: Aead = keysetHandle.getPrimitive(Aead::class.java)
+                val created: Aead = keysetHandle.getPrimitive(com.google.crypto.tink.RegistryConfiguration.get(), Aead::class.java)
                 aeadInstance = created
                 created
             }

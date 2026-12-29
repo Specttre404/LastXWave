@@ -503,7 +503,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             android.util.Log.w("MusicPlaybackService", "Rich startup notification rejected; retrying minimal", firstError)
         }.recoverCatching {
             val minimal = Notification.Builder(this, CHANNEL_ID)
-             .setSmallIcon(R.drawable.ic_launcher_logo)
+             .setSmallIcon(R.drawable.ic_launcher_monochrome)
              .setContentTitle(musicPlayer.state.value.current?.title ?: "LastXWave")
              .setContentText(musicPlayer.state.value.current?.artist ?: "Music player")
              .build()
@@ -1064,7 +1064,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             }
 
             return builder
-                .setSmallIcon(R.drawable.ic_launcher_logo)
+                .setSmallIcon(R.drawable.ic_launcher_monochrome)
                 .setContentTitle(state.current?.title ?: "LastXWave")
                 .setContentText(state.current?.artist ?: "Music player")
                 .setSubText(telemetrySubText)
@@ -1080,7 +1080,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                 .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, shuffleIcon), if (state.shuffleEnabled) "Shuffle on" else "Shuffle off", serviceAction(ACTION_SHUFFLE, 5)).build())
                 .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, playPauseIcon), "Play or pause", serviceAction(ACTION_TOGGLE, 2)).build())
                 .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, repeatIcon), repeatLabel, serviceAction(ACTION_REPEAT, 6)).build())
-                .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, android.R.drawable.ic_menu_close_clear_cancel), "Stop", serviceAction(ACTION_STOP, 4)).build())
+                .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, R.drawable.ic_widget_stop), "Stop", serviceAction(ACTION_STOP, 4)).build())
                 .apply {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
@@ -1125,7 +1125,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         }
 
         return builder
-            .setSmallIcon(R.drawable.ic_launcher_logo)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(state.current?.title ?: "LastXWave")
             .setContentText(state.current?.artist ?: "Music player")
             .setSubText(telemetrySubText)
@@ -1157,7 +1157,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                     serviceAction(ACTION_REPEAT, 6),
                 ).build(),
             )
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, android.R.drawable.ic_menu_close_clear_cancel), "Stop", serviceAction(ACTION_STOP, 4)).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, R.drawable.ic_widget_stop), "Stop", serviceAction(ACTION_STOP, 4)).build())
             .apply {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)

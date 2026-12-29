@@ -50,12 +50,12 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
-        runCatching { com.lastwave.app.util.LocalCrashDiagnostics.install(this) }
+        val _ = runCatching { com.lastwave.app.util.LocalCrashDiagnostics.install(this) }
         // Sync per-app locale (Settings -> Language) before any UI is drawn.
         // AppCompat restores the last requested locale itself; the collector
         // inside keeps it in sync with DataStore afterwards.
-        runCatching { appLocaleManager.get().start() }
-        runCatching { com.lastwave.app.playback.PlaybackDiagnostics.install(this) }
+        val _ = runCatching { appLocaleManager.get().start() }
+        val _ = runCatching { com.lastwave.app.playback.PlaybackDiagnostics.install(this) }
         runCatching { com.lastwave.app.data.music.potoken.BotGuardTokenGenerator.initialize(this) }
         applicationScope.launch(Dispatchers.IO) {
             delay(2_500.milliseconds)

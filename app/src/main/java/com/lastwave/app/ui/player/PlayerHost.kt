@@ -2077,7 +2077,7 @@ fun PlayerHost(
     CompositionLocalProvider(
         LocalMusicPlayer provides viewModel.player,
         LocalAddToPlaylist provides requestAddToPlaylist,
-        LocalMiniPlayerScrollClearance provides if (showGlobalMiniPlayer) 84.dp else 0.dp,
+        LocalMiniPlayerScrollClearance provides if (showGlobalMiniPlayer) 96.dp else 0.dp,
         LocalExpandPlayer provides { expanded = true },
         LocalLiquidGlassOverlayBackdrop provides shellBackdrop,
     ) {
@@ -2128,6 +2128,7 @@ fun PlayerHost(
                     onPrevious = { viewModel.player.previous() },
                     pitchBlackMonochrome = hostSettings.pitchBlackMonochrome,
                     seekbarStyle = hostSettings.seekbarStyle,
+                    disableSwipeToSkip = hostSettings.disableSwipeToChangeTrack,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

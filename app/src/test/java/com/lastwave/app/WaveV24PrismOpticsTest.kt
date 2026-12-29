@@ -184,4 +184,39 @@ class WaveV24PrismOpticsTest {
         assertFalse("Dead widget_music_expressive.xml must be deleted", findFile("src/main/res/layout/widget_music_expressive.xml").exists())
         assertFalse("Dead music_widget_info.xml must be deleted", findFile("src/main/res/xml/music_widget_info.xml").exists())
     }
+
+    @Test
+    fun testFinalPolishRingtoneNotificationMiniPlayerAndInsets() {
+        // Real 320 kbps AAC/M4A encoding & full-song strided RMS scan
+        val exporterText = findFile("src/main/java/com/lastwave/app/data/ringtone/LosslessRingtoneExporter.kt").readText()
+        assertTrue("LosslessRingtoneExporter must implement real MIMETYPE_AUDIO_AAC encoder", exporterText.contains("MIMETYPE_AUDIO_AAC"))
+        assertTrue("LosslessRingtoneExporter must mux real M4A via MediaMuxer", exporterText.contains("MediaMuxer("))
+        assertFalse("LosslessRingtoneExporter must NOT truncate RMS scan at 500_000L samples", exporterText.contains("500_000L"))
+
+        // Clean monochrome status-bar icon, plush rounded stop icon & state-aware shuffle/repeat
+        val serviceText = findFile("src/main/java/com/lastwave/app/playback/MusicPlaybackService.kt").readText()
+        assertTrue("MusicPlaybackService must use ic_launcher_monochrome", serviceText.contains("R.drawable.ic_launcher_monochrome"))
+        assertFalse("MusicPlaybackService must NOT use shadowed ic_launcher_logo as smallIcon", serviceText.contains("setSmallIcon(R.drawable.ic_launcher_logo)"))
+        assertTrue("MusicPlaybackService must use custom ic_widget_stop", serviceText.contains("R.drawable.ic_widget_stop"))
+        assertFalse("MusicPlaybackService must NOT use stock ic_menu_close_clear_cancel", serviceText.contains("ic_menu_close_clear_cancel"))
+        assertTrue("MusicPlaybackService must use state-aware media3_icon_shuffle_on and media3_icon_repeat_all", serviceText.contains("media3_icon_shuffle_on") && serviceText.contains("media3_icon_repeat_all"))
+        assertTrue("ic_widget_stop.xml must exist", findFile("src/main/res/drawable/ic_widget_stop.xml").exists())
+
+        // Safe-area navigationBarsPadding on bottom sheets
+        val ringtoneSheetText = findFile("src/main/java/com/lastwave/app/ui/ringtone/RingtoneStudioSheet.kt").readText()
+        assertTrue("RingtoneStudioSheet must apply navigationBarsPadding()", ringtoneSheetText.contains("navigationBarsPadding()"))
+        val hearPrintText = findFile("src/main/java/com/lastwave/app/ui/settings/HearPrintSheet.kt").readText()
+        assertTrue("HearPrintSheet must apply navigationBarsPadding()", hearPrintText.contains("navigationBarsPadding()"))
+        assertTrue("HearPrintSheet must be vertically scrollable", hearPrintText.contains("verticalScroll("))
+
+        // MiniPlayer non-double-tinted Haze glass & dp-scaled swipe-to-skip
+        val miniText = findFile("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt").readText()
+        assertTrue("ExpressiveMiniPlayer must use Color.Transparent when Haze glass is active", miniText.contains("liquidGlass && miniBackdrop != null -> Color.Transparent"))
+        assertTrue("ExpressiveMiniPlayer must scale swipe threshold in dp", miniText.contains("72.dp.toPx()"))
+        assertTrue("ExpressiveMiniPlayer must honor disableSwipeToSkip", miniText.contains("disableSwipeToSkip"))
+
+        // Equalizer 31-band string parity
+        val stringsText = findFile("src/main/res/values/strings.xml").readText()
+        assertTrue("settings_equalizer_sub must reference 31 bands", Regex("settings_equalizer_sub\">[^<]*31").containsMatchIn(stringsText))
+    }
 }

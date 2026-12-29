@@ -20,7 +20,7 @@ class WaveUiOptics2Test {
     fun testGlobalMiniPlayerHoistedToPlayerHost() {
         val playerHostText = findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
         assertTrue("PlayerHost must render ExpressiveMiniPlayer", playerHostText.contains("ExpressiveMiniPlayer("))
-        assertTrue("PlayerHost must compute dynamic LocalMiniPlayerScrollClearance", playerHostText.contains("LocalMiniPlayerScrollClearance provides if (showGlobalMiniPlayer) 84.dp else 0.dp"))
+        assertTrue("PlayerHost must compute dynamic LocalMiniPlayerScrollClearance", playerHostText.contains("LocalMiniPlayerScrollClearance provides if (showGlobalMiniPlayer) 96.dp else 0.dp"))
 
         val mainShellText = findFile("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText()
         assertFalse("MainShell must not contain duplicate ExpressiveMiniPlayer", mainShellText.contains("ExpressiveMiniPlayer("))

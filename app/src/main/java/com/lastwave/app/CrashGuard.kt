@@ -37,7 +37,7 @@ object CrashGuard {
 
     private fun appendLog(thread: Thread, error: Throwable) {
         val file = logFile ?: return
-        runCatching {
+        val _ = runCatching {
             synchronized(this@CrashGuard) {
                 if (file.length() > MAX_LOG_BYTES) file.writeText("")
                 val timestamp = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(Date())

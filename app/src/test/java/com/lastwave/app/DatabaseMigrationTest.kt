@@ -175,8 +175,8 @@ class DatabaseMigrationTest {
         }
 
         override fun close() {
-            runCatching { resultSet?.close() }
-            runCatching { stmt.close() }
+            val _ = runCatching { resultSet?.close() }
+            val _ = runCatching { stmt.close() }
         }
 
         override fun bindText(index: Int, value: String) {

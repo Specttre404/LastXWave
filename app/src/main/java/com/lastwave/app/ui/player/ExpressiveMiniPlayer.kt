@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,6 +87,7 @@ fun ExpressiveMiniPlayer(
     onPrevious: () -> Unit,
     pitchBlackMonochrome: Boolean = false,
     seekbarStyle: com.lastwave.app.data.local.SeekbarStyle = com.lastwave.app.data.local.SeekbarStyle.WAVY_FLUID,
+    disableSwipeToSkip: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val track = playbackState.current ?: return
@@ -101,9 +103,11 @@ fun ExpressiveMiniPlayer(
         accentTone,
     )
 
-    // Gesture Drag Physics
+    // Gesture Drag Physics (density-scaled 72dp threshold; swipe left = Next, swipe right = Previous)
     var offsetX by remember { mutableFloatStateOf(0f) }
     val animatedOffsetX = remember { Animatable(0f) }
+    val swipeThresholdPx = with(LocalDensity.current) { 72.dp.toPx() }
+    val swipeVelocityThresholdPx = with(LocalDensity.current) { 360.dp.toPx() }
 
     // Screen State Throttling
     val isScreenOn by com.lastwave.app.ui.visualizer.VisualizerStateHolder.isScreenOn.collectAsStateWithLifecycle()
@@ -132,15 +136,16 @@ fun ExpressiveMiniPlayer(
             .offset { IntOffset((offsetX + animatedOffsetX.value).roundToInt(), 0) }
             .draggable(
                 orientation = Orientation.Horizontal,
+                enabled = !disableSwipeToSkip,
                 state = rememberDraggableState { delta ->
                     offsetX += delta * 0.75f
                 },
                 onDragStopped = { velocity ->
                     scope.launch {
-                        if (offsetX > 240f || velocity > 1000f) {
+                        if (offsetX < -swipeThresholdPx || velocity < -swipeVelocityThresholdPx) {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onNext()
-                        } else if (offsetX < -240f || velocity < -1000f) {
+                        } else if (offsetX > swipeThresholdPx || velocity > swipeVelocityThresholdPx) {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onPrevious()
                         }
@@ -207,6 +212,7 @@ fun ExpressiveMiniPlayer(
 
         val surfaceColor = when {
             effectivePitchBlack -> Color.Black
+            liquidGlass && miniBackdrop != null -> Color.Transparent
             liquidGlass -> containerColor
             else -> liquidGlassContainerColor(containerColor)
         }

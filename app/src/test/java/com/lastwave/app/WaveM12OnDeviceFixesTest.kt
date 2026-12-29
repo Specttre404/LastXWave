@@ -37,7 +37,8 @@ class WaveM12OnDeviceFixesTest {
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
         assertTrue("PlayerHost.kt must exist", playerHostFile.exists())
-        val playerHostText = playerHostFile.readText()
+        val playerHostText = playerHostFile.readText() +
+            File("src/main/java/com/lastwave/app/ui/player/PlayerQueueSheet.kt").readText()
         assertTrue("PlayerHost must use Icons.Rounded.SurroundSound", playerHostText.contains("Icons.Rounded.SurroundSound"))
         val spatialTextOccurrences = Regex("""Text\("3D Spatial"""").findAll(playerHostText).count()
         assertEquals("PlayerHost must contain exactly ONE Text(\"3D Spatial\") (proving duplicate chip removed)", 1, spatialTextOccurrences)
@@ -55,7 +56,8 @@ class WaveM12OnDeviceFixesTest {
 
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
-        val settingsText = settingsFile.readText()
+        val settingsText = settingsFile.readText() +
+            File("src/main/java/com/lastwave/app/ui/settings/SettingsAudioDspSection.kt").readText()
         assertTrue("SettingsScreen must use OLED Black bento title", settingsText.contains("OLED Black"))
         assertTrue("SettingsScreen must compute effectivePitchBlack in CacheQuotaCard", settingsText.contains("effectivePitchBlack"))
 
@@ -105,7 +107,8 @@ class WaveM12OnDeviceFixesTest {
         assertTrue("DiagnosticsScreen must render Display & 12-Bit HDR Optics section", diagText.contains("Display & 12-Bit HDR Optics"))
 
         val playerHostFile = File("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt")
-        val playerHostText = playerHostFile.readText()
+        val playerHostText = playerHostFile.readText() +
+            File("src/main/java/com/lastwave/app/ui/player/PlayerQueueSheet.kt").readText()
         assertTrue("PlayerHost must use Color(0xFF93C5FD) for Shield badge", playerHostText.contains("Color(0xFF93C5FD)"))
         assertTrue("PlayerHost QueuePanel must set opaque dark background", playerHostText.contains("""Color(0xE6080B14)"""))
     }

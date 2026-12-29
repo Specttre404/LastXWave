@@ -210,18 +210,24 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             val themeViewModel: ThemeViewModel = hiltViewModel()
             val themeState by themeViewModel.uiState.collectAsStateWithLifecycle()
             val displayOptics by displayOpticsState.collectAsStateWithLifecycle()
+            var useAlgoSpeak by remember { androidx.compose.runtime.mutableStateOf(true) }
+            var prismReflectionsEnabled by remember { androidx.compose.runtime.mutableStateOf(true) }
+            var prismBokehDensity by remember { androidx.compose.runtime.mutableFloatStateOf(0.75f) }
 
             androidx.compose.runtime.LaunchedEffect(Unit) {
                 runCatching {
                     settingsPreferences.settings
-                        .map { it.pitchBlackMonochrome }
-                        .distinctUntilChanged()
-                        .collect { pitchBlack ->
-                            currentPitchBlackMonochrome = pitchBlack
-                            displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(
-                                this@MainActivity,
-                                pitchBlackMonochrome = pitchBlack,
-                            )
+                        .collect { misc ->
+                            useAlgoSpeak = misc.useAlgoSpeak
+                            prismReflectionsEnabled = misc.prismReflectionsEnabled
+                            prismBokehDensity = misc.prismBokehDensity
+                            if (currentPitchBlackMonochrome != misc.pitchBlackMonochrome) {
+                                currentPitchBlackMonochrome = misc.pitchBlackMonochrome
+                                displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(
+                                    this@MainActivity,
+                                    pitchBlackMonochrome = misc.pitchBlackMonochrome,
+                                )
+                            }
                         }
                 }
             }
@@ -253,6 +259,9 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
             androidx.compose.runtime.CompositionLocalProvider(
                 com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
+                com.lastwave.app.ui.common.LocalAlgoSpeakEnabled provides useAlgoSpeak,
+                com.lastwave.app.ui.theme.fusion.LocalPrismReflectionsEnabled provides prismReflectionsEnabled,
+                com.lastwave.app.ui.theme.fusion.LocalPrismBokehDensity provides prismBokehDensity,
                 com.lastwave.app.ui.theme.LocalSymbioteToggleController provides symbioteController,
                 com.lastwave.app.ui.theme.fusion.LocalPrismTouchController provides prismTouchController,
                 com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop provides null,

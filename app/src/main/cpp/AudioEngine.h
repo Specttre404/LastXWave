@@ -57,6 +57,15 @@ public:
 
     void setStudioMasterClarity(bool enabled) noexcept;
     void setBitPerfect(bool enabled) noexcept;
+    void setOffloadEnabled(bool enabled) noexcept;
+    void setConvolutionImpulseResponse(
+        const float* leftIr,
+        const float* rightIr,
+        std::size_t frameCount,
+        int sampleRate,
+        float wetMix) noexcept;
+    void clearConvolutionImpulseResponse() noexcept;
+    void setConvolutionWetMix(float wetMix) noexcept;
     // Read-back for UI truthfulness: true only when both DSP instances
     // actually bypass. Lets the signal-path verdict distinguish
     // bitPerfectRequested from bitPerfectActuallyActive.
@@ -178,6 +187,8 @@ private:
     std::atomic<LockFreeRingBuffer<float>*> activeRingBuffer_{nullptr};
     std::atomic<std::int32_t> outputSampleRate_{0};
     std::atomic<bool> restartAllowed_{false};
+    std::atomic<bool> offloadRequested_{false};
+    std::atomic<bool> isOffloadedStream_{false};
     std::atomic<bool> playbackEnabled_{false};
     std::atomic<bool> inputAlreadyProcessed_{false};
     std::atomic<float> targetOutputVolume_{1.0F};

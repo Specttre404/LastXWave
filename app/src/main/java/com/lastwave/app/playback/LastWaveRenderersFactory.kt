@@ -1,6 +1,8 @@
 package com.lastwave.app.playback
 
 import android.content.Context
+import android.media.AudioTrack
+import android.os.Build
 import android.os.Handler
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
@@ -16,6 +18,17 @@ internal open class LastWaveRenderersFactory(
     context: Context,
     private val ffmpegProvider: ((Context, Handler, AudioRendererEventListener, AudioSink) -> Renderer?)? = null,
 ) : DefaultRenderersFactory(context) {
+
+    /**
+     * Stamps Android 17+ (API 37+) codec provenance onto platform [AudioTrack.Builder]
+     * instances created alongside Media3 1.12 playback pipelines.
+     */
+    fun applyCodecProvenance(builder: AudioTrack.Builder, codecTag: String = "LastXWave/Media3-1.12"): AudioTrack.Builder {
+        if (Build.VERSION.SDK_INT >= 37) {
+            val _ = runCatching { builder.setCodecProvenance(codecTag) }
+        }
+        return builder
+    }
 
     fun buildAudioRenderersForTest(
         context: Context,

@@ -286,6 +286,31 @@ class NativeAudioEngine @Inject constructor(
         withHandle(Unit) { nativeSetLiveprogGainDb(it, gainDb) }
     }
 
+    fun setOffloadEnabled(enabled: Boolean) {
+        withHandle(Unit) { nativeSetOffloadEnabled(it, enabled) }
+    }
+
+    fun loadImpulseResponse(
+        leftIr: FloatArray,
+        rightIr: FloatArray,
+        sampleRate: Int,
+        wetMix: Float = 0.35f,
+    ): Boolean {
+        if (leftIr.isEmpty() || rightIr.isEmpty() || sampleRate <= 0) return false
+        return withHandle(false) { handle ->
+            nativeSetConvolutionImpulseResponse(handle, leftIr, rightIr, sampleRate, wetMix.coerceIn(0f, 1f))
+            true
+        }
+    }
+
+    fun clearImpulseResponse() {
+        withHandle(Unit) { nativeClearConvolutionImpulseResponse(it) }
+    }
+
+    fun setConvolutionWetMix(wetMix: Float) {
+        withHandle(Unit) { nativeSetConvolutionWetMix(it, wetMix.coerceIn(0f, 1f)) }
+    }
+
     /** Drains libsoxr's delayed sinc tail at end-of-stream. */
     fun flushResampler() {
         withHandle(Unit) { nativeFlushResampler(it) }
@@ -394,6 +419,16 @@ class NativeAudioEngine @Inject constructor(
     private external fun nativeSetHearingGuardLimitDb(handle: Long, limitDb: Float)
     private external fun nativeSetCorrectionEqBands(handle: Long, gainsDb: FloatArray)
     private external fun nativeSetLiveprogGainDb(handle: Long, gainDb: Float)
+    private external fun nativeSetOffloadEnabled(handle: Long, enabled: Boolean)
+    private external fun nativeSetConvolutionImpulseResponse(
+        handle: Long,
+        leftIr: FloatArray,
+        rightIr: FloatArray,
+        sampleRate: Int,
+        wetMix: Float,
+    )
+    private external fun nativeClearConvolutionImpulseResponse(handle: Long)
+    private external fun nativeSetConvolutionWetMix(handle: Long, wetMix: Float)
     private external fun nativeConfigureMediaProcessor(
         handle: Long,
         inputSampleRate: Int,

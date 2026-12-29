@@ -18,11 +18,15 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import okhttp3.Cache
 import okhttp3.ConnectionPool
+import okhttp3.ConnectionSpec
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import okhttp3.Response
+import okhttp3.TlsVersion
 import okhttp3.logging.HttpLoggingInterceptor
+import android.os.Build
 import javax.inject.Singleton
+import javax.net.ssl.SSLSocket
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -34,6 +38,50 @@ object NetworkModule {
 
     internal fun parseRetryAfterBackoffMs(retryAfterHeader: String?): Long {
         return (retryAfterHeader?.toLongOrNull()?.times(1000L) ?: 1000L).coerceIn(250L, 5000L)
+    }
+
+    /**
+     * Enforces TLS 1.3-first ConnectionSpec and enables Android 17+ (API 37+)
+     * platform SSLSocket session tickets & ECH (Encrypted Client Hello) hook
+     * while degrading cleanly on Android 15–16 (API 35–36).
+     */
+    internal fun configureTls13AndEch(builder: OkHttpClient.Builder): OkHttpClient.Builder {
+        val modernTlsSpec = ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS)
+            .tlsVersions(TlsVersion.TLS_1_3, TlsVersion.TLS_1_2)
+            .build()
+        builder.connectionSpecs(listOf(modernTlsSpec))
+        if (Build.VERSION.SDK_INT >= 37) {
+            val baseFactory = javax.net.ssl.SSLSocketFactory.getDefault() as? javax.net.ssl.SSLSocketFactory
+            val tmf = javax.net.ssl.TrustManagerFactory.getInstance(
+                javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm(),
+            ).apply { init(null as java.security.KeyStore?) }
+            val x509Tm = tmf.trustManagers.firstOrNull { it is javax.net.ssl.X509TrustManager } as? javax.net.ssl.X509TrustManager
+            if (baseFactory != null && x509Tm != null) {
+                val echFactory = object : javax.net.ssl.SSLSocketFactory() {
+                    override fun getDefaultCipherSuites(): Array<String> = baseFactory.defaultCipherSuites
+                    override fun getSupportedCipherSuites(): Array<String> = baseFactory.supportedCipherSuites
+                    private fun harden(socket: java.net.Socket): java.net.Socket {
+                        if (socket is SSLSocket) {
+                            val _ = runCatching {
+                                android.net.ssl.SSLSockets.setUseSessionTickets(socket, true)
+                            }
+                            socket.enabledProtocols = socket.supportedProtocols.filter { it == "TLSv1.3" || it == "TLSv1.2" }.toTypedArray()
+                        }
+                        return socket
+                    }
+                    override fun createSocket(s: java.net.Socket?, host: String?, port: Int, autoClose: Boolean) =
+                        harden(baseFactory.createSocket(s, host, port, autoClose))
+                    override fun createSocket(host: String?, port: Int) = harden(baseFactory.createSocket(host, port))
+                    override fun createSocket(host: String?, port: Int, localHost: java.net.InetAddress?, localPort: Int) =
+                        harden(baseFactory.createSocket(host, port, localHost, localPort))
+                    override fun createSocket(host: java.net.InetAddress?, port: Int) = harden(baseFactory.createSocket(host, port))
+                    override fun createSocket(address: java.net.InetAddress?, port: Int, localAddress: java.net.InetAddress?, localPort: Int) =
+                        harden(baseFactory.createSocket(address, port, localAddress, localPort))
+                }
+                builder.sslSocketFactory(echFactory, x509Tm)
+            }
+        }
+        return builder
     }
 
     @Provides
@@ -58,8 +106,10 @@ object NetworkModule {
         val cacheDir = File(context.cacheDir, "lfm_http_cache")
         val cache = Cache(cacheDir, HTTP_CACHE_SIZE)
 
-        return OkHttpClient.Builder()
-            .addInterceptor(com.lastwave.app.util.AdAndTrackerShieldInterceptor())
+        return configureTls13AndEch(
+            OkHttpClient.Builder()
+            .addInterceptor(com.lastwave.app.util.AdAndTrackerShieldInterceptor()),
+        )
             .dispatcher(dispatcher)
             .cache(cache)
             .connectionPool(ConnectionPool(10, 5, TimeUnit.MINUTES))

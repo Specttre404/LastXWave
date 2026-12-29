@@ -629,3 +629,71 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetLiveprogGainDb(
         engine->setLiveprogGainDb(gainDb);
     }
 }
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetOffloadEnabled(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jboolean enabled) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setOffloadEnabled(enabled == JNI_TRUE);
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetConvolutionImpulseResponse(
+    JNIEnv* env,
+    jobject,
+    jlong handle,
+    jfloatArray leftIrArray,
+    jfloatArray rightIrArray,
+    jint sampleRate,
+    jfloat wetMix) {
+    auto* engine = fromHandle(handle);
+    if (engine == nullptr || leftIrArray == nullptr || rightIrArray == nullptr || sampleRate <= 0) {
+        return;
+    }
+    const jsize lenL = env->GetArrayLength(leftIrArray);
+    const jsize lenR = env->GetArrayLength(rightIrArray);
+    const jsize frameCount = std::min(lenL, lenR);
+    if (frameCount <= 0) return;
+
+    jfloat* leftPtr = env->GetFloatArrayElements(leftIrArray, nullptr);
+    jfloat* rightPtr = env->GetFloatArrayElements(rightIrArray, nullptr);
+    if (leftPtr != nullptr && rightPtr != nullptr) {
+        try {
+            engine->setConvolutionImpulseResponse(
+                leftPtr,
+                rightPtr,
+                static_cast<std::size_t>(frameCount),
+                sampleRate,
+                wetMix);
+        } catch (...) {
+            // Never let allocation failure cross JNI boundary.
+        }
+    }
+    if (leftPtr != nullptr) env->ReleaseFloatArrayElements(leftIrArray, leftPtr, JNI_ABORT);
+    if (rightPtr != nullptr) env->ReleaseFloatArrayElements(rightIrArray, rightPtr, JNI_ABORT);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeClearConvolutionImpulseResponse(
+    JNIEnv*,
+    jobject,
+    jlong handle) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->clearConvolutionImpulseResponse();
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetConvolutionWetMix(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jfloat wetMix) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setConvolutionWetMix(wetMix);
+    }
+}

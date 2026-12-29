@@ -51,21 +51,41 @@ bool AudioEngine::startLocked(std::int32_t preferredOutputSampleRate) {
     // Atmos/Sound Assistant effect chains behave best with regular buffers
     // instead of MMAP fast-track deadlines.
     std::shared_ptr<oboe::AudioStream> openedStream;
-    oboe::AudioStreamBuilder builder;
-    builder.setDirection(oboe::Direction::Output)
-        ->setPerformanceMode(oboe::PerformanceMode::None)
-        ->setSharingMode(oboe::SharingMode::Shared)
-        ->setUsage(oboe::Usage::Media)
-        ->setContentType(oboe::ContentType::Music)
-        ->setFormat(oboe::AudioFormat::Float)
-        ->setChannelCount(kOutputChannels)
-        ->setDataCallback(this)
-        ->setErrorCallback(this);
-    if (requestedRate > 0) {
-        builder.setSampleRate(requestedRate);
+    bool usingOffload = false;
+    const bool tryOffload = offloadRequested_.load(std::memory_order_acquire) &&
+        oboeDsp_.isBitPerfectEnabled();
+    auto configureBuilder = [&](oboe::AudioStreamBuilder& b, oboe::PerformanceMode mode) {
+        b.setDirection(oboe::Direction::Output)
+            ->setPerformanceMode(mode)
+            ->setSharingMode(oboe::SharingMode::Shared)
+            ->setUsage(oboe::Usage::Media)
+            ->setContentType(oboe::ContentType::Music)
+            ->setFormat(oboe::AudioFormat::Float)
+            ->setChannelCount(kOutputChannels)
+            ->setDataCallback(this)
+            ->setErrorCallback(this);
+        if (requestedRate > 0) {
+            b.setSampleRate(requestedRate);
+        }
+    };
+    if (tryOffload) {
+        oboe::AudioStreamBuilder offloadBuilder;
+        configureBuilder(offloadBuilder, oboe::PerformanceMode::PowerSavingOffloaded);
+        if (offloadBuilder.openStream(openedStream) == oboe::Result::OK && openedStream != nullptr) {
+            usingOffload = true;
+        } else {
+            openedStream.reset();
+        }
     }
-    const auto openResult = builder.openStream(openedStream);
+    oboe::Result openResult = usingOffload ? oboe::Result::OK : oboe::Result::ErrorInternal;
+    if (!usingOffload) {
+        oboe::AudioStreamBuilder builder;
+        configureBuilder(builder, oboe::PerformanceMode::None);
+        openResult = builder.openStream(openedStream);
+    }
+    isOffloadedStream_.store(usingOffload, std::memory_order_release);
     if (openResult != oboe::Result::OK || openedStream == nullptr) {
+        isOffloadedStream_.store(false, std::memory_order_release);
         restartAllowed_.store(false, std::memory_order_release);
         return false;
     }
@@ -210,6 +230,10 @@ void AudioEngine::flushOutput() noexcept {
     lastOutput_.fill(0.0F);
     underrunAnchor_.fill(0.0F);
     cleanFrames_ = 0;
+    if (isOffloadedStream_.load(std::memory_order_acquire)) {
+        const auto writtenFrames = std::max<std::int64_t>(0, stream_->getFramesWritten());
+        (void) stream_->flushFromFrame(oboe::FlushFromAccuracy::Undefined, writtenFrames);
+    }
     activeRingBuffer_.store(ring, std::memory_order_release);
 }
 
@@ -401,6 +425,30 @@ void AudioEngine::setStudioMasterClarity(bool enabled) noexcept {
 void AudioEngine::setBitPerfect(bool enabled) noexcept {
     oboeDsp_.setBitPerfect(enabled);
     mediaDsp_.setBitPerfect(enabled);
+}
+
+void AudioEngine::setOffloadEnabled(bool enabled) noexcept {
+    offloadRequested_.store(enabled, std::memory_order_release);
+}
+
+void AudioEngine::setConvolutionImpulseResponse(
+    const float* leftIr,
+    const float* rightIr,
+    std::size_t frameCount,
+    int sampleRate,
+    float wetMix) noexcept {
+    oboeDsp_.setConvolutionImpulseResponse(leftIr, rightIr, frameCount, sampleRate, wetMix);
+    mediaDsp_.setConvolutionImpulseResponse(leftIr, rightIr, frameCount, sampleRate, wetMix);
+}
+
+void AudioEngine::clearConvolutionImpulseResponse() noexcept {
+    oboeDsp_.clearConvolutionImpulseResponse();
+    mediaDsp_.clearConvolutionImpulseResponse();
+}
+
+void AudioEngine::setConvolutionWetMix(float wetMix) noexcept {
+    oboeDsp_.setConvolutionWetMix(wetMix);
+    mediaDsp_.setConvolutionWetMix(wetMix);
 }
 
 bool AudioEngine::isBitPerfect() const noexcept {

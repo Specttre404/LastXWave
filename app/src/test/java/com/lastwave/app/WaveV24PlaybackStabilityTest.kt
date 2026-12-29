@@ -1,7 +1,6 @@
 package com.lastwave.app
 
 import com.lastwave.app.playback.PlaybackRecoveryGuard
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

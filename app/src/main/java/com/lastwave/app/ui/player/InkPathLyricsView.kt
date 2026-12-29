@@ -67,6 +67,11 @@ fun InkPathLyricsView(
         label = "inkReveal",
     )
 
+    val hdrInkLead = com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath.extendedLuminanceColor(
+        base = Color(0xFF7CEEFF),
+        headroomBoost = 1.44f,
+        supportsHdr = com.lastwave.app.ui.theme.LocalDisplayOptics.current.supportsHdr && !com.lastwave.app.ui.theme.LocalPitchBlackOled.current,
+    )
     val flourishPath = remember { Path() }
 
     Column(
@@ -144,7 +149,7 @@ fun InkPathLyricsView(
 
                     withStyle(
                         SpanStyle(
-                            color = Color(0xFF7CEEFF),
+                            color = hdrInkLead,
                             fontWeight = FontWeight.Black,
                         ),
                     ) {

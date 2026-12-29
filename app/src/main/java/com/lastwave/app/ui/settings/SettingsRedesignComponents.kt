@@ -111,6 +111,12 @@ fun LiquidGlassOpticsCard(
     persistedGlassTintBalance: Float = 0.35f,
     onCommitGlassTintBalance: (Float) -> Unit = {},
     pitchBlackMonochrome: Boolean = false,
+    prismReflectionsEnabled: Boolean = true,
+    onTogglePrismReflections: (Boolean) -> Unit = {},
+    persistedPrismBokehDensity: Float = 0.75f,
+    onCommitPrismBokehDensity: (Float) -> Unit = {},
+    useAlgoSpeak: Boolean = true,
+    onToggleAlgoSpeak: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var isDragging by remember { mutableStateOf(false) }
@@ -119,6 +125,14 @@ fun LiquidGlassOpticsCard(
     var sliderIntensity by remember(persistedAccentIntensity) { mutableFloatStateOf(persistedAccentIntensity) }
     var isTintDragging by remember { mutableStateOf(false) }
     var sliderTintBalance by remember(persistedGlassTintBalance) { mutableFloatStateOf(persistedGlassTintBalance) }
+    var isBokehDragging by remember { mutableStateOf(false) }
+    var sliderBokehDensity by remember(persistedPrismBokehDensity) { mutableFloatStateOf(persistedPrismBokehDensity) }
+
+    LaunchedEffect(persistedPrismBokehDensity) {
+        if (!isBokehDragging) {
+            sliderBokehDensity = persistedPrismBokehDensity
+        }
+    }
 
     LaunchedEffect(persistedClarity) {
         if (!isDragging) {
@@ -396,6 +410,68 @@ fun LiquidGlassOpticsCard(
             )
 
 
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Prism Specular Reflections", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        com.lastwave.app.ui.common.AlgoSpeakCopy.copy(
+                            algoText = "Diagonal glass-drip light sheen & 12-bit edge glints",
+                            standardText = "Diagonal specular surface reflections and extended-luminance rim highlights",
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = prismReflectionsEnabled,
+                    onCheckedChange = onTogglePrismReflections,
+                    enabled = glassControlsEnabled,
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = "Bokeh Density: ${(sliderBokehDensity * 100).toInt()}%",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                )
+                Slider(
+                    value = sliderBokehDensity,
+                    onValueChange = {
+                        isBokehDragging = true
+                        sliderBokehDensity = it
+                    },
+                    onValueChangeFinished = {
+                        isBokehDragging = false
+                        onCommitPrismBokehDensity(sliderBokehDensity)
+                    },
+                    enabled = glassControlsEnabled,
+                    valueRange = 0.2f..1.0f,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Copy Vibe (AlgoSpeak / Standard English)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (useAlgoSpeak) "Signature AlgoSpeak active (default)" else "Standard Technical English active",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = useAlgoSpeak,
+                    onCheckedChange = onToggleAlgoSpeak,
+                )
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

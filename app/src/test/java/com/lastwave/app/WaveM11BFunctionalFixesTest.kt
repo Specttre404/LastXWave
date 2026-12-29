@@ -59,7 +59,8 @@ class WaveM11BFunctionalFixesTest {
     @Test
     fun testWaveM11C_PolishGuardrails() {
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
-        val settingsText = settingsFile.readText()
+        val settingsText = settingsFile.readText() +
+            File("src/main/java/com/lastwave/app/ui/settings/SettingsAudioDspSection.kt").readText()
         assertTrue("SettingsScreen must pass pitchBlackMonochrome to CacheQuotaCard", settingsText.contains("pitchBlackMonochrome = misc.pitchBlackMonochrome"))
         assertTrue("SettingsScreen must render Center (0.0) reset inside AudiophileDspLabCard", settingsText.contains("Center (0.0)"))
 

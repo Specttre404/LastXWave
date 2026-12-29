@@ -229,7 +229,7 @@ class SettingsViewModel @Inject constructor(
         .withSettingsFallback("scrobbler preferences", ScrobblerSettings())
         .stateIn(viewModelScope, SettingsSharing, ScrobblerSettings())
 
-    /** Experimental 15-band equalizer state (Settings → Experimental). */
+    /** Experimental 31-band equalizer state (Settings → Experimental). */
     val equalizer: StateFlow<EqualizerSettings> = equalizerPreferences.settings
         .withSettingsFallback("equalizer preferences", EqualizerSettings())
         .stateIn(viewModelScope, SettingsSharing, EqualizerSettings())
@@ -847,12 +847,31 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun loadImpulseResponseUri(context: android.content.Context, uri: android.net.Uri) = launchSettingsAction("load IR WAV") {
-        val name = uri.lastPathSegment ?: "Impulse Response"
-        _uiState.update { it.copy(toastMessage = "Custom IR convolution queued for C++20 DSP v2.5 ($name)") }
+        val wetMix = misc.value.convolutionWetLevel
+        val result = SettingsDspController.loadImpulseResponse(context, uri, wetMix, audioEngine.get())
+        _uiState.update { it.copy(toastMessage = result.statusMessage) }
+    }
+
+    fun clearImpulseResponse() = launchSettingsAction("clear IR WAV") {
+        val msg = SettingsDspController.clearImpulseResponse(audioEngine.get())
+        _uiState.update { it.copy(toastMessage = msg) }
     }
 
     fun setConvolutionWetLevel(level: Float) = launchSettingsAction("update convolution wet level") {
         settingsPreferences.setConvolutionWetLevel(level)
+        audioEngine.get().setConvolutionWetMix(level)
+    }
+
+    fun setUseAlgoSpeak(enabled: Boolean) = launchSettingsAction("update copy vibe") {
+        settingsPreferences.setUseAlgoSpeak(enabled)
+    }
+
+    fun setPrismReflectionsEnabled(enabled: Boolean) = launchSettingsAction("update prism reflections") {
+        settingsPreferences.setPrismReflectionsEnabled(enabled)
+    }
+
+    fun setPrismBokehDensity(density: Float) = launchSettingsAction("update prism bokeh density") {
+        settingsPreferences.setPrismBokehDensity(density)
     }
 
     fun setInnerTubeClientName(name: String) = launchSettingsAction("update InnerTube client") {
@@ -926,7 +945,7 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setDownloadWifiOnly(wifiOnly)
     }
 
-    // ── Experimental: 15-band equalizer ──
+    // ── Experimental: 31-band equalizer ──
 
     fun setEqualizerEnabled(enabled: Boolean) {
         immediateEqEnabled = enabled

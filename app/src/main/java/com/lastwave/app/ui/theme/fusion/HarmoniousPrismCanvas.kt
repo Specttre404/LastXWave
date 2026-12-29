@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -94,6 +95,29 @@ class PrismTouchController {
 }
 
 val LocalPrismTouchController = staticCompositionLocalOf<PrismTouchController?> { null }
+val LocalPrismReflectionsEnabled = compositionLocalOf { true }
+val LocalPrismBokehDensity = compositionLocalOf { 0.75f }
+
+/**
+ * Adds a subtle colored ambient artwork glow beneath featured album covers and hero
+ * cards while dropping strictly to zero emission in Stealth OLED mode.
+ */
+@Composable
+fun Modifier.coloredAmbientArtworkShadow(
+    color: Color,
+    isPitchBlack: Boolean = LocalPitchBlackOled.current,
+    enabled: Boolean = true,
+): Modifier {
+    if (isPitchBlack || !enabled) return this
+    val vivid = HarmoniousPrismMath.boostVividChroma(color, 1.24f)
+    return this.then(
+        Modifier.background(
+            brush = Brush.radialGradient(
+                colors = listOf(vivid.copy(alpha = 0.28f), Color.Transparent),
+            ),
+        ),
+    )
+}
 
 object HarmoniousPrismMath {
 
@@ -348,6 +372,7 @@ fun HarmoniousPrismAppAmbientLayer(
         }
     }
 
+    val bokehDensity = LocalPrismBokehDensity.current.coerceIn(0.2f, 1.0f)
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
@@ -360,7 +385,7 @@ fun HarmoniousPrismAppAmbientLayer(
             val speedScale = 0.55f + depth * 0.35f
             val (bx, by) = HarmoniousPrismMath.computeBokehOrbit(i + 1, p * speedScale, w, h)
             val radius = maxDim * (0.30f + (i % 3) * 0.08f)
-            val alpha = when {
+            val alpha = bokehDensity * when {
                 isDark && depth == 0 -> 0.24f
                 isDark && depth == 1 -> 0.18f
                 isDark -> 0.12f
@@ -501,6 +526,7 @@ fun HarmoniousPrismBackdrop(
         Modifier
     }
 
+    val fullBokehDensity = LocalPrismBokehDensity.current.coerceIn(0.2f, 1.0f)
     Canvas(
         modifier = modifier
             .fillMaxSize()
@@ -528,7 +554,7 @@ fun HarmoniousPrismBackdrop(
                 1 -> maxDim * (0.29f + (i % 3) * 0.05f)
                 else -> maxDim * (0.14f + (i % 3) * 0.04f)
             }
-            val alpha = when {
+            val alpha = fullBokehDensity * when {
                 isDark && depth == 0 -> 0.36f
                 isDark && depth == 1 -> 0.26f
                 isDark -> 0.19f

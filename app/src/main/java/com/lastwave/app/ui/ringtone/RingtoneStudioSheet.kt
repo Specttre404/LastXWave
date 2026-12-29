@@ -75,6 +75,7 @@ fun RingtoneStudioSheet(
     track: PlayableTrack,
     durationMs: Long = 180_000L,
     onDismiss: () -> Unit,
+    onDownloadNow: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -90,12 +91,15 @@ fun RingtoneStudioSheet(
     var isExporting by remember { mutableStateOf(false) }
     var exportResult by remember { mutableStateOf<String?>(null) }
 
+    val rawUrl = track.playbackUrl.orEmpty()
+    val isLocalAudio = rawUrl.startsWith("file:") || rawUrl.startsWith("content:") || rawUrl.startsWith("/")
+    val isOnlineStream = !isLocalAudio
+
     var rmsWaveform by remember { mutableStateOf(FloatArray(0)) }
     LaunchedEffect(track.playbackUrl) {
-        val url = track.playbackUrl.orEmpty()
-        if (url.startsWith("file:") || url.startsWith("content:") || url.startsWith("/")) {
+        if (isLocalAudio) {
             runCatching {
-                val (wave, _) = LosslessRingtoneExporter.extractRmsWaveform(context, android.net.Uri.parse(url))
+                val (wave, _) = LosslessRingtoneExporter.extractRmsWaveform(context, android.net.Uri.parse(rawUrl))
                 rmsWaveform = wave
             }
         }
@@ -145,8 +149,55 @@ fun RingtoneStudioSheet(
                 }
             }
 
+            if (isOnlineStream) {
+                Card(
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                    ),
+                    border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.30f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            text = com.lastwave.app.ui.common.AlgoSpeakCopy.copy(
+                                algoText = "Stash Offline First to Slice",
+                                standardText = "Download Track First to Trim",
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Black,
+                            color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = com.lastwave.app.ui.common.AlgoSpeakCopy.copy(
+                                algoText = "Online streams can't be sliced straight off the wire. Grab it offline first to unlock full-song RMS peaks and lossless FLAC/M4A cuts.",
+                                standardText = "Online streams require a local copy before waveform scanning and lossless FLAC/M4A trimming.",
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Button(
+                            onClick = {
+                                ExpressiveHaptics.confirm(view)
+                                onDownloadNow?.invoke()
+                                onDismiss()
+                            },
+                            shape = CircleShape,
+                            modifier = Modifier.fillMaxWidth().height(48.dp),
+                        ) {
+                            Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Download Now", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
             // Suggestions
-            if (suggestions.isNotEmpty()) {
+            if (!isOnlineStream && suggestions.isNotEmpty()) {
                 Text("Peak & Hook Suggestions", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(suggestions) { sug ->
@@ -174,6 +225,7 @@ fun RingtoneStudioSheet(
             val primaryColor = MaterialTheme.colorScheme.primary
             val inactiveColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.25f)
 
+            if (!isOnlineStream) {
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -204,8 +256,8 @@ fun RingtoneStudioSheet(
                             val isActive = pct in startPct..endPct
                             val amp = if (rmsWaveform.isNotEmpty()) {
                                 rmsWaveform[(i * rmsWaveform.size / bars).coerceIn(0, rmsWaveform.lastIndex)]
-                            } else 0.35f
-                            val barH = (h * amp.coerceIn(0.15f, 1.0f)).coerceAtLeast(6f)
+                            } else 0.18f
+                            val barH = (h * amp.coerceIn(0.12f, 1.0f)).coerceAtLeast(6f)
                             val x = i * (barWidth + barGap)
                             val y = (h - barH) / 2f
 
@@ -232,6 +284,7 @@ fun RingtoneStudioSheet(
                         valueRange = 0f..totalDurationMs.toFloat(),
                     )
                 }
+            }
             }
 
             // Export Settings
@@ -327,7 +380,7 @@ fun RingtoneStudioSheet(
                             }
                         }
                     },
-                    enabled = !isExporting,
+                    enabled = !isExporting && !isOnlineStream,
                     shape = CircleShape,
                     modifier = Modifier.weight(1f).height(48.dp),
                 ) {

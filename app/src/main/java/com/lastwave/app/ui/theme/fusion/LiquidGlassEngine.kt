@@ -36,6 +36,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.lastwave.app.ui.theme.LocalDisplayOptics
 import com.lastwave.app.ui.theme.LocalHighContrast
 import com.lastwave.app.ui.theme.LocalIsDarkTheme
 import com.lastwave.app.ui.theme.LocalPitchBlackOled
@@ -179,6 +180,8 @@ fun Modifier.liquidGlassChrome(
     val isPitchBlack = LocalPitchBlackOled.current
     val reduceTransparency = LocalReduceTransparency.current
     val isBackdropFrozen = LocalBackdropFrozen.current
+    val supportsHdr = LocalDisplayOptics.current.supportsHdr
+    val reflectionsEnabled = LocalPrismReflectionsEnabled.current
     val clarity = LocalGlassClarity.current
     val tintBalance = LocalGlassTintBalance.current
     val effectiveBlurActive =
@@ -210,6 +213,8 @@ fun Modifier.liquidGlassChrome(
         isDark = isDark,
         isBackdropFrozen = isBackdropFrozen || isPitchBlack,
         accentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary,
+        supportsHdr = supportsHdr && !isPitchBlack,
+        reflectionsEnabled = reflectionsEnabled && !isPitchBlack,
     )
 }
 
@@ -218,19 +223,31 @@ fun Modifier.canvasLiquidGlassChrome(
     isDark: Boolean = true,
     isBackdropFrozen: Boolean = false,
     accentColor: Color = Color(0xFF8B9DFF),
+    supportsHdr: Boolean = false,
+    reflectionsEnabled: Boolean = true,
 ): Modifier = drawWithCache {
     onDrawWithContent {
         drawContent()
-        val highlightColor = if (isDark) {
-            Color.White.copy(alpha = 0.22f)
+        val rawHighlight = if (isDark) {
+            Color.White.copy(alpha = 0.24f)
         } else {
-            Color.White.copy(alpha = 0.62f)
+            Color.White.copy(alpha = 0.66f)
         }
-        val prismSheen = accentColor.copy(alpha = if (isDark) 0.14f else 0.18f)
+        val highlightColor = HarmoniousPrismMath.extendedLuminanceColor(
+            base = rawHighlight,
+            headroomBoost = 1.40f,
+            supportsHdr = supportsHdr,
+        )
+        val prismSheen = HarmoniousPrismMath.extendedLuminanceColor(
+            base = accentColor.copy(alpha = if (isDark) 0.16f else 0.20f),
+            headroomBoost = 1.28f,
+            supportsHdr = supportsHdr,
+        )
+        val outline = shape.createOutline(size, layoutDirection, this)
         if (isBackdropFrozen) {
             drawOutline(
-                outline = shape.createOutline(size, layoutDirection, this),
-                color = highlightColor,
+                outline = outline,
+                color = rawHighlight,
                 style = Stroke(width = 1.dp.toPx()),
             )
             return@onDrawWithContent
@@ -240,23 +257,24 @@ fun Modifier.canvasLiquidGlassChrome(
         } else {
             accentColor.copy(alpha = 0.14f)
         }
-        val diagonalReflection = Brush.linearGradient(
-            colors = listOf(
-                highlightColor.copy(alpha = if (isDark) 0.08f else 0.16f),
-                Color.Transparent,
-                prismSheen.copy(alpha = if (isDark) 0.05f else 0.08f),
-                Color.Transparent,
-            ),
-            start = Offset(0f, 0f),
-            end = Offset(size.width * 0.85f, size.height),
-        )
+        if (reflectionsEnabled) {
+            val diagonalReflection = Brush.linearGradient(
+                colors = listOf(
+                    highlightColor.copy(alpha = if (isDark) 0.10f else 0.18f),
+                    Color.Transparent,
+                    prismSheen.copy(alpha = if (isDark) 0.06f else 0.09f),
+                    Color.Transparent,
+                ),
+                start = Offset(0f, 0f),
+                end = Offset(size.width * 0.85f, size.height),
+            )
+            drawOutline(outline = outline, brush = diagonalReflection)
+        }
         val borderBrush = Brush.linearGradient(
             colors = listOf(highlightColor, prismSheen, Color.Transparent, shadowColor),
             start = Offset(0f, 0f),
             end = Offset(size.width, size.height),
         )
-        val outline = shape.createOutline(size, layoutDirection, this)
-        drawOutline(outline = outline, brush = diagonalReflection)
         drawOutline(outline = outline, brush = borderBrush, style = Stroke(width = 1.dp.toPx()))
     }
 }

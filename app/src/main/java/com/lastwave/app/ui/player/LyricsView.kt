@@ -664,12 +664,28 @@ private fun SyncedLyricsList(
                 label = "lyricAlpha_$index",
             )
 
-            val interactiveColor = MaterialTheme.colorScheme.primary
+            val isDarkTheme = LocalIsDarkTheme.current
+            val isPitchBlackLyrics = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+            val supportsHdrLyrics = com.lastwave.app.ui.theme.LocalDisplayOptics.current.supportsHdr && !isPitchBlackLyrics
+            val interactiveColor = com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath.extendedLuminanceColor(
+                base = MaterialTheme.colorScheme.primary,
+                headroomBoost = 1.38f,
+                supportsHdr = supportsHdrLyrics,
+            )
             val textColor by animateColorAsState(
                 targetValue = if (isActive) {
-                    when {
+                    val rawActive = when {
                         liquidGlass -> MaterialTheme.colorScheme.onPrimaryContainer
                         else -> MaterialTheme.colorScheme.onSurface
+                    }
+                    if (supportsHdrLyrics && isDarkTheme) {
+                        com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath.extendedLuminanceColor(
+                            base = rawActive,
+                            headroomBoost = 1.32f,
+                            supportsHdr = true,
+                        )
+                    } else {
+                        rawActive
                     }
                 } else {
                     MaterialTheme.colorScheme.onSurface
@@ -689,7 +705,6 @@ private fun SyncedLyricsList(
                 distance == 1 -> 2.5.dp
                 else -> 5.dp
             }
-            val isDarkTheme = LocalIsDarkTheme.current
             CompositionLocalProvider(LocalLayoutDirection provides lineLayoutDirection) {
                 Box(
                     modifier = Modifier

@@ -6,6 +6,8 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <mutex>
 
 namespace lastwave::audio {
 
@@ -37,6 +39,14 @@ public:
     void setMonoDownmix(bool enabled) noexcept;
     void setHearingGuardLimitDb(float limitDb) noexcept;
     void setLiveprogGainDb(float gainDb) noexcept;
+    void setConvolutionImpulseResponse(
+        const float* leftIr,
+        const float* rightIr,
+        std::size_t frameCount,
+        int sampleRate,
+        float wetMix) noexcept;
+    void clearConvolutionImpulseResponse() noexcept;
+    void setConvolutionWetMix(float wetMix) noexcept;
     void getAudioMeters(float& peakL, float& peakR, float& lufs, float& correlation) const noexcept;
 
     void process(
@@ -231,24 +241,71 @@ private:
         }
     } bitcrusher_{};
 
-    struct ConvolutionEngine final {
+    class PartitionedConvolver final {
+    public:
         static constexpr std::size_t kBlockSize = 256;
-        bool enabled{false};
-        float wetLevel{0.35f};
-        std::array<float, kBlockSize> overlapLeft{};
-        std::array<float, kBlockSize> overlapRight{};
-        std::size_t blockIdx{0};
+        static constexpr std::size_t kFftSize = 512;
+        static constexpr std::size_t kMaxPartitions = 64;
+        static constexpr std::size_t kMaxIrFrames = kBlockSize * kMaxPartitions;
 
-        inline void process(float& left, float& right) noexcept {
-            if (!enabled) return;
-            float wetL = left * (1.0f - wetLevel) + overlapLeft[blockIdx] * wetLevel;
-            float wetR = right * (1.0f - wetLevel) + overlapRight[blockIdx] * wetLevel;
-            overlapLeft[blockIdx] = left * 0.2f;
-            overlapRight[blockIdx] = right * 0.2f;
-            blockIdx = (blockIdx + 1) % kBlockSize;
-            left = wetL;
-            right = wetR;
+        void loadImpulseResponse(
+            const float* leftIr,
+            const float* rightIr,
+            std::size_t frameCount,
+            int irSampleRate,
+            double engineSampleRate,
+            float wetMix) noexcept;
+        void clear() noexcept;
+        void setWetMix(float wetMix) noexcept {
+            wetLevel_.store(std::clamp(wetMix, 0.0f, 1.0f), std::memory_order_release);
         }
+        void resetState() noexcept;
+        void process(float& left, float& right) noexcept;
+
+    private:
+        struct IrBank {
+            std::uint64_t generation{0};
+            std::size_t partitionCount{0};
+            std::array<std::array<float, kFftSize>, kMaxPartitions> reL{};
+            std::array<std::array<float, kFftSize>, kMaxPartitions> imL{};
+            std::array<std::array<float, kFftSize>, kMaxPartitions> reR{};
+            std::array<std::array<float, kFftSize>, kMaxPartitions> imR{};
+        };
+
+        void processBlock(const IrBank& bank) noexcept;
+
+        // Non-RT writer state
+        std::mutex writerMutex_;
+        std::array<std::unique_ptr<IrBank>, 2> banks_{};
+        std::size_t inactiveBankIdx_{0};
+        std::uint64_t nextGeneration_{1};
+
+        // Shared atomic publish pointer (lock-free read on RT audio thread)
+        std::atomic<const IrBank*> activeBank_{nullptr};
+        std::atomic<float> wetLevel_{0.35f};
+
+        // RT audio-thread state (zero allocations in process)
+        std::uint64_t observedGeneration_{0};
+        std::size_t blockPos_{0};
+        std::size_t fdlWrite_{0};
+        std::array<float, kBlockSize> inputL_{};
+        std::array<float, kBlockSize> inputR_{};
+        std::array<float, kBlockSize> outL_{};
+        std::array<float, kBlockSize> outR_{};
+        std::array<float, kBlockSize> overlapL_{};
+        std::array<float, kBlockSize> overlapR_{};
+        std::array<float, kFftSize> workReL_{};
+        std::array<float, kFftSize> workImL_{};
+        std::array<float, kFftSize> workReR_{};
+        std::array<float, kFftSize> workImR_{};
+        std::array<float, kFftSize> accReL_{};
+        std::array<float, kFftSize> accImL_{};
+        std::array<float, kFftSize> accReR_{};
+        std::array<float, kFftSize> accImR_{};
+        std::unique_ptr<std::array<std::array<float, kFftSize>, kMaxPartitions>> fdlReL_{};
+        std::unique_ptr<std::array<std::array<float, kFftSize>, kMaxPartitions>> fdlImL_{};
+        std::unique_ptr<std::array<std::array<float, kFftSize>, kMaxPartitions>> fdlReR_{};
+        std::unique_ptr<std::array<std::array<float, kFftSize>, kMaxPartitions>> fdlImR_{};
     } convolver_{};
 
     std::atomic<std::uint32_t> targetEqualizerRevision_{0};

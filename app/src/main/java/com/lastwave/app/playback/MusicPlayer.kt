@@ -1153,11 +1153,10 @@ class MusicPlayer @Inject constructor(
                             sleepTimerStep = 0
                             if (playerDelegate.isInitialized()) player.volume = 1f
                             player.pause()
-                        } else if (sleepTimerFadeOutEnabled && remaining != null && remaining in 1..10_000L) {
-                            val linearFactor = (remaining / 10_000f).coerceIn(0f, 1f)
-                            val fadeFactor = (kotlin.math.expm1(linearFactor * 2f) / kotlin.math.expm1(2f)).coerceIn(0f, 1f)
+                        } else if (sleepTimerFadeOutEnabled && remaining != null && remaining in 1..MusicPlayerDspSync.SLEEP_FADE_WINDOW_MS) {
+                            val fadeFactor = MusicPlayerDspSync.computeSleepFadeFactor(remaining)
                             if (playerDelegate.isInitialized()) player.volume = fadeFactor
-                        } else if (remaining != null && (remaining > 10_000L || !sleepTimerFadeOutEnabled)) {
+                        } else if (remaining != null && (remaining > MusicPlayerDspSync.SLEEP_FADE_WINDOW_MS || !sleepTimerFadeOutEnabled)) {
                             if (playerDelegate.isInitialized() && player.volume < 1f) player.volume = 1f
                         }
                         if (player.currentMediaItem?.mediaId != _state.value.current?.mediaIdKey()) {
@@ -1234,11 +1233,7 @@ class MusicPlayer @Inject constructor(
                                 lastBassPulseCheckMs = hapticNow
                                 val meters = runCatching { nativeAudioEngine.get().getAudioMeters(bassMeterScratch) }.getOrNull()
                                 if (meters != null && meters.size >= 2) {
-                                    val energy = maxOf(meters[0], meters[1]).coerceIn(0f, 1f)
-                                    val driver = com.lastwave.app.playback.haptics.BassHapticDriver.getInstance(context)
-                                    driver.enabled = true
-                                    driver.intensity = bassHapticsIntensity
-                                    driver.processLowFrequencyTransient(energy, true)
+                                    MusicPlayerDspSync.dispatchBassHapticsPulse(context, meters, bassHapticsIntensity)
                                 }
                             }
                         }
@@ -3032,34 +3027,11 @@ class MusicPlayer @Inject constructor(
         radioUsedSeeds.clear()
     }
 
-    private fun isDisallowedRadioTitle(titleLower: String): Boolean {
-        val keywords = listOf(
-            "mashup", "mash up", "mash-up",
-            "jukebox", "juke box",
-            "mega mix", "megamix",
-            "non stop", "nonstop", "non-stop",
-            "all songs", "top songs", "audio jukebox",
-            "full album", "full songs", "compilation",
-            "slowed + reverb", "slowed and reverb", "slowed reverb",
-            "bass boosted", "8d audio",
-        )
-        return keywords.any { titleLower.contains(it) }
-    }
+    private fun isDisallowedRadioTitle(titleLower: String): Boolean =
+        MusicPlayerQueueOps.isDisallowedRadioTitle(titleLower)
 
-    private fun isSameCoreSong(titleLower: String, seedTitleLower: String): Boolean {
-        if (titleLower == seedTitleLower) return true
-        val cleanTitle = titleLower.replace(Regex("[^a-zA-Z0-9 ]"), "").trim()
-        val cleanSeed = seedTitleLower.replace(Regex("[^a-zA-Z0-9 ]"), "").trim()
-        if (cleanTitle == cleanSeed) return true
-        if (cleanTitle.startsWith(cleanSeed) &&
-            (cleanTitle.contains("remix") || cleanTitle.contains("lofi") ||
-                cleanTitle.contains("version") || cleanTitle.contains("cover") ||
-                cleanTitle.contains("reprise") || cleanTitle.contains("acoustic"))
-        ) {
-            return true
-        }
-        return false
-    }
+    private fun isSameCoreSong(titleLower: String, seedTitleLower: String): Boolean =
+        MusicPlayerQueueOps.isSameCoreSong(titleLower, seedTitleLower)
 
     private fun startRadioQueue(seed: PlayableTrack) {
         radioQueueLoadJob?.cancel()
@@ -3368,15 +3340,13 @@ class MusicPlayer @Inject constructor(
     }
 
     private fun cleanTrackTitle(raw: String): String =
-        raw.replace(Regex("""(?i)\s*[\(\[](feat\.|ft\.|official\s*(music)?\s*video|audio|lyrics|remastered?|hd|4k|visualizer)[^\)\]]*[\)\]]"""), "")
-            .replace(Regex("""(?i)\s*-\s*(official\s*(music)?\s*video|audio|lyrics|remastered?).*"""), "")
-            .trim()
+        MusicPlayerQueueOps.cleanTrackTitle(raw)
 
     private fun cleanTrackArtist(raw: String): String =
-        raw.split(Regex("""(?i)\s*(,|&|feat\.|ft\.|/|with)\s*""")).firstOrNull()?.trim() ?: raw.trim()
+        MusicPlayerQueueOps.cleanTrackArtist(raw)
 
     private fun sanitizeFilename(title: String): String =
-        title.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifBlank { "track" }
+        MusicPlayerQueueOps.sanitizeFilename(title)
 
     private suspend fun checkAndBuildLocalStream(
         targetUrl: String,

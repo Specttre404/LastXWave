@@ -193,7 +193,7 @@ fun MainShell(
             com.lastwave.app.ui.common.ChangelogRegistry.markChangelogSeen(context, cleanVersion)
             showChangelogSheet = true
         }
-        runCatching {
+        val _ = runCatching {
             com.lastwave.app.data.update.AppUpdateChecker.checkForUpdate(com.lastwave.app.data.update.AppUpdateChecker.sharedHttpClient, cleanVersion)
         }
     }
@@ -278,7 +278,7 @@ fun MainShell(
             Surface(
                 onClick = {
                     com.lastwave.app.ui.common.ExpressiveHaptics.confirm(view)
-                    runCatching {
+                    val _ = runCatching {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Specttre404/LastXWave/releases/latest")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         context.startActivity(intent)
                     }

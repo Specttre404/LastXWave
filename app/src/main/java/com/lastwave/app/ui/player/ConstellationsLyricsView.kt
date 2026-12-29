@@ -62,6 +62,11 @@ fun ConstellationsLyricsView(
         else (lineProgress * words.size).toInt().coerceIn(0, words.lastIndex)
     }
 
+    val activeColorHdr = com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath.extendedLuminanceColor(
+        base = Color.White,
+        headroomBoost = 1.44f,
+        supportsHdr = com.lastwave.app.ui.theme.LocalDisplayOptics.current.supportsHdr && !com.lastwave.app.ui.theme.LocalPitchBlackOled.current,
+    )
     val constellationPath = remember { Path() }
     val starburstPath = remember { Path() }
     val twinkleTime = if (isPlaying) currentPositionMs * 0.002f else 0f
@@ -184,7 +189,7 @@ fun ConstellationsLyricsView(
                             words.forEachIndexed { i, word ->
                                 if (i > 0) append(" ")
                                 val style = when {
-                                    i == activeWordIdx -> SpanStyle(color = Color.White, fontWeight = FontWeight.Black)
+                                    i == activeWordIdx -> SpanStyle(color = activeColorHdr, fontWeight = FontWeight.Black)
                                     i < activeWordIdx -> SpanStyle(color = Color.White.copy(alpha = 0.86f), fontWeight = FontWeight.Bold)
                                     else -> SpanStyle(color = Color.White.copy(alpha = 0.44f), fontWeight = FontWeight.Medium)
                                 }

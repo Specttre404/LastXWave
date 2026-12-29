@@ -159,14 +159,23 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
             ),
         contentAlignment = Alignment.TopCenter,
     ) {
+        if (!com.lastwave.app.ui.theme.LocalPitchBlackOled.current) {
+            com.lastwave.app.ui.theme.fusion.HarmoniousPrismAppAmbientLayer(
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         Column(
             Modifier
                 .fillMaxSize()
                 .adaptiveContentWidth(maxWidth = 860.dp),
         ) {
             ExpressiveHeader(
-                title = "Discover Radar",
-                subtitle = if (state.isYtConnected) "Fresh tracks, powered by Last.fm & YouTube Music" else "Fresh tracks, powered by Last.fm",
+                title = com.lastwave.app.ui.common.AlgoSpeakCopy.copy("Discover Radar", "Discover"),
+                subtitle = if (state.isYtConnected) {
+                    com.lastwave.app.ui.common.AlgoSpeakCopy.copy("Fresh bops, algo-proof scouting", "Fresh recommendations powered by Last.fm & YouTube Music")
+                } else {
+                    com.lastwave.app.ui.common.AlgoSpeakCopy.copy("Fresh bops, zero snoops", "Fresh recommendations powered by Last.fm")
+                },
             onBack = onBack,
             actions = {
                 HeaderActionIcon(Icons.Filled.BookmarkAdd, "Save as playlist", viewModel::saveAsPlaylist)
@@ -224,7 +233,7 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
                         contentPadding = PaddingValues(
                             start = 16.dp,
                             end = 16.dp,
-                            top = 12.dp,
+                            top = 8.dp,
                             bottom = bottomPadding,
                         ),
                         verticalArrangement = Arrangement.spacedBy(3.dp),

@@ -577,6 +577,10 @@ fun TrackContextMenuSheet(
             track = playable,
             durationMs = playerState.durationMs,
             onDismiss = { showRingtoneStudioSheet = false },
+            onDownloadNow = {
+                downloadViewModel.download(playable.title, playable.artist, playable.album, playable.artworkUrl)
+                android.widget.Toast.makeText(context, "Stashing offline so you can slice a lossless ringtone", android.widget.Toast.LENGTH_SHORT).show()
+            },
         )
     }
 

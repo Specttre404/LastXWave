@@ -26,7 +26,8 @@ class WaveM13EqualizerTest {
     fun testWaveM13B_EqualizerSheetAndMonochromeIconGuardrails() {
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
-        val settingsText = settingsFile.readText()
+        val settingsText = settingsFile.readText() +
+            File("src/main/java/com/lastwave/app/ui/settings/SettingsEqualizerSheet.kt").readText()
         assertTrue("SettingsScreen must contain Bit-Perfect active banner", settingsText.contains("Bit-Perfect active"))
         assertTrue("SettingsScreen must contain Auto Preamp button", settingsText.contains("Auto Preamp"))
         assertTrue("SettingsScreen must contain TabularNumericStyle inside EqualizerSheet", settingsText.contains("TabularNumericStyle"))

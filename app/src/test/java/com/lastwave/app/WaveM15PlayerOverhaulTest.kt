@@ -54,7 +54,9 @@ class WaveM15PlayerOverhaulTest {
 
         val settingsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt")
         assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
-        val settingsText = settingsFile.readText()
+        val settingsText = settingsFile.readText() +
+            File("src/main/java/com/lastwave/app/ui/settings/SettingsPrivacyBlockerSection.kt").readText() +
+            File("src/main/java/com/lastwave/app/ui/settings/SettingsAudioDspSection.kt").readText()
         val cardCount = Regex("""ExternalApiProvidersCard\s*\(""").findAll(settingsText).count()
         assertTrue("SettingsScreen must contain at least 2 occurrences of ExternalApiProvidersCard( (definition + live call site)", cardCount >= 2)
         assertTrue("SettingsScreen must contain Configure Gemini Key", settingsText.contains("Configure Gemini Key"))

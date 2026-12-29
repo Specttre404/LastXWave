@@ -58,7 +58,7 @@ object DisplayCapabilities {
         var isHdr = false
         var hdrTypes = intArrayOf()
 
-        runCatching {
+        val _ = runCatching {
             val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 activity.display ?: activity.windowManager.defaultDisplay
             } else {

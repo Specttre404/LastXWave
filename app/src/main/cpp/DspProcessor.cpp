@@ -33,6 +33,54 @@ inline float softSaturate(float sample) noexcept {
     return sign * (kSoftKneeThreshold + headroom * std::tanh(excess / headroom));
 }
 
+// In-place iterative Cooley-Tukey Radix-2 FFT (size N = 512, zero allocations).
+void fftRadix2(float* real, float* imag, std::size_t n, bool inverse) noexcept {
+    for (std::size_t i = 1, j = 0; i < n; ++i) {
+        std::size_t bit = n >> 1U;
+        for (; j & bit; bit >>= 1U) {
+            j ^= bit;
+        }
+        j ^= bit;
+        if (i < j) {
+            std::swap(real[i], real[j]);
+            std::swap(imag[i], imag[j]);
+        }
+    }
+    const double dir = inverse ? 1.0 : -1.0;
+    for (std::size_t len = 2; len <= n; len <<= 1U) {
+        const double ang = dir * 2.0 * kPi / static_cast<double>(len);
+        const float wLenRe = static_cast<float>(std::cos(ang));
+        const float wLenIm = static_cast<float>(std::sin(ang));
+        const std::size_t halfLen = len >> 1U;
+        for (std::size_t i = 0; i < n; i += len) {
+            float wRe = 1.0F;
+            float wIm = 0.0F;
+            for (std::size_t j = 0; j < halfLen; ++j) {
+                const std::size_t uIdx = i + j;
+                const std::size_t vIdx = uIdx + halfLen;
+                const float uRe = real[uIdx];
+                const float uIm = imag[uIdx];
+                const float vRe = real[vIdx] * wRe - imag[vIdx] * wIm;
+                const float vIm = real[vIdx] * wIm + imag[vIdx] * wRe;
+                real[uIdx] = uRe + vRe;
+                imag[uIdx] = uIm + vIm;
+                real[vIdx] = uRe - vRe;
+                imag[vIdx] = uIm - vIm;
+                const float nextWRe = wRe * wLenRe - wIm * wLenIm;
+                wIm = wRe * wLenIm + wIm * wLenRe;
+                wRe = nextWRe;
+            }
+        }
+    }
+    if (inverse) {
+        const float invN = 1.0F / static_cast<float>(n);
+        for (std::size_t i = 0; i < n; ++i) {
+            real[i] *= invN;
+            imag[i] *= invN;
+        }
+    }
+}
+
 }  // namespace
 
 DspProcessor::DspProcessor() noexcept {
@@ -101,7 +149,194 @@ void DspProcessor::reset() noexcept {
     crossfeed_.clear();
     for (auto& band : equalizerBands_) band.clear();
     for (auto& band : correctionEqBands_) band.clear();
+    convolver_.resetState();
     limiterGain_ = 1.0F;
+}
+
+void DspProcessor::PartitionedConvolver::resetState() noexcept {
+    blockPos_ = 0;
+    fdlWrite_ = 0;
+    inputL_.fill(0.0f);
+    inputR_.fill(0.0f);
+    outL_.fill(0.0f);
+    outR_.fill(0.0f);
+    overlapL_.fill(0.0f);
+    overlapR_.fill(0.0f);
+    if (fdlReL_) for (auto& p : *fdlReL_) p.fill(0.0f);
+    if (fdlImL_) for (auto& p : *fdlImL_) p.fill(0.0f);
+    if (fdlReR_) for (auto& p : *fdlReR_) p.fill(0.0f);
+    if (fdlImR_) for (auto& p : *fdlImR_) p.fill(0.0f);
+}
+
+void DspProcessor::PartitionedConvolver::loadImpulseResponse(
+    const float* leftIr,
+    const float* rightIr,
+    std::size_t frameCount,
+    int irSampleRate,
+    double engineSampleRate,
+    float wetMix) noexcept {
+    if (leftIr == nullptr || rightIr == nullptr || frameCount == 0 || irSampleRate <= 0) {
+        clear();
+        return;
+    }
+    std::lock_guard<std::mutex> guard(writerMutex_);
+    if (!fdlReL_) fdlReL_ = std::make_unique<std::array<std::array<float, kFftSize>, kMaxPartitions>>();
+    if (!fdlImL_) fdlImL_ = std::make_unique<std::array<std::array<float, kFftSize>, kMaxPartitions>>();
+    if (!fdlReR_) fdlReR_ = std::make_unique<std::array<std::array<float, kFftSize>, kMaxPartitions>>();
+    if (!fdlImR_) fdlImR_ = std::make_unique<std::array<std::array<float, kFftSize>, kMaxPartitions>>();
+
+    auto& bankPtr = banks_[inactiveBankIdx_];
+    if (!bankPtr) {
+        bankPtr = std::make_unique<IrBank>();
+    }
+    IrBank& bank = *bankPtr;
+
+    const double ratio = engineSampleRate > 0.0
+        ? static_cast<double>(irSampleRate) / engineSampleRate
+        : 1.0;
+    const std::size_t resampledFrames = std::min(
+        kMaxIrFrames,
+        std::max<std::size_t>(1, static_cast<std::size_t>(static_cast<double>(frameCount) / ratio)));
+    const std::size_t partitions = std::min(
+        kMaxPartitions,
+        (resampledFrames + kBlockSize - 1U) / kBlockSize);
+
+    bank.partitionCount = partitions;
+    bank.generation = nextGeneration_++;
+
+    for (std::size_t p = 0; p < partitions; ++p) {
+        auto& reL = bank.reL[p];
+        auto& imL = bank.imL[p];
+        auto& reR = bank.reR[p];
+        auto& imR = bank.imR[p];
+        reL.fill(0.0f);
+        imL.fill(0.0f);
+        reR.fill(0.0f);
+        imR.fill(0.0f);
+
+        for (std::size_t n = 0; n < kBlockSize; ++n) {
+            const std::size_t outIdx = p * kBlockSize + n;
+            if (outIdx >= resampledFrames) break;
+            const double srcPos = static_cast<double>(outIdx) * ratio;
+            const std::size_t i0 = std::min(frameCount - 1U, static_cast<std::size_t>(srcPos));
+            const std::size_t i1 = std::min(frameCount - 1U, i0 + 1U);
+            const float frac = static_cast<float>(srcPos - static_cast<double>(i0));
+            const float sL = leftIr[i0] + (leftIr[i1] - leftIr[i0]) * frac;
+            const float sR = rightIr[i0] + (rightIr[i1] - rightIr[i0]) * frac;
+            reL[n] = std::isfinite(sL) ? sL : 0.0f;
+            reR[n] = std::isfinite(sR) ? sR : 0.0f;
+        }
+        fftRadix2(reL.data(), imL.data(), kFftSize, false);
+        fftRadix2(reR.data(), imR.data(), kFftSize, false);
+    }
+
+    wetLevel_.store(std::clamp(wetMix, 0.0f, 1.0f), std::memory_order_release);
+    activeBank_.store(bankPtr.get(), std::memory_order_release);
+    inactiveBankIdx_ ^= 1U;
+}
+
+void DspProcessor::PartitionedConvolver::clear() noexcept {
+    std::lock_guard<std::mutex> guard(writerMutex_);
+    activeBank_.store(nullptr, std::memory_order_release);
+}
+
+void DspProcessor::PartitionedConvolver::processBlock(const IrBank& bank) noexcept {
+    if (!fdlReL_ || !fdlImL_ || !fdlReR_ || !fdlImR_) return;
+
+    workReL_.fill(0.0f);
+    workImL_.fill(0.0f);
+    workReR_.fill(0.0f);
+    workImR_.fill(0.0f);
+    for (std::size_t n = 0; n < kBlockSize; ++n) {
+        workReL_[n] = inputL_[n];
+        workReR_[n] = inputR_[n];
+    }
+    fftRadix2(workReL_.data(), workImL_.data(), kFftSize, false);
+    fftRadix2(workReR_.data(), workImR_.data(), kFftSize, false);
+
+    (*fdlReL_)[fdlWrite_] = workReL_;
+    (*fdlImL_)[fdlWrite_] = workImL_;
+    (*fdlReR_)[fdlWrite_] = workReR_;
+    (*fdlImR_)[fdlWrite_] = workImR_;
+
+    accReL_.fill(0.0f);
+    accImL_.fill(0.0f);
+    accReR_.fill(0.0f);
+    accImR_.fill(0.0f);
+
+    const std::size_t pCount = std::min(bank.partitionCount, kMaxPartitions);
+    for (std::size_t p = 0; p < pCount; ++p) {
+        const std::size_t slot = (fdlWrite_ + kMaxPartitions - p) % kMaxPartitions;
+        const auto& xReL = (*fdlReL_)[slot];
+        const auto& xImL = (*fdlImL_)[slot];
+        const auto& xReR = (*fdlReR_)[slot];
+        const auto& xImR = (*fdlImR_)[slot];
+        const auto& hReL = bank.reL[p];
+        const auto& hImL = bank.imL[p];
+        const auto& hReR = bank.reR[p];
+        const auto& hImR = bank.imR[p];
+        for (std::size_t k = 0; k < kFftSize; ++k) {
+            accReL_[k] += xReL[k] * hReL[k] - xImL[k] * hImL[k];
+            accImL_[k] += xReL[k] * hImL[k] + xImL[k] * hReL[k];
+            accReR_[k] += xReR[k] * hReR[k] - xImR[k] * hImR[k];
+            accImR_[k] += xReR[k] * hImR[k] + xImR[k] * hReR[k];
+        }
+    }
+
+    fftRadix2(accReL_.data(), accImL_.data(), kFftSize, true);
+    fftRadix2(accReR_.data(), accImR_.data(), kFftSize, true);
+
+    for (std::size_t n = 0; n < kBlockSize; ++n) {
+        outL_[n] = accReL_[n] + overlapL_[n];
+        outR_[n] = accReR_[n] + overlapR_[n];
+        overlapL_[n] = accReL_[n + kBlockSize];
+        overlapR_[n] = accReR_[n + kBlockSize];
+    }
+    fdlWrite_ = (fdlWrite_ + 1U) % kMaxPartitions;
+}
+
+void DspProcessor::PartitionedConvolver::process(float& left, float& right) noexcept {
+    const IrBank* bank = activeBank_.load(std::memory_order_acquire);
+    if (bank == nullptr || bank->partitionCount == 0) return;
+
+    const float wet = wetLevel_.load(std::memory_order_acquire);
+    if (wet <= 0.0001f) return;
+
+    if (bank->generation != observedGeneration_) {
+        observedGeneration_ = bank->generation;
+        resetState();
+    }
+
+    inputL_[blockPos_] = left;
+    inputR_[blockPos_] = right;
+    const float convL = std::isfinite(outL_[blockPos_]) ? std::clamp(outL_[blockPos_], -1.5f, 1.5f) : 0.0f;
+    const float convR = std::isfinite(outR_[blockPos_]) ? std::clamp(outR_[blockPos_], -1.5f, 1.5f) : 0.0f;
+
+    left = left * (1.0f - wet) + convL * wet;
+    right = right * (1.0f - wet) + convR * wet;
+
+    blockPos_++;
+    if (blockPos_ >= kBlockSize) {
+        processBlock(*bank);
+        blockPos_ = 0;
+    }
+}
+
+void DspProcessor::setConvolutionImpulseResponse(
+    const float* leftIr,
+    const float* rightIr,
+    std::size_t frameCount,
+    int sampleRate,
+    float wetMix) noexcept {
+    convolver_.loadImpulseResponse(leftIr, rightIr, frameCount, sampleRate, sampleRate_, wetMix);
+}
+
+void DspProcessor::clearConvolutionImpulseResponse() noexcept {
+    convolver_.clear();
+}
+
+void DspProcessor::setConvolutionWetMix(float wetMix) noexcept {
+    convolver_.setWetMix(wetMix);
 }
 
 void DspProcessor::setStudioMasterClarity(bool enabled) noexcept {

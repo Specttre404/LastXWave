@@ -116,8 +116,8 @@ android {
         applicationId = "com.specttre404.lastwavex"
         minSdk = 35
         targetSdk = 37
-        versionCode = 24
-        versionName = "2.4"
+        versionCode = 27
+        versionName = "2.7"
 
         androidResources {
             localeFilters += listOf("en")

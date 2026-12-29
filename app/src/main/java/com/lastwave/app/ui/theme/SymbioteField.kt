@@ -229,52 +229,6 @@ class SymbioteField(
             val strength = scale * smoothStep(p * 3.8f) * smoothStep((1f - p) * 4.4f)
             return radius + boundaryWaveDisp(0f, wave) * strength
         }
-
-        fun buildBoundaryPath(
-            originX: Float,
-            originY: Float,
-            widthDp: Float,
-            heightDp: Float,
-            t: Float,
-            outPath: Path,
-            density: Float,
-        ) {
-            outPath.reset()
-            if (widthDp < 1f || heightDp < 1f || density <= 0f) return
-            val p = clamp01(t)
-            val isMobile = widthDp < 768f
-            val far = hypot(max(originX, widthDp - originX), max(originY, heightDp - originY))
-            val scale = min(if (isMobile) min(widthDp, heightDp) / 530f else 1.55f, far / 1110f)
-
-            val radius = (far + 8f) * (0.62f * p + 0.38f * smoothStep(p))
-            val wave = p * 7.5f
-            val strength = scale * smoothStep(p * 3.8f) * smoothStep((1f - p) * 4.4f)
-
-            val steps = if (isMobile) 160 else 352
-            val invSteps = 1f / steps.toFloat()
-            for (i in 0 until steps) {
-                val a = i.toFloat() * invSteps * TAU
-                val r = radius + boundaryWaveDisp(a, wave) * strength
-                val vx = (originX + r * cos(a)) * density
-                val vy = (originY + r * sin(a)) * density
-                if (i == 0) outPath.moveTo(vx, vy) else outPath.lineTo(vx, vy)
-            }
-            outPath.close()
-        }
-
-        fun drawSymbiote(
-            drawScope: DrawScope,
-            originX: Float,
-            originY: Float,
-            widthDp: Float,
-            heightDp: Float,
-            t: Float,
-            spreading: Boolean,
-            density: Float,
-        ) {
-            val instance = SymbioteField(widthDp, heightDp, originX, originY)
-            instance.render(drawScope, t, spreading, density, Path()) {}
-        }
     }
 
     /**

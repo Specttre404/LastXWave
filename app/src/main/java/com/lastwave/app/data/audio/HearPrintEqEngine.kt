@@ -27,11 +27,6 @@ object HearPrintEqEngine {
         return pcm
     }
 
-    fun computeCompensated15BandEq(
-        thresholdsDb: Map<Int, Float>,
-        maxBoostDb: Float = 6.0f,
-    ): List<Float> = computeCompensatedEq(thresholdsDb, EQ_15_BAND_FREQS, maxBoostDb)
-
     /**
      * Log-frequency interpolated HearPrint compensation for any EQ band layout
      * (e.g. 31-band `NativeAudioEngine.EQUALIZER_BAND_COUNT` or legacy 15-band test grids).

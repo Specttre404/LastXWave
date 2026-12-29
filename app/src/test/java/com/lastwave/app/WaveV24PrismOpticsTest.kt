@@ -197,10 +197,10 @@ class WaveV24PrismOpticsTest {
         val serviceText = findFile("src/main/java/com/lastwave/app/playback/MusicPlaybackService.kt").readText()
         assertTrue("MusicPlaybackService must use ic_launcher_monochrome", serviceText.contains("R.drawable.ic_launcher_monochrome"))
         assertFalse("MusicPlaybackService must NOT use shadowed ic_launcher_logo as smallIcon", serviceText.contains("setSmallIcon(R.drawable.ic_launcher_logo)"))
-        assertTrue("MusicPlaybackService must use custom ic_widget_stop", serviceText.contains("R.drawable.ic_widget_stop"))
+        assertTrue("MusicPlaybackService must use custom ic_notification_stop", serviceText.contains("R.drawable.ic_notification_stop"))
         assertFalse("MusicPlaybackService must NOT use stock ic_menu_close_clear_cancel", serviceText.contains("ic_menu_close_clear_cancel"))
         assertTrue("MusicPlaybackService must use state-aware media3_icon_shuffle_on and media3_icon_repeat_all", serviceText.contains("media3_icon_shuffle_on") && serviceText.contains("media3_icon_repeat_all"))
-        assertTrue("ic_widget_stop.xml must exist", findFile("src/main/res/drawable/ic_widget_stop.xml").exists())
+        assertTrue("ic_notification_stop.xml must exist", findFile("src/main/res/drawable/ic_notification_stop.xml").exists())
 
         // Safe-area navigationBarsPadding on bottom sheets
         val ringtoneSheetText = findFile("src/main/java/com/lastwave/app/ui/ringtone/RingtoneStudioSheet.kt").readText()

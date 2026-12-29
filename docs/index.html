@@ -3,93 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LastXWave — Touch-Grass Android Sound Rig</title>
-  <meta name="description" content="LastXWave (v2.5): Touch-grass offline-first native Android 15–18 &amp; Canary sound rig cooked in C++20 Oboe DSP &amp; libFLAC 1.5.0, Haze 2.3.0 glass-drip optics, ListenBrainz Audio Twins, Lossless Ringtone Studio, and Rekordbox DJ Sequencer — zero snoops, algo-proof, no-cap lossless." />
-  <meta property="og:title" content="LastXWave — Touch-Grass Android Sound Rig" />
-  <meta property="og:description" content="100% Free, Zero-Snoop, Touch-Grass Offline Native Android Bops Rig cooked in C++20 DSP &amp; 9-OS Glass-Drip Optics." />
+  <title>LastXWave v2.7 — Touch-Grass Android Sound Rig</title>
+  <meta name="description" content="LastXWave v2.7: Gatekeep-free, touch-grass offline-first native Android 15 through Android 18 &amp; Android Canary sound rig cooked in C++20 Oboe DSP, partitioned FFT reverb, static libFLAC 1.5.0, Haze 2.3.0 glass-drip optics, BiometricPrompt vault lock, Incognito Ghost mode, pure-OkHttp DoH/proxy, and Slop Quarantine." />
+  <meta property="og:title" content="LastXWave v2.7 — Touch-Grass Android Sound Rig" />
+  <meta property="og:description" content="No-cap lossless sound, zero snoops, un-alived trackers, algo-proof feeds &amp; 9-OS glass-drip optics for Android 15–18 &amp; Canary (arm64-v8a)." />
   <meta property="og:url" content="https://specttre404.github.io/LastXWave/" />
   <meta property="og:type" content="website" />
   <style>
     :root {
-      --bg: #0A0E17;
+      --bg: #080C15;
       --surface: rgba(16, 24, 40, 0.72);
-      --surface-border: rgba(255, 255, 255, 0.10);
+      --surface-strong: rgba(20, 30, 50, 0.90);
+      --surface-border: rgba(255, 255, 255, 0.12);
       --primary: #00E5FF;
-      --secondary: #9D4EDD;
+      --secondary: #A855F7;
       --tertiary: #06D6A0;
-      --accent-magenta: #FF007F;
+      --accent-magenta: #FF2E93;
       --accent-amber: #F59E0B;
       --text: #F8FAFC;
       --text-muted: #94A3B8;
-      --card-inner: rgba(255, 255, 255, 0.03);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: rgba(3, 7, 18, 0.85);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
     }
 
     [data-theme="light"] {
-      --bg: #F4F6FB;
+      --bg: #F3F6FC;
       --surface: rgba(255, 255, 255, 0.82);
+      --surface-strong: rgba(255, 255, 255, 0.95);
       --surface-border: rgba(15, 23, 42, 0.12);
-      --primary: #0088CC;
-      --secondary: #7B2CBF;
+      --primary: #0284C7;
+      --secondary: #7C3AED;
       --tertiary: #059669;
-      --accent-magenta: #D946EF;
+      --accent-magenta: #DB2777;
       --accent-amber: #D97706;
       --text: #0F172A;
       --text-muted: #475569;
-      --card-inner: rgba(0, 0, 0, 0.03);
+      --chip-bg: rgba(15, 23, 42, 0.06);
+      --code-bg: rgba(241, 245, 249, 0.95);
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.6;
+      line-height: 1.58;
       overflow-x: hidden;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      transition: background-color 0.28s ease, color 0.28s ease;
     }
 
-    .prismatic-mesh {
+    .prism-bg {
       position: fixed;
-      top: -20%;
-      left: -20%;
-      width: 140%;
-      height: 140%;
-      background: radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.12), transparent 40%),
-                  radial-gradient(circle at 80% 30%, rgba(157, 78, 221, 0.14), transparent 45%),
-                  radial-gradient(circle at 50% 80%, rgba(6, 214, 160, 0.10), transparent 50%);
+      inset: -18%;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(0, 229, 255, 0.14), transparent 40%),
+        radial-gradient(circle at 82% 24%, rgba(168, 85, 247, 0.16), transparent 44%),
+        radial-gradient(circle at 52% 84%, rgba(6, 214, 160, 0.12), transparent 48%),
+        radial-gradient(circle at 75% 70%, rgba(255, 46, 147, 0.08), transparent 42%);
+      filter: blur(64px);
       pointer-events: none;
       z-index: -1;
-      filter: blur(60px);
     }
 
-    .container { max-width: 1160px; margin: 0 auto; padding: 48px 24px; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 28px 20px 64px; }
 
     .nav-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 16px 24px;
+      gap: 12px;
+      padding: 12px 18px;
       background: var(--surface);
       border: 1px solid var(--surface-border);
       border-radius: 9999px;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      margin-bottom: 40px;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--shadow);
+      margin-bottom: 34px;
+      flex-wrap: wrap;
     }
 
-    .brand-title { font-size: 1.25rem; font-weight: 900; letter-spacing: -0.02em; color: var(--text); }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.1rem; letter-spacing: -0.02em; }
+    .brand-dot { width: 12px; height: 12px; border-radius: 9999px; background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent-magenta)); }
+    .nav-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.88rem; font-weight: 700; }
+    .nav-links a:hover { color: var(--primary); }
     .theme-toggle {
-      background: transparent;
+      background: var(--chip-bg);
       border: 1px solid var(--surface-border);
       color: var(--text);
       padding: 6px 14px;
       border-radius: 9999px;
       cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 700;
+      font-size: 0.82rem;
+      font-weight: 800;
     }
 
-    .hero { text-align: center; padding: 24px 0 36px; }
+    .hero { text-align: center; padding: 14px 0 28px; }
     .hero-badge {
       display: inline-flex;
       align-items: center;
@@ -99,298 +112,416 @@
       background: rgba(0, 229, 255, 0.12);
       border: 1px solid var(--primary);
       color: var(--primary);
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 800;
-      text-transform: uppercase;
       letter-spacing: 0.06em;
-      margin-bottom: 20px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
     }
 
     .hero h1 {
-      font-size: clamp(2.5rem, 5.5vw, 4.2rem);
+      font-size: clamp(2.2rem, 5.2vw, 4.1rem);
       font-weight: 900;
       letter-spacing: -0.03em;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent-magenta) 100%);
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 52%, var(--accent-magenta) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .hero p {
-      font-size: 1.2rem;
+      font-size: clamp(1rem, 2vw, 1.18rem);
       color: var(--text-muted);
       max-width: 820px;
-      margin: 0 auto 32px;
+      margin: 0 auto 24px;
       font-weight: 500;
     }
 
-    .cta-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      justify-content: center;
-      margin-bottom: 40px;
-    }
-
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 24px; }
     .btn {
-      padding: 12px 26px;
+      padding: 12px 24px;
       border-radius: 9999px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #000;
-      box-shadow: 0 0 24px rgba(0, 229, 255, 0.35);
-    }
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
       border: 1px solid var(--surface-border);
+      transition: transform 0.18s ease;
     }
     .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--primary); color: #020617; border-color: transparent; box-shadow: 0 0 24px rgba(0, 229, 255, 0.30); }
+    .btn-ghost { background: var(--surface); color: var(--text); }
 
-    .spec-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-      margin-bottom: 48px;
-    }
-    .spec-pill {
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      padding: 8px 18px;
-      border-radius: 9999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .grid {
+    .stat-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 24px;
-      margin-bottom: 56px;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin: 22px 0 38px;
     }
 
-    .card {
+    .glass-card {
       background: var(--surface);
       border: 1px solid var(--surface-border);
-      border-radius: 24px;
-      padding: 28px;
+      border-radius: 22px;
+      padding: 20px;
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .card:hover { transform: translateY(-4px); }
-    .card h3 {
-      font-size: 1.3rem;
-      font-weight: 800;
-      margin-bottom: 14px;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .card p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 12px; }
-    .card ul { list-style: none; }
-    .card li {
-      position: relative;
-      padding-left: 20px;
-      margin-bottom: 8px;
-      color: var(--text-muted);
-      font-size: 0.92rem;
-    }
-    .card li::before {
-      content: "•";
-      position: absolute;
-      left: 4px;
-      color: var(--primary);
-      font-weight: bold;
+      box-shadow: var(--shadow);
     }
 
-    .matrix-box {
-      background: var(--surface);
+    .stat-val { font-size: 1.25rem; font-weight: 900; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-top: 2px; }
+
+    .section { margin-top: 38px; }
+    .section-title { font-size: 1.55rem; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .section-sub { color: var(--text-muted); font-size: 0.94rem; margin-bottom: 18px; }
+
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn, .filter-chip, .copy-btn {
+      background: var(--chip-bg);
+      color: var(--text);
       border: 1px solid var(--surface-border);
-      border-radius: 24px;
-      padding: 32px;
-      margin-bottom: 56px;
+      border-radius: 9999px;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
     }
+    .tab-btn[aria-selected="true"], .filter-chip.active {
+      background: var(--primary);
+      color: #020617;
+      border-color: transparent;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: min(100%, 360px);
+      background: var(--surface-strong);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+
     .matrix-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-top: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
     }
-    .matrix-item {
-      background: var(--card-inner);
+
+    .feat-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--chip-bg);
+      color: var(--tertiary);
+      margin-bottom: 8px;
+    }
+    .feat-title { font-weight: 800; font-size: 1rem; margin-bottom: 4px; }
+    .feat-desc { font-size: 0.86rem; color: var(--text-muted); }
+
+    .hidden { display: none !important; }
+
+    .changelog-list { display: grid; gap: 14px; }
+    .cl-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .cl-ver { font-weight: 900; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .cl-list { padding-left: 18px; color: var(--text-muted); font-size: 0.88rem; display: grid; gap: 4px; }
+
+    .matrix-os-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
+    }
+    .os-pill { padding: 12px 14px; border-radius: 16px; background: var(--chip-bg); border: 1px solid var(--surface-border); }
+    .os-pill strong { color: var(--primary); font-variant-numeric: tabular-nums; }
+
+    .verify-box pre {
+      background: var(--code-bg);
       border: 1px solid var(--surface-border);
-      padding: 16px;
-      border-radius: 16px;
+      border-radius: 14px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      margin-top: 10px;
     }
-    .matrix-item strong { display: block; font-size: 1rem; color: var(--primary); margin-bottom: 4px; }
 
     footer {
+      margin-top: 48px;
+      padding-top: 22px;
       border-top: 1px solid var(--surface-border);
-      padding: 40px 0;
-      text-align: center;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
-    .footer-links { display: flex; gap: 16px; justify-content: center; margin: 16px 0; }
-    .footer-links a { color: var(--primary); text-decoration: none; font-weight: 700; }
+    footer a { color: var(--primary); text-decoration: none; font-weight: 700; }
+
+    @media (max-width: 640px) {
+      .nav-bar { border-radius: 22px; }
+      .container { padding: 16px 14px 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="prismatic-mesh"></div>
+  <div class="prism-bg" aria-hidden="true"></div>
   <div class="container">
-    <nav class="nav-bar">
-      <div class="brand-title">LastXWave</div>
-      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌗 Flip Vibe</button>
+    <nav class="nav-bar" aria-label="Primary navigation">
+      <div class="brand"><span class="brand-dot"></span><span>LastXWave <span style="color:var(--primary)">v2.7</span></span></div>
+      <div class="nav-links">
+        <a href="#explorer">Feature Matrix</a>
+        <a href="#prism">9-OS Prism</a>
+        <a href="#verify">SHA-256 Check</a>
+        <a href="https://github.com/Specttre404/LastXWave" rel="noopener">GitHub</a>
+        <button class="theme-toggle" id="themeToggle" type="button">☀️ Light / 🌙 Dark</button>
+      </div>
     </nav>
 
     <header class="hero">
-      <div class="hero-badge">⚡ Wave V2.5 · Cooked &amp; Algo-Proof</div>
-      <h1>Harmonious Prism</h1>
-      <p>Gatekeep-free, touch-grass offline-first native Android rig for pure bops. No-cap lossless sound cooked in C++20 Oboe DSP, un-alived trackers with zero snoops, 9-OS glass-drip optics, ListenBrainz Audio Twins, Lossless Ringtone Studio, and Pioneer Rekordbox DJ Sequencer.</p>
-
-      <div class="cta-group">
-        <a href="https://github.com/Specttre404/LastXWave/releases/latest" class="btn btn-primary">⬇️ Grab Latest APK</a>
-        <a href="https://github.com/Specttre404/LastXWave" class="btn btn-secondary">💻 Inspect Raw Source</a>
-        <a href="https://github.com/Specttre404/LastXWave/issues/new?labels=enhancement" class="btn btn-secondary">💡 Pitch a Feature</a>
+      <div class="hero-badge">v2.7 · Canary Stack · Zero Snoops · Gatekeep-Free</div>
+      <h1>Pure Bops. Zero Fluff. Touch-Grass Offline.</h1>
+      <p>
+        Built strictly for <strong>Android 15 through Android 18 &amp; Android Canary</strong> (<code>minSdk = 35</code>, <code>arm64-v8a</code>).
+        No-cap lossless sound cooked in C++20 Oboe DSP, partitioned FFT reverb &amp; static <code>libFLAC 1.5.0</code> — paired with un-alived trackers, algo-proof feeds, outward Symbiote stealth morph, native BiometricPrompt vault lock, Incognito Ghost mode, and Haze 2.3.0 glass-drip optics.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Specttre404/LastXWave/releases/tag/v2.7" rel="noopener">⬇ Grab LastWave-v2.7-universal.apk</a>
+        <a class="btn btn-ghost" href="#explorer">Explore Feature Matrix &amp; Changelog</a>
       </div>
-
-      <div class="spec-strip">
-        <div class="spec-pill">📱 Android 15 – Android 18 &amp; Canary</div>
-        <div class="spec-pill">🎛️ Cooked in C++20 Oboe 32-Bit</div>
-        <div class="spec-pill">⚡ 240 Hz Glass-Drip Optics</div>
-        <div class="spec-pill">🛡️ Gatekeep-Free &amp; Touch-Grass Offline</div>
-        <div class="spec-pill">🔒 Zero Snoops · Algo-Proof</div>
+      <div class="stat-strip">
+        <div class="glass-card"><div class="stat-val">v2.7 (Code 27)</div><div class="stat-lbl">Canary Single-APK Rig</div></div>
+        <div class="glass-card"><div class="stat-val">API 35–38+</div><div class="stat-lbl">Android 15–18 &amp; Canary</div></div>
+        <div class="glass-card"><div class="stat-val">16 KB ELF</div><div class="stat-lbl">arm64-v8a • Align 0x4000</div></div>
+        <div class="glass-card"><div class="stat-val">327+ Tests</div><div class="stat-lbl">Unit &amp; Guardrail Locks</div></div>
+        <div class="glass-card"><div class="stat-val">Zero Trackers</div><div class="stat-lbl">Tink AEAD-256 Local Vault</div></div>
       </div>
     </header>
 
-    <main>
-      <section class="grid">
-        <div class="card">
-          <h3><span>🔊</span> No-Cap Acoustic &amp; C++20 DSP Rig</h3>
-          <p>Skip the fluff — direct hardware handshakes straight over OpenSL ES &amp; AAudio native sinks.</p>
-          <ul>
-            <li><strong>Bit-Perfect USB DAC Routing:</strong> Straight-pipe hardware output bypassing Android's software mixer.</li>
-            <li><strong>Cooked in C++20 DSP:</strong> 31-Band EQ, 3-Band MBC Night Mode, AutoEQ 10,000+ presets, BS2B 3D Crossfeed.</li>
-            <li><strong>Flat -14.0 LUFS Leveler:</strong> Keeps every bop balanced without sudden volume whiplash.</li>
-          </ul>
+    <section class="section glass-card" id="explorer">
+      <h2 class="section-title">Interactive Feature Matrix &amp; Changelog</h2>
+      <p class="section-sub">Skip the fluff — filter live modules across every subsystem or flip straight to the v2.7–v2.4 changelog. 100% offline vanilla JS, zero CDNs, zero beacons.</p>
+
+      <div class="tab-bar" role="tablist" aria-label="Explorer tabs">
+        <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-matrix" id="tab-matrix" type="button">Feature Matrix</button>
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-changelog" id="tab-changelog" type="button">Changelog</button>
+      </div>
+
+      <div id="panel-matrix" role="tabpanel" aria-labelledby="tab-matrix">
+        <div class="controls-row">
+          <div class="tab-bar" id="catFilters" style="margin-bottom:0">
+            <button class="filter-chip active" data-cat="All" type="button">All</button>
+            <button class="filter-chip" data-cat="Optics & Glass" type="button">Optics &amp; Glass</button>
+            <button class="filter-chip" data-cat="Pro Audio & C++20" type="button">Pro Audio &amp; C++20</button>
+            <button class="filter-chip" data-cat="Player & Lyrics" type="button">Player &amp; Lyrics</button>
+            <button class="filter-chip" data-cat="Offline & Tools" type="button">Offline &amp; Tools</button>
+            <button class="filter-chip" data-cat="Privacy & Blockers" type="button">Privacy &amp; Blockers</button>
+          </div>
+          <input class="search-input" id="matrixSearch" type="search" placeholder="Search DSP, DoH, Symbiote, TagLib..." aria-label="Search features" />
         </div>
 
-        <div class="card">
-          <h3><span>🎨</span> 9-OS Harmonious Prism Glass-Drip</h3>
-          <p>Main-character optics running at 240 Hz with Vivid Wide-Gamut Pop &amp; AGSL anti-banding dither.</p>
-          <ul>
-            <li><strong>9-OS Design Matrix:</strong> Fuses Material 3 Expressive, iOS Liquid Glass, One UI, Nothing OS, and ColorOS.</li>
-            <li><strong>Stealth OLED &amp; Venom Morph:</strong> Crisp dark/light glass-drip plus 1:1 Symbiote sweep on Theme toggle.</li>
-            <li><strong>Zero-Clutter MiniPlayer:</strong> Plush rounded dock controls, live micro-waveform, and instant swipe skips.</li>
-          </ul>
-        </div>
+        <div class="matrix-grid" id="matrixGrid"></div>
+        <p id="emptyState" class="section-sub hidden" style="text-align:center; padding:24px 0">Zero hits for that filter — wipe your search to view every module.</p>
+      </div>
 
-        <div class="card">
-          <h3><span>🛡️</span> Synthetic Slop Shield 2.0 &amp; Importer</h3>
-          <p>Built-in Anti-AI Protection that ghosts synthetic slop so only human-cooked tracks spin.</p>
-          <ul>
-            <li><strong>3-Layer Slop Shield:</strong> Offline CennoxX rules + AiSList/flow-tube regexes + human-artist whitelist.</li>
-            <li><strong>Universal Importer:</strong> Pull `.m3u8`, `.xspf`, `.csv`, Deezer, Spotify, Apple, and YouTube playlists locally.</li>
-            <li><strong>Local Vibe-Check Scanner:</strong> Flags synthetic slop inside your crates with 1-tap clean export.</li>
-          </ul>
+      <div id="panel-changelog" role="tabpanel" aria-labelledby="tab-changelog" class="hidden">
+        <div class="changelog-list">
+          <article class="glass-card" style="box-shadow:none">
+            <div class="cl-head"><span class="cl-ver">v2.7 — Foundation, Pro Audio Studio, Offline Power &amp; Vault Security</span><span>Code 27 • Dec 2026</span></div>
+            <ul class="cl-list">
+              <li>Enforced strict 100% AlgoSpeak-only copy across app screens, sheets, docs &amp; this site — zero Standard English toggle.</li>
+              <li>Real C++20 partitioned FFT convolution reverb + 5 procedural room IRs, pre-delay/wet-dry &amp; soft-knee boost, Oboe 1.11.2 offload/flushFromFrame/ADPF, ReplayGain/LUFS, per-output profiles, Bass Haptics &amp; live DSP audio meters.</li>
+              <li>Haze 2.3.0 squircle/rim/edge/merge glass &amp; performance mode, M3 1.6 carousel parallax, 4-icon dynamic picker, HSL/Hex accent wheel, Local Media Scanner, TagLib 2.3.2 Tag Editor, multi-select, Nav 3 deep links, weekly auto-backup &amp; smart cache quotas.</li>
+              <li>Native Android 15 BiometricPrompt vault lock, Incognito Ghost mode, pure-OkHttp RFC 8484 DoH &amp; HTTP/SOCKS5 proxy, 6-category SponsorBlock + mm:ss time saved, Ghosted Snoops ring log &amp; Slop Quarantine with 1-tap un-ghost.</li>
+            </ul>
+          </article>
+          <article class="glass-card" style="box-shadow:none">
+            <div class="cl-head"><span class="cl-ver">v2.5 — Prism Ascension &amp; Android 15–18 Shift</span><span>minSdk = 35</span></div>
+            <ul class="cl-list">
+              <li>Bumped natively to Android 15 through Android 18 &amp; Android Canary; purged legacy storage perms, pre-API-33 RemoteViews, ktor-client-cio &amp; desugaring bloat.</li>
+              <li>Rebuilt Dark ↔ Light Symbiote transition as an outward burst from tap origin with clamped dt and zero-GC rewind() paths.</li>
+            </ul>
+          </article>
+          <article class="glass-card" style="box-shadow:none">
+            <div class="cl-head"><span class="cl-ver">v2.4 — Symbiote 1:1, Plush Icons &amp; Static libFLAC 1.5.0</span><span>Release Seal</span></div>
+            <ul class="cl-list">
+              <li>Added exact flush-rim Symbiote liquid morph (crediting Vishal Kaithoju, MIT), plush rounded icons across all 4 surfaces, 320 kbps native M4A/FLAC ringtone exports, AGP 9.7.0-alpha02, Haze 2.3.0 &amp; fail-closed CI release signing.</li>
+            </ul>
+          </article>
         </div>
+      </div>
+    </section>
 
-        <div class="card">
-          <h3><span>📊</span> ListenBrainz Twins &amp; Prahar Pulse</h3>
-          <p>Anonymous taste matching and touch-grass offline listening aura breakdowns.</p>
-          <ul>
-            <li><strong>Audio Twins:</strong> Free keyless ListenBrainz hookup for privacy-safe taste twin scouting.</li>
-            <li><strong>Prahar / Raga Recap:</strong> Sorts your vibe into 6 classical Prahar time windows (Bhairav, Yaman &amp; more).</li>
-            <li><strong>Harmonic Glass Cards:</strong> Diamond, Platinum, Gold, and Obsidian collectibles — 1-tap share, zero snoops.</li>
-          </ul>
-        </div>
+    <section class="section glass-card" id="prism">
+      <h2 class="section-title">Harmonious Prism — 9-OS Optical Synthesis</h2>
+      <p class="section-sub">Balanced flagship ergonomics, razor specular rims, and Stealth OLED pure-black bypass with zero wasted GPU cycles.</p>
+      <div class="matrix-os-grid">
+        <div class="os-pill"><strong>28%</strong> Android 18 / Material 3 Expressive</div>
+        <div class="os-pill"><strong>17%</strong> iOS 27.4 Liquid Glass</div>
+        <div class="os-pill"><strong>12%</strong> One UI 9.5 Ergonomics</div>
+        <div class="os-pill"><strong>11%</strong> ColorOS 17 Living Flow</div>
+        <div class="os-pill"><strong>10%</strong> Nothing OS 5.0 Monochrome</div>
+        <div class="os-pill"><strong>8%</strong> HarmonyOS 7.1 Light Field</div>
+        <div class="os-pill"><strong>5%</strong> HyperOS 4.1 Contrast Scrims</div>
+        <div class="os-pill"><strong>5%</strong> OriginOS 7 Concentric Geometry</div>
+        <div class="os-pill"><strong>4%</strong> MagicOS 11 Luminous Specular Rims</div>
+      </div>
+    </section>
 
-        <div class="card">
-          <h3><span>🎙️</span> AETHER Lyrics &amp; Lossless Ringtone Studio</h3>
-          <p>Pin-sharp lyric sync, zero-leak Romaji, and real local PCM/FLAC slicing.</p>
-          <ul>
-            <li><strong>3-Way Speed-Aware Sync:</strong> Locks Player, Notification &amp; Lockscreen with zero-overlap Constellations &amp; Ink Path.</li>
-            <li><strong>Ironclad Script Romaji:</strong> Offline ICU guide strictly for non-Latin bops — zero English leaks, ever.</li>
-            <li><strong>Ringtone Studio:</strong> Zero-crossing snap &amp; real native `libFLAC` / WAV / 320k M4A cuts saved right on-device.</li>
-          </ul>
-        </div>
-
-        <div class="card">
-          <h3><span>🎛️</span> DJ Automix, Camelot &amp; Live Remix Studio</h3>
-          <p>Run it back with club-grade harmonic flow and non-destructive DSP tweaks.</p>
-          <ul>
-            <li><strong>Beat-Matched Automix:</strong> Pitch-locked tempo ramps with smooth equal-power crossfades.</li>
-            <li><strong>Camelot Wheel Sequencer:</strong> 1-Tap key + BPM flow + Pioneer Rekordbox XML export.</li>
-            <li><strong>Live Remix Studio:</strong> Slowed+Reverb, Nightcore, Analog Tape &amp; 432 Hz tuning saved per track.</li>
-          </ul>
-        </div>
-
-        <div class="card">
-          <h3><span>🧬</span> Song DNA &amp; Smart Crates</h3>
-          <p>Deep credits graphs and deterministic algo-proof crate building — zero cloud snoops.</p>
-          <ul>
-            <li><strong>Song DNA Graph:</strong> Interactive liner-note web of producers, vocalists, and writers.</li>
-            <li><strong>Smart Crate Builder:</strong> Deterministic filter by vibe, BPM, and no-cap lossless quality.</li>
-            <li><strong>Artist Lore &amp; Versions:</strong> Keyless Wikipedia/TheAudioDB lore + Official, Live, Remix &amp; Cover tabs.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="matrix-box">
-        <h3><span>📐</span> 9-OS Visual Matrix Architecture</h3>
-        <div class="matrix-grid">
-          <div class="matrix-item"><strong>28% Material 3 Expressive</strong>Spring physics &amp; plush shape morphing</div>
-          <div class="matrix-item"><strong>17% iOS 27.4 Liquid Glass</strong>Glass-drip rims &amp; frosted clarity</div>
-          <div class="matrix-item"><strong>12% One UI 9.5 Ergonomics</strong>Bottom-aligned reach &amp; pill docks</div>
-          <div class="matrix-item"><strong>11% ColorOS 17 Living Flow</strong>Multi-stop luminous ambient washes</div>
-          <div class="matrix-item"><strong>10% Nothing OS 5.0</strong>Stealth monochrome &amp; dot-matrix accents</div>
-          <div class="matrix-item"><strong>8% HarmonyOS 7.1 Light Field</strong>Light-sensing plasma atmospheres</div>
-          <div class="matrix-item"><strong>5% HyperOS 4.1 Contrast Scrims</strong>Soft light panels &amp; 2.5D depth</div>
-          <div class="matrix-item"><strong>5% OriginOS 7 Geometry</strong>Concentric corner rhythm</div>
-          <div class="matrix-item"><strong>4% MagicOS 11 Specular Rims</strong>Razor micro-edge highlights</div>
-        </div>
-      </section>
-    </main>
+    <section class="section glass-card verify-box" id="verify">
+      <h2 class="section-title">SHA-256 Checksum &amp; Release Signature Guide</h2>
+      <p class="section-sub">Vibe-check every download locally before installing. CI release builds reject <code>CN=Android Debug</code> keys automatically.</p>
+      <div class="tab-bar" role="tablist" aria-label="Verification shell tabs">
+        <button class="tab-btn verify-tab" aria-selected="true" data-os="ps" type="button">PowerShell</button>
+        <button class="tab-btn verify-tab" aria-selected="false" data-os="linux" type="button">Linux</button>
+        <button class="tab-btn verify-tab" aria-selected="false" data-os="mac" type="button">macOS</button>
+        <button class="tab-btn verify-tab" aria-selected="false" data-os="sig" type="button">Signature Check</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap">
+        <span style="font-size:0.84rem; color:var(--text-muted)">Run inside the folder holding your downloaded APK:</span>
+        <button class="copy-btn" id="copyVerifyBtn" type="button">Copy Command</button>
+      </div>
+      <pre id="verifyCmd">Get-FileHash .\app-release.apk -Algorithm SHA256</pre>
+    </section>
 
     <footer>
-      <p>© 2026 <strong>LastXWave</strong> • Cooked with passion by <strong>Ishan (@Specttre404)</strong> — Zero trackers, zero fluff.</p>
-      <div class="footer-links">
-        <a href="https://specttre404.github.io/LastXWave/">Website</a>
-        <a href="https://github.com/Specttre404/LastXWave">GitHub</a>
-        <a href="https://omniforge-8bf.pages.dev/">OmniForge</a>
-        <a href="https://x.com/Ishan____404">X (@Ishan____404)</a>
+      <div>
+        Maintained by <a href="https://github.com/Specttre404" rel="noopener">Ishan (@Specttre404)</a> •
+        Symbiote transition credited to <strong>Vishal Kaithoju</strong> (MIT).
       </div>
-      <p style="margin-top: 12px; font-size: 0.8rem; color: var(--text-muted);">
-        Release Line: v2.4 → v2.5 · Upstream &amp; Community Credits: LastWave-Native · ArchiveTune · Metrolist · BitChord · Vivi · Vishal Kaithoju (Symbiote, MIT)
-      </p>
+      <div>
+        100% offline-self-contained HTML/CSS/JS • Zero snoops • Zero beacons •
+        <a href="https://github.com/Specttre404/LastXWave/blob/main/SECURITY.md" rel="noopener">Security Policy</a>
+      </div>
     </footer>
   </div>
 
   <script>
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme');
-      const target = current === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', target);
-      localStorage.setItem('lxw_theme', target);
-    }
-    const saved = localStorage.getItem('lxw_theme');
-    if (saved) {
-      document.documentElement.setAttribute('data-theme', saved);
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      document.documentElement.setAttribute('data-theme', 'light');
-    }
+    (function () {
+      var features = [
+        { cat: "Optics & Glass", title: "Haze 2.3.0 Squircle Glass-Drip", desc: "ContinuousRoundedCornerShape, rimHighlight, edgeOutline, hazeGlassContainer press-merge & Quality/Balanced/Saver mode." },
+        { cat: "Optics & Glass", title: "Outward Venom Symbiote Morph", desc: "Exact flush-rim Light <-> Dark burst from your tap origin (Vishal Kaithoju, MIT) with 450ms/750ms/Instant speed picks." },
+        { cat: "Optics & Glass", title: "M3 1.6 Carousel Parallax & 4 Icons", desc: "Cover flow parallax cards, 4 dynamic adaptive launcher aliases & custom HSL/Hex seed wheel." },
+        { cat: "Optics & Glass", title: "12-Bit Extended Luminance & OLED Bypass", desc: "ExtendedSrgb active lyric/rim glow on capable panels, pure #000000 stealth bypass on OLED monochrome." },
+        { cat: "Pro Audio & C++20", title: "Partitioned FFT Convolution Reverb", desc: "Lock-free C++20 overlap-add convolver, 5 procedural -3 dBFS stereo room IRs, wet/dry mix & 0–100 ms pre-delay." },
+        { cat: "Pro Audio & C++20", title: "Oboe 1.11.2 Offload & ADPF Hints", desc: "PowerSavingOffloaded audio path, flushFromFrame, 31-band EQ + AutoEQ + MBC + soft-knee volume boost." },
+        { cat: "Pro Audio & C++20", title: "Output Rig Profiles & ReplayGain", desc: "5 device profiles with JSON backup, unplug auto-pause / reconnect resume, 15/30/50 HW steps & LUFS targeting." },
+        { cat: "Pro Audio & C++20", title: "Bass Haptics & Live DSP Meters", desc: "USAGE_TOUCH sub-bass ticks synced to real meters plus Peak L/R, LUFS & phase correlation overlay." },
+        { cat: "Player & Lyrics", title: "A-B Loop, Double-Tap Seek & Swipes", desc: "Seamless A-B repeater, 5/10/15/30s prism art seek, Keep Screen On, configurable track-row swipes & dismiss tuning." },
+        { cat: "Player & Lyrics", title: "Queue History, Undo & Dedupe", desc: "Up Next vs Spun History tabs (cap 100), 1-tap Undo clear banner & smart queue deduplication." },
+        { cat: "Player & Lyrics", title: "Sleep Timer Shake & Face-Down", desc: "Gentle 10s fade-out, Shake to add +5 min & pocket/face-down auto-hush with 0% idle sensor drain." },
+        { cat: "Player & Lyrics", title: "AETHER Lyrics Mastery & RTL/LTR", desc: "Per-track sync offsets, instrumental dots, multi-line Prism Card share, .lrc/.ttml editor & TagLib embed." },
+        { cat: "Offline & Tools", title: "Device Vault Scanner & Folder Browser", desc: "MediaStore scanner for FLAC/MP3/Opus/M4A/OGG/WAV with short-clip filter & 1-tap folder blacklist." },
+        { cat: "Offline & Tools", title: "TagLib 2.3.2 Studio Tag Editor", desc: "Edit Title/Artist/Album/Year/Genre/Lyrics + <=2 MB cover art directly inside local audio files." },
+        { cat: "Offline & Tools", title: "Ringtone Studio (libFLAC 1.5.0)", desc: "Looping fade-applied preview, full-song RMS peak scan, native FLAC/WAV/320k M4A to Ringtone/Alarm/Notif." },
+        { cat: "Offline & Tools", title: "Batch Select, Deep Links & Auto-Backup", desc: "Multi-select bar, Nav 3 intent router, top-4 pinned crates, shelf reorder, weekly backups (keep 5) & cache quotas." },
+        { cat: "Privacy & Blockers", title: "Native Android 15 Vault Biometric Lock", desc: "Zero-dep platform BiometricPrompt sealing App Launch, Pinned Crates & API Keys/ListenBrainz tokens." },
+        { cat: "Privacy & Blockers", title: "Incognito Ghost Listening Mode", desc: "1-tap Ghost pill halting local Pulse stats, YouTube history mirroring & ListenBrainz/Last.fm scrobbles." },
+        { cat: "Privacy & Blockers", title: "Pure-OkHttp DoH & HTTP/SOCKS5 Proxy", desc: "RFC 8484 Cloudflare/Quad9/Mullvad/Custom DoH + live ProxySelector & OkHttp 5.5.1 TLS 1.3 ECH." },
+        { cat: "Privacy & Blockers", title: "6-Cat SponsorBlock & Time Saved", desc: "Granular sponsor/selfpromo/music_offtopic/intro/outro/interaction toggles with deduped mm:ss fluff saved." },
+        { cat: "Privacy & Blockers", title: "Ghosted Snoops Log & Slop Quarantine", desc: "Sanitized last-50 tracker ring buffer + caught synthetic track vault with 1-tap Un-Ghost (Human) whitelist." }
+      ];
+
+      var grid = document.getElementById("matrixGrid");
+      var empty = document.getElementById("emptyState");
+      var searchInput = document.getElementById("matrixSearch");
+      var activeCat = "All";
+
+      function renderMatrix() {
+        var q = (searchInput.value || "").trim().toLowerCase();
+        var filtered = features.filter(function (item) {
+          var catOk = activeCat === "All" || item.cat === activeCat;
+          var qOk = !q || item.title.toLowerCase().indexOf(q) !== -1 || item.desc.toLowerCase().indexOf(q) !== -1 || item.cat.toLowerCase().indexOf(q) !== -1;
+          return catOk && qOk;
+        });
+        grid.innerHTML = "";
+        filtered.forEach(function (item) {
+          var card = document.createElement("article");
+          card.className = "glass-card";
+          card.style.boxShadow = "none";
+          card.innerHTML = "<span class=\"feat-tag\">" + item.cat + "</span><div class=\"feat-title\">" + item.title + "</div><p class=\"feat-desc\">" + item.desc + "</p>";
+          grid.appendChild(card);
+        });
+        empty.classList.toggle("hidden", filtered.length > 0);
+      }
+
+      document.querySelectorAll(".filter-chip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".filter-chip").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          activeCat = btn.getAttribute("data-cat");
+          renderMatrix();
+        });
+      });
+      searchInput.addEventListener("input", renderMatrix);
+      renderMatrix();
+
+      var tabMatrix = document.getElementById("tab-matrix");
+      var tabChangelog = document.getElementById("tab-changelog");
+      var panelMatrix = document.getElementById("panel-matrix");
+      var panelChangelog = document.getElementById("panel-changelog");
+      function selectExplorerTab(isMatrix) {
+        tabMatrix.setAttribute("aria-selected", String(isMatrix));
+        tabChangelog.setAttribute("aria-selected", String(!isMatrix));
+        panelMatrix.classList.toggle("hidden", !isMatrix);
+        panelChangelog.classList.toggle("hidden", isMatrix);
+      }
+      tabMatrix.addEventListener("click", function () { selectExplorerTab(true); });
+      tabChangelog.addEventListener("click", function () { selectExplorerTab(false); });
+
+      var cmds = {
+        ps: "Get-FileHash .\\app-release.apk -Algorithm SHA256",
+        linux: "sha256sum app-release.apk",
+        mac: "shasum -a 256 app-release.apk",
+        sig: "apksigner verify --verbose --print-certs app-release.apk  # CI rejects CN=Android Debug"
+      };
+      var verifyPre = document.getElementById("verifyCmd");
+      document.querySelectorAll(".verify-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".verify-tab").forEach(function (b) { b.setAttribute("aria-selected", "false"); });
+          btn.setAttribute("aria-selected", "true");
+          verifyPre.textContent = cmds[btn.getAttribute("data-os")] || cmds.ps;
+        });
+      });
+      var copyBtn = document.getElementById("copyVerifyBtn");
+      copyBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(verifyPre.textContent).then(function () {
+            copyBtn.textContent = "Copied!";
+            setTimeout(function () { copyBtn.textContent = "Copy Command"; }, 1400);
+          });
+        }
+      });
+
+      var themeBtn = document.getElementById("themeToggle");
+      themeBtn.addEventListener("click", function () {
+        var isLight = document.documentElement.getAttribute("data-theme") === "light";
+        document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
+      });
+    })();
   </script>
 </body>
 </html>

@@ -129,7 +129,7 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
                 if (misc.autoBackupEnabled &&
                     com.lastwave.app.data.local.AutoBackupScheduler.isBackupDue(now, misc.lastAutoBackupEpochMs)
                 ) {
-                    val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "2.4"
+                    val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "2.7"
                     val json = backupRepository.get().buildBackup(ver)
                     if (json.isNotBlank()) {
                         val saved = com.lastwave.app.data.local.AutoBackupScheduler.writeLocalAutoBackup(

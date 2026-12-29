@@ -210,7 +210,7 @@ class WaveV24MasterGuardrailTest {
     @Test
     fun testHearPrintEqCalibrationEngine() {
         val thresholds = mapOf(1000 to 0.0f, 2000 to 0.0f, 4000 to 0.0f)
-        val gains = HearPrintEqEngine.computeCompensated15BandEq(thresholds)
+        val gains = HearPrintEqEngine.computeCompensatedEq(thresholds, HearPrintEqEngine.EQ_15_BAND_FREQS)
         assertEquals(15, gains.size)
         for (g in gains) {
             assertTrue("Flat threshold gain must be bounded within 0.5dB", abs(g) <= 0.5f)
@@ -331,24 +331,24 @@ class WaveV24MasterGuardrailTest {
     @Test
     fun testWaveV24ReleaseSealGuardrails() {
         val buildGradle = findFile("app/build.gradle.kts").readText()
-        assertTrue("app/build.gradle.kts must set versionCode = 24", buildGradle.contains("versionCode = 24"))
-        assertTrue("app/build.gradle.kts must set versionName = \"2.4\"", buildGradle.contains("versionName = \"2.4\""))
+        assertTrue("app/build.gradle.kts must set versionCode = 27", buildGradle.contains("versionCode = 27"))
+        assertTrue("app/build.gradle.kts must set versionName = \"2.7\"", buildGradle.contains("versionName = \"2.7\""))
         assertTrue("app/build.gradle.kts must enforce requireReleaseSigning", buildGradle.contains("requireReleaseSigning"))
         assertFalse("app/build.gradle.kts must NOT pass -Wl,-z,max-page-size=16384 in cFlags/cppFlags", buildGradle.contains("-Wl,-z,max-page-size=16384"))
 
         val readmeText = findFile("README.md").readText()
-        assertTrue("README.md must reference 2.4", readmeText.contains("2.4"))
+        assertTrue("README.md must reference 2.7", readmeText.contains("2.7"))
         assertTrue("README.md must reference AGP 9.7.0-alpha02", readmeText.contains("9.7.0-alpha02"))
         assertTrue("README.md must reference Haze 2.3.0", readmeText.contains("2.3.0"))
         assertTrue("README.md must reference libFLAC 1.5.0", readmeText.contains("1.5.0"))
 
         val securityText = findFile("SECURITY.md").readText()
-        assertTrue("SECURITY.md must reference v2.4.x", securityText.contains("v2.4.x"))
+        assertTrue("SECURITY.md must reference v2.7.x", securityText.contains("v2.7.x"))
 
         val docsBytes = findFile("docs/index.html").readBytes()
         val websiteBytes = findFile("website/index.html").readBytes()
-        assertTrue("docs/index.html must reference 2.4", docsBytes.toString(Charsets.UTF_8).contains("2.4"))
-        assertTrue("website/index.html must reference 2.4", websiteBytes.toString(Charsets.UTF_8).contains("2.4"))
+        assertTrue("docs/index.html must reference 2.7", docsBytes.toString(Charsets.UTF_8).contains("2.7"))
+        assertTrue("website/index.html must reference 2.7", websiteBytes.toString(Charsets.UTF_8).contains("2.7"))
         assertTrue("docs/index.html and website/index.html must remain byte-identical", docsBytes.contentEquals(websiteBytes))
         assertFalse("docs/index.html must NOT have UTF-8 BOM", docsBytes.size >= 3 && docsBytes[0] == 0xEF.toByte() && docsBytes[1] == 0xBB.toByte() && docsBytes[2] == 0xBF.toByte())
 

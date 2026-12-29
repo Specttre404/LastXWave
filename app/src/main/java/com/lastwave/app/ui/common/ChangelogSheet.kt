@@ -42,11 +42,21 @@ data class ChangelogCategory(
 
 object ChangelogRegistry {
 
-    const val CURRENT_VERSION_TAG = "2.5"
+    const val CURRENT_VERSION_TAG = "2.7"
 
-    fun cleanDisplayVersion(rawVersion: String): String = rawVersion.trim().removePrefix("v").removePrefix("V").substringBefore("-").substringBefore("+").trim().ifBlank { "2.5" }
+    fun cleanDisplayVersion(rawVersion: String): String = rawVersion.trim().removePrefix("v").removePrefix("V").substringBefore("-").substringBefore("+").trim().ifBlank { "2.7" }
 
     val UPGRADES_SINCE_V1_7_0 = listOf(
+        ChangelogCategory(
+            title = "v2.7 — Foundation, Pro Audio Studio, Offline Power & Vault Security",
+            highlights = listOf(
+                "Strict 100% AlgoSpeak-only across every screen, sheet & doc — zero Standard English toggle; completed 3-monolith modular splits.",
+                "Real C++20 partitioned FFT convolution reverb + 5 procedural stereo room IRs, pre-delay/wet-dry & soft-knee boost, Oboe 1.11.2 offload/flushFromFrame/ADPF, per-output device profiles, ReplayGain/LUFS, Bass Haptics & live DSP audio meters.",
+                "Ringtone Studio looping fade-applied preview + Alarm/Notification targets, A–B loop, double-tap art seek, track-row swipes, queue history/undo/dedupe, Sleep Timer shake/face-down, and full AETHER lyrics mastery (.lrc/.ttml, TagLib embed, mixed RTL/LTR).",
+                "Haze 2.3.0 squircle/rim/edge/merge glass & performance mode, M3 1.6 carousel parallax, 4-icon dynamic picker, HSL/Hex accent wheel, Local Device Music Scanner & Folder Browser, TagLib 2.3.2 Tag Editor, multi-select, Nav 3 deep links, pinned crates, weekly auto-backup (keep 5) & smart cache quotas.",
+                "Native Android 15 BiometricPrompt vault lock, Incognito Ghost mode, pure-OkHttp RFC 8484 DoH & HTTP/SOCKS5 proxy, OkHttp 5.5.1 ECH, Tink AEAD DataStore, Media3 1.12 provenance, 6-category SponsorBlock + mm:ss fluff saved, Ghosted Snoops ring log & Slop Quarantine with 1-tap un-ghost.",
+            ),
+        ),
         ChangelogCategory(
             title = "v2.5 — Prism Ascension, Android 15–18 & Outward Symbiote",
             highlights = listOf(
@@ -132,7 +142,7 @@ object ChangelogRegistry {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangelogSheet(
-    versionName: String = "2.1",
+    versionName: String = "2.7",
     onDismiss: () -> Unit,
 ) {
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current

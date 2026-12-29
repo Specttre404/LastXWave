@@ -6,9 +6,9 @@ LastXWave ships from one clean branch (`main`). Hardening patches and vibe-check
 
 | Version Line | Supported | Status & Guidance |
 | :--- | :---: | :--- |
-| **`v2.5.x`** | :white_check_mark: Yes | **Active Canary & Production Release Line** (Android 15–18 & Canary `minSdk = 35`, 16 KB ELF Page-Aligned, Ktor 3, Room 3, Haze 2.3.0, `libFLAC 1.5.0`, Zero Snoops) |
-| **`v2.4.x`** | :white_check_mark: Yes | Previous Release Line — upgrade to `v2.5.x` for outward Symbiote & API 35+ zero-bloat build |
-| `< v2.4.0` | :x: No | End of Life — upgrade to `v2.5.x` so you stay algo-proof |
+| **`v2.7.x`** | :white_check_mark: Yes | **Active Canary & Production Release Line** (Android 15 through Android 18 & Canary `minSdk = 35`, 16 KB ELF Page-Aligned, Ktor 3, Room 3, Haze 2.3.0, `libFLAC 1.5.0`, Native Biometric Vault, DoH/Proxy, Zero Snoops) |
+| **`v2.5.x`** | :white_check_mark: Yes | Previous Release Line — upgrade to `v2.7.x` for BiometricPrompt vault lock, Ghost Mode, DoH/proxy & Slop Quarantine |
+| `< v2.5.0` | :x: No | End of Life — upgrade to `v2.7.x` so you stay algo-proof |
 
 ---
 

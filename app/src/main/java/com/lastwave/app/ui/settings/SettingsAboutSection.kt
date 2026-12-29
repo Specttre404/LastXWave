@@ -461,11 +461,11 @@ internal fun LazyListScope.settingsAboutAndHealthItem(
 }
 
 internal fun appVersionName(context: android.content.Context): String = try {
-    context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.4"
+    context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.7"
 } catch (error: Exception) {
-    "2.4"
+    "2.7"
 } catch (error: LinkageError) {
-    "2.4"
+    "2.7"
 }
 
 @Composable
@@ -538,7 +538,7 @@ private fun AboutCard(versionName: String) {
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = "True Bit-Exact Audio Telemetry · Pure vibe-check: live C++20 Oboe 31-band DSP, static libFLAC 1.5.0 lossless ringtones, Haze 2.3.0 glass-drip optics, 12-bit extended luminance, outward Symbiote stealth morph, and SponsorBlock fluff-skipping — zero fluff, zero slop.",
+                        text = "True Bit-Exact Audio Telemetry · Pure vibe-check: live C++20 Oboe 31-band DSP & partitioned FFT reverb, static libFLAC 1.5.0 lossless ringtones, Haze 2.3.0 squircle glass-drip, 12-bit extended luminance, outward Symbiote stealth morph, native BiometricPrompt vault lock, Incognito Ghost mode, DoH/proxy rig, 6-category SponsorBlock fluff-skipping & Slop Quarantine — zero fluff, zero slop.",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,

@@ -14,6 +14,8 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
     if (!pcmSamples || sampleRate <= 0 || channels <= 0) return nullptr;
 
     jsize sampleCount = env->GetArrayLength(pcmSamples);
+    if (sampleCount <= 0) return nullptr;
+
     jshort *samples = env->GetShortArrayElements(pcmSamples, nullptr);
     if (!samples) return nullptr;
 
@@ -27,10 +29,12 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
         return nullptr;
     }
 
+    unsigned samplesPerChannel = static_cast<unsigned>(sampleCount / channels);
     FLAC__stream_encoder_set_channels(encoder, static_cast<unsigned>(channels));
     FLAC__stream_encoder_set_bits_per_sample(encoder, 16);
     FLAC__stream_encoder_set_sample_rate(encoder, static_cast<unsigned>(sampleRate));
     FLAC__stream_encoder_set_compression_level(encoder, 5);
+    FLAC__stream_encoder_set_total_samples_estimate(encoder, static_cast<FLAC__uint64>(samplesPerChannel));
 
     auto writeCallback = [](const FLAC__StreamEncoder *, const FLAC__byte buffer[], size_t bytes, unsigned, unsigned, void *client_data) -> FLAC__StreamEncoderWriteStatus {
         auto *c = static_cast<FlacEncoderContext *>(client_data);
@@ -56,13 +60,12 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
         pcm32[i] = static_cast<FLAC__int32>(samples[i]);
     }
 
-    unsigned samplesPerChannel = static_cast<unsigned>(sampleCount / channels);
     FLAC__bool ok = FLAC__stream_encoder_process_interleaved(encoder, pcm32.data(), samplesPerChannel);
-    FLAC__stream_encoder_finish(encoder);
+    FLAC__bool finished = FLAC__stream_encoder_finish(encoder);
     FLAC__stream_encoder_delete(encoder);
     env->ReleaseShortArrayElements(pcmSamples, samples, JNI_ABORT);
 
-    if (!ok || ctx.buffer.empty()) return nullptr;
+    if (!ok || !finished || ctx.buffer.empty()) return nullptr;
 
     jsize resSize = static_cast<jsize>(ctx.buffer.size());
     jbyteArray resultArray = env->NewByteArray(resSize);

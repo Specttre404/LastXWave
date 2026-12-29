@@ -133,7 +133,7 @@ fun RingtoneStudioSheet(
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text("Lossless Ringtone Studio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                        Text("${track.title} • ${track.artist}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("${track.title} • ${track.artist} — no-cap local cut", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -279,8 +279,42 @@ fun RingtoneStudioSheet(
                             )
                             isExporting = false
                             if (res.isSuccess) {
-                                exportedUri = res.getOrNull()
-                                exportResult = "Exported Ringtone to MediaStore!"
+                                val uri = res.getOrNull()
+                                exportedUri = uri
+                                val clipSec = ((endMs - startMs) / 1000f).coerceAtLeast(0f)
+                                val metaSummary = uri?.let { outUri ->
+                                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                        runCatching {
+                                            var mime = ""
+                                            var sizeBytes = 0L
+                                            context.contentResolver.query(
+                                                outUri,
+                                                arrayOf(
+                                                    android.provider.MediaStore.Audio.Media.MIME_TYPE,
+                                                    android.provider.OpenableColumns.SIZE,
+                                                ),
+                                                null,
+                                                null,
+                                                null,
+                                            )?.use { cursor ->
+                                                if (cursor.moveToFirst()) {
+                                                    mime = cursor.getString(0).orEmpty()
+                                                    sizeBytes = cursor.getLong(1)
+                                                }
+                                            }
+                                            val fmtLabel = when {
+                                                mime.contains("flac", ignoreCase = true) -> "FLAC"
+                                                mime.contains("wav", ignoreCase = true) -> "WAV"
+                                                mime.contains("mp4", ignoreCase = true) || mime.contains("m4a", ignoreCase = true) -> "M4A"
+                                                else -> selectedFormat.extension.uppercase()
+                                            }
+                                            val sizeKb = (sizeBytes / 1024f).coerceAtLeast(0f)
+                                            val sizeLabel = if (sizeKb >= 1024f) "%.2f MB".format(sizeKb / 1024f) else "%.0f KB".format(sizeKb)
+                                            "Exported $fmtLabel • %.1fs • $sizeLabel".format(clipSec)
+                                        }.getOrNull()
+                                    }
+                                } ?: "Exported ${selectedFormat.extension.uppercase()} • %.1fs clip to MediaStore!".format(clipSec)
+                                exportResult = metaSummary
                             } else {
                                 exportResult = res.exceptionOrNull()?.message ?: "Export failed"
                             }

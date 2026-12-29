@@ -39,10 +39,7 @@ import com.lastwave.app.ui.theme.fusion.expressivePressScale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
+import com.lastwave.app.ui.common.LastXWaveIcons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -306,7 +303,7 @@ fun ExpressiveMiniPlayer(
                         modifier = Modifier.size(36.dp).expressivePressScale(prevSource),
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.SkipPrevious,
+                            imageVector = LastXWaveIcons.SkipPrevious,
                             contentDescription = "Previous",
                             tint = iconTint,
                             modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Action),
@@ -328,7 +325,7 @@ fun ExpressiveMiniPlayer(
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                             Icon(
-                                imageVector = if (playbackState.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                imageVector = if (playbackState.isPlaying) LastXWaveIcons.Pause else LastXWaveIcons.Play,
                                 contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
                                 tint = onAccentColor,
                                 modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Nav),
@@ -346,7 +343,7 @@ fun ExpressiveMiniPlayer(
                         modifier = Modifier.size(36.dp).expressivePressScale(nextSource),
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.SkipNext,
+                            imageVector = LastXWaveIcons.SkipNext,
                             contentDescription = "Next",
                             tint = iconTint,
                             modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Action),

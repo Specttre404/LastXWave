@@ -124,7 +124,7 @@ class WaveV23OpticsAndFixesTest {
         assertTrue("ConstellationsLyricsView must support line seeking", constellationsText.contains("onSeek("))
 
         val inkPathText = findFile("src/main/java/com/lastwave/app/ui/player/InkPathLyricsView.kt").readText()
-        assertTrue("InkPathLyricsView must use clipRect for progressive text reveal", inkPathText.contains("clipRect"))
+        assertTrue("InkPathLyricsView must use buildAnnotatedString for multi-line progressive text reveal", inkPathText.contains("buildAnnotatedString"))
         assertTrue("InkPathLyricsView must draw glowing ink nib", inkPathText.contains("radialGradient") || inkPathText.contains("RadialGradient"))
         assertTrue("InkPathLyricsView must support line seeking", inkPathText.contains("onSeek("))
 

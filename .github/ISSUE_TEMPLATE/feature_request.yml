@@ -1,33 +1,33 @@
 name: Feature Request
-description: Suggest a new feature or improvement for LastWave
+description: Pitch a fresh bops upgrade or DSP tweak for LastXWave
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for suggesting improvements to LastWave.
+        Appreciate you pitching ideas to keep LastXWave gatekeep-free and algo-proof.
   - type: textarea
     id: problem
     attributes:
-      label: Problem Statement / Use Case
-      description: What problem does this feature solve, or what is missing?
+      label: What's Missing?
+      description: What glitch or gap kills the vibe right now?
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: Proposed Solution
-      description: How should this feature work in the app?
+      label: What Should We Cook?
+      description: Describe how this feature should look, sound, and flow in-app.
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Considered Alternatives
-      description: Have you considered any alternative workflows or workarounds?
+      label: Alternatives Checked
+      description: Any existing tweaks or workarounds you tried first?
   - type: textarea
     id: additional_context
     attributes:
-      label: Additional Context
-      description: Mockups, screenshots, or references to similar implementations.
+      label: Extra Context
+      description: Mockups, screenshots, or open-source references.

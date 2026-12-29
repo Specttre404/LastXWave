@@ -1,6 +1,7 @@
 package com.lastwave.app.ui.common
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -44,7 +45,7 @@ fun LaunchBrandAnimationOverlay(
     LaunchedEffect(Unit) {
         progress.animateTo(
             targetValue = 1f,
-            animationSpec = tween(550),
+            animationSpec = tween(durationMillis = 480, easing = FastOutSlowInEasing),
         )
         hasPlayedInProcess = true
         hasCompletedAnimation = true
@@ -62,12 +63,12 @@ fun LaunchBrandAnimationOverlay(
             .fillMaxSize()
             .graphicsLayer {
                 val currentProgress = progress.value
-                this.alpha = (1f - ((currentProgress - 0.75f) / 0.25f).coerceIn(0f, 1f))
-                val s = 1.00f + currentProgress * 0.12f
-                this.scaleX = s
-                this.scaleY = s
+                alpha = (1f - ((currentProgress - 0.72f) / 0.28f).coerceIn(0f, 1f))
+                val s = 1.00f + currentProgress * 0.06f
+                scaleX = s
+                scaleY = s
             }
-            .background(Color(0xFF0D1126))
+            .background(Color(0xFF0A0E17))
             .pointerInput(Unit) {
                 detectTapGestures {
                     hasPlayedInProcess = true
@@ -83,30 +84,36 @@ fun LaunchBrandAnimationOverlay(
             val cy = h / 2f
             val minDim = minOf(w, h)
 
-            if (minDim <= 1f) return@Canvas
+            if (minDim <= 1f || !minDim.isFinite()) return@Canvas
 
-            val s = minDim / 108f
+            // Match Android 12+ centered safe-zone emblem size (~160dp visual diameter) so no zoom/clip jump occurs
+            val iconDiameter = minDim * 0.44f
+            val s = iconDiameter / 108f
 
-            val auraAlpha = (currentProgress * 1.5f).coerceIn(0f, 0.45f)
-            val r1 = maxOf(1f, minDim * 0.45f)
-            val r2 = maxOf(1f, minDim * 0.42f)
+            val auraAlpha = (currentProgress * 1.4f).coerceIn(0f, 0.36f)
+            val r1 = maxOf(1f, minDim * 0.42f)
+            val r2 = maxOf(1f, minDim * 0.38f)
 
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(Color(0xFF00D4FF).copy(alpha = auraAlpha), Color(0xFF00D4FF).copy(alpha = 0f)),
-                    center = Offset(cx - minDim * 0.18f, cy - minDim * 0.18f),
+                    center = Offset(cx - minDim * 0.14f, cy - minDim * 0.14f),
                     radius = r1,
                 ),
+                radius = r1,
+                center = Offset(cx - minDim * 0.14f, cy - minDim * 0.14f),
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFFEC4899).copy(alpha = auraAlpha * 0.85f), Color(0xFFEC4899).copy(alpha = 0f)),
-                    center = Offset(cx + minDim * 0.18f, cy + minDim * 0.18f),
+                    colors = listOf(Color(0xFFEC4899).copy(alpha = auraAlpha * 0.80f), Color(0xFFEC4899).copy(alpha = 0f)),
+                    center = Offset(cx + minDim * 0.14f, cy + minDim * 0.14f),
                     radius = r2,
                 ),
+                radius = r2,
+                center = Offset(cx + minDim * 0.14f, cy + minDim * 0.14f),
             )
 
-            val playScaleProgress = (currentProgress * 2.8f).coerceIn(0f, 1f)
+            // Play prism stays visible immediately to eliminate double-icon blink after OS splash exit
             playPath.reset()
             playPath.moveTo(cx + (30f - 54f) * s, cy + (44.3f - 54f) * s)
             playPath.cubicTo(
@@ -128,20 +135,12 @@ fun LaunchBrandAnimationOverlay(
             )
             playPath.close()
 
-            if (playScaleProgress > 0f) {
-                drawPath(
-                    path = playPath,
-                    color = Color.Black.copy(alpha = 0.25f * playScaleProgress),
-                )
-                drawPath(
-                    path = playPath,
-                    color = Color.White.copy(alpha = playScaleProgress),
-                )
-            }
+            drawPath(path = playPath, color = Color.Black.copy(alpha = 0.22f))
+            drawPath(path = playPath, color = Color.White)
 
-            val arc1Progress = ((currentProgress - 0.18f) / 0.28f).coerceIn(0f, 1f)
-            val arc2Progress = ((currentProgress - 0.30f) / 0.28f).coerceIn(0f, 1f)
-            val arc3Progress = ((currentProgress - 0.42f) / 0.28f).coerceIn(0f, 1f)
+            val arc1Progress = ((currentProgress - 0.08f) / 0.30f).coerceIn(0f, 1f)
+            val arc2Progress = ((currentProgress - 0.18f) / 0.30f).coerceIn(0f, 1f)
+            val arc3Progress = ((currentProgress - 0.28f) / 0.30f).coerceIn(0f, 1f)
 
             if (arc1Progress > 0f) {
                 arc1Path.reset()
@@ -152,12 +151,14 @@ fun LaunchBrandAnimationOverlay(
                 )
                 pm.setPath(arc1Path, false)
                 animArc.reset()
-                pm.getSegment(0f, pm.length * arc1Progress, animArc, true)
-                drawPath(
-                    path = animArc,
-                    color = Color.White,
-                    style = Stroke(width = 5.2f * s, cap = StrokeCap.Round),
-                )
+                if (pm.length > 0f) {
+                    pm.getSegment(0f, pm.length * arc1Progress, animArc, true)
+                    drawPath(
+                        path = animArc,
+                        color = Color.White,
+                        style = Stroke(width = 5.2f * s, cap = StrokeCap.Round),
+                    )
+                }
             }
 
             if (arc2Progress > 0f) {
@@ -169,12 +170,14 @@ fun LaunchBrandAnimationOverlay(
                 )
                 pm.setPath(arc2Path, false)
                 animArc.reset()
-                pm.getSegment(0f, pm.length * arc2Progress, animArc, true)
-                drawPath(
-                    path = animArc,
-                    color = Color(0xF2FFFFFF),
-                    style = Stroke(width = 5.2f * s, cap = StrokeCap.Round),
-                )
+                if (pm.length > 0f) {
+                    pm.getSegment(0f, pm.length * arc2Progress, animArc, true)
+                    drawPath(
+                        path = animArc,
+                        color = Color(0xF2FFFFFF),
+                        style = Stroke(width = 5.2f * s, cap = StrokeCap.Round),
+                    )
+                }
             }
 
             if (arc3Progress > 0f) {
@@ -186,12 +189,14 @@ fun LaunchBrandAnimationOverlay(
                 )
                 pm.setPath(arc3Path, false)
                 animArc.reset()
-                pm.getSegment(0f, pm.length * arc3Progress, animArc, true)
-                drawPath(
-                    path = animArc,
-                    color = Color(0xD9FFFFFF),
-                    style = Stroke(width = 5.2f * s, cap = StrokeCap.Round),
-                )
+                if (pm.length > 0f) {
+                    pm.getSegment(0f, pm.length * arc3Progress, animArc, true)
+                    drawPath(
+                        path = animArc,
+                        color = Color(0xD9FFFFFF),
+                        style = Stroke(width = 5.2f * s, cap = StrokeCap.Round),
+                    )
+                }
             }
         }
     }

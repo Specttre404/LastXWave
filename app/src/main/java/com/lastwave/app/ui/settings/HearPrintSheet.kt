@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lastwave.app.data.audio.HearPrintEqEngine
+import com.lastwave.app.data.local.EQ_BAND_FREQS_HZ
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.pow
@@ -49,27 +50,27 @@ fun HearPrintSheet(
     var activeAudioTrack by remember { mutableStateOf<AudioTrack?>(null) }
 
     val currentFreq = HearPrintEqEngine.CALIBRATION_FREQS.getOrElse(stepIndex) { 1000 }
+    val targetBandFreqs = remember { EQ_BAND_FREQS_HZ.map { it.toInt() } }
 
     DisposableEffect(Unit) {
         onDispose {
-            runCatching {
+            val _ = runCatching {
                 activeAudioTrack?.stop()
                 activeAudioTrack?.release()
             }
+            activeAudioTrack = null
         }
     }
 
-    LaunchedEffect(isPlayingTone, currentFreq, currentThresholdDb) {
+    // Build looping AudioTrack only when play state or frequency changes — never per slider pixel
+    LaunchedEffect(isPlayingTone, currentFreq) {
         if (isPlayingTone) {
             withContext(Dispatchers.IO) {
-                runCatching {
+                val _ = runCatching {
                     activeAudioTrack?.stop()
                     activeAudioTrack?.release()
 
                     val pcm = HearPrintEqEngine.generateSineTonePcm(currentFreq)
-                    val scale = 10f.pow(currentThresholdDb / 20f)
-                    val scaledPcm = FloatArray(pcm.size) { pcm[it] * scale }
-
                     val sampleRate = 44100
                     val minBuf = AudioTrack.getMinBufferSize(
                         sampleRate,
@@ -90,17 +91,20 @@ fun HearPrintSheet(
                                 .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                                 .build(),
                         )
-                        .setBufferSizeInBytes(maxOf(minBuf, scaledPcm.size * 4))
+                        .setBufferSizeInBytes(maxOf(minBuf, pcm.size * 4))
                         .setTransferMode(AudioTrack.MODE_STATIC)
                         .build()
 
-                    track.write(scaledPcm, 0, scaledPcm.size, AudioTrack.WRITE_BLOCKING)
+                    track.write(pcm, 0, pcm.size, AudioTrack.WRITE_BLOCKING)
+                    track.setLoopPoints(0, pcm.size, -1)
+                    val initialVol = 10f.pow(currentThresholdDb / 20f).coerceIn(0.005f, 1.0f)
+                    track.setVolume(initialVol)
                     track.play()
                     activeAudioTrack = track
                 }
             }
         } else {
-            runCatching {
+            val _ = runCatching {
                 activeAudioTrack?.stop()
                 activeAudioTrack?.release()
             }
@@ -108,12 +112,21 @@ fun HearPrintSheet(
         }
     }
 
+    // Click-free live gain control on slider move
+    LaunchedEffect(currentThresholdDb, activeAudioTrack) {
+        val gain = 10f.pow(currentThresholdDb / 20f).coerceIn(0.005f, 1.0f)
+        val _ = runCatching {
+            activeAudioTrack?.setVolume(gain)
+        }
+    }
+
     ModalBottomSheet(
         onDismissRequest = {
-            runCatching {
+            val _ = runCatching {
                 activeAudioTrack?.stop()
                 activeAudioTrack?.release()
             }
+            activeAudioTrack = null
             onDismiss()
         },
         sheetState = sheetState,
@@ -130,7 +143,7 @@ fun HearPrintSheet(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Adjust tone until barely audible at ${currentFreq}Hz",
+                text = "Dial this tone until it barely peeks through at ${currentFreq}Hz — zero fluff, pure ear check",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -160,14 +173,14 @@ fun HearPrintSheet(
                             stepIndex++
                             currentThresholdDb = 0f
                         } else {
-                            val gains = HearPrintEqEngine.computeCompensated15BandEq(thresholds.value)
-                            onApplyGains(gains)
+                            val gains31 = HearPrintEqEngine.computeCompensatedEq(thresholds.value, targetBandFreqs)
+                            onApplyGains(gains31)
                             onDismiss()
                         }
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text(if (stepIndex < HearPrintEqEngine.CALIBRATION_FREQS.lastIndex) "Next Frequency" else "Calculate & Apply EQ")
+                    Text(if (stepIndex < HearPrintEqEngine.CALIBRATION_FREQS.lastIndex) "Next Frequency" else "Apply 31-Band EQ")
                 }
             }
         }

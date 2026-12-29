@@ -1,35 +1,35 @@
-# Security Policy & Privacy Architecture
+# Security Policy & Algo-Proof Privacy Rig
 
 ## 🛡️ Supported Versions
 
-LastXWave is maintained as a single-branch production repository (`main`). Security updates and architectural hardening patches land directly on `main` and are published via GitHub Releases.
+LastXWave ships from one clean branch (`main`). Hardening patches and vibe-checked fixes land straight on `main` and drop via GitHub Releases.
 
 | Version Line | Supported | Status & Guidance |
 | :--- | :---: | :--- |
-| **`v2.0.x` (v2.0 / v2.0.1)** | :white_check_mark: Yes | **Active Canary & Production Release Line** (16 KB ELF Page-Aligned, Ktor 3, Room 3) |
-| `< v1.8.0` / `v1.7.0` | :x: No | End of Life (Please upgrade to `v2.0` or newer) |
+| **`v2.0.x` – `v2.4.x`** | :white_check_mark: Yes | **Active Canary & Production Line** (16 KB ELF Page-Aligned, Ktor 3, Room 3, Zero Snoops) |
+| `< v1.8.0` / `v1.7.0` | :x: No | End of Life — upgrade to latest release so you stay algo-proof |
 
 ---
 
-## 🔒 Privacy & Security Architecture
+## 🔒 Zero-Snoop, Touch-Grass Privacy Architecture
 
-LastXWave is engineered with a **Strict Local-First Privacy Architecture**:
+LastXWave is cooked with a **touch-grass local-first privacy rig** — zero fluff, zero shady beacons:
 
-1. **Zero Telemetry / Zero Trackers:** LastXWave contains zero third-party analytics libraries, tracking pixels, crash reporters, or advertising SDKs.
-2. **Local Encrypted Vault (Tink AEAD-256):** All optional user API credentials (Gemini, OpenAI, Claude, Ollama) are encrypted on-device using Google Tink AEAD-256 encryption.
-3. **`PrivacyAndAdShield` Enforcement:** Built-in OkHttp & Coil 3 HTTP/3 network interceptors block ad & tracking domains locally and strip URL tracking parameters (`?si=`, `utm_*`, `fbclid=`).
-4. **Local Data Isolation:** All user data (Room 3 SQLite database, DataStore preferences, playlists, EQ presets, search history) resides exclusively on your device.
-5. **Crash Log Secret Redaction:** All diagnostic export routines pass through `PrivacyAndAdShield.redactSensitiveData` before display or file output.
-6. **Supply-Chain Integrity:** Release APK binaries are generated automatically via GitHub Actions CI under JDK 21 and NDK 31, accompanied by SLSA Build Provenance attestations and CycloneDX Software Bill of Materials (`bom.json`).
+1. **Un-Alived Trackers & Zero Snoops:** Zero analytics SDKs, zero tracking pixels, zero crash-beacon phones-home, and zero ad networks.
+2. **Local Encrypted Vault (Tink AEAD-256):** Optional BYOK keys stay locked on-device with Tink AEAD-256 encryption — never leaves your phone.
+3. **`PrivacyAndAdShield` Firewall:** Built-in OkHttp & Coil 3 HTTP/3 interceptors ghost ad/snoop domains and scrub tracking junk (`?si=`, `utm_*`, `fbclid=`).
+4. **Pure On-Device Isolation:** Crates, Room 3 database, EQ curves, search logs, and DataStore prefs stay strictly local — touch-grass offline by default.
+5. **Secret-Scrubbed Crash Exports:** Diagnostic logs run through `PrivacyAndAdShield.redactSensitiveData` before display or sharing.
+6. **Verified Supply Chain:** Release builds run through GitHub Actions CI under JDK 21 & NDK 31 with SLSA Provenance attestations and CycloneDX SBOM (`bom.json`).
 
 ---
 
 ## 📮 Reporting a Vulnerability
 
-If you discover a security vulnerability or privacy concern in LastXWave, please report it responsibly:
+Spotted a bug or privacy leak? Help us ghost it safely:
 
-1. **Do NOT open a public GitHub issue** for undisclosed security vulnerabilities.
-2. Submit a private report via **GitHub Private Vulnerability Reporting**: [`Specttre404/LastXWave/security/advisories/new`](https://github.com/Specttre404/LastXWave/security/advisories/new).
-3. Include clear steps to reproduce the issue, along with environment details (Android version, device model).
+1. **Do NOT drop an undisclosed exploit in a public GitHub issue.**
+2. Send a private report through **GitHub Private Vulnerability Reporting**: [`Specttre404/LastXWave/security/advisories/new`](https://github.com/Specttre404/LastXWave/security/advisories/new).
+3. Include clear repro steps, Android version, and device model.
 
-Reports are acknowledged within 48 hours and remediated promptly.
+We acknowledge reports within 48 hours and ship clean fixes fast.

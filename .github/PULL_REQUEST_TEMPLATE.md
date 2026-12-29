@@ -1,25 +1,24 @@
-## Description
+## Vibe-Check Summary
 
-Please provide a clear and concise summary of the changes introduced in this Pull Request.
+Skip the fluff — drop a crisp rundown of what this PR cooks up:
 
 - Related Issue: Fixes # (issue number)
-- Feature / Component affected: 
+- Surface / Component touched: 
 
 ## Type of Change
 
-- [ ] 🐛 Bug fix (non-breaking change which fixes an issue)
-- [ ] ✨ New feature (non-breaking change which adds functionality)
-- [ ] 🎨 UI / Expressive Glass refinement
-- [ ] ⚡ Performance / Audio Engine optimization
-- [ ] 📝 Documentation / Repo asset update
+- [ ] 🐛 Bug fix (squashes a glitch without breaking existing bops)
+- [ ] ✨ New feature (adds clean, gatekeep-free functionality)
+- [ ] 🎨 Glass-drip / M3 Expressive UI polish
+- [ ] ⚡ C++20 DSP / Audio engine speed-up
+- [ ] 📝 AlgoSpeak docs / Repo asset update
 
 ## Verification Checklist
 
-Please verify that all Release compilation & test gates pass before submitting:
+Confirm every gate passes before sending it:
 
-- [ ] `./gradlew app:compileReleaseKotlin` compiles cleanly with 0 errors.
-- [ ] `./gradlew app:test` passes all unit tests (45+ tests).
-- [ ] `./gradlew app:assembleRelease` produces a single Release APK (~18 MB).
-- [ ] Verified zero dead code, zero unused warnings, and zero placeholder `{ /* TODO */ }` stubs.
-- [ ] Verified `LocalReduceTransparency`, `LocalHighContrast`, and `LocalReducedMotion` accessibility guards.
-- [ ] Confirmed zero added trackers, zero paid APIs, and zero bloat (`:app` only).
+- [ ] `./gradlew app:compileReleaseKotlin` builds clean with 0 errors.
+- [ ] `./gradlew app:testDebugUnitTest` passes 100% of unit & guardrail tests.
+- [ ] Verified zero dead code, zero unused imports, and zero placeholder stubs.
+- [ ] Honored `LocalReduceTransparency`, `LocalHighContrast`, and `LocalReducedMotion`.
+- [ ] Confirmed zero snoops, un-alived trackers, zero paid APIs, and `:app`-only single-APK scope.

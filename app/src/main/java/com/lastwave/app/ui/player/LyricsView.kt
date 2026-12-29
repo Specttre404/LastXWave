@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -62,10 +63,6 @@ import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.MusicOff
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.SyncDisabled
 import androidx.compose.material3.Icon
@@ -325,6 +322,7 @@ fun LyricsPanel(
                                         ConstellationsLyricsView(
                                             lines = targetState.lines,
                                             currentPositionMs = effectivePositionMs,
+                                            isPlaying = state.isPlaying,
                                             onSeek = { lineTimeMs ->
                                                 val totalDurationMs = if (progress.durationMs > 0) progress.durationMs else state.durationMs
                                                 val safeMs = LyricsSafety.safeSeekPositionMs(lineTimeMs, totalDurationMs)
@@ -337,6 +335,7 @@ fun LyricsPanel(
                                         InkPathLyricsView(
                                             lines = targetState.lines,
                                             currentPositionMs = effectivePositionMs,
+                                            isPlaying = state.isPlaying,
                                             onSeek = { lineTimeMs ->
                                                 val totalDurationMs = if (progress.durationMs > 0) progress.durationMs else state.durationMs
                                                 val safeMs = LyricsSafety.safeSeekPositionMs(lineTimeMs, totalDurationMs)
@@ -402,6 +401,8 @@ fun LyricsPanel(
             )
         }
 
+        val isAetherMode = lyricsAnimation == com.lastwave.app.data.local.LyricsAnimation.CONSTELLATIONS ||
+            lyricsAnimation == com.lastwave.app.data.local.LyricsAnimation.INK_PATH
         LyricsPlaybackControls(
             state = state,
             currentPositionMs = smoothedPositionMs,
@@ -411,8 +412,10 @@ fun LyricsPanel(
             onToggleFullscreen = onToggleFullscreen,
             onOpenLyricCard = { showLyricCardSheet = true },
             isFullscreen = isFullscreen,
+            forceLightControlIcons = isAetherMode,
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 16.dp, top = 6.dp),
         )
@@ -750,10 +753,9 @@ private fun SyncedLyricsList(
                         )
                     }
 
-                    val romaji = if (com.lastwave.app.data.lyrics.OfflineRomanizer.hasNonLatinScript(line.text)) {
-                        line.transliteration?.takeIf { it.isNotBlank() }
-                            ?: remember(line.text) { com.lastwave.app.data.lyrics.OfflineRomanizer.romanizeOrNull(line.text) }
-                    } else null
+                    val romaji = remember(line.text, line.transliteration) {
+                        com.lastwave.app.data.lyrics.OfflineRomanizer.sanitizeTransliteration(line.text, line.transliteration)
+                    }
 
                     Column {
                         WordByWordLyricLine(
@@ -854,13 +856,16 @@ private fun WordByWordLyricLine(
                     textAlign = TextAlign.Start,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (!line.transliteration.isNullOrBlank() && isActive) {
-                    val transliterationRtl = isRtlText(line.transliteration)
+                val safeTranslit = remember(line.text, line.transliteration) {
+                    com.lastwave.app.data.lyrics.OfflineRomanizer.sanitizeTransliteration(line.text, line.transliteration)
+                }
+                if (!safeTranslit.isNullOrBlank() && isActive) {
+                    val transliterationRtl = isRtlText(safeTranslit)
                     CompositionLocalProvider(
                         LocalLayoutDirection provides if (transliterationRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
                     ) {
                         Text(
-                            text = line.transliteration,
+                            text = safeTranslit,
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Medium,
                                 letterSpacing = 0.2.sp,
@@ -984,13 +989,16 @@ private fun WordByWordLyricLine(
                 }
             }
 
-            if (!line.transliteration.isNullOrBlank()) {
-                val transliterationRtl = isRtlText(line.transliteration)
+            val safeTranslitActive = remember(line.text, line.transliteration) {
+                com.lastwave.app.data.lyrics.OfflineRomanizer.sanitizeTransliteration(line.text, line.transliteration)
+            }
+            if (!safeTranslitActive.isNullOrBlank()) {
+                val transliterationRtl = isRtlText(safeTranslitActive)
                 CompositionLocalProvider(
                     LocalLayoutDirection provides if (transliterationRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
                 ) {
                     Text(
-                        text = line.transliteration,
+                        text = safeTranslitActive,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Medium,
                             letterSpacing = 0.2.sp,
@@ -1078,7 +1086,7 @@ private fun EmptyLyricsView(
             )
 
             Text(
-                text = if (isInstrumental) "Instrumental" else "No lyrics",
+                text = if (isInstrumental) "Instrumental Vibe" else "Ghost town — zero lyrics yet",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -1119,8 +1127,12 @@ private fun LyricsPlaybackControls(
     onToggleFullscreen: (() -> Unit)? = null,
     onOpenLyricCard: (() -> Unit)? = null,
     isFullscreen: Boolean = false,
+    forceLightControlIcons: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val view = LocalView.current
+    val isDarkOrOled = forceLightControlIcons || LocalIsDarkTheme.current || com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val controlIconTint = if (isDarkOrOled) Color.White else MaterialTheme.colorScheme.onSurface
     // This Column performs layout only. It intentionally draws no container.
     Column(
         modifier = modifier
@@ -1254,9 +1266,12 @@ private fun LyricsPlaybackControls(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(
-                    onClick = player::previous,
+                    onClick = {
+                        com.lastwave.app.ui.common.ExpressiveHaptics.thud(view)
+                        player.previous()
+                    },
                     modifier = Modifier
-                        .size(42.dp)
+                        .size(48.dp)
                         .liquidGlassChrome(CircleShape, LocalLiquidGlass.current)
                         .clip(CircleShape)
                         .background(liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f))),
@@ -1265,19 +1280,22 @@ private fun LyricsPlaybackControls(
                         com.lastwave.app.ui.common.LastXWaveIcons.SkipPrevious,
                         "Previous",
                         Modifier.size(24.dp),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = controlIconTint,
                     )
                 }
 
                 LiquidGlassSurface(
                     glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current),
-                    onClick = player::togglePlayPause,
+                    onClick = {
+                        com.lastwave.app.ui.common.ExpressiveHaptics.confirm(view)
+                        player.togglePlayPause()
+                    },
                     shape = CircleShape,
-                    color = liquidGlassContainerColor(MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)),
+                    color = liquidGlassContainerColor(MaterialTheme.colorScheme.primary.copy(alpha = 0.90f)),
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp,
-                    modifier = Modifier.size(52.dp),
+                    modifier = Modifier.size(56.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         if (state.isBuffering) {
@@ -1287,15 +1305,22 @@ private fun LyricsPlaybackControls(
                                 strokeWidth = 2.5.dp,
                             )
                         } else {
-                            AnimatedPlayPauseIcon(state.isPlaying, Modifier.size(28.dp))
+                            AnimatedPlayPauseIcon(
+                                isPlaying = state.isPlaying,
+                                modifier = Modifier.size(28.dp),
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                            )
                         }
                     }
                 }
 
                 IconButton(
-                    onClick = player::next,
+                    onClick = {
+                        com.lastwave.app.ui.common.ExpressiveHaptics.thud(view)
+                        player.next()
+                    },
                     modifier = Modifier
-                        .size(42.dp)
+                        .size(48.dp)
                         .liquidGlassChrome(CircleShape, LocalLiquidGlass.current)
                         .clip(CircleShape)
                         .background(liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f))),
@@ -1304,7 +1329,7 @@ private fun LyricsPlaybackControls(
                         com.lastwave.app.ui.common.LastXWaveIcons.SkipNext,
                         "Next",
                         Modifier.size(24.dp),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        tint = controlIconTint,
                     )
                 }
             }

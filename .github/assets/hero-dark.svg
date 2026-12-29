@@ -95,8 +95,8 @@
     <text x="0" y="86" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="600" font-size="20" fill="#A78BFA" letter-spacing="-0.2">by Ishan (@Specttre404) · Built with Gemini 4 Neon</text>
 
     <!-- Refined Description Lines -->
-    <text x="0" y="125" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="400" font-size="16" fill="#94A3B8">Native C++20 Oboe DSP · Zero-Retrofit Ktor 3 HTTP/3 · Bit-Perfect USB DAC</text>
-    <text x="0" y="150" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="400" font-size="16" fill="#94A3B8">Offline Anti-AI Music Shield · 16 KB ELF Page-Aligned · 9-OS Liquid Glass</text>
+    <text x="0" y="125" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="400" font-size="16" fill="#94A3B8">Cooked in C++20 Oboe DSP · Zero-Retrofit Ktor 3 · No-Cap USB DAC</text>
+    <text x="0" y="150" font-family="Geist, 'Inter', system-ui, -apple-system, sans-serif" font-weight="400" font-size="16" fill="#94A3B8">Touch-Grass Slop Shield · Algo-Proof &amp; Zero Snoops · 9-OS Glass-Drip</text>
 
     <!-- Status Badges Row -->
     <g transform="translate(0, 180)">

@@ -1,56 +1,56 @@
 name: Bug Report
-description: Report an issue or unexpected behavior in LastWave
+description: Flag a glitch or busted vibe in LastXWave
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Please search existing issues before submitting a new report to avoid duplicates.
+        Quick vibe-check: search open issues first so we don't duplicate reports.
   - type: input
     id: version
     attributes:
       label: App Version
-      description: The exact version of LastWave you are using (e.g. 4.1.0).
-      placeholder: "4.1.0"
+      description: Exact LastXWave version you're spinning (e.g. 2.1).
+      placeholder: "2.1"
     validations:
       required: true
   - type: input
     id: android_version
     attributes:
       label: Android Version & Device
-      description: Device manufacturer, model, and Android OS version.
-      placeholder: "Pixel 8 Pro, Android 15"
+      description: Phone maker, model, and Android OS build.
+      placeholder: "Pixel 9 Pro, Android 16"
     validations:
       required: true
   - type: textarea
     id: description
     attributes:
-      label: Description
-      description: A clear and concise description of the bug.
+      label: What Broke?
+      description: Skip the fluff — explain what glitched during your bops.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to Reproduce
-      description: Numbered steps to reproduce the behavior.
+      label: Steps to Repro
+      description: Numbered steps so we can trigger the exact same glitch.
       placeholder: |
-        1. Go to '...'
-        2. Tap on '...'
-        3. Observe error '...'
+        1. Jump to '...'
+        2. Tap '...'
+        3. Watch it break '...'
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected Behavior
-      description: What should have happened.
+      label: Expected Vibe
+      description: What should have happened cleanly.
     validations:
       required: true
   - type: textarea
     id: logs
     attributes:
-      label: Relevant Logs or Screenshots
-      description: Attach logcat output or screenshots if applicable.
+      label: Scrubbed Logs or Screenshots
+      description: Attach logcat output (zero secrets) or screenshots.
       render: shell

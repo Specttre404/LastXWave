@@ -48,6 +48,14 @@ object ChangelogRegistry {
 
     val UPGRADES_SINCE_V1_7_0 = listOf(
         ChangelogCategory(
+            title = "v2.4 — Symbiote 1:1, Plush Icons & Algo-Proof Polish",
+            highlights = listOf(
+                "Cooked exact flush-rim 1:1 Symbiote liquid theme morph on the existing Theme switcher with zero-GC draw caching.",
+                "Sculpted plush rounded Harmonious Prism transport icons synced across Full Player, MiniPlayer, Lyrics controls, Notification, and Lockscreen.",
+                "Fixed Android 12+ splash safe-zone icon, zero-overlap AETHER Constellations & multi-line Ink Path lyrics, ironclad non-Latin Romaji guard, libFLAC duration headers, 31-band looping HearPrint, and USB DAC key-release consumption.",
+            ),
+        ),
+        ChangelogCategory(
             title = "v2.1 — Stability, Free ListenBrainz & Keyless Metadata",
             highlights = listOf(
                 "Integrated 100% free ListenBrainz scrobbling (zero developer API key needed) and keyless TheAudioDB & YouTube Music artist metadata fallbacks.",
@@ -82,7 +90,7 @@ object ChangelogRegistry {
         ChangelogCategory(
             title = "Security, Privacy & Shields",
             highlights = listOf(
-                "Added local OkHttp Ad & Tracker Blocker, URL tracking-parameter stripping, crash/diagnostics secret redaction, API 33+ sensitive clipboard protection, and Anti-AI Music Shield management.",
+                "Cooked local OkHttp Ad & Tracker Shield to un-alive trackers, strip URL junk, redact secrets from diagnostics, protect API 33+ clipboard copies, and ghost synthetic slop.",
             ),
         ),
         ChangelogCategory(
@@ -212,7 +220,7 @@ fun ChangelogSheet(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
             ) {
-                Text("Got It", fontWeight = FontWeight.Bold)
+                Text("Locked In", fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(12.dp))
         }

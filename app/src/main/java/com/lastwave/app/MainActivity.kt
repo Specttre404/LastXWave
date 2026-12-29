@@ -61,6 +61,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     private var currentPitchBlackMonochrome: Boolean = false
     private var displayListener: android.hardware.display.DisplayManager.DisplayListener? = null
 
+    private var dacVolumeToast: android.widget.Toast? = null
+
     override fun attachBaseContext(newBase: Context) {
         // FragmentActivity gets no AppCompat locale backport, so pin the
         // selected locale here on every creation (all API levels).
@@ -156,6 +158,15 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                                 runCatching {
                                     val linearGain = Math.pow(10.0, dacGainDb / 20.0).toFloat().coerceIn(0.004f, 1.0f)
                                     nativeAudioEngine.get().setOutputVolume(linearGain)
+                                }
+                                runOnUiThread {
+                                    com.lastwave.app.ui.common.ExpressiveHaptics.tick(window.decorView)
+                                    dacVolumeToast?.cancel()
+                                    dacVolumeToast = android.widget.Toast.makeText(
+                                        this@MainActivity,
+                                        com.lastwave.app.playback.UsbDacVolumeController.formatGainReadout(dacGainDb),
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).also { it.show() }
                                 }
                             }
                         } else {
@@ -279,6 +290,13 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             return true
         }
         return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        if (com.lastwave.app.playback.UsbDacVolumeController.handleDacVolumeKey(this, keyCode, event)) {
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
     }
 
     override fun onResume() {

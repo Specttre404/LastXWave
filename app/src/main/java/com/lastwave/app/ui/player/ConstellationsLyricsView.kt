@@ -37,6 +37,7 @@ fun ConstellationsLyricsView(
     lines: List<LyricLine>,
     currentPositionMs: Long,
     onSeek: (Long) -> Unit,
+    isPlaying: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val activeIndex = remember(lines, currentPositionMs) {
@@ -61,95 +62,104 @@ fun ConstellationsLyricsView(
         else (lineProgress * words.size).toInt().coerceIn(0, words.lastIndex)
     }
 
-    Box(
+    val constellationPath = remember { Path() }
+    val starburstPath = remember { Path() }
+    val twinkleTime = if (isPlaying) currentPositionMs * 0.002f else 0f
+
+    // Guaranteed zero-overlap vertical split: upper 36% starfield, lower 64% lyrics
+    Column(
         modifier = modifier
             .fillMaxSize()
             .background(Color.Black),
-        contentAlignment = Alignment.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // OLED Starfield & Constellation Network Canvas in upper 35%
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            if (size.width < 1f || size.height < 1f) return@Canvas
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(0.36f),
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                if (size.width < 1f || size.height < 1f) return@Canvas
 
-            val cx = size.width / 2f
-            val cy = size.height * 0.22f
+                val cx = size.width / 2f
+                val cy = size.height * 0.56f
 
-            // Static background stars with normalized coordinates
-            for (i in 0 until 40) {
-                val sx = (((i * 37) % 100) / 100f) * size.width
-                val sy = (((i * 53) % 100) / 100f) * size.height * 0.45f
-                val starAlpha = 0.15f + 0.20f * sin(i + currentPositionMs * 0.002f)
-                drawCircle(
-                    color = Color.White.copy(alpha = starAlpha),
-                    radius = if (i % 3 == 0) 2.5f else 1.5f,
-                    center = Offset(sx, sy),
-                )
-            }
-
-            // Constellation line segments for active line words
-            if (words.size > 1) {
-                val path = Path()
-                val radius = minOf(cx, cy) * 0.70f
-                val nodeOffsets = ArrayList<Offset>(words.size)
-
-                for (wIdx in words.indices) {
-                    val angle = (wIdx.toFloat() / words.size.toFloat()) * (Math.PI * 1.2) - Math.PI * 0.6
-                    val wx = cx + (radius * cos(angle)).toFloat()
-                    val wy = cy + (radius * sin(angle)).toFloat()
-                    nodeOffsets.add(Offset(wx, wy))
-
-                    if (wIdx == 0) path.moveTo(wx, wy) else path.lineTo(wx, wy)
+                for (i in 0 until 40) {
+                    val sx = (((i * 37) % 100) / 100f) * size.width
+                    val sy = (((i * 53) % 100) / 100f) * size.height
+                    val starAlpha = (0.15f + 0.22f * sin(i + twinkleTime)).coerceIn(0.05f, 0.45f)
                     drawCircle(
-                        color = Color.White.copy(alpha = 0.45f),
-                        radius = 4f,
-                        center = Offset(wx, wy),
+                        color = Color.White.copy(alpha = starAlpha),
+                        radius = if (i % 3 == 0) 2.5f else 1.5f,
+                        center = Offset(sx, sy),
                     )
                 }
 
-                drawPath(
-                    path = path,
-                    color = Color.White.copy(alpha = 0.35f),
-                    style = Stroke(width = 2f),
-                )
+                if (words.size > 1) {
+                    constellationPath.reset()
+                    val radius = minOf(cx * 0.80f, size.height * 0.38f).coerceAtLeast(12f)
+                    val nodeXs = FloatArray(words.size)
+                    val nodeYs = FloatArray(words.size)
 
-                // ONE animated traveling starburst flare gliding smoothly along nodes
-                val totalSegs = (words.size - 1).coerceAtLeast(1)
-                val segProgress = lineProgress * totalSegs
-                val currSeg = segProgress.toInt().coerceIn(0, totalSegs - 1)
-                val segT = segProgress - currSeg
-                val p1 = nodeOffsets[currSeg]
-                val p2 = nodeOffsets[(currSeg + 1).coerceAtMost(nodeOffsets.lastIndex)]
-                val fx = p1.x + (p2.x - p1.x) * segT
-                val fy = p1.y + (p2.y - p1.y) * segT
+                    for (wIdx in words.indices) {
+                        val frac = wIdx.toFloat() / (words.size - 1).toFloat()
+                        val angle = frac * (Math.PI * 1.1) - Math.PI * 0.55
+                        val wx = cx + (radius * sin(angle)).toFloat() * 1.5f
+                        val wy = cy - (radius * cos(angle)).toFloat() * 0.65f
+                        nodeXs[wIdx] = wx
+                        nodeYs[wIdx] = wy
 
-                val starburst = Path().apply {
-                    moveTo(fx, fy - 12f)
-                    lineTo(fx + 2.5f, fy - 2.5f)
-                    lineTo(fx + 12f, fy)
-                    lineTo(fx + 2.5f, fy + 2.5f)
-                    lineTo(fx, fy + 12f)
-                    lineTo(fx - 2.5f, fy + 2.5f)
-                    lineTo(fx - 12f, fy)
-                    lineTo(fx - 2.5f, fy - 2.5f)
-                    close()
+                        if (wIdx == 0) constellationPath.moveTo(wx, wy) else constellationPath.lineTo(wx, wy)
+                        drawCircle(
+                            color = Color.White.copy(alpha = if (wIdx <= activeWordIdx) 0.90f else 0.32f),
+                            radius = if (wIdx == activeWordIdx) 5f else 3.5f,
+                            center = Offset(wx, wy),
+                        )
+                    }
+
+                    drawPath(
+                        path = constellationPath,
+                        color = Color.White.copy(alpha = 0.32f),
+                        style = Stroke(width = 2f),
+                    )
+
+                    val totalSegs = (words.size - 1).coerceAtLeast(1)
+                    val segProgress = lineProgress * totalSegs
+                    val currSeg = segProgress.toInt().coerceIn(0, totalSegs - 1)
+                    val segT = segProgress - currSeg
+                    val nextSeg = (currSeg + 1).coerceAtMost(words.lastIndex)
+                    val fx = nodeXs[currSeg] + (nodeXs[nextSeg] - nodeXs[currSeg]) * segT
+                    val fy = nodeYs[currSeg] + (nodeYs[nextSeg] - nodeYs[currSeg]) * segT
+
+                    starburstPath.reset()
+                    starburstPath.moveTo(fx, fy - 12f)
+                    starburstPath.lineTo(fx + 2.5f, fy - 2.5f)
+                    starburstPath.lineTo(fx + 12f, fy)
+                    starburstPath.lineTo(fx + 2.5f, fy + 2.5f)
+                    starburstPath.lineTo(fx, fy + 12f)
+                    starburstPath.lineTo(fx - 2.5f, fy + 2.5f)
+                    starburstPath.lineTo(fx - 12f, fy)
+                    starburstPath.lineTo(fx - 2.5f, fy - 2.5f)
+                    starburstPath.close()
+
+                    val flareGradient = Brush.radialGradient(
+                        colors = listOf(Color.White, Color.White.copy(alpha = 0.45f), Color.Transparent),
+                        center = Offset(fx, fy),
+                        radius = 22f,
+                    )
+                    drawCircle(brush = flareGradient, radius = 22f, center = Offset(fx, fy))
+                    drawPath(starburstPath, color = Color.White.copy(alpha = 0.95f))
                 }
-                val flareGradient = Brush.radialGradient(
-                    colors = listOf(Color.White, Color.White.copy(alpha = 0.45f), Color.Transparent),
-                    center = Offset(fx, fy),
-                    radius = 20f,
-                )
-                drawCircle(brush = flareGradient, radius = 20f, center = Offset(fx, fy))
-                drawPath(starburst, color = Color.White.copy(alpha = 0.95f))
             }
         }
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .padding(top = 110.dp),
+                .weight(0.64f)
+                .padding(horizontal = 24.dp, vertical = 12.dp),
         ) {
             if (prevLine != null) {
                 Text(
@@ -157,6 +167,7 @@ fun ConstellationsLyricsView(
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontFamily = FontFamily.Serif,
                         fontSize = 16.sp,
+                        lineHeight = 22.sp,
                     ),
                     color = Color.White.copy(alpha = 0.34f),
                     textAlign = TextAlign.Center,
@@ -172,14 +183,13 @@ fun ConstellationsLyricsView(
                         buildAnnotatedString {
                             words.forEachIndexed { i, word ->
                                 if (i > 0) append(" ")
-                                if (i == activeWordIdx) {
-                                    withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.Black)) {
-                                        append(word)
-                                    }
-                                } else {
-                                    withStyle(SpanStyle(color = Color.White.copy(alpha = 0.58f), fontWeight = FontWeight.Medium)) {
-                                        append(word)
-                                    }
+                                val style = when {
+                                    i == activeWordIdx -> SpanStyle(color = Color.White, fontWeight = FontWeight.Black)
+                                    i < activeWordIdx -> SpanStyle(color = Color.White.copy(alpha = 0.86f), fontWeight = FontWeight.Bold)
+                                    else -> SpanStyle(color = Color.White.copy(alpha = 0.44f), fontWeight = FontWeight.Medium)
+                                }
+                                withStyle(style) {
+                                    append(word)
                                 }
                             }
                         }
@@ -191,6 +201,7 @@ fun ConstellationsLyricsView(
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontFamily = FontFamily.Serif,
                         fontSize = 24.sp,
+                        lineHeight = 32.sp,
                     ),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.clickable { onSeek(activeLine.timeMs) },
@@ -203,6 +214,7 @@ fun ConstellationsLyricsView(
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontFamily = FontFamily.Serif,
                         fontSize = 16.sp,
+                        lineHeight = 22.sp,
                     ),
                     color = Color.White.copy(alpha = 0.42f),
                     textAlign = TextAlign.Center,

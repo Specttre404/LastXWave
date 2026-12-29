@@ -402,7 +402,7 @@ fun AlbumDetailScreen(
                     if (data.tracks.isEmpty()) {
                         item(key = "tracklist_empty") {
                             Text(
-                                text = "No tracks listed for this album right now — try again later.",
+                                text = "Ghost town — zero tracks listed for this album right now. Run it back later.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(vertical = 8.dp),
@@ -514,7 +514,7 @@ fun AlbumDetailScreen(
                             ) {
                                 Column(Modifier.padding(16.dp)) {
                                     Text(
-                                        text = "About this Album",
+                                        text = "Album Lore",
                                         style = MaterialTheme.typography.titleSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary,

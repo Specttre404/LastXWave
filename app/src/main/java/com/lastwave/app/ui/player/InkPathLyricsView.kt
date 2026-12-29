@@ -6,10 +6,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,17 +19,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lastwave.app.data.lyrics.LyricLine
@@ -61,116 +62,129 @@ fun InkPathLyricsView(
     }
 
     val revealFraction by animateFloatAsState(
-        targetValue = if (isPlaying) targetReveal else targetReveal,
-        animationSpec = tween(90),
+        targetValue = targetReveal,
+        animationSpec = tween(durationMillis = if (isPlaying) 90 else 0),
         label = "inkReveal",
     )
 
-    Box(
+    val flourishPath = remember { Path() }
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black),
-        contentAlignment = Alignment.Center,
+            .background(Color.Black)
+            .padding(horizontal = 24.dp),
     ) {
-        // Live Calligraphic Ink Sweep Canvas
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val cx = size.width / 2f
-            val cy = size.height / 2f
-
-            // Curved flourish connector loop between previous and active line
-            if (prevLine != null) {
-                val flourish = Path().apply {
-                    moveTo(cx - 140f, cy - 70f)
-                    cubicTo(cx - 60f, cy - 110f, cx + 60f, cy - 20f, cx + 140f, cy - 50f)
-                }
-                drawPath(
-                    path = flourish,
-                    color = Color.White.copy(alpha = 0.25f),
-                    style = Stroke(width = 2f),
-                )
-            }
+        // Calligraphic flourish divider placed cleanly ABOVE the text column (zero text overlap)
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth(0.72f)
+                .height(34.dp),
+        ) {
+            if (size.width < 1f || size.height < 1f) return@Canvas
+            val w = size.width
+            val midY = size.height * 0.5f
+            flourishPath.reset()
+            flourishPath.moveTo(0f, midY + 4f)
+            flourishPath.cubicTo(w * 0.28f, midY - 14f, w * 0.72f, midY + 14f, w, midY - 4f)
+            drawPath(
+                path = flourishPath,
+                color = Color.White.copy(alpha = 0.28f),
+                style = Stroke(width = 2.5f, cap = StrokeCap.Round),
+            )
+            val nibX = w * revealFraction
+            val nibY = midY + 4f - 8f * revealFraction
+            val nibCenter = androidx.compose.ui.geometry.Offset(nibX, nibY)
+            val nibGlow = androidx.compose.ui.graphics.Brush.radialGradient(
+                colors = listOf(Color(0xFF7CEEFF), Color.White.copy(alpha = 0.45f), Color.Transparent),
+                center = nibCenter,
+                radius = 16f,
+            )
+            drawCircle(brush = nibGlow, radius = 16f, center = nibCenter)
+            drawCircle(
+                color = Color.White.copy(alpha = if (isPlaying) 0.95f else 0.55f),
+                radius = 4.5f,
+                center = nibCenter,
+            )
         }
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp),
-        ) {
-            if (prevLine != null) {
-                Text(
-                    text = prevLine.text,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = FontFamily.Serif,
-                        fontStyle = FontStyle.Italic,
-                    ),
-                    color = Color.White.copy(alpha = 0.30f),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.clickable { onSeek(prevLine.timeMs) },
-                )
-            }
+        Spacer(Modifier.height(14.dp))
 
-            if (activeLine != null) {
-                Box(
-                    modifier = Modifier.clickable { onSeek(activeLine.timeMs) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    // Base guide text
-                    Text(
-                        text = activeLine.text,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontFamily = FontFamily.Serif,
-                            fontStyle = FontStyle.Italic,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 25.sp,
-                        ),
-                        color = Color.White.copy(alpha = 0.22f),
-                        textAlign = TextAlign.Center,
-                    )
+        if (prevLine != null) {
+            Text(
+                text = prevLine.text,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = FontFamily.Serif,
+                    fontStyle = FontStyle.Italic,
+                    lineHeight = 22.sp,
+                ),
+                color = Color.White.copy(alpha = 0.30f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.clickable { onSeek(prevLine.timeMs) },
+            )
+            Spacer(Modifier.height(18.dp))
+        }
 
-                    // Foreground illuminated text revealed left-to-right with nib glow
-                    Text(
-                        text = activeLine.text,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            fontFamily = FontFamily.Serif,
-                            fontStyle = FontStyle.Italic,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 25.sp,
+        if (activeLine != null) {
+            // Multi-line-safe character/word ink illumination using buildAnnotatedString
+            val text = activeLine.text
+            val inkAnnotated = remember(text, revealFraction) {
+                buildAnnotatedString {
+                    if (text.isEmpty()) return@buildAnnotatedString
+                    val exactPos = revealFraction * text.length
+                    val leadIdx = exactPos.toInt().coerceIn(0, text.lastIndex)
+
+                    if (leadIdx > 0) {
+                        withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.Bold)) {
+                            append(text.substring(0, leadIdx))
+                        }
+                    }
+
+                    withStyle(
+                        SpanStyle(
+                            color = Color(0xFF7CEEFF),
+                            fontWeight = FontWeight.Black,
                         ),
-                        color = Color.White,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.drawWithContent {
-                            val edgeX = size.width * revealFraction
-                            clipRect(right = edgeX) {
-                                this@drawWithContent.drawContent()
-                            }
-                            if (revealFraction in 0.01f..0.99f) {
-                                val nibCenter = Offset(edgeX, size.height * 0.55f)
-                                val nibGradient = Brush.radialGradient(
-                                    colors = listOf(Color.White, Color.White.copy(alpha = 0.45f), Color.Transparent),
-                                    center = nibCenter,
-                                    radius = 16f,
-                                )
-                                drawCircle(brush = nibGradient, radius = 16f, center = nibCenter)
-                            }
-                        },
-                    )
+                    ) {
+                        append(text[leadIdx])
+                    }
+
+                    if (leadIdx + 1 < text.length) {
+                        withStyle(SpanStyle(color = Color.White.copy(alpha = 0.24f), fontWeight = FontWeight.Medium)) {
+                            append(text.substring(leadIdx + 1))
+                        }
+                    }
                 }
             }
 
-            if (nextLine != null) {
-                Text(
-                    text = nextLine.text,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = FontFamily.Serif,
-                        fontStyle = FontStyle.Italic,
-                    ),
-                    color = Color.White.copy(alpha = 0.40f),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.clickable { onSeek(nextLine.timeMs) },
-                )
-            }
+            Text(
+                text = inkAnnotated,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontFamily = FontFamily.Serif,
+                    fontStyle = FontStyle.Italic,
+                    fontSize = 25.sp,
+                    lineHeight = 34.sp,
+                ),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.clickable { onSeek(activeLine.timeMs) },
+            )
+        }
+
+        if (nextLine != null) {
+            Spacer(Modifier.height(18.dp))
+            Text(
+                text = nextLine.text,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = FontFamily.Serif,
+                    fontStyle = FontStyle.Italic,
+                    lineHeight = 22.sp,
+                ),
+                color = Color.White.copy(alpha = 0.40f),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.clickable { onSeek(nextLine.timeMs) },
+            )
         }
     }
 }

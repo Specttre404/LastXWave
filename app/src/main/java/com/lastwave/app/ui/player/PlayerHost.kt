@@ -1122,7 +1122,7 @@ internal fun MainControls(
                 },
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(com.lastwave.app.ui.common.LastXWaveIcons.SkipNext, "Next", Modifier.size(if (isTranslucent) 28.dp else 31.dp))
+                Icon(com.lastwave.app.ui.common.LastXWaveIcons.SkipNext, "Next", Modifier.size(if (isTranslucent) 28.dp else 31.dp), tint = Color.White)
             }
         }
         IconButton(

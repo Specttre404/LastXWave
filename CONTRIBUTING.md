@@ -1,67 +1,53 @@
 # Contributing to LastXWave
 
-Thank you for your interest in contributing to **LastXWave**! We welcome bug reports, feature suggestions, documentation improvements, and pull requests.
+Welcome aboard! Skip the fluff — we love PRs, glitch reports, DSP tweaks, and fresh vibe ideas for **LastXWave**.
 
 ---
 
-## 📜 Development Guidelines & Code Standards
+## House Rules & Code Standards
 
-To maintain LastXWave's performance, code quality, and privacy standards, all contributions must adhere to the following principles:
+Every PR must keep LastXWave **algo-proof, touch-grass offline, and zero-snoop**:
 
-1. **Local-First & Privacy First:** Zero trackers, zero analytics, zero paid APIs, and zero mandatory cloud accounts.
-2. **Android-Only Single Release APK (`:app`):** Do not add `:tv` or `:wear` modules. All code must compile cleanly under Next-Gen R8 Full Mode into a single optimized ~18 MB Release APK.
-3. **Expressive Glass UI & Accessibility:**
-   - Follow the **Material 3 Expressive + Selective Liquid Glass** design system.
-   - Never apply container blur directly to text/icons.
+1. **Zero Snoops & Touch-Grass Offline:** Un-alived trackers, zero analytics, zero paid APIs, and zero mandatory cloud logins.
+2. **Android-Only Single APK (`:app`):** Zero `:tv` or `:wear` bloat. Everything compiles cleanly under R8 Full Mode (`arm64-v8a`, `minSdk = 29`, `compileSdk = 37.2`, Java 21).
+3. **9-OS Glass-Drip & Accessibility:**
+   - Stick to **Material 3 Expressive + Selective Liquid Glass**.
+   - Never blur text or icons directly.
    - Always honor `LocalReduceTransparency`, `LocalHighContrast`, and `LocalReducedMotion`.
-   - Never use fixed rigid heights for text containers (`heightIn(min = ...)` for font-scaling safety).
-4. **Truthful Audio Telemetry:** Never fake audio quality badges or placebo DSP controls.
+   - Use `heightIn(min = ...)` so font scaling never clips.
+4. **No-Cap Audio Telemetry:** Zero fake badges or placebo DSP knobs.
 
 ---
 
-## 🛠️ Setting Up the Development Environment
+## Dev Rig Setup
 
-### Prerequisites
-
-- **Android Studio** (2024.3+ or 2026.3+ preview)
+- **Android Studio** (Canary / 2026.3+)
 - **JDK 21**
-- **Android NDK** `28.2.13676358`
-- **CMake** `3.22.1`
+- **Android NDK** `31.0.16996043`
+- **CMake** `4.1.2`
 
-### Build Verification Commands
-
-Before submitting a Pull Request, you MUST run and pass all release verification gates:
+### Verification Gates
 
 ```bash
-# 1. Compile Release Kotlin sources
+# 1. Native C++20 + libFLAC build
+./gradlew app:externalNativeBuildDebug
+
+# 2. Release Kotlin compile
 ./gradlew app:compileReleaseKotlin
 
-# 2. Run unit test suite
-./gradlew app:test
-
-# 3. Assemble single Release APK
-./gradlew app:assembleRelease
+# 3. Full unit & guardrail suite
+./gradlew app:testDebugUnitTest --rerun-tasks
 ```
 
 ---
 
-## 📝 Commit Convention
+## Commit Style
 
-We use **Conventional Commits** for clear version history:
+Keep commits crisp with **Conventional Commits**:
 
-- `feat(audio): ...` — New audio engine or DSP feature
-- `feat(ui): ...` — UI component or Expressive Glass refinement
-- `fix(player): ...` — Bugfix in player or UI controls
-- `refactor(settings): ...` — Code refactoring or restructuring
-- `docs(repo): ...` — Documentation or asset updates
-- `test(playback): ...` — Unit test additions or updates
-
----
-
-## 📮 Submitting Pull Requests
-
-1. Fork the repository and create your feature branch (`git checkout -b feature/my-cool-feature`).
-2. Ensure all unit tests pass (`./gradlew app:test`).
-3. Ensure `./gradlew app:assembleRelease` compiles cleanly.
-4. Push to your branch and open a Pull Request against `main`.
-5. Clearly describe the changes, motivation, and verification steps in the PR template.
+- `feat(audio): ...` — New DSP or acoustic upgrades
+- `feat(ui): ...` — Glass-drip / M3 Expressive polish
+- `fix(player): ...` — Squashed playback or UI glitches
+- `refactor(settings): ...` — Cleaner plumbing
+- `docs(repo): ...` — AlgoSpeak docs & repo assets
+- `test(playback): ...` — Guardrail & unit test locks

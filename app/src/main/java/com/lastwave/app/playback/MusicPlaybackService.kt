@@ -823,15 +823,16 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         val likeIcon = if (isCurrentTrackLiked) R.drawable.ic_favorite_tile else R.drawable.ic_favorite_outline
         val likeLabel = if (isCurrentTrackLiked) "Unlike" else "Like"
         val shuffleLabel = if (state.shuffleEnabled) "Shuffle On" else "Shuffle Off"
-        val shuffleIcon = R.drawable.ic_widget_shuffle
+        val shuffleIcon = if (state.shuffleEnabled) R.drawable.media3_icon_shuffle_on else R.drawable.media3_icon_shuffle_off
         val repeatLabel = when (state.repeatMode) {
             androidx.media3.common.Player.REPEAT_MODE_ONE -> "Repeat One"
             androidx.media3.common.Player.REPEAT_MODE_ALL -> "Repeat All"
             else -> "Repeat Off"
         }
         val repeatIcon = when (state.repeatMode) {
-            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.ic_widget_repeat_one
-            else -> R.drawable.ic_widget_repeat
+            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.media3_icon_repeat_one
+            androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.media3_icon_repeat_all
+            else -> R.drawable.media3_icon_repeat_off
         }
 
         runCatching {
@@ -1050,9 +1051,12 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             platformSessionToken?.let { mediaStyle.setMediaSession(it) }
 
             val repeatIcon = when (state.repeatMode) {
-                androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.ic_widget_repeat_one
-                else -> R.drawable.ic_widget_repeat
+                androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.media3_icon_repeat_one
+                androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.media3_icon_repeat_all
+                else -> R.drawable.media3_icon_repeat_off
             }
+            val shuffleIcon = if (state.shuffleEnabled) R.drawable.media3_icon_shuffle_on else R.drawable.media3_icon_shuffle_off
+            val playPauseIcon = if (state.isPlaying) R.drawable.media3_icon_pause else R.drawable.media3_icon_play
             val repeatLabel = when (state.repeatMode) {
                 androidx.media3.common.Player.REPEAT_MODE_ONE -> "Repeat one"
                 androidx.media3.common.Player.REPEAT_MODE_ALL -> "Repeat all"
@@ -1073,8 +1077,8 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                 .setColor(notificationPalette.primary)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setStyle(mediaStyle)
-                .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, R.drawable.ic_widget_shuffle), if (state.shuffleEnabled) "Shuffle on" else "Shuffle off", serviceAction(ACTION_SHUFFLE, 5)).build())
-                .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, if (state.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play), "Play or pause", serviceAction(ACTION_TOGGLE, 2)).build())
+                .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, shuffleIcon), if (state.shuffleEnabled) "Shuffle on" else "Shuffle off", serviceAction(ACTION_SHUFFLE, 5)).build())
+                .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, playPauseIcon), "Play or pause", serviceAction(ACTION_TOGGLE, 2)).build())
                 .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, repeatIcon), repeatLabel, serviceAction(ACTION_REPEAT, 6)).build())
                 .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, android.R.drawable.ic_menu_close_clear_cancel), "Stop", serviceAction(ACTION_STOP, 4)).build())
                 .apply {
@@ -1137,15 +1141,16 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             .setCustomContentView(compact)
             .setCustomBigContentView(expanded)
             .setCustomHeadsUpContentView(compact)
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, R.drawable.ic_widget_shuffle), "Shuffle", serviceAction(ACTION_SHUFFLE, 5)).build())
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, if (state.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play), "Play or pause", serviceAction(ACTION_TOGGLE, 2)).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, if (state.shuffleEnabled) R.drawable.media3_icon_shuffle_on else R.drawable.media3_icon_shuffle_off), "Shuffle", serviceAction(ACTION_SHUFFLE, 5)).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, if (state.isPlaying) R.drawable.media3_icon_pause else R.drawable.media3_icon_play), "Play or pause", serviceAction(ACTION_TOGGLE, 2)).build())
             .addAction(
                 Notification.Action.Builder(
                     Icon.createWithResource(
                         this@MusicPlaybackService,
                         when (state.repeatMode) {
-                            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.ic_widget_repeat_one
-                            else -> R.drawable.ic_widget_repeat
+                            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.media3_icon_repeat_one
+                            androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.media3_icon_repeat_all
+                            else -> R.drawable.media3_icon_repeat_off
                         },
                     ),
                     "Repeat",
@@ -1179,15 +1184,19 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         setTextColor(R.id.notification_artist, palette.onSurfaceVariant)
         setImageViewResource(
             R.id.notification_play_pause,
-            if (state.isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
+            if (state.isPlaying) R.drawable.media3_icon_pause else R.drawable.media3_icon_play,
         )
         setImageViewResource(
             R.id.notification_shuffle,
-            R.drawable.ic_widget_shuffle,
+            if (state.shuffleEnabled) R.drawable.media3_icon_shuffle_on else R.drawable.media3_icon_shuffle_off,
         )
         setImageViewResource(
             R.id.notification_repeat,
-            if (state.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) R.drawable.ic_widget_repeat_one else R.drawable.ic_widget_repeat,
+            when (state.repeatMode) {
+                androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.media3_icon_repeat_one
+                androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.media3_icon_repeat_all
+                else -> R.drawable.media3_icon_repeat_off
+            },
         )
         setInt(
             R.id.notification_shuffle,

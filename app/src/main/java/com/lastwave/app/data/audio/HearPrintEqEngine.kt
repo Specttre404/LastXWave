@@ -1,6 +1,7 @@
 package com.lastwave.app.data.audio
 
 import kotlin.math.abs
+import kotlin.math.ln
 import kotlin.math.sin
 
 object HearPrintEqEngine {
@@ -29,16 +30,38 @@ object HearPrintEqEngine {
     fun computeCompensated15BandEq(
         thresholdsDb: Map<Int, Float>,
         maxBoostDb: Float = 6.0f,
-    ): List<Float> {
-        val bands = EQ_15_BAND_FREQS
-        val gains = FloatArray(bands.size)
+    ): List<Float> = computeCompensatedEq(thresholdsDb, EQ_15_BAND_FREQS, maxBoostDb)
 
-        for (i in bands.indices) {
-            val freq = bands[i]
-            val closestCal = CALIBRATION_FREQS.minByOrNull { abs(it - freq) } ?: 1000
-            val rawThreshold = thresholdsDb[closestCal] ?: 0.0f
-            val compensated = (rawThreshold * 0.50f).coerceIn(-maxBoostDb, maxBoostDb)
-            gains[i] = compensated
+    /**
+     * Log-frequency interpolated HearPrint compensation for any EQ band layout
+     * (e.g. 31-band `NativeAudioEngine.EQUALIZER_BAND_COUNT` or legacy 15-band test grids).
+     */
+    fun computeCompensatedEq(
+        thresholdsDb: Map<Int, Float>,
+        targetFreqs: List<Int>,
+        maxBoostDb: Float = 6.0f,
+    ): List<Float> {
+        if (targetFreqs.isEmpty()) return emptyList()
+        val sortedCal = CALIBRATION_FREQS.sorted()
+        val gains = FloatArray(targetFreqs.size)
+
+        for (i in targetFreqs.indices) {
+            val freq = targetFreqs[i].coerceAtLeast(1)
+            val logF = ln(freq.toDouble())
+            val rawThreshold = when {
+                freq <= sortedCal.first() -> thresholdsDb[sortedCal.first()] ?: 0.0f
+                freq >= sortedCal.last() -> thresholdsDb[sortedCal.last()] ?: 0.0f
+                else -> {
+                    val hiIdx = sortedCal.indexOfFirst { it >= freq }.coerceAtLeast(1)
+                    val loFreq = sortedCal[hiIdx - 1]
+                    val hiFreq = sortedCal[hiIdx]
+                    val loVal = thresholdsDb[loFreq] ?: 0.0f
+                    val hiVal = thresholdsDb[hiFreq] ?: 0.0f
+                    val t = ((logF - ln(loFreq.toDouble())) / (ln(hiFreq.toDouble()) - ln(loFreq.toDouble()))).toFloat().coerceIn(0f, 1f)
+                    loVal + (hiVal - loVal) * t
+                }
+            }
+            gains[i] = (rawThreshold * 0.50f).coerceIn(-maxBoostDb, maxBoostDb)
         }
 
         val avg = gains.average().toFloat()

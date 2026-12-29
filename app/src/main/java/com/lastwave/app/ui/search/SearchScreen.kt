@@ -274,9 +274,9 @@ fun SearchScreen(
                                     if (state.query.isEmpty()) {
                                         Text(
                                             text = when (state.tab) {
-                                                SearchTab.LOCAL -> "Search local audio files\u2026"
-                                                SearchTab.USERS -> "Search Last.fm users\u2026"
-                                                else -> "Search YouTube Music\u2026"
+                                                SearchTab.LOCAL -> "Search local audio files — touch-grass bops\u2026"
+                                                SearchTab.USERS -> "Search listeners\u2026"
+                                                else -> "Dig for pure bops\u2026"
                                             },
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.74f),
@@ -490,14 +490,14 @@ fun SearchScreen(
                                     )
                                     Spacer(Modifier.height(12.dp))
                                     Text(
-                                        "No results found for \"${state.query}\"",
+                                        "Ghost town — zero hits for \"${state.query}\"",
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.onSurface,
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                     )
                                     Spacer(Modifier.height(6.dp))
                                     Text(
-                                        "Check the spelling or try searching for another artist, song, or album",
+                                        "Quick vibe-check: tweak the spelling or scout another artist, bop, or album",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,

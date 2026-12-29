@@ -489,11 +489,28 @@ class MusicPlayer @Inject constructor(
     @Volatile
     private var lastProgressWallClockMs = 0L
 
-    private fun recoverMidTrack(track: PlayableTrack, index: Int, mediaId: String?, savedPosMs: Long) {
+    private fun recoverMidTrack(
+        track: PlayableTrack,
+        index: Int,
+        mediaId: String?,
+        savedPosMs: Long,
+        staleCacheKey: String? = null,
+    ) {
+        val activeCacheKey = staleCacheKey ?: runCatching {
+            if (index in 0 until player.mediaItemCount) {
+                player.getMediaItemAt(index).localConfiguration?.customCacheKey
+            } else {
+                player.currentMediaItem?.localConfiguration?.customCacheKey
+            }
+        }.getOrNull()
         val generation = playRequestGeneration.incrementAndGet()
         playRequest?.cancel()
         playRequest = applicationScope.launch(Dispatchers.IO) {
             try {
+                if (!activeCacheKey.isNullOrBlank()) {
+                    preparedStreams.remove(activeCacheKey)
+                    runCatching { mediaCache?.removeResource(activeCacheKey) }
+                }
                 track.videoId?.takeIf { it.isNotBlank() }?.let { innerTube.invalidateCache(it) }
                 val updated = track.copy(playbackUrl = null, playbackMimeType = null)
                 val stream = resolveTrackAudioStream(
@@ -530,7 +547,7 @@ class MusicPlayer @Inject constructor(
                 cancelTransitionWatchdog()
             }
             if (playbackState == Player.STATE_ENDED) {
-                val pos = player.currentPosition.coerceAtLeast(0L)
+                val pos = maxOf(lastKnownGoodPositionMs, player.currentPosition.coerceAtLeast(0L))
                 val dur = player.duration.coerceAtLeast(0L)
                 if (PlaybackRecoveryGuard.isPrematureTrackEnd(pos, dur) &&
                     PlaybackRecoveryGuard.canAttemptMidTrackRecovery(midTrackRecoveryAttempts)
@@ -541,7 +558,8 @@ class MusicPlayer @Inject constructor(
                         onMain {
                             val mediaId = player.currentMediaItem?.mediaId
                             val index = player.currentMediaItemIndex
-                            recoverMidTrack(currentTrack, index, mediaId, pos)
+                            val cacheKey = player.currentMediaItem?.localConfiguration?.customCacheKey
+                            recoverMidTrack(currentTrack, index, mediaId, pos, cacheKey)
                         }
                         return
                     }
@@ -713,7 +731,7 @@ class MusicPlayer @Inject constructor(
             cancelCrossfade()
             resolutionRequests.clear()
             val currentTrack = _state.value.current
-            val currentPos = player.currentPosition.coerceAtLeast(0)
+            val currentPos = maxOf(lastKnownGoodPositionMs, player.currentPosition.coerceAtLeast(0L))
             val trackVideoId = currentTrack?.videoId
             val failedIndex = player.currentMediaItemIndex
             val failedMediaId = player.currentMediaItem?.mediaId
@@ -1156,10 +1174,20 @@ class MusicPlayer @Inject constructor(
                                 if (PlaybackRecoveryGuard.canAttemptMidTrackRecovery(midTrackRecoveryAttempts)) {
                                     midTrackRecoveryAttempts++
                                     lastProgressWallClockMs = nowWall
-                                    runCatching { nativeAudioEngine.get().flushOutput() }
-                                    player.seekTo(pos)
-                                    player.prepare()
-                                    player.play()
+                                    if (midTrackRecoveryAttempts >= 2) {
+                                        val currentTrack = _state.value.current
+                                        if (currentTrack != null) {
+                                            val index = player.currentMediaItemIndex
+                                            val mediaId = player.currentMediaItem?.mediaId
+                                            val cacheKey = player.currentMediaItem?.localConfiguration?.customCacheKey
+                                            recoverMidTrack(currentTrack, index, mediaId, pos, cacheKey)
+                                        }
+                                    } else {
+                                        runCatching { nativeAudioEngine.get().flushOutput() }
+                                        player.seekTo(pos)
+                                        player.prepare()
+                                        player.play()
+                                    }
                                 }
                             }
                         }

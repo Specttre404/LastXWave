@@ -1,11 +1,15 @@
 package com.lastwave.app.data.lyrics
 
 import android.icu.text.Transliterator
+import java.text.Normalizer
+import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 object OfflineRomanizer {
 
     private val transliteratorCache = ConcurrentHashMap<String, Transliterator?>()
+    private val nonAlnumRegex = Regex("[^\\p{L}\\p{N}]+")
+    private val combiningMarksRegex = Regex("\\p{Mn}+")
 
     fun hasNonLatinScript(text: String): Boolean {
         if (text.isBlank()) return false
@@ -23,6 +27,27 @@ object OfflineRomanizer {
             }
         }
         return false
+    }
+
+    private fun normalizeForComparison(text: String): String {
+        val decomposed = Normalizer.normalize(text, Normalizer.Form.NFD)
+        return combiningMarksRegex.replace(decomposed, "")
+            .lowercase(Locale.ROOT)
+            .let { nonAlnumRegex.replace(it, "") }
+    }
+
+    fun sanitizeTransliteration(originalLine: String, upstreamTranslit: String?): String? {
+        val trimmed = originalLine.trim()
+        if (trimmed.isBlank() || !hasNonLatinScript(trimmed)) return null
+
+        val candidate = upstreamTranslit?.trim()?.takeIf { it.isNotBlank() }
+            ?: romanizeOrNull(trimmed)
+            ?: return null
+
+        val normOrig = normalizeForComparison(trimmed)
+        val normCand = normalizeForComparison(candidate)
+        if (normCand.isEmpty() || normCand == normOrig) return null
+        return candidate
     }
 
     private fun getTransliterator(transformId: String): Transliterator? {

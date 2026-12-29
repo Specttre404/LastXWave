@@ -7,10 +7,17 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * Custom sculpted plush-rounded Harmonious Prism transport icons (24×24 viewport).
+ * Zero legacy 2014 Material path stubs — shared identically across Full Player, MiniPlayer,
+ * Lyrics controls, Notification shade, and Lockscreen controls.
+ */
 object LastXWaveIcons {
     val Play: ImageVector = ImageVector.Builder(
         name = "Play",
@@ -20,13 +27,13 @@ object LastXWaveIcons {
         viewportHeight = 24f,
     ).apply {
         path(fill = SolidColor(Color.White)) {
-            moveTo(8f, 5.14f)
-            verticalLineToRelative(13.72f)
-            curveToRelative(0f, 0.77f, 0.83f, 1.25f, 1.5f, 0.86f)
-            lineToRelative(11f, -6.86f)
-            curveToRelative(0.67f, -0.39f, 0.67f, -1.34f, 0f, -1.73f)
-            lineToRelative(-11f, -6.86f)
-            curveTo(8.83f, 3.89f, 8f, 4.37f, 8f, 5.14f)
+            // Plush soft-rounded organic triangle, optically centered
+            moveTo(6.8f, 6.6f)
+            curveTo(6.8f, 4.9f, 8.65f, 3.85f, 10.12f, 4.70f)
+            lineTo(18.18f, 9.90f)
+            curveTo(19.55f, 10.75f, 19.55f, 13.25f, 18.18f, 14.10f)
+            lineTo(10.12f, 19.30f)
+            curveTo(8.65f, 20.15f, 6.8f, 19.10f, 6.8f, 17.40f)
             close()
         }
     }.build()
@@ -39,17 +46,23 @@ object LastXWaveIcons {
         viewportHeight = 24f,
     ).apply {
         path(fill = SolidColor(Color.White)) {
-            moveTo(6f, 19f)
-            horizontalLineToRelative(4f)
-            verticalLineTo(5f)
-            horizontalLineTo(6f)
-            verticalLineToRelative(14f)
+            // Left stadium pill capsule (x = 5.4..9.8, y = 4.6..19.4, r = 2.2)
+            moveTo(7.6f, 4.6f)
+            curveTo(8.815f, 4.6f, 9.8f, 5.585f, 9.8f, 6.8f)
+            lineTo(9.8f, 17.2f)
+            curveTo(9.8f, 18.415f, 8.815f, 19.4f, 7.6f, 19.4f)
+            curveTo(6.385f, 19.4f, 5.4f, 18.415f, 5.4f, 17.2f)
+            lineTo(5.4f, 6.8f)
+            curveTo(5.4f, 5.585f, 6.385f, 4.6f, 7.6f, 4.6f)
             close()
-            moveTo(14f, 5f)
-            verticalLineToRelative(14f)
-            horizontalLineToRelative(4f)
-            verticalLineTo(5f)
-            horizontalLineToRelative(-4f)
+            // Right stadium pill capsule (x = 14.2..18.6, y = 4.6..19.4, r = 2.2)
+            moveTo(16.4f, 4.6f)
+            curveTo(17.615f, 4.6f, 18.6f, 5.585f, 18.6f, 6.8f)
+            lineTo(18.6f, 17.2f)
+            curveTo(18.6f, 18.415f, 17.615f, 19.4f, 16.4f, 19.4f)
+            curveTo(15.185f, 19.4f, 14.2f, 18.415f, 14.2f, 17.2f)
+            lineTo(14.2f, 6.8f)
+            curveTo(14.2f, 5.585f, 15.185f, 4.6f, 16.4f, 4.6f)
             close()
         }
     }.build()
@@ -62,14 +75,22 @@ object LastXWaveIcons {
         viewportHeight = 24f,
     ).apply {
         path(fill = SolidColor(Color.White)) {
-            moveTo(6f, 6f)
-            horizontalLineToRelative(2f)
-            verticalLineToRelative(12f)
-            horizontalLineTo(6f)
+            // Rounded-cap slim pillar (x = 4.6..7.2, y = 5.4..18.6)
+            moveTo(5.9f, 5.4f)
+            curveTo(6.62f, 5.4f, 7.2f, 5.98f, 7.2f, 6.7f)
+            lineTo(7.2f, 17.3f)
+            curveTo(7.2f, 18.02f, 6.62f, 18.6f, 5.9f, 18.6f)
+            curveTo(5.18f, 18.6f, 4.6f, 18.02f, 4.6f, 17.3f)
+            lineTo(4.6f, 6.7f)
+            curveTo(4.6f, 5.98f, 5.18f, 5.4f, 5.9f, 5.4f)
             close()
-            moveTo(9.5f, 12f)
-            lineToRelative(8.5f, 6f)
-            verticalLineTo(6f)
+            // Plush soft-curved left-pointing triangle (x = 8.4..19.4)
+            moveTo(19.4f, 7.3f)
+            curveTo(19.4f, 5.8f, 17.7f, 4.9f, 16.4f, 5.7f)
+            lineTo(9.2f, 10.5f)
+            curveTo(8.0f, 11.3f, 8.0f, 12.7f, 9.2f, 13.5f)
+            lineTo(16.4f, 18.3f)
+            curveTo(17.7f, 19.1f, 19.4f, 18.2f, 19.4f, 16.7f)
             close()
         }
     }.build()
@@ -82,16 +103,22 @@ object LastXWaveIcons {
         viewportHeight = 24f,
     ).apply {
         path(fill = SolidColor(Color.White)) {
-            moveTo(6f, 18f)
-            lineToRelative(8.5f, -6f)
-            lineTo(6f, 6f)
-            verticalLineToRelative(12f)
+            // Plush soft-curved right-pointing triangle (x = 4.6..15.6)
+            moveTo(4.6f, 7.3f)
+            curveTo(4.6f, 5.8f, 6.3f, 4.9f, 7.6f, 5.7f)
+            lineTo(14.8f, 10.5f)
+            curveTo(16.0f, 11.3f, 16.0f, 12.7f, 14.8f, 13.5f)
+            lineTo(7.6f, 18.3f)
+            curveTo(6.3f, 19.1f, 4.6f, 18.2f, 4.6f, 16.7f)
             close()
-            moveTo(16f, 6f)
-            verticalLineToRelative(12f)
-            horizontalLineToRelative(2f)
-            verticalLineTo(6f)
-            horizontalLineToRelative(-2f)
+            // Rounded-cap slim pillar (x = 16.8..19.4, y = 5.4..18.6)
+            moveTo(18.1f, 5.4f)
+            curveTo(18.82f, 5.4f, 19.4f, 5.98f, 19.4f, 6.7f)
+            lineTo(19.4f, 17.3f)
+            curveTo(19.4f, 18.02f, 18.82f, 18.6f, 18.1f, 18.6f)
+            curveTo(17.38f, 18.6f, 16.8f, 18.02f, 16.8f, 17.3f)
+            lineTo(16.8f, 6.7f)
+            curveTo(16.8f, 5.98f, 17.38f, 5.4f, 18.1f, 5.4f)
             close()
         }
     }.build()
@@ -104,15 +131,15 @@ object LastXWaveIcons {
         viewportHeight = 24f,
     ).apply {
         path(fill = SolidColor(Color.White)) {
-            moveTo(12f, 21.35f)
-            lineToRelative(-1.45f, -1.32f)
-            curveTo(5.4f, 15.36f, 2f, 12.28f, 2f, 8.5f)
-            curveTo(2f, 5.42f, 4.42f, 3f, 7.5f, 3f)
-            curveToRelative(1.74f, 0f, 3.41f, 0.81f, 4.5f, 2.09f)
-            curveTo(13.09f, 3.81f, 14.76f, 3f, 16.5f, 3f)
-            curveTo(19.58f, 3f, 22f, 5.42f, 22f, 8.5f)
-            curveToRelative(0f, 3.78f, -3.4f, 6.86f, -8.55f, 11.54f)
-            lineTo(12f, 21.35f)
+            moveTo(12f, 20.6f)
+            curveTo(11.4f, 20.6f, 10.8f, 20.38f, 10.35f, 19.98f)
+            curveTo(5.8f, 15.95f, 2.6f, 12.78f, 2.6f, 8.75f)
+            curveTo(2.6f, 5.72f, 4.92f, 3.4f, 7.82f, 3.4f)
+            curveTo(9.52f, 3.4f, 11.08f, 4.22f, 12f, 5.55f)
+            curveTo(12.92f, 4.22f, 14.48f, 3.4f, 16.18f, 3.4f)
+            curveTo(19.08f, 3.4f, 21.4f, 5.72f, 21.4f, 8.75f)
+            curveTo(21.4f, 12.78f, 18.2f, 15.95f, 13.65f, 19.98f)
+            curveTo(13.2f, 20.38f, 12.6f, 20.6f, 12f, 20.6f)
             close()
         }
     }.build()
@@ -124,27 +151,21 @@ object LastXWaveIcons {
         viewportWidth = 24f,
         viewportHeight = 24f,
     ).apply {
-        path(fill = SolidColor(Color.White)) {
-            moveTo(16.5f, 3f)
-            curveToRelative(-1.74f, 0f, -3.41f, 0.81f, -4.5f, 2.09f)
-            curveTo(10.91f, 3.81f, 9.24f, 3f, 7.5f, 3f)
-            curveTo(4.42f, 3f, 2f, 5.42f, 2f, 8.5f)
-            curveToRelative(0f, 3.78f, 3.4f, 6.86f, 8.55f, 11.54f)
-            lineTo(12f, 21.35f)
-            lineToRelative(1.45f, -1.32f)
-            curveTo(18.6f, 15.36f, 22f, 12.28f, 22f, 8.5f)
-            curveTo(22f, 5.42f, 19.58f, 3f, 16.5f, 3f)
-            close()
-            moveTo(12.1f, 18.55f)
-            lineToRelative(-0.1f, 0.1f)
-            lineToRelative(-0.1f, -0.1f)
-            curveTo(7.14f, 14.24f, 4f, 11.39f, 4f, 8.5f)
-            curveTo(4f, 6.5f, 5.5f, 5f, 7.5f, 5f)
-            curveToRelative(1.54f, 0f, 3.04f, 0.99f, 3.57f, 2.36f)
-            horizontalLineToRelative(1.87f)
-            curveTo(13.46f, 5.99f, 14.96f, 5f, 16.5f, 5f)
-            curveTo(18.5f, 5f, 20f, 6.5f, 20f, 8.5f)
-            curveToRelative(0f, 2.89f, -3.14f, 5.74f, -7.9f, 10.05f)
+        path(
+            stroke = SolidColor(Color.White),
+            strokeLineWidth = 2.0f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(12f, 19.8f)
+            curveTo(11.45f, 19.8f, 10.92f, 19.6f, 10.5f, 19.22f)
+            curveTo(6.35f, 15.52f, 3.4f, 12.6f, 3.4f, 8.85f)
+            curveTo(3.4f, 6.2f, 5.45f, 4.15f, 8.0f, 4.15f)
+            curveTo(9.62f, 4.15f, 11.1f, 4.95f, 12f, 6.22f)
+            curveTo(12.9f, 4.95f, 14.38f, 4.15f, 16.0f, 4.15f)
+            curveTo(18.55f, 4.15f, 20.6f, 6.2f, 20.6f, 8.85f)
+            curveTo(20.6f, 12.6f, 17.65f, 15.52f, 13.5f, 19.22f)
+            curveTo(13.08f, 19.6f, 12.55f, 19.8f, 12f, 19.8f)
             close()
         }
     }.build()
@@ -156,31 +177,25 @@ object LastXWaveIcons {
         viewportWidth = 24f,
         viewportHeight = 24f,
     ).apply {
-        path(fill = SolidColor(Color.White)) {
-            moveTo(10.59f, 9.17f)
-            lineTo(5.41f, 4f)
-            lineTo(4f, 5.41f)
-            lineToRelative(5.17f, 5.17f)
-            lineToRelative(1.42f, -1.41f)
-            close()
-            moveTo(14.5f, 4f)
-            lineToRelative(2.04f, 2.04f)
-            lineTo(4f, 18.59f)
-            lineTo(5.41f, 20f)
-            lineTo(17.96f, 7.45f)
-            lineTo(20f, 9.5f)
-            verticalLineTo(4f)
-            horizontalLineToRelative(-5.5f)
-            close()
-            moveTo(15.33f, 14.42f)
-            lineToRelative(-1.41f, 1.41f)
-            lineToRelative(3.13f, 3.13f)
-            lineTo(15f, 21f)
-            horizontalLineToRelative(5f)
-            verticalLineToRelative(-5f)
-            lineToRelative(-2.04f, 2.04f)
-            lineToRelative(-3.63f, -3.62f)
-            close()
+        path(
+            stroke = SolidColor(Color.White),
+            strokeLineWidth = 2.0f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(3.6f, 16.8f)
+            curveTo(7.6f, 16.8f, 9.2f, 13.6f, 12f, 11.6f)
+            curveTo(14.6f, 9.7f, 16.4f, 7.2f, 19.8f, 7.2f)
+            moveTo(3.6f, 7.2f)
+            curveTo(7.2f, 7.2f, 8.7f, 9.3f, 10.4f, 10.7f)
+            moveTo(13.7f, 13.4f)
+            curveTo(15.5f, 14.9f, 17.0f, 16.8f, 19.8f, 16.8f)
+            moveTo(17.6f, 4.8f)
+            lineTo(20.2f, 7.2f)
+            lineTo(17.6f, 9.6f)
+            moveTo(17.6f, 14.4f)
+            lineTo(20.2f, 16.8f)
+            lineTo(17.6f, 19.2f)
         }
     }.build()
 
@@ -191,29 +206,24 @@ object LastXWaveIcons {
         viewportWidth = 24f,
         viewportHeight = 24f,
     ).apply {
-        path(fill = SolidColor(Color.White)) {
-            moveTo(7f, 7f)
-            horizontalLineToRelative(10f)
-            verticalLineToRelative(3f)
-            lineToRelative(4f, -4f)
-            lineToRelative(-4f, -4f)
-            verticalLineToRelative(3f)
-            horizontalLineTo(5f)
-            verticalLineToRelative(6f)
-            horizontalLineToRelative(2f)
-            verticalLineTo(7f)
-            close()
-            moveTo(17f, 17f)
-            horizontalLineTo(7f)
-            verticalLineToRelative(-3f)
-            lineToRelative(-4f, 4f)
-            lineToRelative(4f, 4f)
-            verticalLineToRelative(-3f)
-            horizontalLineToRelative(12f)
-            verticalLineToRelative(-6f)
-            horizontalLineToRelative(-2f)
-            verticalLineToRelative(4f)
-            close()
+        path(
+            stroke = SolidColor(Color.White),
+            strokeLineWidth = 2.0f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(4.4f, 10.6f)
+            curveTo(4.4f, 7.95f, 6.55f, 5.8f, 9.2f, 5.8f)
+            lineTo(18.8f, 5.8f)
+            moveTo(16.4f, 3.4f)
+            lineTo(19.0f, 5.8f)
+            lineTo(16.4f, 8.2f)
+            moveTo(19.6f, 13.4f)
+            curveTo(19.6f, 16.05f, 17.45f, 18.2f, 14.8f, 18.2f)
+            lineTo(5.2f, 18.2f)
+            moveTo(7.6f, 15.8f)
+            lineTo(5.0f, 18.2f)
+            lineTo(7.6f, 20.6f)
         }
     }.build()
 
@@ -224,38 +234,28 @@ object LastXWaveIcons {
         viewportWidth = 24f,
         viewportHeight = 24f,
     ).apply {
-        path(fill = SolidColor(Color.White)) {
-            moveTo(7f, 7f)
-            horizontalLineToRelative(10f)
-            verticalLineToRelative(3f)
-            lineToRelative(4f, -4f)
-            lineToRelative(-4f, -4f)
-            verticalLineToRelative(3f)
-            horizontalLineTo(5f)
-            verticalLineToRelative(6f)
-            horizontalLineToRelative(2f)
-            verticalLineTo(7f)
-            close()
-            moveTo(17f, 17f)
-            horizontalLineTo(7f)
-            verticalLineToRelative(-3f)
-            lineToRelative(-4f, 4f)
-            lineToRelative(4f, 4f)
-            verticalLineToRelative(-3f)
-            horizontalLineToRelative(12f)
-            verticalLineToRelative(-6f)
-            horizontalLineToRelative(-2f)
-            verticalLineToRelative(4f)
-            close()
-            moveTo(13f, 14f)
-            verticalLineTo(9f)
-            horizontalLineToRelative(-1f)
-            lineToRelative(-2f, 1f)
-            verticalLineToRelative(1f)
-            horizontalLineToRelative(1.5f)
-            verticalLineToRelative(4f)
-            horizontalLineTo(13f)
-            close()
+        path(
+            stroke = SolidColor(Color.White),
+            strokeLineWidth = 2.0f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(4.4f, 10.6f)
+            curveTo(4.4f, 7.95f, 6.55f, 5.8f, 9.2f, 5.8f)
+            lineTo(18.8f, 5.8f)
+            moveTo(16.4f, 3.4f)
+            lineTo(19.0f, 5.8f)
+            lineTo(16.4f, 8.2f)
+            moveTo(19.6f, 13.4f)
+            curveTo(19.6f, 16.05f, 17.45f, 18.2f, 14.8f, 18.2f)
+            lineTo(5.2f, 18.2f)
+            moveTo(7.6f, 15.8f)
+            lineTo(5.0f, 18.2f)
+            lineTo(7.6f, 20.6f)
+            // Centered rounded "1" badge
+            moveTo(11.1f, 10.4f)
+            lineTo(12.2f, 9.5f)
+            lineTo(12.2f, 14.5f)
         }
     }.build()
 

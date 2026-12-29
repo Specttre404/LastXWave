@@ -1,24 +1,24 @@
 ---
 name: Feature Request
-about: Suggest an idea or enhancement for LastXWave
+about: Pitch a gatekeep-free upgrade or fresh vibe for LastXWave
 title: '[FEAT] '
 labels: 'enhancement'
 assignees: ''
 ---
 
-**Is your feature request related to a problem? Please describe.**
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+**What's Missing?**
+Tell us what slows down your bops or what feature feels like a ghost town.
 
-**Describe the Solution You'd Like**
-A clear and concise description of what you want to happen.
+**What We Should Cook**
+Skip the fluff — describe the exact feature, UX flow, or DSP upgrade you want.
 
-**Describe Alternatives You've Considered**
-A clear and concise description of any alternative solutions or features you've considered.
+**Alternatives Considered**
+Any other workarounds you've already vibe-checked?
 
-**Design & Accessibility Considerations**
-- Does this feature follow the **Material 3 Expressive + Selective Liquid Glass** design system?
-- Does it honor accessibility options (`Reduce Transparency`, `Increase Contrast`, `Reduced Motion`)?
-- Does it adhere to our **local-first, zero-tracker, single Release APK (`:app`)** policy?
+**Design & Zero-Snoop Guardrails**
+- Fits **Material 3 Expressive + 9-OS Glass-Drip Optics**?
+- Honors `Reduce Transparency`, `Increase Contrast`, and `Reduced Motion`?
+- Stays **touch-grass offline, zero snoops, un-alived trackers, single `:app` APK**?
 
-**Additional Context**
-Add any other context, wireframes, or design mockups about the feature request here.
+**Extra Context**
+Drop mockups, sketches, or reference links.

@@ -1196,7 +1196,7 @@ fun SettingsScreen(
                                 iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
                                 title = "HearPrint Ear Calibration",
-                                subtitle = "Offline 6-band ear response test -> 15-band EQ",
+                                subtitle = "Touch-grass 6-tone ear check -> 31-band C++20 EQ",
                                 onClick = { showHearPrintSheet = true },
                                 position = position,
                             )

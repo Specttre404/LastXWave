@@ -360,9 +360,9 @@ fun FeedScreen(
             } else if (!hasFeedContent) {
                 FeedEmptyState(
                     message = if (state.error != null) {
-                        "We couldn't load your recommendations. Try again, or find something in search."
+                        "Couldn't pull fresh bops right now — hit retry or dig through Search."
                     } else {
-                        "Search for a favorite or explore something new. Your music starts here."
+                        "Search for a favorite bop or scout fresh sonic drops — your vibe starts here."
                     },
                     onRetry = viewModel::loadFeed,
                     onOpenSearch = onOpenSearch,
@@ -515,13 +515,13 @@ fun FeedScreen(
 
                     if (isSectionVisible(HomeSection.QUICK_PICKS) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.QUICK_PICKS) && state.feedData.quickPicks.isNotEmpty()) {
                         item(key = "quick_picks") {
-                            val title = if (state.feedData.hasYtRecommendations) "Picked for you" else "Quick picks"
+                            val title = if (state.feedData.hasYtRecommendations) "Algo-proof picks" else "Quick picks"
                             val subtitle = if (state.feedData.hasYtRecommendations) {
-                                "From your listening - refreshed for you"
+                                "Human-cooked picks tuned to your vibe"
                             } else if (state.feedData.hasPersonalContent) {
-                                "Matched to your taste profile"
+                                "Matched straight to your taste profile"
                             } else {
-                                "Trending songs worth playing now"
+                                "Trending bops worth spinning now"
                             }
                             FeedSectionHeader(
                                 title = title,
@@ -574,8 +574,8 @@ fun FeedScreen(
                     if (isSectionVisible(HomeSection.FRESH_FINDS) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.QUICK_PICKS) && state.feedData.freshFinds.isNotEmpty()) {
                         item(key = "fresh_finds") {
                             FeedSectionHeader(
-                                title = "Fresh finds",
-                                subtitle = "New tracks beyond your usual rotation",
+                                title = "Fresh sonic drops",
+                                subtitle = "New bops beyond your usual loop",
                                 actionText = "Play all",
                                 actionIcon = Icons.Filled.PlayArrow,
                                 onActionClick = { viewModel.playTracksQueue(state.feedData.freshFinds, 0, "Fresh Finds") },
@@ -602,8 +602,8 @@ fun FeedScreen(
                     if (isSectionVisible(HomeSection.JUMP_BACK_IN) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.QUICK_PICKS) && state.feedData.jumpBackIn.isNotEmpty()) {
                         item(key = "jump_back_in") {
                             FeedSectionHeader(
-                                title = "Jump back in",
-                                subtitle = "From your listening history",
+                                title = "Run it back",
+                                subtitle = "Recent spins ready for another round",
                                 actionText = "Play all",
                                 actionIcon = Icons.Filled.PlayArrow,
                                 onActionClick = { viewModel.playRecentQueue(state.feedData.jumpBackIn, 0) },
@@ -720,8 +720,8 @@ fun FeedScreen(
                     if (isSectionVisible(HomeSection.ALBUMS) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.ALBUMS) && state.feedData.recentAlbums.isNotEmpty()) {
                         item(key = "albums_in_rotation") {
                             FeedSectionHeader(
-                                title = "Albums for you",
-                                subtitle = "Real albums from your taste — Last.fm tops + YT Music picks",
+                                title = "Albums for your vibe",
+                                subtitle = "Full albums matching your rotation — zero slop",
                             )
                             FeedMediaRow(
                                 content = {

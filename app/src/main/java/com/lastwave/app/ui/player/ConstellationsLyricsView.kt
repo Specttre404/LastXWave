@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -147,7 +146,7 @@ fun ConstellationsLyricsView(
                     starburstPath.lineTo(fx - 2.5f, fy - 2.5f)
                     starburstPath.close()
 
-                    val flareGradient = Brush.radialGradient(
+                    val flareGradient = com.lastwave.app.ui.theme.fusion.safeRadialGradient(
                         colors = listOf(Color.White, Color.White.copy(alpha = 0.45f), Color.Transparent),
                         center = Offset(fx, fy),
                         radius = 22f,

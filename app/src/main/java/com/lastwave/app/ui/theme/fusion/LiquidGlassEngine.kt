@@ -25,7 +25,6 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -163,7 +162,10 @@ private fun rememberDynamicHazeGlassStyle(
     } else {
         Color.Black.copy(alpha = 0.12f)
     }
-    return remember(dynamicBlurDp, tintedGlass, glassAlpha, isDark, continuousShape, roundedShape, safeClarity, safeTint, chromaStrength, rimIntensity, outlineColor) {
+    val safeHazeTint = tintedGlass.copy(alpha = glassAlpha).toClampedSrgb()
+    val safeHazeBg = tintedGlass.copy(alpha = glassAlpha * 0.72f).toClampedSrgb()
+    val safeOutlineColor = outlineColor.toClampedSrgb()
+    return remember(dynamicBlurDp, safeHazeTint, safeHazeBg, isDark, continuousShape, roundedShape, safeClarity, safeTint, chromaStrength, rimIntensity, safeOutlineColor) {
         GlassStyle.regular.then {
             when {
                 continuousShape != null -> shape(continuousShape)
@@ -174,13 +176,13 @@ private fun rememberDynamicHazeGlassStyle(
                     blurRadius = OpticalSizeValue.Fixed(dynamicBlurDp.dp),
                 )
             }
-            tint(tintedGlass.copy(alpha = glassAlpha))
-            backgroundColor(tintedGlass.copy(alpha = glassAlpha * 0.72f))
+            tint(safeHazeTint)
+            backgroundColor(safeHazeBg)
             chromaticAberrationStrength(chromaStrength)
             specularIntensity(if (isDark) 0.86f else 0.96f)
             chromaMultiplier(1.20f + safeTint * 0.20f)
             rimHighlight(intensity = rimIntensity, width = 1.25.dp, sides = 0.65f)
-            edgeOutline(color = outlineColor, width = 0.75.dp, topAndBottomStrength = 1.0f)
+            edgeOutline(color = safeOutlineColor, width = 0.75.dp, topAndBottomStrength = 1.0f)
         }
     }
 }
@@ -293,7 +295,7 @@ fun Modifier.canvasLiquidGlassChrome(
             accentColor.copy(alpha = 0.14f)
         }
         if (reflectionsEnabled) {
-            val diagonalReflection = Brush.linearGradient(
+            val diagonalReflection = safeLinearGradient(
                 colors = listOf(
                     highlightColor.copy(alpha = if (isDark) 0.10f else 0.18f),
                     Color.Transparent,
@@ -305,7 +307,7 @@ fun Modifier.canvasLiquidGlassChrome(
             )
             drawOutline(outline = outline, brush = diagonalReflection)
         }
-        val borderBrush = Brush.linearGradient(
+        val borderBrush = safeLinearGradient(
             colors = listOf(highlightColor, prismSheen, Color.Transparent, shadowColor),
             start = Offset(0f, 0f),
             end = Offset(size.width, size.height),
@@ -455,14 +457,14 @@ object LiquidGlassEngine {
             .clip(shape)
             .drawWithCache {
                 val outline = shape.createOutline(size, layoutDirection, this)
-                val topSheen = Brush.verticalGradient(
+                val topSheen = safeVerticalGradient(
                     0f to Color.White.copy(alpha = if (isDark) 0.14f * (0.4f + clarity * 0.6f) else 0.80f),
                     0.42f to Color.White.copy(alpha = if (isDark) 0.03f else 0.15f),
                     1f to Color.Transparent,
                     startY = 0f,
                     endY = size.height * 0.42f,
                 )
-                val bezelBrush = Brush.linearGradient(
+                val bezelBrush = safeLinearGradient(
                     colors = rimColors,
                     start = Offset(0f, 0f),
                     end = Offset(size.width, size.height),

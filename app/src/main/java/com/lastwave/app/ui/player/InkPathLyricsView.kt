@@ -102,7 +102,7 @@ fun InkPathLyricsView(
             val nibX = w * revealFraction
             val nibY = midY + 4f - 8f * revealFraction
             val nibCenter = androidx.compose.ui.geometry.Offset(nibX, nibY)
-            val nibGlow = androidx.compose.ui.graphics.Brush.radialGradient(
+            val nibGlow = com.lastwave.app.ui.theme.fusion.safeRadialGradient(
                 colors = listOf(Color(0xFF7CEEFF), Color.White.copy(alpha = 0.45f), Color.Transparent),
                 center = nibCenter,
                 radius = 16f,

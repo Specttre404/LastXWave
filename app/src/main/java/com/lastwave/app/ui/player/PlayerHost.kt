@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+﻿@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.lastwave.app.ui.player
 
@@ -1289,14 +1289,14 @@ private fun FullPlayer(
             if (!pitchBlackMonochrome) {
                 val isDarkTheme = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
                 val scrimGradient = if (isDarkTheme) {
-                    Brush.verticalGradient(
+                    com.lastwave.app.ui.theme.fusion.safeVerticalGradient(
                         0.0f to Color.Transparent,
                         0.45f to Color.Transparent,
                         0.75f to Color(0x88050811),
                         1.0f to Color(0xDD050811),
                     )
                 } else {
-                    Brush.verticalGradient(
+                    com.lastwave.app.ui.theme.fusion.safeVerticalGradient(
                         0.0f to Color.Transparent,
                         0.45f to Color.Transparent,
                         0.75f to MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.55f),

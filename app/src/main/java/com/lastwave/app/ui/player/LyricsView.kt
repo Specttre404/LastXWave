@@ -808,7 +808,7 @@ private fun SyncedLyricsList(
                     val fadeHeight = 42.dp.toPx()
                     if (fadeHeight > 0f) {
                         drawRect(
-                            brush = Brush.verticalGradient(
+                            brush = com.lastwave.app.ui.theme.fusion.safeVerticalGradient(
                                 0f to Color.Transparent,
                                 0.08f to Color.Black,
                                 0.92f to Color.Black,

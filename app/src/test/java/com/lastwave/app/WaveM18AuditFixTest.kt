@@ -41,7 +41,7 @@ class WaveM18AuditFixTest {
         assertTrue("LiquidGlassEngine must check LocalIsDarkTheme", engineText.contains("LocalIsDarkTheme"))
         assertTrue("LiquidGlassEngine must check LocalPitchBlackOled", engineText.contains("LocalPitchBlackOled"))
         assertTrue("LiquidGlassEngine must use smoked dark glass tint 0xFF141926", engineText.contains("0xFF141926"))
-        assertTrue("LiquidGlassEngine must use vertical gradient topSheen", engineText.contains("Brush.verticalGradient("))
+        assertTrue("LiquidGlassEngine must use vertical gradient topSheen", engineText.contains("safeVerticalGradient("))
     }
 
     @Test

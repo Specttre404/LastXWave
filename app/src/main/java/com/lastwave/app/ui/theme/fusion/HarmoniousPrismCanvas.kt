@@ -21,7 +21,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
@@ -112,7 +111,7 @@ fun Modifier.coloredAmbientArtworkShadow(
     val vivid = HarmoniousPrismMath.boostVividChroma(color, 1.24f)
     return this.then(
         Modifier.background(
-            brush = Brush.radialGradient(
+            brush = safeRadialGradient(
                 colors = listOf(vivid.copy(alpha = 0.28f), Color.Transparent),
             ),
         ),
@@ -170,20 +169,21 @@ object HarmoniousPrismMath {
         supportsHdr: Boolean,
     ): Color {
         val safeBoost = headroomBoost.coerceIn(1.0f, 1.6f)
-        val a = base.alpha.coerceIn(0f, 1f)
+        val srgbBase = if (base.colorSpace.isSrgb) base else base.convert(ColorSpaces.Srgb)
+        val a = srgbBase.alpha.coerceIn(0f, 1f)
         return if (supportsHdr) {
             Color(
-                red = (base.red * safeBoost).coerceIn(0f, 1.55f),
-                green = (base.green * safeBoost).coerceIn(0f, 1.55f),
-                blue = (base.blue * safeBoost).coerceIn(0f, 1.55f),
+                red = (srgbBase.red * safeBoost).coerceIn(0f, 1.55f),
+                green = (srgbBase.green * safeBoost).coerceIn(0f, 1.55f),
+                blue = (srgbBase.blue * safeBoost).coerceIn(0f, 1.55f),
                 alpha = a,
                 colorSpace = ColorSpaces.ExtendedSrgb,
             )
         } else {
             Color(
-                red = base.red.coerceIn(0f, 1f),
-                green = base.green.coerceIn(0f, 1f),
-                blue = base.blue.coerceIn(0f, 1f),
+                red = srgbBase.red.coerceIn(0f, 1f),
+                green = srgbBase.green.coerceIn(0f, 1f),
+                blue = srgbBase.blue.coerceIn(0f, 1f),
                 alpha = a,
                 colorSpace = ColorSpaces.Srgb,
             )
@@ -281,7 +281,7 @@ private fun drawPrismRipples(
 
         val bloomRadius = maxOf(1f, maxDim * 0.24f * (0.55f + easeOut * 0.50f))
         drawScope.drawCircle(
-            brush = Brush.radialGradient(
+            brush = safeRadialGradient(
                 colors = listOf(
                     specularBase.copy(alpha = (if (isDark) 0.26f else 0.34f) * fade),
                     ringPrimary.copy(alpha = 0.22f * fade),
@@ -401,7 +401,7 @@ fun HarmoniousPrismAppAmbientLayer(
             )
             val center = Offset(bx, by)
             drawCircle(
-                brush = Brush.radialGradient(
+                brush = safeRadialGradient(
                     colors = listOf(coreColor.copy(alpha = alpha), coreColor.copy(alpha = 0f)),
                     center = center,
                     radius = maxOf(1f, radius),
@@ -571,7 +571,7 @@ fun HarmoniousPrismBackdrop(
             )
             val center = Offset(bx, by)
             drawCircle(
-                brush = Brush.radialGradient(
+                brush = safeRadialGradient(
                     colors = listOf(coreColor.copy(alpha = alpha), rawOrbColor.copy(alpha = 0f)),
                     center = center,
                     radius = maxOf(1f, radius),

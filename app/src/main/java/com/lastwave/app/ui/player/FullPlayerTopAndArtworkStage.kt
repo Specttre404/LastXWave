@@ -86,6 +86,23 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+internal fun formatCodecTelemetryPill(
+    state: MusicPlayerState,
+    style: com.lastwave.app.ui.theme.fusion.CodecPillStyle,
+): String? {
+    if (style == com.lastwave.app.ui.theme.fusion.CodecPillStyle.HIDDEN) return null
+    val trackUrl = state.current?.playbackUrl.orEmpty()
+    val isLocal = trackUrl.startsWith("/") || trackUrl.startsWith("file://") || trackUrl.startsWith("content://")
+    val linkBadge = if (isLocal) "Offline Stash" else "Direct Stream"
+    val codecBadge = qualityLabel(state)
+    return when (style) {
+        com.lastwave.app.ui.theme.fusion.CodecPillStyle.FULL -> "$codecBadge • $linkBadge"
+        com.lastwave.app.ui.theme.fusion.CodecPillStyle.CODEC_ONLY -> codecBadge
+        com.lastwave.app.ui.theme.fusion.CodecPillStyle.NETWORK_ONLY -> linkBadge
+        com.lastwave.app.ui.theme.fusion.CodecPillStyle.HIDDEN -> null
+    }
+}
+
 @Composable
 internal fun FullPlayerHeaderAndTabs(
     currentTab: FullPlayerTab,
@@ -202,7 +219,7 @@ internal fun FullPlayerHeaderAndTabs(
 
     if (!lyricsFullscreen) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(24.dp),
             color = if (pitchBlackMonochrome) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f),
             border = BorderStroke(
                 width = 1.dp,

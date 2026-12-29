@@ -840,7 +840,9 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                     .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON_URI, artUri)
                     .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, state.durationMs)
                     .apply {
-                        val art = artworkBitmap
+                        val art = artworkBitmap?.let { src ->
+                            if (currentMiscSettings.lockscreenCoverBlurEnabled) applyLockscreenCoverBlur(src) else src
+                        }
                         if (art != null) {
                             putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, art)
                             putBitmap(MediaMetadataCompat.METADATA_KEY_ART, art)
@@ -883,6 +885,59 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             // state collector that also drives notifications and widget.
             android.util.Log.w("MusicPlaybackService", "Media session publish failed", error)
         }
+    }
+
+    private fun applyLockscreenCoverBlur(source: Bitmap): Bitmap {
+        return runCatching {
+            val maxDim = 256
+            val scale = minOf(maxDim.toFloat() / source.width.coerceAtLeast(1), maxDim.toFloat() / source.height.coerceAtLeast(1), 1f)
+            val w = (source.width * scale).toInt().coerceAtLeast(16)
+            val h = (source.height * scale).toInt().coerceAtLeast(16)
+            val scaled = Bitmap.createScaledBitmap(source, w, h, true).copy(Bitmap.Config.ARGB_8888, true)
+            val radius = 5
+            val pixels = IntArray(w * h)
+            val temp = IntArray(w * h)
+            scaled.getPixels(pixels, 0, w, 0, 0, w, h)
+            // Fast 2-pass separable box blur (low CPU & tiny <=256px RAM footprint)
+            val win = radius * 2 + 1
+            for (y in 0 until h) {
+                var rSum = 0; var gSum = 0; var bSum = 0
+                val rowOff = y * w
+                for (dx in -radius..radius) {
+                    val px = pixels[rowOff + dx.coerceIn(0, w - 1)]
+                    rSum += (px shr 16) and 0xFF
+                    gSum += (px shr 8) and 0xFF
+                    bSum += px and 0xFF
+                }
+                for (x in 0 until w) {
+                    temp[rowOff + x] = (0xFF shl 24) or ((rSum / win) shl 16) or ((gSum / win) shl 8) or (bSum / win)
+                    val outPx = pixels[rowOff + (x - radius).coerceIn(0, w - 1)]
+                    val inPx = pixels[rowOff + (x + radius + 1).coerceIn(0, w - 1)]
+                    rSum += ((inPx shr 16) and 0xFF) - ((outPx shr 16) and 0xFF)
+                    gSum += ((inPx shr 8) and 0xFF) - ((outPx shr 8) and 0xFF)
+                    bSum += (inPx and 0xFF) - (outPx and 0xFF)
+                }
+            }
+            for (x in 0 until w) {
+                var rSum = 0; var gSum = 0; var bSum = 0
+                for (dy in -radius..radius) {
+                    val px = temp[dy.coerceIn(0, h - 1) * w + x]
+                    rSum += (px shr 16) and 0xFF
+                    gSum += (px shr 8) and 0xFF
+                    bSum += px and 0xFF
+                }
+                for (y in 0 until h) {
+                    pixels[y * w + x] = (0xFF shl 24) or ((rSum / win) shl 16) or ((gSum / win) shl 8) or (bSum / win)
+                    val outPx = temp[(y - radius).coerceIn(0, h - 1) * w + x]
+                    val inPx = temp[(y + radius + 1).coerceIn(0, h - 1) * w + x]
+                    rSum += ((inPx shr 16) and 0xFF) - ((outPx shr 16) and 0xFF)
+                    gSum += ((inPx shr 8) and 0xFF) - ((outPx shr 8) and 0xFF)
+                    bSum += (inPx and 0xFF) - (outPx and 0xFF)
+                }
+            }
+            scaled.setPixels(pixels, 0, w, 0, 0, w, h)
+            scaled
+        }.getOrDefault(source)
     }
 
     private fun publishSessionQueue(session: MediaSessionCompat, state: MusicPlayerState) {

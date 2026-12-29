@@ -44,9 +44,11 @@ import com.lastwave.app.ui.theme.LocalReduceTransparency
 import com.lastwave.app.ui.theme.LocalReducedMotion
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.ContinuousRoundedCornerShape
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
+import dev.chrisbanes.haze.glass.hazeGlassContainer
 import dev.chrisbanes.haze.hazeSource
 
 /** Shared opt-in flag for Settings > Experimental > Liquid Glass. */
@@ -130,11 +132,16 @@ private fun rememberDynamicHazeGlassStyle(
     clarity: Float,
     tintBalance: Float,
     isDark: Boolean,
+    perfMode: GlassPerformanceMode = LocalGlassPerformanceMode.current,
 ): GlassStyle {
     val safeClarity = clarity.coerceIn(0f, 1f)
     val safeTint = tintBalance.coerceIn(0f, 1f)
     // Higher clarity = lighter crisp frost (~10dp); lower clarity = deep refractive frost (~28dp)
-    val dynamicBlurDp = (28f - safeClarity * 18f).coerceIn(10f, 28f) * (preset.blur / 12f).coerceIn(0.85f, 1.35f)
+    val dynamicBlurDp = (
+        (28f - safeClarity * 18f).coerceIn(10f, 28f) *
+            (preset.blur / 12f).coerceIn(0.85f, 1.35f) *
+            perfMode.blurScale
+        ).coerceIn(4f, 34f)
     val primaryAccent = MaterialTheme.colorScheme.primary
     val baseTint = if (isDark) Color(0xFF0C1220) else Color(0xFFF4F7FC)
     val tintedGlass = androidx.compose.ui.graphics.lerp(baseTint, primaryAccent, (0.06f + safeTint * 0.24f).coerceIn(0f, 0.34f))
@@ -143,11 +150,24 @@ private fun rememberDynamicHazeGlassStyle(
     } else {
         (0.64f - safeClarity * 0.16f).coerceIn(0.48f, 0.68f)
     }
+    val continuousShape = shape as? ContinuousRoundedCornerShape
     val roundedShape = shape as? RoundedCornerShape
-    return remember(dynamicBlurDp, tintedGlass, glassAlpha, isDark, roundedShape, safeClarity, safeTint) {
+    val chromaStrength = (if (safeClarity < 0.45f) 0.42f else 0.20f) * perfMode.chromaticStrengthScale
+    val rimIntensity = when (perfMode) {
+        GlassPerformanceMode.ULTRA_QUALITY -> if (isDark) 0.92f else 1.0f
+        GlassPerformanceMode.BALANCED -> if (isDark) 0.68f else 0.80f
+        GlassPerformanceMode.BATTERY_SAVER -> 0.28f
+    }
+    val outlineColor = if (isDark) {
+        Color.White.copy(alpha = 0.22f)
+    } else {
+        Color.Black.copy(alpha = 0.12f)
+    }
+    return remember(dynamicBlurDp, tintedGlass, glassAlpha, isDark, continuousShape, roundedShape, safeClarity, safeTint, chromaStrength, rimIntensity, outlineColor) {
         GlassStyle.regular.then {
-            if (roundedShape != null) {
-                shape(roundedShape)
+            when {
+                continuousShape != null -> shape(continuousShape)
+                roundedShape != null -> shape(roundedShape)
             }
             optics {
                 copy(
@@ -156,11 +176,26 @@ private fun rememberDynamicHazeGlassStyle(
             }
             tint(tintedGlass.copy(alpha = glassAlpha))
             backgroundColor(tintedGlass.copy(alpha = glassAlpha * 0.72f))
-            chromaticAberrationStrength(if (safeClarity < 0.45f) 0.42f else 0.20f)
+            chromaticAberrationStrength(chromaStrength)
             specularIntensity(if (isDark) 0.86f else 0.96f)
             chromaMultiplier(1.20f + safeTint * 0.20f)
+            rimHighlight(intensity = rimIntensity, width = 1.25.dp, sides = 0.65f)
+            edgeOutline(color = outlineColor, width = 0.75.dp, topAndBottomStrength = 1.0f)
         }
     }
+}
+
+/**
+ * Haze 2.3.0 press-merge container wrapper keeping Stealth OLED bypass intact.
+ */
+@Composable
+fun Modifier.prismGlassContainer(
+    mergeDistance: Dp = 18.dp,
+): Modifier {
+    val isPitchBlack = LocalPitchBlackOled.current
+    val enabled = LocalLiquidGlass.current
+    if (!enabled || isPitchBlack || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
+    return this.hazeGlassContainer(mergeDistance = mergeDistance)
 }
 
 /**

@@ -1245,7 +1245,10 @@ private fun NativeTrackRow(
                     onClick = onClick,
                     onLongClick = onMenu,
                 )
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(
+                    horizontal = 10.dp,
+                    vertical = com.lastwave.app.ui.theme.fusion.LocalUiDensityMode.current.rowVerticalPaddingDp.dp,
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Track index or playing animation

@@ -96,6 +96,12 @@ fun LastWaveTheme(
                 com.lastwave.app.ui.theme.fusion.LocalGlassClarity provides themeState.glassClarity,
                 com.lastwave.app.ui.theme.fusion.LocalTranslucentMaterialStyle provides themeState.translucentMaterialStyle,
                 com.lastwave.app.ui.theme.fusion.LocalGlassTintBalance provides themeState.glassTintBalance,
+                com.lastwave.app.ui.theme.fusion.LocalGlassPerformanceMode provides themeState.glassPerformanceMode,
+                com.lastwave.app.ui.theme.fusion.LocalPrismCornerScale provides themeState.prismCornerScale,
+                com.lastwave.app.ui.theme.fusion.LocalUiDensityMode provides themeState.uiDensityMode,
+                com.lastwave.app.ui.theme.fusion.LocalSymbioteSpeedStyle provides themeState.symbioteSpeedStyle,
+                com.lastwave.app.ui.theme.fusion.LocalCodecPillStyle provides themeState.codecPillStyle,
+                dev.chrisbanes.haze.LocalHazePerformanceMode provides themeState.glassPerformanceMode.toHazePerformanceMode(),
             ) {
                 androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
                     content()

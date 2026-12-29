@@ -249,6 +249,24 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             val rootView = androidx.compose.ui.platform.LocalView.current
             val backdropFreezeState = remember { com.lastwave.app.ui.theme.fusion.BackdropFreezeState() }
             val freezeConnection = com.lastwave.app.ui.theme.fusion.rememberBackdropScrollFreezeConnection(backdropFreezeState)
+            var miniPlayerHiddenByScroll by remember { androidx.compose.runtime.mutableStateOf(false) }
+            val hideMiniOnScrollEnabled = themeState.hideMiniPlayerOnScrollDown
+            val miniHideScrollConnection = remember(hideMiniOnScrollEnabled) {
+                object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+                    override fun onPreScroll(
+                        available: androidx.compose.ui.geometry.Offset,
+                        source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+                    ): androidx.compose.ui.geometry.Offset {
+                        if (hideMiniOnScrollEnabled && source == androidx.compose.ui.input.nestedscroll.NestedScrollSource.UserInput) {
+                            if (available.y < -12f) miniPlayerHiddenByScroll = true
+                            else if (available.y > 10f) miniPlayerHiddenByScroll = false
+                        } else if (!hideMiniOnScrollEnabled && miniPlayerHiddenByScroll) {
+                            miniPlayerHiddenByScroll = false
+                        }
+                        return androidx.compose.ui.geometry.Offset.Zero
+                    }
+                }
+            }
             val uiScale = com.lastwave.app.data.local.UiScaleSafety.clampScale(themeState.uiScaleFactor)
             val baseDensity = androidx.compose.ui.platform.LocalDensity.current
             val customDensity = remember(baseDensity, uiScale) {
@@ -259,6 +277,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
                 com.lastwave.app.ui.theme.fusion.LocalPrismReflectionsEnabled provides prismReflectionsEnabled,
                 com.lastwave.app.ui.theme.fusion.LocalPrismBokehDensity provides prismBokehDensity,
+                com.lastwave.app.ui.theme.fusion.LocalSymbioteSpeedStyle provides themeState.symbioteSpeedStyle,
                 com.lastwave.app.ui.theme.LocalSymbioteToggleController provides symbioteController,
                 com.lastwave.app.ui.theme.fusion.LocalPrismTouchController provides prismTouchController,
                 com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop provides null,
@@ -311,13 +330,18 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                                     }
                                 }
                                 .nestedScroll(freezeConnection)
+                                .nestedScroll(miniHideScrollConnection)
                                 .graphicsLayer {
                                     scaleX = 1.03f - 0.03f * revealVal
                                     scaleY = 1.03f - 0.03f * revealVal
                                     alpha = revealVal
                                 },
                         ) {
-                            PlayerHost(hasBottomNavigation = hasBottomNavigation) {
+                            PlayerHost(
+                                hasBottomNavigation = hasBottomNavigation,
+                                hideMiniPlayerByScroll = miniPlayerHiddenByScroll && hideMiniOnScrollEnabled,
+                                onResetMiniPlayerScrollHide = { miniPlayerHiddenByScroll = false },
+                            ) {
                                 LastWaveNavHost(backStack = backStack)
                             }
                             com.lastwave.app.ui.common.LaunchBrandAnimationOverlay()

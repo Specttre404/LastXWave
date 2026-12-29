@@ -1021,7 +1021,10 @@ private fun SearchResultRow(
                 onClick = onClick,
                 onLongClick = if (tab == SearchTab.TRACKS || tab == SearchTab.LOCAL) onLongClick else onMenu,
             )
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(
+                horizontal = 12.dp,
+                vertical = com.lastwave.app.ui.theme.fusion.LocalUiDensityMode.current.rowVerticalPaddingDp.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val fallback = when (tab) {

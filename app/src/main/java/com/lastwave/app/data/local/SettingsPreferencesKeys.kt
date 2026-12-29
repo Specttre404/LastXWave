@@ -170,4 +170,13 @@ internal object SettingsPreferencesKeys {
     val LYRICS_FONT_WEIGHT = stringPreferencesKey("lw_lyrics_font_weight")
     val LYRICS_ALIGNMENT = stringPreferencesKey("lw_lyrics_alignment")
     val LYRICS_BLUR_INACTIVE_LINES = booleanPreferencesKey("lw_lyrics_blur_inactive_lines")
+    val GLASS_PERFORMANCE_MODE = stringPreferencesKey("lw_glass_performance_mode")
+    val APP_ICON_STYLE = stringPreferencesKey("lw_app_icon_style")
+    val SYMBIOTE_SPEED_STYLE = stringPreferencesKey("lw_symbiote_speed_style")
+    val CUSTOM_ACCENT_COLOR_ARGB = longPreferencesKey("lw_custom_accent_color_argb")
+    val UI_DENSITY_MODE = stringPreferencesKey("lw_ui_density_mode")
+    val PRISM_CORNER_SCALE = stringPreferencesKey("lw_prism_corner_scale")
+    val HIDE_MINI_PLAYER_ON_SCROLL = booleanPreferencesKey("lw_hide_mini_player_on_scroll")
+    val LOCKSCREEN_COVER_BLUR_ENABLED = booleanPreferencesKey("lw_lockscreen_cover_blur_enabled")
+    val CODEC_PILL_STYLE = stringPreferencesKey("lw_codec_pill_style")
 }

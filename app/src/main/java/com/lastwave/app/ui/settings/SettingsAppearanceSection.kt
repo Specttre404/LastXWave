@@ -249,6 +249,205 @@ import kotlin.math.abs
 import kotlin.math.round
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun PrismOpticsCustomizationCard(
+    misc: MiscSettings,
+    viewModel: SettingsViewModel,
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    var showAccentWheel by remember { mutableStateOf(false) }
+
+    val glassPerf = com.lastwave.app.ui.theme.fusion.GlassPerformanceMode.fromId(misc.glassPerformanceMode)
+    val cornerScale = com.lastwave.app.ui.theme.fusion.PrismCornerScale.fromId(misc.prismCornerScale)
+    val densityMode = com.lastwave.app.ui.theme.fusion.UiDensityMode.fromId(misc.uiDensityMode)
+    val symbioteSpeed = com.lastwave.app.ui.theme.fusion.SymbioteSpeedStyle.fromId(misc.symbioteSpeedStyle)
+    val codecStyle = com.lastwave.app.ui.theme.fusion.CodecPillStyle.fromId(misc.codecPillStyle)
+    val activeIcon = com.lastwave.app.ui.theme.AppIconStyle.fromId(misc.appIconStyle)
+
+    Card(
+        shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Prism Optics & Icon Drip", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Haze 2.3 squircle glass, speed, density, accent wheel & 4 launcher icons", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            Text("Glass Perf Mode", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            val perfModes = com.lastwave.app.ui.theme.fusion.GlassPerformanceMode.entries
+            com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                items = perfModes.map { it.algoLabel to (glassPerf == it) },
+                onSelect = { idx -> viewModel.setGlassPerformanceMode(perfModes[idx]) },
+            )
+
+            Text("Corner Curvature Scale", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            val cornerScales = com.lastwave.app.ui.theme.fusion.PrismCornerScale.entries
+            com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                items = cornerScales.map { it.algoLabel to (cornerScale == it) },
+                onSelect = { idx -> viewModel.setPrismCornerScale(cornerScales[idx]) },
+            )
+
+            Text("Row Density Vibe", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            val densities = com.lastwave.app.ui.theme.fusion.UiDensityMode.entries
+            com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                items = densities.map { it.algoLabel to (densityMode == it) },
+                onSelect = { idx -> viewModel.setUiDensityMode(densities[idx]) },
+            )
+
+            Text("Symbiote Morph Speed", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            val speeds = com.lastwave.app.ui.theme.fusion.SymbioteSpeedStyle.entries
+            com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                items = speeds.map { it.algoLabel to (symbioteSpeed == it) },
+                onSelect = { idx -> viewModel.setSymbioteSpeedStyle(speeds[idx]) },
+            )
+
+            Text("Codec & Link Telemetry Pill", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            val codecStyles = com.lastwave.app.ui.theme.fusion.CodecPillStyle.entries
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                codecStyles.forEach { st ->
+                    FilterChip(
+                        selected = codecStyle == st,
+                        onClick = {
+                            com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                            viewModel.setCodecPillStyle(st)
+                        },
+                        label = { Text(st.algoLabel, style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Custom Accent Wheel", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (misc.customAccentColorArgb != 0L) "Locked: ${AccentColorHexParser.formatHexRgb(misc.customAccentColorArgb)}" else "Pick any HSL shade or #RRGGBB hex",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                OutlinedButton(onClick = { showAccentWheel = true }) {
+                    if (misc.customAccentColorArgb != 0L) {
+                        Box(
+                            modifier = Modifier
+                                .size(14.dp)
+                                .clip(CircleShape)
+                                .background(Color(misc.customAccentColorArgb.toInt())),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    Text("Tune Drip", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Hide MiniPlayer on Scroll Down", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("Drops dock cleanly during deep scrolls; pops right back up", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(
+                    checked = misc.hideMiniPlayerOnScrollDown,
+                    onCheckedChange = viewModel::setHideMiniPlayerOnScrollDown,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Lockscreen Cover Blur", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("Softens cover art pushed to system lockscreen & media card", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(
+                    checked = misc.lockscreenCoverBlurEnabled,
+                    onCheckedChange = viewModel::setLockscreenCoverBlurEnabled,
+                )
+            }
+
+            Text("App Icon Drip (4 Adaptive Crests)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                com.lastwave.app.ui.theme.AppIconStyle.entries.forEach { iconStyle ->
+                    val selected = activeIcon == iconStyle
+                    val bgPreview = when (iconStyle) {
+                        com.lastwave.app.ui.theme.AppIconStyle.PRISM_DEFAULT -> Brush.linearGradient(listOf(Color(0xFF14103B), Color(0xFF4C1D95), Color(0xFF0369A1)))
+                        com.lastwave.app.ui.theme.AppIconStyle.STEALTH_MONOCHROME -> Brush.linearGradient(listOf(Color(0xFF050507), Color(0xFF16161B)))
+                        com.lastwave.app.ui.theme.AppIconStyle.CYBER_CYAN -> Brush.linearGradient(listOf(Color(0xFF02131F), Color(0xFF00B4D8)))
+                        com.lastwave.app.ui.theme.AppIconStyle.OBSIDIAN_VENOM -> Brush.linearGradient(listOf(Color(0xFF040508), Color(0xFF334155)))
+                    }
+                    val fgTint = when (iconStyle) {
+                        com.lastwave.app.ui.theme.AppIconStyle.CYBER_CYAN -> Color(0xFF00E5FF)
+                        com.lastwave.app.ui.theme.AppIconStyle.OBSIDIAN_VENOM -> Color(0xFFDCE4F0)
+                        else -> Color.White
+                    }
+                    Surface(
+                        onClick = {
+                            com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                            viewModel.setAppIconStyle(context, iconStyle)
+                            android.widget.Toast.makeText(context, "Icon queued: ${iconStyle.algoLabel}", android.widget.Toast.LENGTH_SHORT).show()
+                        },
+                        shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(16.dp),
+                        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.16f)),
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else Color.Transparent,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(11.dp))
+                                    .background(bgPreview),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(Icons.Filled.GraphicEq, contentDescription = iconStyle.algoLabel, tint = fgTint, modifier = Modifier.size(20.dp))
+                            }
+                            Text(
+                                text = iconStyle.algoLabel,
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showAccentWheel) {
+        AccentColorWheelSheet(
+            initialArgb = misc.customAccentColorArgb,
+            onApply = { argb -> viewModel.setCustomAccentColorArgb(argb) },
+            onReset = { viewModel.setCustomAccentColorArgb(0L) },
+            onDismiss = { showAccentWheel = false },
+        )
+    }
+}
+
 @Composable
 internal fun MiniPlayerSwipeCard(
     currentStyle: com.lastwave.app.data.local.MiniPlayerSwipeStyle,

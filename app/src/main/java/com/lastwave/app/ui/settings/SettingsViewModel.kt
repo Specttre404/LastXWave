@@ -997,6 +997,43 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setLyricsBlurInactiveLines(enabled)
     }
 
+    fun setGlassPerformanceMode(mode: com.lastwave.app.ui.theme.fusion.GlassPerformanceMode) = launchSettingsAction("update glass perf mode") {
+        settingsPreferences.setGlassPerformanceMode(mode.id)
+    }
+
+    fun setAppIconStyle(context: android.content.Context, style: com.lastwave.app.ui.theme.AppIconStyle) = launchSettingsAction("update app icon drip") {
+        settingsPreferences.setAppIconStyle(style.id)
+        com.lastwave.app.ui.theme.AppIconManager.applyAppIcon(context, style)
+    }
+
+    fun setSymbioteSpeedStyle(style: com.lastwave.app.ui.theme.fusion.SymbioteSpeedStyle) = launchSettingsAction("update symbiote speed") {
+        settingsPreferences.setSymbioteSpeedStyle(style.id)
+    }
+
+    fun setCustomAccentColorArgb(argb: Long) = launchSettingsAction("update custom accent color") {
+        settingsPreferences.setCustomAccentColorArgb(argb)
+    }
+
+    fun setUiDensityMode(mode: com.lastwave.app.ui.theme.fusion.UiDensityMode) = launchSettingsAction("update ui density mode") {
+        settingsPreferences.setUiDensityMode(mode.id)
+    }
+
+    fun setPrismCornerScale(scale: com.lastwave.app.ui.theme.fusion.PrismCornerScale) = launchSettingsAction("update corner radius scale") {
+        settingsPreferences.setPrismCornerScale(scale.id)
+    }
+
+    fun setHideMiniPlayerOnScrollDown(enabled: Boolean) = launchSettingsAction("update hide miniplayer on scroll") {
+        settingsPreferences.setHideMiniPlayerOnScrollDown(enabled)
+    }
+
+    fun setLockscreenCoverBlurEnabled(enabled: Boolean) = launchSettingsAction("update lockscreen cover blur") {
+        settingsPreferences.setLockscreenCoverBlurEnabled(enabled)
+    }
+
+    fun setCodecPillStyle(style: com.lastwave.app.ui.theme.fusion.CodecPillStyle) = launchSettingsAction("update codec pill style") {
+        settingsPreferences.setCodecPillStyle(style.id)
+    }
+
     fun setPrismReflectionsEnabled(enabled: Boolean) = launchSettingsAction("update prism reflections") {
         settingsPreferences.setPrismReflectionsEnabled(enabled)
     }

@@ -732,23 +732,27 @@ fun FeedScreen(
                                 title = "Albums for your vibe",
                                 subtitle = "Full albums matching your rotation — zero slop",
                             )
-                            FeedMediaRow(
-                                content = {
-                                    items(state.feedData.recentAlbums) { album ->
-                                        FeedMediaCard(
-                                            title = album.title,
-                                            subtitle = ArtistHelper.primaryArtist(album.artist),
-                                            artworkUrl = album.artworkUrl,
-                                            fallbackIcon = Icons.Filled.Album,
-                                            onClick = {
-                                                artistAlbumNavigator.openAlbum(
-                                                    title = album.title,
-                                                    artist = ArtistHelper.primaryArtist(album.artist),
-                                                    browseId = album.browseId ?: "",
-                                                )
-                                            },
-                                        )
-                                    }
+                            val coverItems = remember(state.feedData.recentAlbums) {
+                                state.feedData.recentAlbums.mapIndexed { idx, album ->
+                                    com.lastwave.app.ui.common.ParallaxCoverItem(
+                                        id = album.browseId?.takeIf { it.isNotBlank() } ?: "alb_$idx",
+                                        title = album.title,
+                                        subtitle = ArtistHelper.primaryArtist(album.artist),
+                                        artworkUrl = album.artworkUrl,
+                                    )
+                                }
+                            }
+                            com.lastwave.app.ui.common.PrismParallaxCoverFlow(
+                                items = coverItems,
+                                cardWidth = 176.dp,
+                                cardHeight = 176.dp,
+                                onItemClick = { index, _ ->
+                                    val album = state.feedData.recentAlbums.getOrNull(index) ?: return@PrismParallaxCoverFlow
+                                    artistAlbumNavigator.openAlbum(
+                                        title = album.title,
+                                        artist = ArtistHelper.primaryArtist(album.artist),
+                                        browseId = album.browseId ?: "",
+                                    )
                                 },
                             )
                         }
@@ -1276,7 +1280,10 @@ private fun QuickPicksRows(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(
+                                    horizontal = 12.dp,
+                                    vertical = com.lastwave.app.ui.theme.fusion.LocalUiDensityMode.current.rowVerticalPaddingDp.dp,
+                                ),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
@@ -1361,7 +1368,10 @@ private fun QuickPicksRows(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(
+                                    horizontal = 12.dp,
+                                    vertical = com.lastwave.app.ui.theme.fusion.LocalUiDensityMode.current.rowVerticalPaddingDp.dp,
+                                ),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {

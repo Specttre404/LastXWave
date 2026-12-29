@@ -56,6 +56,13 @@ data class ThemeUiState(
     val glassTintBalance: Float = 0.35f,
     val pitchBlackMonochrome: Boolean = false,
     val uiScaleFactor: Float = 1.0f,
+    val glassPerformanceMode: com.lastwave.app.ui.theme.fusion.GlassPerformanceMode = com.lastwave.app.ui.theme.fusion.GlassPerformanceMode.BALANCED,
+    val prismCornerScale: com.lastwave.app.ui.theme.fusion.PrismCornerScale = com.lastwave.app.ui.theme.fusion.PrismCornerScale.BALANCED,
+    val uiDensityMode: com.lastwave.app.ui.theme.fusion.UiDensityMode = com.lastwave.app.ui.theme.fusion.UiDensityMode.COZY,
+    val symbioteSpeedStyle: com.lastwave.app.ui.theme.fusion.SymbioteSpeedStyle = com.lastwave.app.ui.theme.fusion.SymbioteSpeedStyle.CINEMATIC,
+    val codecPillStyle: com.lastwave.app.ui.theme.fusion.CodecPillStyle = com.lastwave.app.ui.theme.fusion.CodecPillStyle.FULL,
+    val hideMiniPlayerOnScrollDown: Boolean = false,
+    val customAccentColorArgb: Long = 0L,
 )
 
 @Singleton
@@ -197,7 +204,15 @@ class ThemeRepository @Inject constructor(
         val isAmoled = prefs.amoled
         val isGlass = true
         val intensity = misc.accentIntensity
+        val customHex = if (misc.customAccentColorArgb != 0L) {
+            "#%06X".format(misc.customAccentColorArgb.toInt() and 0xFFFFFF)
+        } else null
         val (darkScheme, lightScheme) = when {
+            customHex != null -> {
+                val dark = Md3SchemeBuilder.buildDarkScheme(customHex, isAmoled, isGlass, intensity)
+                val light = Md3SchemeBuilder.buildLightScheme(customHex, isGlass, intensity)
+                dark to light
+            }
             misc.dynamicNowPlayingEnabled && nowPlaying != null -> {
                 val dark = Md3SchemeBuilder.buildDarkScheme(nowPlaying, isAmoled, isGlass, intensity)
                 val light = Md3SchemeBuilder.buildLightScheme(nowPlaying, isGlass, intensity)
@@ -236,7 +251,7 @@ class ThemeRepository @Inject constructor(
                 }
             }
             else -> {
-                val seed = if (isGlass) "#00E5FF" else "#7F52FF"
+                val seed = prefs.accentColor.takeIf { it.startsWith("#") } ?: if (isGlass) "#00E5FF" else "#7F52FF"
                 val dark = Md3SchemeBuilder.buildDarkScheme(seed, isAmoled, isGlass, intensity)
                 val light = Md3SchemeBuilder.buildLightScheme(seed, isGlass, intensity)
                 dark to light
@@ -249,7 +264,7 @@ class ThemeRepository @Inject constructor(
             colorScheme = darkScheme,
             amoled = isAmoled,
             mode = prefs.accentMode,
-            accentColorHex = if (isGlass) "#00E5FF" else "#7F52FF",
+            accentColorHex = customHex ?: prefs.accentColor.takeIf { it.startsWith("#") } ?: "#00E5FF",
             useCustomFont = misc.useCustomFont,
             liquidGlass = isGlass,
             glassClarity = misc.glassClarity,
@@ -259,6 +274,13 @@ class ThemeRepository @Inject constructor(
             glassTintBalance = misc.glassTintBalance,
             pitchBlackMonochrome = misc.pitchBlackMonochrome,
             uiScaleFactor = misc.uiScaleFactor,
+            glassPerformanceMode = com.lastwave.app.ui.theme.fusion.GlassPerformanceMode.fromId(misc.glassPerformanceMode),
+            prismCornerScale = com.lastwave.app.ui.theme.fusion.PrismCornerScale.fromId(misc.prismCornerScale),
+            uiDensityMode = com.lastwave.app.ui.theme.fusion.UiDensityMode.fromId(misc.uiDensityMode),
+            symbioteSpeedStyle = com.lastwave.app.ui.theme.fusion.SymbioteSpeedStyle.fromId(misc.symbioteSpeedStyle),
+            codecPillStyle = com.lastwave.app.ui.theme.fusion.CodecPillStyle.fromId(misc.codecPillStyle),
+            hideMiniPlayerOnScrollDown = misc.hideMiniPlayerOnScrollDown,
+            customAccentColorArgb = misc.customAccentColorArgb,
         )
     }.stateIn(
         applicationScope,

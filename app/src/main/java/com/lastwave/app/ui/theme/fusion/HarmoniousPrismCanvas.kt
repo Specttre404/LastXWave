@@ -345,7 +345,8 @@ fun HarmoniousPrismAppAmbientLayer(
 
     var phaseRad by remember { mutableFloatStateOf(0f) }
     var frameNanosState by remember { mutableLongStateOf(0L) }
-    val ambientAnimate = isScreenOn && !isReducedMotion && !isBackdropFrozen
+    val perfMode = LocalGlassPerformanceMode.current
+    val ambientAnimate = isScreenOn && !isReducedMotion && !isBackdropFrozen && perfMode.animateBokeh
 
     LaunchedEffect(ambientAnimate, touchRev) {
         val now0 = System.nanoTime()

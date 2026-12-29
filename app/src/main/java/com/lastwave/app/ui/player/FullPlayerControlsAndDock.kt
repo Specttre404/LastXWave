@@ -276,6 +276,7 @@ import com.lastwave.app.ui.theme.fusion.LiquidGlassSurface
 import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
 import com.lastwave.app.ui.theme.fusion.liquidGlassContainerColor
 import com.lastwave.app.ui.theme.fusion.liquidGlassSource
+import com.lastwave.app.ui.theme.fusion.prismGlassContainer
 import com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop
 import com.lastwave.app.ui.theme.fusion.LocalLiquidGlassOverlayBackdrop
 import com.lastwave.app.ui.theme.fusion.LiquidGlassPreset
@@ -343,7 +344,7 @@ internal fun MainControls(
     val nextScale by animateFloatAsState(if (isNextPressed) 0.85f else 1.0f, ExpressiveMotion.spatialSpring(), label = "nextScale")
 
     Row(
-        Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth().prismGlassContainer(mergeDistance = 18.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -198,12 +198,13 @@ fun ExpressiveMiniPlayer(
             else -> androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
         }
 
+        val miniPillShape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(28.dp)
         val miniBackdrop = com.lastwave.app.ui.theme.fusion.LocalLiquidGlassOverlayBackdrop.current
         val chromeModifier = if (effectivePitchBlack) {
             Modifier
         } else {
             Modifier.liquidGlassChrome(
-                shape = MiniPlayerPillShape,
+                shape = miniPillShape,
                 enabled = liquidGlass,
                 preset = com.lastwave.app.ui.theme.fusion.LiquidGlassPreset.MiniPlayer,
                 backdrop = miniBackdrop,
@@ -221,7 +222,7 @@ fun ExpressiveMiniPlayer(
 
     // Frosted Specular Liquid Glass Surface
     Surface(
-        shape = MiniPlayerPillShape,
+        shape = miniPillShape,
         color = surfaceColor,
         border = borderStroke,
         tonalElevation = if (effectivePitchBlack) 0.dp else 6.dp,

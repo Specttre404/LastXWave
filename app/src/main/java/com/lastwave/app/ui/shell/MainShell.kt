@@ -89,6 +89,9 @@ import com.lastwave.app.ui.theme.fusion.LiquidGlassPreset
 import com.lastwave.app.ui.theme.fusion.LocalLiquidGlass
 import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
 import com.lastwave.app.ui.theme.fusion.liquidGlassSource
+import com.lastwave.app.ui.theme.fusion.prismCornerShape
+import com.lastwave.app.ui.theme.fusion.prismGlassContainer
+import com.lastwave.app.ui.theme.fusion.LocalPrismCornerScale
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -349,7 +352,7 @@ private fun FloatingNavBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val dockShape = RoundedCornerShape(32.dp)
+    val dockShape = prismCornerShape(32.dp, LocalPrismCornerScale.current)
     val dockHeight = if (hideLabels) 52.dp else 60.dp
     val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
     val liquidGlass = LocalLiquidGlass.current
@@ -385,6 +388,7 @@ private fun FloatingNavBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(dockHeight)
+                .prismGlassContainer(mergeDistance = 20.dp)
                 .padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,

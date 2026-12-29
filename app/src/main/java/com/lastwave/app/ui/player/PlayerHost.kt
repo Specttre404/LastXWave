@@ -687,6 +687,8 @@ internal fun qualityLabel(state: MusicPlayerState): String = when {
 fun PlayerHost(
     viewModel: PlayerViewModel = hiltViewModel(),
     hasBottomNavigation: Boolean = false,
+    hideMiniPlayerByScroll: Boolean = false,
+    onResetMiniPlayerScrollHide: () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -703,6 +705,7 @@ fun PlayerHost(
     }
     val trackKey = state.current?.let { it.videoId ?: "${it.artist}|${it.title}" }
     LaunchedEffect(trackKey) {
+        onResetMiniPlayerScrollHide()
         val url = state.current?.artworkUrl
         if (!url.isNullOrBlank()) {
             val imageLoader = context.imageLoader
@@ -783,7 +786,7 @@ fun PlayerHost(
                 }
             }
             AnimatedVisibility(
-                visible = showGlobalMiniPlayer,
+                visible = showGlobalMiniPlayer && !hideMiniPlayerByScroll,
                 enter = slideInVertically { it } + fadeIn(),
                 exit = slideOutVertically { it } + fadeOut(),
                 modifier = Modifier
@@ -1325,17 +1328,33 @@ private fun FullPlayer(
                     onOpenTrackMenu = { showTrackMenu = true },
                 )
 
-                if (ambientBriefEnabled && !lyricsFullscreen && currentTab == FullPlayerTab.NOW_PLAYING) {
+                val codecPillStyle = com.lastwave.app.ui.theme.fusion.LocalCodecPillStyle.current
+                val pillText = formatCodecTelemetryPill(state, codecPillStyle)
+                if (ambientBriefEnabled && !lyricsFullscreen && currentTab == FullPlayerTab.NOW_PLAYING && pillText != null) {
                     val displayOptics = com.lastwave.app.ui.theme.LocalDisplayOptics.current
                     val signalPath by player.signalPath.collectAsStateWithLifecycle()
-                    val codecLabel = qualityLabel(state)
-                    val signalPathLabel = if (signalPath.bitPerfect) "BIT-PERFECT DAC" else "C++20 DIRECT"
+                    val pathText = if (signalPath.bitPerfect) "BIT-PERFECT DAC" else "C++20 DIRECT"
+                    val displayLabel = when (codecPillStyle) {
+                        com.lastwave.app.ui.theme.fusion.CodecPillStyle.FULL -> "$pathText • $pillText"
+                        com.lastwave.app.ui.theme.fusion.CodecPillStyle.CODEC_ONLY -> pillText
+                        com.lastwave.app.ui.theme.fusion.CodecPillStyle.NETWORK_ONLY -> pillText
+                        com.lastwave.app.ui.theme.fusion.CodecPillStyle.HIDDEN -> ""
+                    }
+                    val pillBorderColor = if (pitchBlackMonochrome) {
+                        Color.White.copy(alpha = 0.35f)
+                    } else {
+                        com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath.extendedLuminanceColor(
+                            base = Color(0xFF00E5FF).copy(alpha = sensing.borderContrastAlpha),
+                            headroomBoost = 1.28f,
+                            supportsHdr = displayOptics.supportsHdr,
+                        )
+                    }
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(20.dp),
                         color = if (pitchBlackMonochrome) Color.Black else Color(0x33101727),
                         border = BorderStroke(
                             width = 1.dp,
-                            color = if (pitchBlackMonochrome) Color.White.copy(alpha = 0.35f) else Color(0xFF00E5FF).copy(alpha = sensing.borderContrastAlpha),
+                            color = pillBorderColor,
                         ),
                         modifier = Modifier.padding(vertical = 4.dp),
                     ) {
@@ -1362,7 +1381,7 @@ private fun FullPlayer(
                                 )
                             }
                             Text(
-                                text = signalPathLabel,
+                                text = displayLabel,
                                 style = MicroBadgeStyle,
                                 color = if (pitchBlackMonochrome) Color.White else sensing.foregroundColor,
                                 maxLines = 1,

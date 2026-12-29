@@ -239,6 +239,36 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
                         verticalArrangement = Arrangement.spacedBy(3.dp),
                         modifier = Modifier,
                     ) {
+                        if (state.tracks.size >= 3) {
+                            item(key = "discover_parallax_spotlight") {
+                                val spotlightItems = remember(state.tracks) {
+                                    state.tracks.take(8).map { t ->
+                                        com.lastwave.app.ui.common.ParallaxCoverItem(
+                                            id = t.key,
+                                            title = t.name,
+                                            subtitle = t.artist,
+                                            artworkUrl = t.artworkUrl,
+                                        )
+                                    }
+                                }
+                                Column(modifier = Modifier.padding(bottom = 12.dp)) {
+                                    Text(
+                                        text = "Fresh radar cuts",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.padding(bottom = 4.dp),
+                                    )
+                                    com.lastwave.app.ui.common.PrismParallaxCoverFlow(
+                                        items = spotlightItems,
+                                        cardWidth = 156.dp,
+                                        cardHeight = 156.dp,
+                                        onItemClick = { idx, _ ->
+                                            state.tracks.getOrNull(idx)?.let(playFromDiscover)
+                                        },
+                                    )
+                                }
+                            }
+                        }
                         itemsIndexed(
                             state.tracks,
                             key = { _, t -> t.key },

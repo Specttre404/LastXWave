@@ -447,6 +447,15 @@ data class MiscSettings(
     val lyricsFontWeight: String = "bold",
     val lyricsAlignment: String = "center",
     val lyricsBlurInactiveLines: Boolean = false,
+    val glassPerformanceMode: String = "balanced",
+    val appIconStyle: String = "prism_default",
+    val symbioteSpeedStyle: String = "cinematic",
+    val customAccentColorArgb: Long = 0L,
+    val uiDensityMode: String = "cozy",
+    val prismCornerScale: String = "balanced",
+    val hideMiniPlayerOnScrollDown: Boolean = false,
+    val lockscreenCoverBlurEnabled: Boolean = true,
+    val codecPillStyle: String = "full",
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -689,6 +698,15 @@ class SettingsPreferences @Inject constructor(
                 lyricsFontWeight = p.readSafely(Keys.LYRICS_FONT_WEIGHT) ?: "bold",
                 lyricsAlignment = p.readSafely(Keys.LYRICS_ALIGNMENT) ?: "center",
                 lyricsBlurInactiveLines = p.readSafely(Keys.LYRICS_BLUR_INACTIVE_LINES) ?: false,
+                glassPerformanceMode = p.readSafely(Keys.GLASS_PERFORMANCE_MODE) ?: "balanced",
+                appIconStyle = p.readSafely(Keys.APP_ICON_STYLE) ?: "prism_default",
+                symbioteSpeedStyle = p.readSafely(Keys.SYMBIOTE_SPEED_STYLE) ?: "cinematic",
+                customAccentColorArgb = p.readSafely(Keys.CUSTOM_ACCENT_COLOR_ARGB) ?: 0L,
+                uiDensityMode = p.readSafely(Keys.UI_DENSITY_MODE) ?: "cozy",
+                prismCornerScale = p.readSafely(Keys.PRISM_CORNER_SCALE) ?: "balanced",
+                hideMiniPlayerOnScrollDown = p.readSafely(Keys.HIDE_MINI_PLAYER_ON_SCROLL) ?: false,
+                lockscreenCoverBlurEnabled = p.readSafely(Keys.LOCKSCREEN_COVER_BLUR_ENABLED) ?: true,
+                codecPillStyle = p.readSafely(Keys.CODEC_PILL_STYLE) ?: "full",
             )
         }
 
@@ -1452,6 +1470,42 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setLyricsBlurInactiveLines(enabled: Boolean) {
         dataStore.edit { it[Keys.LYRICS_BLUR_INACTIVE_LINES] = enabled }
+    }
+
+    suspend fun setGlassPerformanceMode(modeId: String) {
+        dataStore.edit { it[Keys.GLASS_PERFORMANCE_MODE] = com.lastwave.app.ui.theme.fusion.GlassPerformanceMode.fromId(modeId).id }
+    }
+
+    suspend fun setAppIconStyle(iconId: String) {
+        dataStore.edit { it[Keys.APP_ICON_STYLE] = com.lastwave.app.ui.theme.AppIconStyle.fromId(iconId).id }
+    }
+
+    suspend fun setSymbioteSpeedStyle(speedId: String) {
+        dataStore.edit { it[Keys.SYMBIOTE_SPEED_STYLE] = com.lastwave.app.ui.theme.fusion.SymbioteSpeedStyle.fromId(speedId).id }
+    }
+
+    suspend fun setCustomAccentColorArgb(argb: Long) {
+        dataStore.edit { it[Keys.CUSTOM_ACCENT_COLOR_ARGB] = argb }
+    }
+
+    suspend fun setUiDensityMode(modeId: String) {
+        dataStore.edit { it[Keys.UI_DENSITY_MODE] = com.lastwave.app.ui.theme.fusion.UiDensityMode.fromId(modeId).id }
+    }
+
+    suspend fun setPrismCornerScale(scaleId: String) {
+        dataStore.edit { it[Keys.PRISM_CORNER_SCALE] = com.lastwave.app.ui.theme.fusion.PrismCornerScale.fromId(scaleId).id }
+    }
+
+    suspend fun setHideMiniPlayerOnScrollDown(enabled: Boolean) {
+        dataStore.edit { it[Keys.HIDE_MINI_PLAYER_ON_SCROLL] = enabled }
+    }
+
+    suspend fun setLockscreenCoverBlurEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.LOCKSCREEN_COVER_BLUR_ENABLED] = enabled }
+    }
+
+    suspend fun setCodecPillStyle(styleId: String) {
+        dataStore.edit { it[Keys.CODEC_PILL_STYLE] = com.lastwave.app.ui.theme.fusion.CodecPillStyle.fromId(styleId).id }
     }
 
     private companion object {

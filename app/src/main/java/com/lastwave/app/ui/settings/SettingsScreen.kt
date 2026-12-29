@@ -721,6 +721,13 @@ fun SettingsScreen(
             }
 
             item {
+                PrismOpticsCustomizationCard(
+                    misc = misc,
+                    viewModel = viewModel,
+                )
+            }
+
+            item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel("Optics", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
                     SettingsGroup(rowCount = 2) { index, position ->

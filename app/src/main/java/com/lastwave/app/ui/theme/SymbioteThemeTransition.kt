@@ -154,6 +154,7 @@ fun SymbioteThemeTransition(
     var sweepProgress by remember { mutableFloatStateOf(0f) }
     var lastSize by remember { mutableStateOf(IntSize.Zero) }
     val controller = LocalSymbioteToggleController.current
+    val symbioteSpeed = com.lastwave.app.ui.theme.fusion.LocalSymbioteSpeedStyle.current
     val fieldCache = remember { SymbioteFieldCache() }
     val context = LocalContext.current
 
@@ -205,7 +206,7 @@ fun SymbioteThemeTransition(
             ) == 0f
         }.getOrDefault(false)
 
-        if (reduceMotionNow || controller?.capturedSnapshot == null) {
+        if (reduceMotionNow || symbioteSpeed.durationMs <= 0f || controller?.capturedSnapshot == null) {
             finishImmediately()
             return@LaunchedEffect
         }
@@ -217,7 +218,7 @@ fun SymbioteThemeTransition(
         controller.targetIsDark = isDark
 
         var lastNanos = 0L
-        val durationMs = if (isDark) 1180f else 1080f
+        val durationMs = symbioteSpeed.durationMs
 
         while (isAnimating) {
             val frameNanos = withFrameNanos { it }

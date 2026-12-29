@@ -118,7 +118,7 @@ class FileExportHelper @Inject constructor(
         }
 
         // Automatic secondary local safety mirror
-        runCatching {
+        val _ = runCatching {
             val backupDir = File(documentsDir(), "Backups").apply { if (!exists()) mkdirs() }
             val autoBackup = File(backupDir, "latest-lastwave-backup.json")
             autoBackup.writeText(content, Charsets.UTF_8)
@@ -143,7 +143,7 @@ class FileExportHelper @Inject constructor(
             if (!isPayloadWithinMaxImportLimit(uri)) {
                 return@withContext null
             }
-            runCatching {
+            val _ = runCatching {
                 context.contentResolver.takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION,
@@ -219,7 +219,7 @@ class FileExportHelper @Inject constructor(
         // Write a complete recovery generation first. If the process or
         // device stops while the primary is being replaced, startup can
         // still recover the same snapshot from this companion file.
-        runCatching {
+        val _ = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 writeMirrorViaMediaStore(PLAYLIST_RECOVERY_FILENAME, content)
             } else {
@@ -263,10 +263,10 @@ class FileExportHelper @Inject constructor(
     /** Reconnects a mirror selected via ACTION_OPEN_DOCUMENT so subsequent
      * edits keep updating that exact file. */
     fun rememberPlaylistMirrorUri(uri: Uri) {
-        runCatching {
+        val _ = runCatching {
             context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        runCatching {
+        val _ = runCatching {
             context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         }
         context.getSharedPreferences(MIRROR_PREFS, Context.MODE_PRIVATE)

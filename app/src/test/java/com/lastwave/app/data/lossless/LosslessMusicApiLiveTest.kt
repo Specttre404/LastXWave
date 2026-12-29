@@ -96,7 +96,7 @@ class LosslessMusicApiLiveTest {
             assertTrue("Expected HTTP 200/206 but got ${response.code}", response.isSuccessful)
             val contentType = response.header("Content-Type").orEmpty()
             assertTrue("Expected audio/flac but got $contentType", contentType.contains("flac"))
-            val source = response.body?.source()
+            val source = response.body.source()
             assertNotNull("Response body source should not be null", source)
             val buffer = okio.Buffer()
             source?.read(buffer, 4096)

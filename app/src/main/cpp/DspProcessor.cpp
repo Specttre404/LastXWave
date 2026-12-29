@@ -14,7 +14,6 @@ constexpr std::array<double, DspProcessor::kEqualizerBandCount> kEqFrequenciesHz
     5000.0, 6300.0, 8000.0, 10000.0, 12500.0, 16000.0, 20000.0,
 };
 constexpr std::int32_t kEqCoefficientIntervalFrames = 128;
-constexpr std::int32_t kEqHeadroomIntervalFrames = 1024;
 constexpr double kEqQ = 1.4142135623730951;
 constexpr float kOutputCeiling = 0.944060876F; // -0.5 dBFS ceiling
 constexpr float kSoftKneeThreshold = 0.841395141F; // -1.5 dBFS threshold

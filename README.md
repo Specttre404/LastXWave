@@ -19,7 +19,7 @@
   </p>
 
   <p align="center">
-    <img src="https://img.shields.io/badge/AGP-9.7.0--alpha01-3DDC84?style=flat-square&logo=android&logoColor=white" alt="AGP 9.7">
+    <img src="https://img.shields.io/badge/AGP-9.7.0--alpha02-3DDC84?style=flat-square&logo=android&logoColor=white" alt="AGP 9.7">
     &nbsp;
     <img src="https://img.shields.io/badge/Compose%20BOM-2026.12.01-4285F4?style=flat-square" alt="Compose BOM 2026.12.01">
     &nbsp;
@@ -52,7 +52,7 @@
   <a href="#-no-cap-acoustic--native-c20-signal-path-architecture"><b>Acoustic Architecture</b></a> &nbsp;•&nbsp;
   <a href="#-complete-v24-bops-creation--sovereignty-suites"><b>v2.4 Suites</b></a> &nbsp;•&nbsp;
   <a href="#-canary--developer-technology-stack-showcase"><b>Tech Stack</b></a> &nbsp;•&nbsp;
-  <a href="#-release-evolution-comparison-v170--v22"><b>v1.7.0 vs v2.2</b></a> &nbsp;•&nbsp;
+  <a href="#-release-evolution-comparison-v170--v24"><b>v1.7.0 vs v2.4</b></a> &nbsp;•&nbsp;
   <a href="#-philosophy-ecosystem--about"><b>Ecosystem &amp; Apps</b></a> &nbsp;•&nbsp;
   <a href="#-credits--open-source-acknowledgements"><b>Credits</b></a>
 
@@ -61,8 +61,8 @@
 </div>
 
 > [!IMPORTANT]
-> **Gatekeep-Free, Touch-Grass Offline Sound Rig (v2.2+)**  
-> **LastXWave** is a touch-grass offline-first native Android rig built for **Android 10 through Android 18 & Android Canary (API 29–38+, `arm64-v8a`)**. No-cap lossless sound cooked in C++20 Oboe DSP, un-alived trackers with zero snoops, algo-proof feeds, 9-OS glass-drip optics, 1:1 Symbiote theme morph, ListenBrainz Audio Twins, Lossless Ringtone Studio, and Pioneer Rekordbox DJ Sequencer. Verified by **245+ passing unit & architectural guardrail tests**. Vibe through the live showcase at [**specttre404.github.io/LastXWave**](https://specttre404.github.io/LastXWave/).
+> **Gatekeep-Free, Touch-Grass Offline Sound Rig (v2.4)**  
+> **LastXWave** is a touch-grass offline-first native Android rig built for **Android 10 through Android 18 & Android Canary (API 29–38+, `arm64-v8a`)**. No-cap lossless sound cooked in C++20 Oboe DSP & static `libFLAC 1.5.0`, un-alived trackers with zero snoops, algo-proof feeds, 9-OS glass-drip optics, 1:1 Symbiote theme morph, ListenBrainz Audio Twins, Lossless Ringtone Studio, and Pioneer Rekordbox DJ Sequencer. Verified by **278+ passing unit & architectural guardrail tests**. Vibe through the live showcase at [**specttre404.github.io/LastXWave**](https://specttre404.github.io/LastXWave/).
 
 <div align="center">
   <img src=".github/assets/festive-banner.svg" alt="Merry Christmas &amp; Happy New Year 2027 from Ishan" width="100%">
@@ -81,7 +81,7 @@
 │                                5-STAGE INSTALLATION PATH                                 │
 ├─────────────┬─────────────────┬───────────────────┬───────────────────┬──────────────────┤
 │ 1. Releases │ 2. Download APK │ 3. Pause Protect  │ 4. Package Inst.  │ 5. First Launch  │
-│  GitHub v2.1│  LastWave v2.1  │  Play Store Check │  Allow Unknown    │  Notification &  │
+│  GitHub v2.4│  LastWave v2.4  │  Play Store Check │  Allow Unknown    │  Notification &  │
 │  Assets tab │  universal.apk  │  (If blocked)     │  & Tap Install    │  Guest / Sign-in │
 └─────────────┴─────────────────┴───────────────────┴───────────────────┴──────────────────┘
 ```
@@ -94,13 +94,13 @@
 ### 📖 Step-by-Step Walkthrough (Skip the Fluff)
 
 1. **Open the Latest Release:**  
-   Jump to [**Releases** on `Specttre404/LastXWave`](https://github.com/Specttre404/LastXWave/releases/latest) and grab **`LastXWave v2.1`** (`v2.1`).
+   Jump to [**Releases** on `Specttre404/LastXWave`](https://github.com/Specttre404/LastXWave/releases/latest) and grab **`LastXWave v2.4`** (`v2.4`).
 2. **Download the APK:**  
-   Scroll to **Assets**, tap **`LastWave-v2.1-universal.apk`** (`~20.8 MB`), and if your browser warns *"File might be harmful"*, hit **Download anyway** *(standard prompt for every gatekeep-free sideloaded APK).*
+   Scroll to **Assets**, tap **`LastWave-v2.4-universal.apk`** (`~20.8 MB`), and if your browser warns *"File might be harmful"*, hit **Download anyway** *(standard prompt for every gatekeep-free sideloaded APK).*
 3. **Temporarily Pause Play Protect (If Blocked):**  
    Open **Google Play Store → Profile icon (top-right) → Play Protect → ⚙️ Settings**, toggle **Scan apps with Play Protect** off, confirm with lock/biometrics, and **flip it straight back ON** once installed.
 4. **Install via Android Package Installer:**  
-   Tap **`LastWave-v2.1-universal.apk`** in Downloads, pick **Open with Package installer** (*Just once*), enable *"Install unknown apps"* if asked, and hit **Install → Open**.
+   Tap **`LastWave-v2.4-universal.apk`** in Downloads, pick **Open with Package installer** (*Just once*), enable *"Install unknown apps"* if asked, and hit **Install → Open**.
 5. **Allow Media Notification Permission:**  
    Tap **Allow** so lockscreen plush icons, notification shade controls, and background bops stay locked in.
 6. **Spin Pure Bops:**  
@@ -110,17 +110,17 @@
 <summary>🔐 <b>Optional: Vibe-Check Your APK (SHA-256)</b></summary>
 <br />
 
-Verify your `LastWave-v2.1-universal.apk` hash locally with zero snoops:
+Verify your `LastWave-v2.4-universal.apk` hash locally with zero snoops:
 
 ```bash
 # Windows PowerShell
-Get-FileHash -Path .\LastWave-v2.1-universal.apk -Algorithm SHA256
+Get-FileHash -Path .\LastWave-v2.4-universal.apk -Algorithm SHA256
 
 # Linux / macOS Terminal
-sha256sum LastWave-v2.1-universal.apk
+sha256sum LastWave-v2.4-universal.apk
 ```
 
-Compare against the digest posted in [**v2.1 Release Notes**](https://github.com/Specttre404/LastXWave/releases/tag/v2.1). *Turn Play Protect back ON right after install.*
+Compare against the digest posted in [**v2.4 Release Notes**](https://github.com/Specttre404/LastXWave/releases/tag/v2.4). *Turn Play Protect back ON right after install.*
 </details>
 
 <br />
@@ -206,13 +206,13 @@ graph LR
 | **Native DSP Core** | C++20 (Clang) | Android NDK `31.0.16996043` |
 | **Graphics Shading** | AGSL | Zero-allocation draw-phase RuntimeShader |
 | **Database Querying** | SQL / Room 3 Kotlin DSL | Room `3.1.0-rc01` + `BundledSQLiteDriver` |
-| **Build Automation** | Gradle Kotlin DSL | Gradle `9.10.0-milestone-3` / AGP `9.7.0-alpha01` |
+| **Build Automation** | Gradle Kotlin DSL | Gradle `9.10.0-milestone-3` / AGP `9.7.0-alpha02` |
 
 ### Verified Core Dependencies
 
 | Category | Library | Version | Role in LastXWave |
 | :--- | :--- | :---: | :--- |
-| **Build Plugin** | Android Gradle Plugin (AGP) | `9.7.0-alpha01` | Next-gen build system & R8 Full Mode |
+| **Build Plugin** | Android Gradle Plugin (AGP) | `9.7.0-alpha02` | Next-gen build system & R8 Full Mode |
 | **Build Engine** | Gradle Wrapper | `9.10.0-milestone-3` | Milestone build engine |
 | **Language** | Kotlin Compiler | `2.5.20-Beta1` | Bleeding-edge Kotlin 2.5 |
 | **Annotation Processing** | KSP | `2.3.16` | Room 3 & Hilt codegen |
@@ -229,8 +229,9 @@ graph LR
 | **Image Loading** | Coil 3 | `3.7.0` | Image loader + `HttpEngine` |
 | **Audio I/O** | Google Oboe | `1.11.2` | Low-latency AAudio sink |
 | **Resampling** | `libsoxr` | `0.1.3` | High-precision sinc resampler |
+| **Lossless Codec** | `libFLAC` (static C++20) | `1.5.0` | On-device lossless ringtone encoder |
 | **Metadata** | TagLib | `2.3.2` | Native tag writer |
-| **Blur & Glass** | Haze | `2.2.0` | Compose glass blur effects |
+| **Blur & Glass** | Haze | `2.3.0` | Live sibling Compose glass blur |
 
 <br />
 
@@ -238,21 +239,21 @@ graph LR
 
 <br />
 
-## 📊 Release Evolution Comparison: `v1.7.0` → `v2.2`
+## 📊 Release Evolution Comparison: `v1.7.0` → `v2.4`
 
-| Architecture Domain | Legacy Release (`v1.7.0`) | Canary Release (`v2.2` Full Checkpoint) |
+| Architecture Domain | Legacy Release (`v1.7.0`) | Canary Release (`v2.4` Full Checkpoint) |
 | :--- | :--- | :--- |
-| **Build & Toolchain** | AGP 8.x / Gradle 8.x / Kotlin 1.9 / CMake 3.22 | AGP `9.7.0-alpha01` / Gradle `9.10-M3` / Kotlin `2.5.20-Beta1` / KSP `2.3.16` / NDK 31 / CMake `4.1.2` / Java 21 |
+| **Build & Toolchain** | AGP 8.x / Gradle 8.x / Kotlin 1.9 / CMake 3.22 | AGP `9.7.0-alpha02` / Gradle `9.10-M3` / Kotlin `2.5.20-Beta1` / KSP `2.3.16` / NDK 31 / CMake `4.1.2` / Java 21 |
 | **Networking & Transport** | Legacy Retrofit 2 + OkHttp 4 | **Zero-Retrofit Ktor 3.6.3** + OkHttp `5.5.1` + HTTP/3 QUIC + `Retry-After` backoff |
 | **Database & Storage** | Room 2.6 (Platform SQLite) | **Room 3 `3.1.0-rc01`** + `BundledSQLiteDriver` + DataStore `1.4.0-alpha01` |
 | **Navigation Architecture** | Navigation 2 | **Jetpack Navigation 3 `1.3.0-alpha07`** Scenes, Android-only `arm64-v8a` |
-| **Audio & Native Engine** | Basic ExoPlayer / TagLib 2.0.2 | **Media3 `1.12.0-rc02`** + FFmpeg `1.9.0+1` + C++20 Oboe `1.11.2` + `libsoxr 0.1.3` + `libFLAC` + TagLib `2.3.2` + 31-band EQ + 3-band MBC + AutoEQ + BS2B + 16 KB Align `0x4000` |
+| **Audio & Native Engine** | Basic ExoPlayer / TagLib 2.0.2 | **Media3 `1.12.0-rc02`** + FFmpeg `1.9.0+1` + C++20 Oboe `1.11.2` + `libsoxr 0.1.3` + `libFLAC 1.5.0` + TagLib `2.3.2` + 31-band EQ + 3-band MBC + AutoEQ + BS2B + 16 KB Align `0x4000` |
 | **Anti-AI Protection** | None / basic keywords | **Default-ON 3-Layer Slop Shield** (CennoxX + flow-tube/AiSList UC IDs + regexes + human whitelist + local vibe-check scanner) |
 | **Visual System & Optics** | CPU blur / static accents | **9-OS Harmonious Prism Glass-Drip** + 1:1 Symbiote Theme Morph + plush rounded icons + Stealth OLED bypass |
 | **Creation & DJ Suites** | Basic player controls | Lossless Ringtone Studio (`libFLAC` exact duration) + Beat-Matched Automix + Camelot Sequencer + Rekordbox XML + Live Remix Studio |
 | **Discovery & Musicology** | Basic scrobbler | Free ListenBrainz Twins + Prahar/Raga Pulse + Trading Cards + Zero-GPS Charts + Song DNA Graph + Smart Crate Builder + Artist Lore |
 | **Power Tweaks & Customization** | Minimal settings | Start Page, floating pill dock, Privacy Link Sanitizer, Permanent Repeat, List Cover sizing, Disable Swipe-to-Skip, Force Portrait lock |
-| **Verification & Tests** | ~85 tests | **245/245 unit & architectural guardrail tests passing**; zero-bloat single APK |
+| **Verification & Tests** | ~85 tests | **278+ unit & architectural guardrail tests passing**; zero-bloat single APK |
 
 <br />
 

@@ -56,24 +56,24 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
         // inside keeps it in sync with DataStore afterwards.
         val _ = runCatching { appLocaleManager.get().start() }
         val _ = runCatching { com.lastwave.app.playback.PlaybackDiagnostics.install(this) }
-        runCatching { com.lastwave.app.data.music.potoken.BotGuardTokenGenerator.initialize(this) }
+        val _ = runCatching { com.lastwave.app.data.music.potoken.BotGuardTokenGenerator.initialize(this) }
         applicationScope.launch(Dispatchers.IO) {
             delay(2_500.milliseconds)
             // A process kill can bypass TrackDownloadManager's finally block
             // and strand a full lossless track in cache. Remove only old temp
             // files so cleanup cannot race a newly started download.
-            runCatching {
+            val _ = runCatching {
                 val orphanCutoff = System.currentTimeMillis() - ORPHAN_TEMP_MAX_AGE_MS
                 cacheDir.listFiles { file ->
                     file.isFile &&
                         file.name.startsWith("dl_raw_") &&
                         file.lastModified() < orphanCutoff
-                }?.forEach { file -> runCatching { file.delete() } }
+                }?.forEach { file -> val _ = runCatching { file.delete() } }
             }
             // NewPipe is optional fallback infrastructure. A broken extractor
             // install must not escape an application-scope coroutine.
-            runCatching { streamExtractor.get().preWarm() }
-            runCatching { likedSongsManager.get().start() }
+            val _ = runCatching { streamExtractor.get().preWarm() }
+            val _ = runCatching { likedSongsManager.get().start() }
                 .onFailure { android.util.Log.e("LastWaveStartup", "Liked Songs startup disabled", it) }
         }
         // Never create BotGuard's headless WebView during app launch. Some

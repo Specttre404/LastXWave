@@ -41,7 +41,23 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build Release APK
-        run: ./gradlew app:assembleRelease --stacktrace --no-daemon
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.ALIAS || secrets.RELEASE_KEY_ALIAS || 'release_key' }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew app:assembleRelease -PrequireReleaseSigning=true --stacktrace --no-daemon
+
+      - name: Verify Release APK Signature (Reject Debug Keystore)
+        run: |
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          APK_PATH="app/build/outputs/apk/release/app-release.apk"
+          CERT_OUT="$("$APKSIGNER" verify --print-certs "$APK_PATH")"
+          echo "$CERT_OUT"
+          if echo "$CERT_OUT" | grep -q "CN=Android Debug"; then
+            echo "::error::Refusing to publish APK signed with CN=Android Debug!"
+            exit 1
+          fi
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4

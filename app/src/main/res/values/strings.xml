@@ -309,6 +309,4 @@
     <string name="dialog_reset_stats_confirm" translatable="false">Wipe Stats</string>
     <string name="dialog_disconnect_yt_title">Unlink YouTube Music?</string>
     <string name="dialog_disconnect_yt_text">Mirrored crates stay safe on your account, but LastXWave stops syncing and ghosts the session.</string>
-    <string name="dialog_logout_title">Log out from Last.fm?</string>
-    <string name="dialog_logout_text">Your crates and local cache stay untouched.</string>
 </resources>

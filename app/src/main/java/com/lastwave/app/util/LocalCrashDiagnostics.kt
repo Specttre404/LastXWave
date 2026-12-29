@@ -25,7 +25,7 @@ object LocalCrashDiagnostics {
     fun install(context: Context) {
         val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
-            runCatching {
+            val _ = runCatching {
                 writeCrashLog(context, thread, throwable)
             }
             previousHandler?.uncaughtException(thread, throwable)
@@ -51,7 +51,7 @@ object LocalCrashDiagnostics {
         val logContent = PrivacyAndAdShield.redactSensitiveData(rawLogContent)
 
         val file = getCrashLogFile(context)
-        runCatching {
+        val _ = runCatching {
             file.parentFile?.mkdirs()
             file.writeText(logContent)
             Log.e(TAG, "Fatal crash captured to ${file.absolutePath}")

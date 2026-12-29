@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import okhttp3.Interceptor
 import okhttp3.Protocol
 import okhttp3.Response
-import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import java.net.URI
 
 object PrivacyAndAdShield {
@@ -134,7 +134,7 @@ class AdAndTrackerShieldInterceptor : Interceptor {
                 .protocol(Protocol.HTTP_1_1)
                 .code(204)
                 .message("No Content")
-                .body(ResponseBody.create(null, ""))
+                .body("".toResponseBody(null))
                 .build()
         }
 

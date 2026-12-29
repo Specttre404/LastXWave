@@ -25,6 +25,7 @@ captures/
 # Environment files & signing secrets
 .env
 local.properties
+keystore.properties
 *.keystore
 *.jks
 

@@ -18,9 +18,12 @@ android {
     }
 
     val localProps = Properties().apply {
+        val keystorePropsFile = rootProject.file("keystore.properties")
+        if (keystorePropsFile.exists()) {
+            keystorePropsFile.inputStream().use { load(it) }
+        }
         val localPropsFile = rootProject.file("local.properties")
-        if
-                (localPropsFile.exists()) {
+        if (localPropsFile.exists()) {
             localPropsFile.inputStream().use { load(it) }
 
             localPropsFile.readLines().forEach { line ->
@@ -53,13 +56,22 @@ android {
         return ""
     }
 
+    val requireReleaseSigning = providers.gradleProperty("requireReleaseSigning")
+        .map { it.toBoolean() }
+        .getOrElse(false) || System.getenv("CI").equals("true", ignoreCase = true)
+    val isReleasePackageRequested = gradle.startParameter.taskNames.any { task ->
+        task.contains("assembleRelease", ignoreCase = true) ||
+            task.contains("bundleRelease", ignoreCase = true) ||
+            task.contains("packageRelease", ignoreCase = true)
+    }
+
     signingConfigs {
         create("release") {
             val base64Key = resolveSecret("SIGNING_KEY")
-            val storeFilePath = resolveSecret("RELEASE_STORE_FILE")
-            val storePasswordProp = resolveSecret("RELEASE_STORE_PASSWORD", "KEY_STORE_PASSWORD")
-            val keyAliasProp = resolveSecret("RELEASE_KEY_ALIAS", "ALIAS").ifBlank { "lastwavex_release" }
-            val keyPasswordProp = resolveSecret("RELEASE_KEY_PASSWORD", "KEY_PASSWORD").ifBlank { storePasswordProp }
+            val storeFilePath = resolveSecret("RELEASE_STORE_FILE", "storeFile")
+            val storePasswordProp = resolveSecret("RELEASE_STORE_PASSWORD", "KEY_STORE_PASSWORD", "storePassword")
+            val keyAliasProp = resolveSecret("RELEASE_KEY_ALIAS", "ALIAS", "keyAlias").ifBlank { "lastwavex_release" }
+            val keyPasswordProp = resolveSecret("RELEASE_KEY_PASSWORD", "KEY_PASSWORD", "keyPassword").ifBlank { storePasswordProp }
 
             val keystoreFile: File? = when {
                 base64Key.isNotBlank() -> {
@@ -77,13 +89,21 @@ android {
                 else -> null
             }
 
-            if (keystoreFile != null && keystoreFile.exists() && storePasswordProp.isNotBlank()) {
+            val hasReleaseSigning = keystoreFile != null && keystoreFile.exists() && storePasswordProp.isNotBlank()
+            if (hasReleaseSigning) {
                 storeFile = keystoreFile
                 storePassword = storePasswordProp
                 keyAlias = keyAliasProp
                 keyPassword = keyPasswordProp
+            } else if (requireReleaseSigning && isReleasePackageRequested) {
+                throw GradleException(
+                    "Release signing keystore is required in CI / when -PrequireReleaseSigning=true. Refusing to sign with CN=Android Debug."
+                )
             } else {
                 initWith(getByName("debug"))
+                if (isReleasePackageRequested) {
+                    logger.warn("⚠️ Local release build using Android Debug fallback keystore — DO NOT publish to GitHub Releases.")
+                }
             }
             enableV1Signing = false
             enableV2Signing = true
@@ -95,8 +115,8 @@ android {
         applicationId = "com.specttre404.lastwavex"
         minSdk = 29
         targetSdk = 37
-        versionCode = 23
-        versionName = "2.1"
+        versionCode = 24
+        versionName = "2.4"
         resourceConfigurations += listOf("en")
 
         ndk {
@@ -155,8 +175,7 @@ android {
                     "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
                     "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
                 )
-                cFlags += "-Wl,-z,max-page-size=16384"
-                cppFlags += listOf("-Wl,-z,max-page-size=16384", "-std=c++20", "-O3", "-flto")
+                cppFlags += listOf("-std=c++20", "-O3", "-flto")
             }
         }
         proguardFiles()

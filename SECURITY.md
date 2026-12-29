@@ -6,8 +6,8 @@ LastXWave ships from one clean branch (`main`). Hardening patches and vibe-check
 
 | Version Line | Supported | Status & Guidance |
 | :--- | :---: | :--- |
-| **`v2.0.x` – `v2.4.x`** | :white_check_mark: Yes | **Active Canary & Production Line** (16 KB ELF Page-Aligned, Ktor 3, Room 3, Zero Snoops) |
-| `< v1.8.0` / `v1.7.0` | :x: No | End of Life — upgrade to latest release so you stay algo-proof |
+| **`v2.4.x`** | :white_check_mark: Yes | **Active Canary & Production Release Line** (16 KB ELF Page-Aligned, Ktor 3, Room 3, Haze 2.3.0, `libFLAC 1.5.0`, Zero Snoops) |
+| `< v2.4.0` | :x: No | End of Life — upgrade to `v2.4.x` so you stay algo-proof |
 
 ---
 

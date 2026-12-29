@@ -303,6 +303,8 @@ internal fun QueuePanel(
     var draggingIndex by remember { mutableIntStateOf(-1) }
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
     var showHistoryTab by remember { mutableStateOf(false) }
+    var multiSelectMode by remember { mutableStateOf(false) }
+    var selectedQueueIndices by remember { mutableStateOf(emptySet<Int>()) }
     val sessionHistory by player.sessionHistory.collectAsStateWithLifecycle()
     val lastCleared by player.lastClearedUpcoming.collectAsStateWithLifecycle()
     val lastDedupedCount by player.lastDedupedCount.collectAsStateWithLifecycle()
@@ -367,6 +369,24 @@ internal fun QueuePanel(
                         color = Color(0xFF94A3B8),
                     )
                 }
+            }
+            if (!showHistoryTab && state.queue.isNotEmpty()) {
+                Surface(
+                    onClick = {
+                        com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                        multiSelectMode = !multiSelectMode
+                        if (!multiSelectMode) selectedQueueIndices = emptySet()
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (multiSelectMode) MaterialTheme.colorScheme.primaryContainer else Color.White.copy(alpha = 0.14f),
+                    contentColor = if (multiSelectMode) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
+                    modifier = Modifier.height(40.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 10.dp)) {
+                        Text(if (multiSelectMode) "Picking" else "Pick", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.width(6.dp))
             }
             if (!showHistoryTab && state.queue.size > state.currentIndex + 2) {
                 Surface(
@@ -529,19 +549,27 @@ internal fun QueuePanel(
 
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             itemsIndexed(state.queue, key = { index, _ -> queueKeys.getOrNull(index) ?: index.toString() }) { index, item ->
                 val isCurrent = index == state.currentIndex
                 val isDragging = index == draggingIndex
+                val isPicked = index in selectedQueueIndices
                 val stableKey = queueKeys.getOrNull(index) ?: index.toString()
                 LiquidGlassSurface(
                     glassModifier = Modifier.liquidGlassChrome(RoundedCornerShape(20.dp), LocalLiquidGlass.current),
-                    onClick = { player.seekToQueueItem(index) },
+                    onClick = {
+                        if (multiSelectMode) {
+                            selectedQueueIndices = if (isPicked) selectedQueueIndices - index else selectedQueueIndices + index
+                        } else {
+                            player.seekToQueueItem(index)
+                        }
+                    },
                     shape = RoundedCornerShape(20.dp),
                     color = liquidGlassContainerColor(
-                        if (isCurrent) MaterialTheme.colorScheme.primaryContainer
+                        if (isPicked) MaterialTheme.colorScheme.tertiaryContainer
+                        else if (isCurrent) MaterialTheme.colorScheme.primaryContainer
                         else Color(0xD9121726),
                     ),
                     contentColor = if (isCurrent) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
@@ -675,6 +703,37 @@ internal fun QueuePanel(
             }
             item { Spacer(Modifier.height(12.dp)) }
         }
+        com.lastwave.app.ui.common.MultiSelectActionBar(
+            selectedCount = selectedQueueIndices.size,
+            allSelected = state.queue.isNotEmpty() && selectedQueueIndices.size == state.queue.size,
+            onToggleSelectAll = {
+                selectedQueueIndices = if (selectedQueueIndices.size == state.queue.size) emptySet() else state.queue.indices.toSet()
+            },
+            onClear = {
+                selectedQueueIndices = emptySet()
+                multiSelectMode = false
+            },
+            onDedupe = {
+                showDedupedToast = true
+                player.deduplicateUpcomingQueue()
+                selectedQueueIndices = emptySet()
+                multiSelectMode = false
+            },
+            onMoveToCrate = if (onSaveQueueAsCrate != null) {
+                {
+                    onSaveQueueAsCrate("Picked Crate (${selectedQueueIndices.size})")
+                    selectedQueueIndices = emptySet()
+                    multiSelectMode = false
+                }
+            } else null,
+            onGhost = {
+                selectedQueueIndices.sortedDescending().forEach { idx ->
+                    if (idx in state.queue.indices) player.removeQueueItem(idx)
+                }
+                selectedQueueIndices = emptySet()
+                multiSelectMode = false
+            },
+        )
     }
 }
 

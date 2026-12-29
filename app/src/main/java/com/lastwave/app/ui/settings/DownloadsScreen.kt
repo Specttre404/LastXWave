@@ -103,6 +103,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import com.lastwave.app.data.download.DownloadProgress
 import com.lastwave.app.data.local.db.DownloadedTrackEntity
 import com.lastwave.app.ui.common.ArtworkImage
@@ -435,9 +436,230 @@ fun DownloadsScreen(
             // Route content depending on subViewStack depth
             when (currentSubView) {
                 is DownloadSubView.Root -> {
-                    if (tracks.isEmpty() && activeDownloads.isEmpty()) {
+                    var vaultMode by remember { mutableStateOf(0) } // 0=Stashed Bops, 1=Device Vault, 2=Folders
+                    var localScannedTracks by remember { mutableStateOf<List<com.lastwave.app.data.local.LocalAudioTrack>>(emptyList()) }
+                    var localScanRunning by remember { mutableStateOf(false) }
+                    var activeFolderFilter by remember { mutableStateOf<String?>(null) }
+                    var localBlacklistedFolders by remember { mutableStateOf(com.lastwave.app.data.local.LocalMediaScanner.DEFAULT_BLACKLIST_FOLDERS) }
+                    var multiSelectActive by remember { mutableStateOf(false) }
+                    var selectedDownloadIds by remember { mutableStateOf(emptySet<Long>()) }
+                    val localCtx = androidx.compose.ui.platform.LocalContext.current
+                    val scanScope = androidx.compose.runtime.rememberCoroutineScope()
+                    val triggerLocalScan: () -> Unit = {
+                        scanScope.launch {
+                            localScanRunning = true
+                            localScannedTracks = com.lastwave.app.data.local.LocalMediaScanner.scanDeviceAudio(
+                                context = localCtx,
+                                folderBlacklist = localBlacklistedFolders,
+                            )
+                            localScanRunning = false
+                        }
+                    }
+                    val audioPermLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+                        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+                    ) { granted ->
+                        if (granted) triggerLocalScan()
+                        else android.widget.Toast.makeText(localCtx, "Need audio permission to scan Device Vault", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                    val ensurePermAndScan: () -> Unit = {
+                        val perm = android.Manifest.permission.READ_MEDIA_AUDIO
+                        if (androidx.core.content.ContextCompat.checkSelfPermission(localCtx, perm) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            triggerLocalScan()
+                        } else {
+                            audioPermLauncher.launch(perm)
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val vaultTabs = listOf("Stashed Bops", "Device Vault", "Folders")
+                        vaultTabs.forEachIndexed { idx, label ->
+                            Surface(
+                                onClick = {
+                                    vaultMode = idx
+                                    activeFolderFilter = null
+                                    if (idx > 0 && localScannedTracks.isEmpty() && !localScanRunning) ensurePermAndScan()
+                                },
+                                shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(16.dp),
+                                color = if (vaultMode == idx) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = if (vaultMode == idx) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
+                                    Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = if (vaultMode == idx) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+
+                    if (vaultMode == 1 || vaultMode == 2) {
+                        val grouped = remember(localScannedTracks) {
+                            com.lastwave.app.data.local.LocalMediaScanner.groupTracksByFolder(localScannedTracks)
+                        }
+                        val shownTracks = remember(localScannedTracks, activeFolderFilter) {
+                            val f = activeFolderFilter
+                            if (f == null) localScannedTracks else localScannedTracks.filter { it.folderPath == f }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = when {
+                                    localScanRunning -> "Scanning device storage…"
+                                    activeFolderFilter != null -> "$activeFolderFilter • ${shownTracks.size} bops"
+                                    vaultMode == 2 -> "${grouped.size} folders • ${localScannedTracks.size} bops"
+                                    else -> "${localScannedTracks.size} local bops ready"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            TextButton(onClick = ensurePermAndScan) { Text("Rescan") }
+                        }
+                        if (vaultMode == 2 && activeFolderFilter == null) {
+                            LazyColumn(
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                            ) {
+                                items(grouped.entries.toList(), key = { it.key }) { (folder, fTracks) ->
+                                    Surface(
+                                        onClick = { activeFolderFilter = folder },
+                                        shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(18.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(folder, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                                                Text("${fTracks.size} bops", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                            TextButton(onClick = {
+                                                localBlacklistedFolders = localBlacklistedFolders + folder
+                                                triggerLocalScan()
+                                            }) {
+                                                Text("Ghost Folder", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            if (activeFolderFilter != null) {
+                                TextButton(onClick = { activeFolderFilter = null }, modifier = Modifier.padding(horizontal = 12.dp)) {
+                                    Text("← All Folders")
+                                }
+                            }
+                            LazyColumn(
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                            ) {
+                                items(shownTracks, key = { it.id }) { localTrack ->
+                                    Surface(
+                                        onClick = {
+                                            musicPlayer.play(
+                                                com.lastwave.app.playback.PlayableTrack(
+                                                    title = localTrack.title,
+                                                    artist = localTrack.artist,
+                                                    album = localTrack.album.ifBlank { null },
+                                                    playbackUrl = localTrack.contentUri,
+                                                    playbackMimeType = localTrack.mimeType.ifBlank { null },
+                                                ),
+                                                sourceLabel = "Device Vault",
+                                            )
+                                        },
+                                        shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(16.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(localTrack.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                                Text("${localTrack.artist} • ${localTrack.folderPath}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                            }
+                                            Text("${localTrack.durationMs / 1000L}s", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else if (tracks.isEmpty() && activeDownloads.isEmpty()) {
                         EmptyDownloadsState()
                     } else {
+                        if (tracks.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                TextButton(onClick = {
+                                    multiSelectActive = !multiSelectActive
+                                    if (!multiSelectActive) selectedDownloadIds = emptySet()
+                                }) {
+                                    Text(if (multiSelectActive) "Exit Pick (${selectedDownloadIds.size})" else "Pick Multi")
+                                }
+                            }
+                        }
+                        if (multiSelectActive && tracks.isNotEmpty()) {
+                            com.lastwave.app.ui.common.MultiSelectActionBar(
+                                selectedCount = selectedDownloadIds.size,
+                                allSelected = selectedDownloadIds.size == tracks.size,
+                                onToggleSelectAll = {
+                                    selectedDownloadIds = if (selectedDownloadIds.size == tracks.size) emptySet() else tracks.map { it.id }.toSet()
+                                },
+                                onClear = {
+                                    selectedDownloadIds = emptySet()
+                                    multiSelectActive = false
+                                },
+                                onGhost = {
+                                    tracks.filter { it.id in selectedDownloadIds }.forEach { t -> viewModel.deleteTrack(t) }
+                                    selectedDownloadIds = emptySet()
+                                    multiSelectActive = false
+                                },
+                            )
+                            LazyColumn(
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                            ) {
+                                items(tracks, key = { it.id }) { item ->
+                                    val picked = item.id in selectedDownloadIds
+                                    Surface(
+                                        onClick = {
+                                            selectedDownloadIds = if (picked) selectedDownloadIds - item.id else selectedDownloadIds + item.id
+                                        },
+                                        shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(16.dp),
+                                        color = if (picked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            androidx.compose.material3.Checkbox(
+                                                checked = picked,
+                                                onCheckedChange = {
+                                                    selectedDownloadIds = if (picked) selectedDownloadIds - item.id else selectedDownloadIds + item.id
+                                                },
+                                            )
+                                            Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                                                Text(item.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                                Text(item.artist, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
                         // Segmented tabs: Songs | Artists | Albums
                         DownloadTabBar(
                             selectedTab = selectedTab,
@@ -554,6 +776,7 @@ fun DownloadsScreen(
                                     onShuffleAll = { viewModel.playAll(startShuffled = true) },
                                 )
                             }
+                        }
                         }
                     }
                 }

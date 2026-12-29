@@ -39,8 +39,12 @@ import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Whatshot
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import com.lastwave.app.data.local.LibraryOrganizationHelpers
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -98,10 +102,36 @@ class HomeSectionsViewModel @Inject constructor(
         .map { it.hiddenHomeSections }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
+    val orderedSections: StateFlow<List<HomeSection>> = settingsPreferences.settings
+        .map { misc ->
+            val savedOrder = misc.homeSectionOrder
+            if (savedOrder.isEmpty()) {
+                HomeSection.entries
+            } else {
+                val byId = HomeSection.entries.associateBy { it.id }
+                val mapped = savedOrder.mapNotNull { byId[it] }
+                val missing = HomeSection.entries.filter { it !in mapped }
+                mapped + missing
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeSection.entries)
+
     fun setSectionVisible(section: HomeSection, visible: Boolean) {
         viewModelScope.launch {
             settingsPreferences.setHomeSectionVisible(section.id, visible)
         }
+    }
+
+    fun moveSection(fromIndex: Int, toIndex: Int) {
+        val currentIds = orderedSections.value.map { it.id }
+        val nextIds = LibraryOrganizationHelpers.reorderSections(currentIds, fromIndex, toIndex)
+        if (nextIds != currentIds) {
+            viewModelScope.launch { settingsPreferences.setHomeSectionOrder(nextIds) }
+        }
+    }
+
+    fun resetOrder() {
+        viewModelScope.launch { settingsPreferences.setHomeSectionOrder(emptyList()) }
     }
 
     fun showAll() {
@@ -117,6 +147,7 @@ fun HomeSectionsScreen(
     viewModel: HomeSectionsViewModel = hiltViewModel(),
 ) {
     val hidden by viewModel.hiddenSections.collectAsStateWithLifecycle()
+    val ordered by viewModel.orderedSections.collectAsStateWithLifecycle()
     val visibleCount = HomeSection.entries.size - hidden.size
 
     Box(
@@ -138,6 +169,9 @@ fun HomeSectionsScreen(
                 ),
                 onBack = onBack,
                 actions = {
+                    TextButton(onClick = viewModel::resetOrder) {
+                        Text("Reset Order")
+                    }
                     TextButton(onClick = viewModel::showAll, enabled = hidden.isNotEmpty()) {
                         Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
@@ -163,7 +197,8 @@ fun HomeSectionsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxSize().safeHorizontalContentPadding(),
             ) {
-                items(HomeSection.entries, key = { it.id }) { section ->
+                items(ordered.size, key = { ordered[it].id }) { idx ->
+                    val section = ordered[idx]
                     val visible = section.id !in hidden
                     Card(
                         onClick = { viewModel.setSectionVisible(section, !visible) },
@@ -176,24 +211,24 @@ fun HomeSectionsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Surface(
                                 shape = CircleShape,
                                 color = MaterialTheme.colorScheme.secondaryContainer,
-                                modifier = Modifier.size(42.dp),
+                                modifier = Modifier.size(40.dp),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         section.icon(),
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.size(22.dp),
+                                        modifier = Modifier.size(20.dp),
                                     )
                                 }
                             }
-                            Spacer(Modifier.width(14.dp))
+                            Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     stringResource(section.titleRes),
@@ -205,6 +240,22 @@ fun HomeSectionsScreen(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                            }
+                            Column {
+                                IconButton(
+                                    onClick = { viewModel.moveSection(idx, idx - 1) },
+                                    enabled = idx > 0,
+                                    modifier = Modifier.size(28.dp),
+                                ) {
+                                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Move shelf up", modifier = Modifier.size(18.dp))
+                                }
+                                IconButton(
+                                    onClick = { viewModel.moveSection(idx, idx + 1) },
+                                    enabled = idx < ordered.lastIndex,
+                                    modifier = Modifier.size(28.dp),
+                                ) {
+                                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Move shelf down", modifier = Modifier.size(18.dp))
+                                }
                             }
                             Switch(
                                 checked = visible,

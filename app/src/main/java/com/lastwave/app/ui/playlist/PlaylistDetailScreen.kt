@@ -50,6 +50,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CloudSync
@@ -208,6 +209,8 @@ fun PlaylistDetailScreen(
     var currentSort by remember { mutableStateOf(PlaylistTrackSort.CUSTOM) }
     var sortAscending by remember { mutableStateOf(true) }
     var isReorderLocked by remember { mutableStateOf(true) }
+    var multiSelectMode by remember { mutableStateOf(false) }
+    var selectedTrackIndices by remember(playlistId) { mutableStateOf(emptySet<Int>()) }
 
     val displayTracks = remember(playlist.tracks, currentSort, sortAscending) {
         when (currentSort) {
@@ -673,8 +676,8 @@ fun PlaylistDetailScreen(
                     val toggleLike = com.lastwave.app.ui.common.LocalToggleLikeTrack.current
 
                     com.lastwave.app.ui.common.SwipeableTrackRow(
-                        leftAction = swipePrefs.leftAction,
-                        rightAction = swipePrefs.rightAction,
+                        leftAction = if (multiSelectMode) com.lastwave.app.ui.common.TrackSwipeAction.OFF else swipePrefs.leftAction,
+                        rightAction = if (multiSelectMode) com.lastwave.app.ui.common.TrackSwipeAction.OFF else swipePrefs.rightAction,
                         onTriggerAction = { action ->
                             val playable = track.toPlayableTrack()
                             when (action) {
@@ -688,18 +691,27 @@ fun PlaylistDetailScreen(
                         NativeTrackRow(
                             index = index + 1,
                             track = track,
-                            isPlaying = isPlayingThisSong,
+                            isPlaying = isPlayingThisSong || (index in selectedTrackIndices),
                             onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                musicPlayer.playQueue(
-                                    displayTracks.map(GeneratedTrack::toPlayableTrack),
-                                    startIndex = index,
-                                    sourceLabel = playlist.title,
-                                )
+                                if (multiSelectMode) {
+                                    selectedTrackIndices = if (index in selectedTrackIndices) selectedTrackIndices - index else selectedTrackIndices + index
+                                } else {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    musicPlayer.playQueue(
+                                        displayTracks.map(GeneratedTrack::toPlayableTrack),
+                                        startIndex = index,
+                                        sourceLabel = playlist.title,
+                                    )
+                                }
                             },
                             onMenu = {
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                menuTarget = track
+                                if (!multiSelectMode) {
+                                    multiSelectMode = true
+                                    selectedTrackIndices = setOf(index)
+                                } else {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    menuTarget = track
+                                }
                             },
                         )
                     }
@@ -913,6 +925,15 @@ fun PlaylistDetailScreen(
                                 }
                             }
                             DropdownMenuItem(
+                                text = { Text(if (multiSelectMode) "Exit Pick Multi" else "Pick Multi") },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
+                                onClick = {
+                                    multiSelectMode = !multiSelectMode
+                                    if (!multiSelectMode) selectedTrackIndices = emptySet()
+                                    overflowMenuOpen = false
+                                },
+                            )
+                            DropdownMenuItem(
                                 text = { Text("Export / Share") },
                                 leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
                                 onClick = {
@@ -953,6 +974,46 @@ fun PlaylistDetailScreen(
                 }
             }
         }
+
+        com.lastwave.app.ui.common.MultiSelectActionBar(
+            selectedCount = selectedTrackIndices.size,
+            allSelected = displayTracks.isNotEmpty() && selectedTrackIndices.size == displayTracks.size,
+            onToggleSelectAll = {
+                selectedTrackIndices = if (selectedTrackIndices.size == displayTracks.size) emptySet() else displayTracks.indices.toSet()
+            },
+            onClear = {
+                selectedTrackIndices = emptySet()
+                multiSelectMode = false
+            },
+            onDedupe = {
+                val seen = HashSet<String>()
+                val dupIndices = ArrayList<Int>()
+                displayTracks.forEachIndexed { idx, t ->
+                    val key = "${t.name.trim().lowercase()}|${t.artist.trim().lowercase()}"
+                    if (!seen.add(key)) dupIndices.add(idx)
+                }
+                dupIndices.sortedDescending().forEach { idx ->
+                    viewModel.removeTrack(playlistId, idx)
+                }
+                android.widget.Toast.makeText(
+                    context,
+                    if (dupIndices.isEmpty()) "Zero duplicate bops found" else "Ghosted ${dupIndices.size} dupes",
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+                selectedTrackIndices = emptySet()
+                multiSelectMode = false
+            },
+            onGhost = {
+                selectedTrackIndices.sortedDescending().forEach { idx ->
+                    if (idx in displayTracks.indices) viewModel.removeTrack(playlistId, idx)
+                }
+                selectedTrackIndices = emptySet()
+                multiSelectMode = false
+            },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp),
+        )
 
         AnimatedVisibility(
             visible = state.regeneratingId == playlistId,

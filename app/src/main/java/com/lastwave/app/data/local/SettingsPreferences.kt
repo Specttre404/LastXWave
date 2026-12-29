@@ -456,6 +456,16 @@ data class MiscSettings(
     val hideMiniPlayerOnScrollDown: Boolean = false,
     val lockscreenCoverBlurEnabled: Boolean = true,
     val codecPillStyle: String = "full",
+    val ignoreShortClipsSec: Int = 30,
+    val pinnedCrateIds: List<String> = emptyList(),
+    val homeSectionOrder: List<String> = emptyList(),
+    val autoBackupEnabled: Boolean = false,
+    val lastAutoBackupEpochMs: Long = 0L,
+    val autoBackupRetentionCount: Int = 5,
+    val audioCacheQuotaMb: Int = 1024,
+    val artworkCacheQuotaMb: Int = 64,
+    val autoClearCacheOnExit: Boolean = false,
+    val wifiOnlyPrefetch: Boolean = false,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -707,6 +717,16 @@ class SettingsPreferences @Inject constructor(
                 hideMiniPlayerOnScrollDown = p.readSafely(Keys.HIDE_MINI_PLAYER_ON_SCROLL) ?: false,
                 lockscreenCoverBlurEnabled = p.readSafely(Keys.LOCKSCREEN_COVER_BLUR_ENABLED) ?: true,
                 codecPillStyle = p.readSafely(Keys.CODEC_PILL_STYLE) ?: "full",
+                ignoreShortClipsSec = (p.readSafely(Keys.IGNORE_SHORT_CLIPS_SEC) ?: 30).let { if (it in setOf(0, 15, 30, 60)) it else 30 },
+                pinnedCrateIds = LibraryOrganizationHelpers.decodeOrderList(p.readSafely(Keys.PINNED_CRATE_IDS_CSV)),
+                homeSectionOrder = LibraryOrganizationHelpers.decodeOrderList(p.readSafely(Keys.HOME_SECTION_ORDER_CSV)),
+                autoBackupEnabled = p.readSafely(Keys.AUTO_BACKUP_ENABLED) ?: false,
+                lastAutoBackupEpochMs = p.readSafely(Keys.LAST_AUTO_BACKUP_EPOCH_MS) ?: 0L,
+                autoBackupRetentionCount = (p.readSafely(Keys.AUTO_BACKUP_RETENTION_COUNT) ?: 5).coerceIn(1, 20),
+                audioCacheQuotaMb = (p.readSafely(Keys.AUDIO_CACHE_QUOTA_MB) ?: 1024).let { if (it in setOf(256, 512, 1024, 2048, 4096)) it else 1024 },
+                artworkCacheQuotaMb = (p.readSafely(Keys.ARTWORK_CACHE_QUOTA_MB) ?: 64).let { if (it in setOf(16, 32, 64, 128, 256)) it else 64 },
+                autoClearCacheOnExit = p.readSafely(Keys.AUTO_CLEAR_CACHE_ON_EXIT) ?: false,
+                wifiOnlyPrefetch = p.readSafely(Keys.WIFI_ONLY_PREFETCH) ?: false,
             )
         }
 
@@ -1506,6 +1526,58 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setCodecPillStyle(styleId: String) {
         dataStore.edit { it[Keys.CODEC_PILL_STYLE] = com.lastwave.app.ui.theme.fusion.CodecPillStyle.fromId(styleId).id }
+    }
+
+    suspend fun setIgnoreShortClipsSec(seconds: Int) {
+        val safe = if (seconds in setOf(0, 15, 30, 60)) seconds else 30
+        dataStore.edit { it[Keys.IGNORE_SHORT_CLIPS_SEC] = safe }
+    }
+
+    suspend fun togglePinnedCrateId(crateId: String) {
+        dataStore.edit { prefs ->
+            val current = LibraryOrganizationHelpers.decodeOrderList(prefs[Keys.PINNED_CRATE_IDS_CSV])
+            val next = LibraryOrganizationHelpers.togglePinnedCrate(current, crateId)
+            prefs[Keys.PINNED_CRATE_IDS_CSV] = LibraryOrganizationHelpers.encodeOrderList(next)
+        }
+    }
+
+    suspend fun setHomeSectionOrder(order: List<String>) {
+        dataStore.edit { prefs ->
+            prefs[Keys.HOME_SECTION_ORDER_CSV] = LibraryOrganizationHelpers.encodeOrderList(order)
+        }
+    }
+
+    suspend fun setAutoBackupEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.AUTO_BACKUP_ENABLED] = enabled }
+    }
+
+    suspend fun setLastAutoBackupEpochMs(epochMs: Long) {
+        dataStore.edit { it[Keys.LAST_AUTO_BACKUP_EPOCH_MS] = epochMs.coerceAtLeast(0L) }
+    }
+
+    suspend fun setAutoBackupRetentionCount(count: Int) {
+        dataStore.edit { it[Keys.AUTO_BACKUP_RETENTION_COUNT] = count.coerceIn(1, 20) }
+    }
+
+    suspend fun setAudioCacheQuotaMb(quotaMb: Int) {
+        val safe = if (quotaMb in setOf(256, 512, 1024, 2048, 4096)) quotaMb else 1024
+        dataStore.edit {
+            it[Keys.AUDIO_CACHE_QUOTA_MB] = safe
+            it[Keys.CACHE_QUOTA_MB] = safe.toLong()
+        }
+    }
+
+    suspend fun setArtworkCacheQuotaMb(quotaMb: Int) {
+        val safe = if (quotaMb in setOf(16, 32, 64, 128, 256)) quotaMb else 64
+        dataStore.edit { it[Keys.ARTWORK_CACHE_QUOTA_MB] = safe }
+    }
+
+    suspend fun setAutoClearCacheOnExit(enabled: Boolean) {
+        dataStore.edit { it[Keys.AUTO_CLEAR_CACHE_ON_EXIT] = enabled }
+    }
+
+    suspend fun setWifiOnlyPrefetch(enabled: Boolean) {
+        dataStore.edit { it[Keys.WIFI_ONLY_PREFETCH] = enabled }
     }
 
     private companion object {

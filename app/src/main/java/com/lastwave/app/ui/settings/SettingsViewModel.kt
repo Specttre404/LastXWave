@@ -1034,6 +1034,56 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setCodecPillStyle(style.id)
     }
 
+    fun setIgnoreShortClipsSec(seconds: Int) = launchSettingsAction("update short clip filter") {
+        settingsPreferences.setIgnoreShortClipsSec(seconds)
+    }
+
+    fun setAutoBackupEnabled(enabled: Boolean) = launchSettingsAction("update auto backup toggle") {
+        settingsPreferences.setAutoBackupEnabled(enabled)
+    }
+
+    fun runAutoBackupNow(appVersionName: String) {
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val payload = runCatching { backupRepository.buildBackup(appVersionName) }.getOrNull().orEmpty()
+            if (payload.isBlank()) {
+                _uiState.update { it.copy(toastMessage = "Auto-backup skipped: empty vault") }
+                return@launch
+            }
+            val now = System.currentTimeMillis()
+            val maxKeep = settingsPreferences.settings.first().autoBackupRetentionCount
+            val outFile = com.lastwave.app.data.local.AutoBackupScheduler.writeLocalAutoBackup(
+                context = context,
+                payloadJson = payload,
+                maxKeep = maxKeep,
+                nowMs = now,
+            )
+            if (outFile != null) {
+                settingsPreferences.setLastAutoBackupEpochMs(now)
+                _uiState.update { it.copy(toastMessage = "Saved auto-backup: ${outFile.name}") }
+            } else {
+                _uiState.update { it.copy(toastMessage = "Couldn't write auto-backup file") }
+            }
+        }
+    }
+
+    fun setAudioCacheQuotaMb(quotaMb: Int) = launchSettingsAction("update audio cache quota") {
+        settingsPreferences.setAudioCacheQuotaMb(quotaMb)
+    }
+
+    fun setArtworkCacheQuotaMb(quotaMb: Int) = launchSettingsAction("update artwork cache quota") {
+        settingsPreferences.setArtworkCacheQuotaMb(quotaMb)
+        context.getSharedPreferences("lw_cache_boot", android.content.Context.MODE_PRIVATE)
+            .edit().putInt("artwork_quota_mb", quotaMb).apply()
+    }
+
+    fun setAutoClearCacheOnExit(enabled: Boolean) = launchSettingsAction("update auto clear cache on exit") {
+        settingsPreferences.setAutoClearCacheOnExit(enabled)
+    }
+
+    fun setWifiOnlyPrefetch(enabled: Boolean) = launchSettingsAction("update wifi only prefetch") {
+        settingsPreferences.setWifiOnlyPrefetch(enabled)
+    }
+
     fun setPrismReflectionsEnabled(enabled: Boolean) = launchSettingsAction("update prism reflections") {
         settingsPreferences.setPrismReflectionsEnabled(enabled)
     }

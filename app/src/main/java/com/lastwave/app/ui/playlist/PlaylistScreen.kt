@@ -268,6 +268,10 @@ fun PlaylistScreen(
                         pl.title.contains("Serene Reverie", ignoreCase = true)
                     }
                 }
+                val pinnedPlaylists = remember(visiblePlaylists, misc.pinnedCrateIds) {
+                    val pinnedIds = misc.pinnedCrateIds.toSet()
+                    visiblePlaylists.filter { it.isPinned || it.id.toString() in pinnedIds }.take(com.lastwave.app.data.local.LibraryOrganizationHelpers.MAX_PINNED_CRATES)
+                }
 
                 when {
                     state.isLoading && state.playlists.isEmpty() && !state.isGenerating -> LoadingState()
@@ -280,6 +284,30 @@ fun PlaylistScreen(
                         if (state.isGenerating) {
                             item(key = "generationProgress", contentType = "generationProgress") {
                                 com.lastwave.app.ui.common.GenerationProgressCard(message = state.generatingMessage)
+                            }
+                        }
+
+                        if (pinnedPlaylists.isNotEmpty()) {
+                            item(key = "pinned_top4_crates") {
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                                    Text("Top ${pinnedPlaylists.size} Pinned Crates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        items(pinnedPlaylists, key = { "pin_${it.id}" }) { crate ->
+                                            Surface(
+                                                shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(20.dp),
+                                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                                                onClick = { onOpenPlaylist(crate.id) },
+                                                modifier = Modifier.width(156.dp),
+                                            ) {
+                                                Column(Modifier.padding(12.dp)) {
+                                                    Text(crate.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, maxLines = 1, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                                    Text("${crate.remoteTrackCount ?: crate.tracks.size} bops", style = com.lastwave.app.ui.theme.TabularNumericStyle, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f))
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
 

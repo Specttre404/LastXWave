@@ -202,6 +202,12 @@ internal fun MusicPlayer.preloadNextTrack(nextIndex: Int, nextTrack: PlayableTra
         }
     }
     if (nextTrack.playbackUrl != null) return
+    if (cachedMiscSettings.wifiOnlyPrefetch) {
+        val cm = appContext.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+        val onWifi = cm?.getNetworkCapabilities(cm.activeNetwork)
+            ?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true
+        if (!onWifi) return
+    }
     warmArtwork(nextTrack)
     val expectedQueueKey = nextTrack.queueKey()
     preloadJob?.cancel()

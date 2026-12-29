@@ -331,6 +331,67 @@ internal fun LazyListScope.settingsSystemPageItems(
             }
 
             item {
+                val backupCtx = androidx.compose.ui.platform.LocalContext.current
+                val lastBackupLabel = remember(misc.lastAutoBackupEpochMs) {
+                    if (misc.lastAutoBackupEpochMs <= 0L) "Never backed up yet"
+                    else java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.US).format(java.util.Date(misc.lastAutoBackupEpochMs))
+                }
+                com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Weekly Auto-Backup & Smart Cache", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Weekly Local Auto-Backup", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text("Last run: $lastBackupLabel • Keeps newest ${misc.autoBackupRetentionCount} JSON snapshots", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(checked = misc.autoBackupEnabled, onCheckedChange = viewModel::setAutoBackupEnabled)
+                        }
+                        OutlinedButton(
+                            onClick = { viewModel.runAutoBackupNow(appVersionName(backupCtx)) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Run Auto-Backup Now")
+                        }
+                        Text("Audio Cache Quota (${misc.audioCacheQuotaMb} MB)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        val audioQuotas = listOf(256, 512, 1024, 2048, 4096)
+                        com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                            items = audioQuotas.map { (if (it >= 1024) "${it / 1024}GB" else "${it}MB") to (misc.audioCacheQuotaMb == it) },
+                            onSelect = { idx -> viewModel.setAudioCacheQuotaMb(audioQuotas[idx]) },
+                        )
+                        Text("Artwork Cache Quota (${misc.artworkCacheQuotaMb} MB)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        val artQuotas = listOf(16, 32, 64, 128, 256)
+                        com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                            items = artQuotas.map { "${it}MB" to (misc.artworkCacheQuotaMb == it) },
+                            onSelect = { idx -> viewModel.setArtworkCacheQuotaMb(artQuotas[idx]) },
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Clear Cache on App Exit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text("Dumps idle stream cache when swiped out", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(checked = misc.autoClearCacheOnExit, onCheckedChange = viewModel::setAutoClearCacheOnExit)
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Wi-Fi-Only Next-Track Prefetch", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                Text("Saves cellular data while pre-loading next bops", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(checked = misc.wifiOnlyPrefetch, onCheckedChange = viewModel::setWifiOnlyPrefetch)
+                        }
+                    }
+                }
+            }
+
+            item {
                 SystemIntegrationLockscreenCard(
                     expressiveNotificationEnabled = misc.expressiveNotificationEnabled,
                     screenOffBatterySaver = misc.screenOffBatterySaver,

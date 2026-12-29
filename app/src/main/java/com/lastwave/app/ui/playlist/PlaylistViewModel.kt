@@ -517,6 +517,7 @@ class PlaylistViewModel @Inject constructor(
             } else {
                 playlistRepository.setPinned(id, willBePinned)
             }
+            settingsPreferences.togglePinnedCrateId(id.toString())
             _uiState.update { current ->
                 val updatedPlaylists = current.playlists.map { if (it.id == id) it.copy(isPinned = willBePinned) else it }
                 val sorted = sortPlaylists(updatedPlaylists, current.sortMode)

@@ -432,12 +432,10 @@ fun TrackContextMenuSheet(
     var showTagEditorSheet by remember { mutableStateOf(false) }
     if (showTagEditorSheet && target is TrackMenuTarget.Track) {
         val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
-        com.lastwave.app.ui.local.TagEditorSheet(
+        com.lastwave.app.ui.common.TagEditorSheet(
             track = playable,
-            onSave = { newTitle, newArtist, newAlbum ->
+            onTagsCommitted = { newTitle, newArtist, newAlbum ->
                 musicPlayer.updateCurrentTrackMetadata(newTitle, newArtist, newAlbum)
-                android.widget.Toast.makeText(context, "Metadata tags updated: $newTitle", android.widget.Toast.LENGTH_SHORT).show()
-                showTagEditorSheet = false
                 onDismiss()
             },
             onDismiss = { showTagEditorSheet = false },

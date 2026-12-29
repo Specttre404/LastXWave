@@ -401,6 +401,17 @@ fun FeedScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    val orderedHomeSections = run {
+                        val saved = misc.homeSectionOrder
+                        if (saved.isEmpty()) HomeSection.entries
+                        else {
+                            val byId = HomeSection.entries.associateBy { it.id }
+                            val mapped = saved.mapNotNull { byId[it] }
+                            mapped + HomeSection.entries.filter { it !in mapped }
+                        }
+                    }
+                    val shelfMap = LinkedHashMap<HomeSection, LazyListScope.() -> Unit>()
+                    shelfMap[HomeSection.HERO] = {
                     if (isSectionVisible(HomeSection.HERO) && activeFilter == FeedCategoryFilter.ALL) {
                         item(key = "hero_greeting") {
                             val effectivePitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
@@ -509,8 +520,8 @@ fun FeedScreen(
                             )
                         }
                     }
-
-
+                    }
+                    shelfMap[HomeSection.TASTE_STRIP] = {
                     if (isSectionVisible(HomeSection.TASTE_STRIP) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.MIXES) && state.feedData.tasteTags.isNotEmpty()) {
                         item(key = "taste_strip") {
                             TasteStrip(
@@ -520,7 +531,8 @@ fun FeedScreen(
                             )
                         }
                     }
-
+                    }
+                    shelfMap[HomeSection.QUICK_PICKS] = {
                     if (isSectionVisible(HomeSection.QUICK_PICKS) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.QUICK_PICKS) && state.feedData.quickPicks.isNotEmpty()) {
                         item(key = "quick_picks") {
                             val title = if (state.feedData.hasYtRecommendations) "Algo-proof picks" else "Quick picks"
@@ -550,7 +562,8 @@ fun FeedScreen(
                             )
                         }
                     }
-
+                    }
+                    shelfMap[HomeSection.BECAUSE_YOU_LISTEN_TO] = {
                     if (isSectionVisible(HomeSection.BECAUSE_YOU_LISTEN_TO) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.QUICK_PICKS)) {
                     state.feedData.becauseYouListenTo?.takeIf { it.items.isNotEmpty() }?.let { section ->
                         item(key = "because_you_listen_to") {
@@ -579,7 +592,8 @@ fun FeedScreen(
                         }
                     }
                     }
-
+                    }
+                    shelfMap[HomeSection.FRESH_FINDS] = {
                     if (isSectionVisible(HomeSection.FRESH_FINDS) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.QUICK_PICKS) && state.feedData.freshFinds.isNotEmpty()) {
                         item(key = "fresh_finds") {
                             FeedSectionHeader(
@@ -607,7 +621,8 @@ fun FeedScreen(
                             )
                         }
                     }
-
+                    }
+                    shelfMap[HomeSection.JUMP_BACK_IN] = {
                     if (isSectionVisible(HomeSection.JUMP_BACK_IN) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.QUICK_PICKS) && state.feedData.jumpBackIn.isNotEmpty()) {
                         item(key = "jump_back_in") {
                             FeedSectionHeader(
@@ -629,7 +644,8 @@ fun FeedScreen(
                             )
                         }
                     }
-
+                    }
+                    shelfMap[HomeSection.MIXES] = {
                     if (isSectionVisible(HomeSection.MIXES) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.MIXES) && state.feedData.mixes.isNotEmpty()) {
                         item(key = "mixed_for_you") {
                             FeedSectionHeader(
@@ -656,7 +672,8 @@ fun FeedScreen(
                             )
                         }
                     }
-
+                    }
+                    shelfMap[HomeSection.SPOTLIGHT] = {
                     if (isSectionVisible(HomeSection.SPOTLIGHT) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.SPOTLIGHT)) {
                     state.feedData.spotlight?.let { spotlight ->
                         item(key = "spotlight_hero") {
@@ -672,7 +689,8 @@ fun FeedScreen(
                         }
                     }
                     }
-
+                    }
+                    shelfMap[HomeSection.TOP_ARTISTS] = {
                     if (isSectionVisible(HomeSection.TOP_ARTISTS) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.ARTISTS) && individualTopArtists.isNotEmpty()) {
                         item(key = "top_artists") {
                             FeedSectionHeader(
@@ -699,7 +717,8 @@ fun FeedScreen(
                                 }
                             }
                         }
-
+                    }
+                    shelfMap[HomeSection.HEAVY_ROTATION] = {
                     if (isSectionVisible(HomeSection.HEAVY_ROTATION) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.QUICK_PICKS) && state.feedData.heavyRotation.isNotEmpty()) {
                         item(key = "heavy_rotation") {
                             FeedSectionHeader(
@@ -725,7 +744,8 @@ fun FeedScreen(
                             )
                         }
                     }
-
+                    }
+                    shelfMap[HomeSection.ALBUMS] = {
                     if (isSectionVisible(HomeSection.ALBUMS) && (activeFilter == FeedCategoryFilter.ALL || activeFilter == FeedCategoryFilter.ALBUMS) && state.feedData.recentAlbums.isNotEmpty()) {
                         item(key = "albums_in_rotation") {
                             FeedSectionHeader(
@@ -757,8 +777,8 @@ fun FeedScreen(
                             )
                         }
                     }
-
-
+                    }
+                    shelfMap[HomeSection.NEW_RELEASES] = {
                     if (isSectionVisible(HomeSection.NEW_RELEASES) && state.feedData.newReleases.isNotEmpty()) {
                         item(key = "new_releases") {
                             FeedSectionHeader(
@@ -800,7 +820,8 @@ fun FeedScreen(
                             )
                         }
                     }
-
+                    }
+                    shelfMap[HomeSection.FRIENDS] = {
                     if (isSectionVisible(HomeSection.FRIENDS) && state.feedData.friends.isNotEmpty()) {
                         item(key = "friends_activity") {
                             FeedSectionHeader(
@@ -825,6 +846,10 @@ fun FeedScreen(
                                 }
                             }
                         }
+                    }
+                    }
+                    orderedHomeSections.forEach { sec ->
+                        shelfMap[sec]?.invoke(this)
                     }
 
                     item(key = "feed_footer") {

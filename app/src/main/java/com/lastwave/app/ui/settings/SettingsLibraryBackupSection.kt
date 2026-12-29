@@ -329,6 +329,7 @@ internal fun LibraryFoldersAndExclusionCard(
     onRemoveScanFolder: (String) -> Unit,
     onAddExcludedFolder: (String) -> Unit,
     onRemoveExcludedFolder: (String) -> Unit,
+    onSelectShortClipSec: ((Int) -> Unit)? = null,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
 
@@ -368,6 +369,14 @@ internal fun LibraryFoldersAndExclusionCard(
             }
 
             Text("Included Folders (Whitelist)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            if (onSelectShortClipSec != null) {
+                Text("Ignore Short Clips (< ${settings.ignoreShortClipsSec}s)", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                val clipOptions = listOf(0, 15, 30, 60)
+                com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                    items = clipOptions.map { if (it == 0) "Off" to (settings.ignoreShortClipsSec == 0) else "${it}s" to (settings.ignoreShortClipsSec == it) },
+                    onSelect = { idx -> onSelectShortClipSec(clipOptions[idx]) },
+                )
+            }
             if (settings.customScanFolders.isEmpty()) {
                 Text("All device music folders included (Default)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {

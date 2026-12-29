@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -37,6 +38,8 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
     @Inject lateinit var likedSongsManager: dagger.Lazy<com.lastwave.app.data.playlist.LikedSongsManager>
     @Inject lateinit var trackDownloadManager: dagger.Lazy<com.lastwave.app.data.download.TrackDownloadManager>
     @Inject lateinit var appLocaleManager: dagger.Lazy<com.lastwave.app.util.AppLocaleManager>
+    @Inject lateinit var settingsPreferences: dagger.Lazy<com.lastwave.app.data.local.SettingsPreferences>
+    @Inject lateinit var backupRepository: dagger.Lazy<com.lastwave.app.data.backup.BackupRepository>
 
     override fun attachBaseContext(base: Context) {
         // Pin the selected locale before any component (providers, services,
@@ -100,6 +103,28 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
             delay(OPTIONAL_STARTUP_DELAY_MS)
             runCatching { trackDownloadManager.get().syncDownloadsFromStorage() }
                 .onFailure { android.util.Log.e("LastWaveStartup", "Download sync startup failed", it) }
+            runCatching {
+                val prefs = settingsPreferences.get()
+                val misc = prefs.settings.firstOrNull() ?: return@runCatching
+                getSharedPreferences("lw_cache_boot", Context.MODE_PRIVATE)
+                    .edit().putInt("artwork_quota_mb", misc.artworkCacheQuotaMb).apply()
+                val now = System.currentTimeMillis()
+                if (misc.autoBackupEnabled &&
+                    com.lastwave.app.data.local.AutoBackupScheduler.isBackupDue(now, misc.lastAutoBackupEpochMs)
+                ) {
+                    val ver = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "2.4"
+                    val json = backupRepository.get().buildBackup(ver)
+                    if (json.isNotBlank()) {
+                        val saved = com.lastwave.app.data.local.AutoBackupScheduler.writeLocalAutoBackup(
+                            context = this@LastWaveApplication,
+                            payloadJson = json,
+                            maxKeep = misc.autoBackupRetentionCount,
+                            nowMs = now,
+                        )
+                        if (saved != null) prefs.setLastAutoBackupEpochMs(now)
+                    }
+                }
+            }
         }
     }
 
@@ -204,9 +229,13 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
                     .build()
             }
             .diskCache {
+                val bootQuotaMb = runCatching {
+                    getSharedPreferences("lw_cache_boot", Context.MODE_PRIVATE).getInt("artwork_quota_mb", 64)
+                }.getOrDefault(64).coerceIn(16, 256)
+                val maxDiskBytes = if (lowRamDevice) minOf(LOW_RAM_IMAGE_DISK_CACHE_BYTES, bootQuotaMb * 1024L * 1024L) else (bootQuotaMb * 1024L * 1024L)
                 DiskCache.Builder()
                     .directory(noBackupFilesDir.resolve("image_cache").toOkioPath())
-                    .maxSizeBytes(if (lowRamDevice) LOW_RAM_IMAGE_DISK_CACHE_BYTES else IMAGE_DISK_CACHE_BYTES)
+                    .maxSizeBytes(maxDiskBytes)
                     .build()
             }
             .allowHardware(!isEmulatedGpu())

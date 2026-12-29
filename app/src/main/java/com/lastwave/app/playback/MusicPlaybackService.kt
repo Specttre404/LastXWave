@@ -554,6 +554,9 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         // action, notification "stop", media session onStop) is untouched
         // and still clears the session as before.
         musicPlayer.stopAndClear(clearSession = false)
+        if (currentMiscSettings.autoClearCacheOnExit) {
+            val _ = runCatching { musicPlayer.clearAudioCache() }
+        }
         super.onTaskRemoved(rootIntent)
     }
 

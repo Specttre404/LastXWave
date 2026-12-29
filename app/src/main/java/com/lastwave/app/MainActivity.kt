@@ -400,14 +400,32 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             return
         }
         val uri = intent?.data
-        val host = uri?.host.orEmpty().lowercase()
-        val isSupportedMusicLink = intent?.action == Intent.ACTION_VIEW &&
-            (uri?.scheme == "http" || uri?.scheme == "https") &&
-            (host == "youtube.com" || host == "www.youtube.com" ||
-                host == "m.youtube.com" || host == "music.youtube.com" || host == "youtu.be" ||
-                host == "open.spotify.com" || host == "spotify.link")
-        val hasPlaybackTarget = isSupportedMusicLink || intent?.action == Intent.ACTION_SEND
-        if (hasPlaybackTarget) {
+        val parsedTarget = com.lastwave.app.navigation.DeepLinkRouter.parseIncomingUri(uri?.toString())
+        if (parsedTarget != null) {
+            when (parsedTarget) {
+                is com.lastwave.app.navigation.DeepLinkTarget.PlayVideo,
+                is com.lastwave.app.navigation.DeepLinkTarget.OpenPlaylist,
+                is com.lastwave.app.navigation.DeepLinkTarget.ImportExternalUrl,
+                -> {
+                    runCatching { linkPlaybackResolver.get().handleIntent(intent) }
+                }
+                is com.lastwave.app.navigation.DeepLinkTarget.OpenLocalAudio -> {
+                    val label = uri?.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.')?.ifBlank { "Local Bop" } ?: "Local Bop"
+                    runCatching {
+                        val playIntent = Intent(this, com.lastwave.app.playback.MusicPlaybackService::class.java)
+                        androidx.core.content.ContextCompat.startForegroundService(this, playIntent)
+                        appRouteNavigator.get().navigateTo(Screen.Downloads.route)
+                    }
+                    android.widget.Toast.makeText(this, "Opened local audio: $label", android.widget.Toast.LENGTH_SHORT).show()
+                }
+                is com.lastwave.app.navigation.DeepLinkTarget.ImportPlaylistFile -> {
+                    runCatching { appRouteNavigator.get().navigateTo(Screen.Downloads.route) }
+                    android.widget.Toast.makeText(this, "Playlist file ready in Downloads", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+            return
+        }
+        if (intent?.action == Intent.ACTION_SEND) {
             runCatching { linkPlaybackResolver.get().handleIntent(intent) }
         }
     }

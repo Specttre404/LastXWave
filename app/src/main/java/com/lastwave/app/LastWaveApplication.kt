@@ -97,6 +97,23 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
             runCatching { ytMusicHistorySyncManager.get().start() }
                 .onFailure { android.util.Log.e("LastWaveStartup", "YT history sync startup disabled", it) }
         }
+        applicationScope.launch(Dispatchers.IO) {
+            runCatching {
+                val prefs = settingsPreferences.get()
+                prefs.settings.collect { misc ->
+                    com.lastwave.app.security.GhostSessionPolicy.setActive(misc.isIncognitoMode)
+                    com.lastwave.app.network.PrivacyDnsAndProxy.updateConfig(
+                        com.lastwave.app.network.PrivacyNetworkConfig(
+                            dohProvider = com.lastwave.app.network.DohProvider.fromId(misc.dohProviderName),
+                            customDohUrl = misc.customDohUrl,
+                            proxyType = com.lastwave.app.network.ProxyType.fromId(misc.proxyType),
+                            proxyHost = misc.proxyHost,
+                            proxyPort = misc.proxyPort,
+                        ),
+                    )
+                }
+            }
+        }
         // Reconcile public download directory & MediaStore with local database
         // asynchronously on startup so offline playback works immediately.
         applicationScope.launch(Dispatchers.IO) {

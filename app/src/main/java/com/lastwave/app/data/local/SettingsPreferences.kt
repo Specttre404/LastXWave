@@ -466,6 +466,15 @@ data class MiscSettings(
     val artworkCacheQuotaMb: Int = 64,
     val autoClearCacheOnExit: Boolean = false,
     val wifiOnlyPrefetch: Boolean = false,
+    val vaultLockAppEnabled: Boolean = false,
+    val vaultLockCratesEnabled: Boolean = false,
+    val vaultLockKeysEnabled: Boolean = false,
+    val customDohUrl: String = "",
+    val proxyType: String = "none",
+    val proxyHost: String = "",
+    val proxyPort: Int = 0,
+    val sponsorBlockEnabledCategories: Set<String> = com.lastwave.app.data.sponsorblock.SponsorBlockCategory.DEFAULT_ENABLED_IDS,
+    val sponsorBlockTimeSavedMs: Long = 0L,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -727,6 +736,16 @@ class SettingsPreferences @Inject constructor(
                 artworkCacheQuotaMb = (p.readSafely(Keys.ARTWORK_CACHE_QUOTA_MB) ?: 64).let { if (it in setOf(16, 32, 64, 128, 256)) it else 64 },
                 autoClearCacheOnExit = p.readSafely(Keys.AUTO_CLEAR_CACHE_ON_EXIT) ?: false,
                 wifiOnlyPrefetch = p.readSafely(Keys.WIFI_ONLY_PREFETCH) ?: false,
+                vaultLockAppEnabled = p.readSafely(Keys.VAULT_LOCK_APP_ENABLED) ?: false,
+                vaultLockCratesEnabled = p.readSafely(Keys.VAULT_LOCK_CRATES_ENABLED) ?: false,
+                vaultLockKeysEnabled = p.readSafely(Keys.VAULT_LOCK_KEYS_ENABLED) ?: false,
+                customDohUrl = readSecureToken(p.readSafely(Keys.CUSTOM_DOH_URL)),
+                proxyType = p.readSafely(Keys.PROXY_TYPE) ?: "none",
+                proxyHost = readSecureToken(p.readSafely(Keys.PROXY_HOST)),
+                proxyPort = (p.readSafely(Keys.PROXY_PORT) ?: 0).coerceIn(0, 65535),
+                sponsorBlockEnabledCategories = p.readSafely(Keys.SPONSOR_BLOCK_ENABLED_CATEGORIES)
+                    ?: com.lastwave.app.data.sponsorblock.SponsorBlockCategory.DEFAULT_ENABLED_IDS,
+                sponsorBlockTimeSavedMs = (p.readSafely(Keys.SPONSOR_BLOCK_TIME_SAVED_MS) ?: 0L).coerceAtLeast(0L),
             )
         }
 
@@ -1578,6 +1597,50 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setWifiOnlyPrefetch(enabled: Boolean) {
         dataStore.edit { it[Keys.WIFI_ONLY_PREFETCH] = enabled }
+    }
+
+    suspend fun setVaultLockAppEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.VAULT_LOCK_APP_ENABLED] = enabled }
+    }
+
+    suspend fun setVaultLockCratesEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.VAULT_LOCK_CRATES_ENABLED] = enabled }
+    }
+
+    suspend fun setVaultLockKeysEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.VAULT_LOCK_KEYS_ENABLED] = enabled }
+    }
+
+    suspend fun setCustomDohUrl(url: String) {
+        val clean = url.trim()
+        val stored = if (clean.isBlank()) "" else EncryptedPreferenceCodec.encryptForStorage(appContext, clean)
+        dataStore.edit { it[Keys.CUSTOM_DOH_URL] = stored }
+    }
+
+    suspend fun setProxyConfig(type: String, host: String, port: Int) {
+        val cleanHost = host.trim()
+        val storedHost = if (cleanHost.isBlank()) "" else EncryptedPreferenceCodec.encryptForStorage(appContext, cleanHost)
+        dataStore.edit {
+            it[Keys.PROXY_TYPE] = type.trim().lowercase()
+            it[Keys.PROXY_HOST] = storedHost
+            it[Keys.PROXY_PORT] = port.coerceIn(0, 65535)
+        }
+    }
+
+    suspend fun setSponsorBlockEnabledCategories(categories: Set<String>) {
+        dataStore.edit { it[Keys.SPONSOR_BLOCK_ENABLED_CATEGORIES] = categories }
+    }
+
+    suspend fun addSponsorBlockTimeSavedMs(deltaMs: Long) {
+        if (deltaMs <= 0L) return
+        dataStore.edit { prefs ->
+            val current = (prefs[Keys.SPONSOR_BLOCK_TIME_SAVED_MS] ?: 0L).coerceAtLeast(0L)
+            prefs[Keys.SPONSOR_BLOCK_TIME_SAVED_MS] = current + deltaMs
+        }
+    }
+
+    suspend fun resetSponsorBlockTimeSaved() {
+        dataStore.edit { it[Keys.SPONSOR_BLOCK_TIME_SAVED_MS] = 0L }
     }
 
     private companion object {

@@ -309,6 +309,8 @@ fun DiagnosticsScreen(
                     DiagnosticItem("Active Engine Threads", Thread.activeCount().toString())
                 }
 
+                BlockedDomainsLogCard()
+
                 val savedCrashLog = remember { com.lastwave.app.util.LocalCrashDiagnostics.readCrashLog(context) }
                 var crashLogState by remember { mutableStateOf(savedCrashLog) }
                 if (!crashLogState.isNullOrBlank()) {

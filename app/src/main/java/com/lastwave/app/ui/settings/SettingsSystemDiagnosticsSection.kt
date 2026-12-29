@@ -294,11 +294,57 @@ internal fun LazyListScope.settingsSystemPageItems(
                     onToggleLyricsTranslation = viewModel::setExternalApiLyricsTranslation,
                     onToggleTrackInsights = viewModel::setExternalApiTrackInsights,
                     onTestConnection = viewModel::testExternalApiConnection,
+                    vaultLockKeysEnabled = misc.vaultLockKeysEnabled,
+                )
+            }
+            item {
+                VaultBiometricLockCard(
+                    vaultLockAppEnabled = misc.vaultLockAppEnabled,
+                    vaultLockCratesEnabled = misc.vaultLockCratesEnabled,
+                    vaultLockKeysEnabled = misc.vaultLockKeysEnabled,
+                    onToggleAppLock = viewModel::setVaultLockAppEnabled,
+                    onToggleCratesLock = viewModel::setVaultLockCratesEnabled,
+                    onToggleKeysLock = viewModel::setVaultLockKeysEnabled,
+                )
+            }
+            item {
+                GhostSessionModeCard(
+                    isGhostModeActive = misc.isIncognitoMode,
+                    onToggleGhostMode = viewModel::setIncognitoMode,
+                )
+            }
+            item {
+                DohAndProxyRigCard(
+                    dohProviderName = misc.dohProviderName,
+                    customDohUrl = misc.customDohUrl,
+                    proxyTypeId = misc.proxyType,
+                    proxyHost = misc.proxyHost,
+                    proxyPort = misc.proxyPort,
+                    onSelectDohProvider = viewModel::setDohProvider,
+                    onSaveCustomDohUrl = viewModel::setCustomDohUrl,
+                    onSaveProxyConfig = viewModel::setProxyConfig,
+                )
+            }
+            item {
+                SponsorBlockCategoriesCard(
+                    enabledCategories = misc.sponsorBlockEnabledCategories,
+                    timeSavedMs = misc.sponsorBlockTimeSavedMs,
+                    onToggleCategory = viewModel::toggleSponsorBlockCategory,
+                    onResetTimeSaved = viewModel::resetSponsorBlockTimeSaved,
                 )
             }
             item {
                 SecurityPrivacyAdShieldCard(
                     onOpenAiShieldManager = { onShowAiShieldManagerSheet() },
+                )
+            }
+            item {
+                BlockedDomainsLogCard()
+            }
+            item {
+                SlopQuarantineVaultCard(
+                    onUnghostArtist = viewModel::unghostQuarantinedArtist,
+                    onClearVault = viewModel::clearSlopQuarantine,
                 )
             }
             item {

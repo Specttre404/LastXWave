@@ -189,4 +189,13 @@ internal object SettingsPreferencesKeys {
     val ARTWORK_CACHE_QUOTA_MB = intPreferencesKey("lw_artwork_cache_quota_mb")
     val AUTO_CLEAR_CACHE_ON_EXIT = booleanPreferencesKey("lw_auto_clear_cache_on_exit")
     val WIFI_ONLY_PREFETCH = booleanPreferencesKey("lw_wifi_only_prefetch")
+    val VAULT_LOCK_APP_ENABLED = booleanPreferencesKey("lw_vault_lock_app_enabled")
+    val VAULT_LOCK_CRATES_ENABLED = booleanPreferencesKey("lw_vault_lock_crates_enabled")
+    val VAULT_LOCK_KEYS_ENABLED = booleanPreferencesKey("lw_vault_lock_keys_enabled")
+    val CUSTOM_DOH_URL = stringPreferencesKey("lw_custom_doh_url")
+    val PROXY_TYPE = stringPreferencesKey("lw_proxy_type")
+    val PROXY_HOST = stringPreferencesKey("lw_proxy_host")
+    val PROXY_PORT = intPreferencesKey("lw_proxy_port")
+    val SPONSOR_BLOCK_ENABLED_CATEGORIES = stringSetPreferencesKey("lw_sponsor_block_enabled_categories")
+    val SPONSOR_BLOCK_TIME_SAVED_MS = longPreferencesKey("lw_sponsor_block_time_saved_ms")
 }

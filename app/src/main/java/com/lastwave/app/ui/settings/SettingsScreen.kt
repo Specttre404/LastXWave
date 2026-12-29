@@ -1539,6 +1539,8 @@ fun SettingsScreen(
             onUnblock = viewModel::unblockAiArtist,
             onWhitelist = viewModel::addWhitelistedHumanArtist,
             onRemoveWhitelist = viewModel::removeWhitelistedHumanArtist,
+            onUnghostQuarantined = viewModel::unghostQuarantinedArtist,
+            onClearQuarantine = viewModel::clearSlopQuarantine,
             onDismiss = { showAiShieldManagerSheet = false },
         )
     }

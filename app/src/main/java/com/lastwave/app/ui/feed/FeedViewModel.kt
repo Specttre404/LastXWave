@@ -69,6 +69,12 @@ class FeedViewModel @Inject constructor(
     fun setLastFeedFilter(filter: String) {
         viewModelScope.launch { settingsPreferences.setLastFeedFilter(filter) }
     }
+
+    fun toggleIncognitoGhostMode() {
+        val next = !misc.value.isIncognitoMode
+        com.lastwave.app.security.GhostSessionPolicy.setActive(next)
+        viewModelScope.launch { settingsPreferences.setIncognitoMode(next) }
+    }
     private var feedJob: Job? = null
     private var lastLoadedMillis: Long = 0L
 

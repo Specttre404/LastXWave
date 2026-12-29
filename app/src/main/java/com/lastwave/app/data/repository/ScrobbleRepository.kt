@@ -89,6 +89,9 @@ class ScrobbleRepository @Inject constructor(
         }
 
         val settings = runCatching { settingsPreferences.settings.first() }.getOrNull()
+        if (!com.lastwave.app.security.GhostSessionPolicy.shouldRecordActivity(settings?.isIncognitoMode == true)) {
+            return Result.Success
+        }
         val hasListenBrainz = settings != null && settings.listenBrainzToken.isNotBlank()
 
         if (hasListenBrainz) {
@@ -123,6 +126,9 @@ class ScrobbleRepository @Inject constructor(
 
     suspend fun scrobble(artist: String, track: String, album: String?, timestampSec: Long): Result {
         val settings = runCatching { settingsPreferences.settings.first() }.getOrNull()
+        if (!com.lastwave.app.security.GhostSessionPolicy.shouldRecordActivity(settings?.isIncognitoMode == true)) {
+            return Result.Success
+        }
         val hasListenBrainz = settings != null && settings.listenBrainzToken.isNotBlank()
 
         if (hasListenBrainz) {

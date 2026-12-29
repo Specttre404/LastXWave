@@ -14,7 +14,9 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lastwave.app.util.AppLocaleManager
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -62,6 +64,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
     private val displayOpticsState = kotlinx.coroutines.flow.MutableStateFlow(com.lastwave.app.ui.theme.DisplayOpticsState())
     private var currentPitchBlackMonochrome: Boolean = false
     private var displayListener: android.hardware.display.DisplayManager.DisplayListener? = null
+    private val vaultResumeTick = kotlinx.coroutines.flow.MutableStateFlow(0L)
 
     private var dacVolumeToast: android.widget.Toast? = null
 
@@ -212,6 +215,10 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             val displayOptics by displayOpticsState.collectAsStateWithLifecycle()
             var prismReflectionsEnabled by remember { androidx.compose.runtime.mutableStateOf(true) }
             var prismBokehDensity by remember { androidx.compose.runtime.mutableFloatStateOf(0.75f) }
+            var vaultLockAppEnabled by remember { androidx.compose.runtime.mutableStateOf(false) }
+            var vaultErrorMsg by remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+            val unlockedScopes by com.lastwave.app.security.VaultBiometricLock.unlockedScopes.collectAsStateWithLifecycle()
+            val resumeTick by vaultResumeTick.collectAsStateWithLifecycle()
 
             androidx.compose.runtime.LaunchedEffect(Unit) {
                 runCatching {
@@ -219,6 +226,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         .collect { misc ->
                             prismReflectionsEnabled = misc.prismReflectionsEnabled
                             prismBokehDensity = misc.prismBokehDensity
+                            vaultLockAppEnabled = misc.vaultLockAppEnabled
                             if (currentPitchBlackMonochrome != misc.pitchBlackMonochrome) {
                                 currentPitchBlackMonochrome = misc.pitchBlackMonochrome
                                 displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(
@@ -345,6 +353,73 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                                 LastWaveNavHost(backStack = backStack)
                             }
                             com.lastwave.app.ui.common.LaunchBrandAnimationOverlay()
+
+                            val appLocked = remember(vaultLockAppEnabled, unlockedScopes, resumeTick) {
+                                val scopes = if (vaultLockAppEnabled) setOf(com.lastwave.app.security.VaultLockScope.APP_LAUNCH) else emptySet()
+                                !com.lastwave.app.security.VaultBiometricLock.isScopeUnlocked(
+                                    scope = com.lastwave.app.security.VaultLockScope.APP_LAUNCH,
+                                    enabledScopes = scopes,
+                                )
+                            }
+                            androidx.compose.runtime.LaunchedEffect(appLocked, resumeTick) {
+                                if (appLocked && com.lastwave.app.security.VaultBiometricLock.canUseDeviceLock(this@MainActivity)) {
+                                    com.lastwave.app.security.VaultBiometricLock.authenticate(
+                                        activity = this@MainActivity,
+                                        scope = com.lastwave.app.security.VaultLockScope.APP_LAUNCH,
+                                        title = "Unlock LastXWave Vault",
+                                        subtitle = "Drop your print, face, or PIN to spin",
+                                        onSuccess = { vaultErrorMsg = null },
+                                        onError = { err -> vaultErrorMsg = err },
+                                    )
+                                }
+                            }
+                            if (appLocked) {
+                                androidx.compose.foundation.layout.Box(
+                                    modifier = androidx.compose.ui.Modifier
+                                        .fillMaxSize()
+                                        .background(androidx.compose.material3.MaterialTheme.colorScheme.background.copy(alpha = 0.96f))
+                                        .pointerInput(Unit) {
+                                            awaitPointerEventScope {
+                                                while (true) {
+                                                    val ev = awaitPointerEvent()
+                                                    ev.changes.forEach { it.consume() }
+                                                }
+                                            }
+                                        },
+                                    contentAlignment = androidx.compose.ui.Alignment.Center,
+                                ) {
+                                    androidx.compose.foundation.layout.Column(
+                                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        androidx.compose.material3.Text(
+                                            text = "Vault Sealed",
+                                            style = androidx.compose.material3.MaterialTheme.typography.headlineMedium,
+                                            fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                                            color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
+                                        )
+                                        androidx.compose.material3.Text(
+                                            text = vaultErrorMsg ?: "Biometric or screen lock keeps this rig private.",
+                                            style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        androidx.compose.material3.Button(
+                                            onClick = {
+                                                com.lastwave.app.security.VaultBiometricLock.authenticate(
+                                                    activity = this@MainActivity,
+                                                    scope = com.lastwave.app.security.VaultLockScope.APP_LAUNCH,
+                                                    title = "Unlock LastXWave Vault",
+                                                    subtitle = "Verify to enter your library",
+                                                    onSuccess = { vaultErrorMsg = null },
+                                                    onError = { err -> vaultErrorMsg = err },
+                                                )
+                                            },
+                                        ) {
+                                            androidx.compose.material3.Text("Unlock Vault")
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -368,6 +443,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
+        vaultResumeTick.value = System.currentTimeMillis()
         displayOpticsState.value = com.lastwave.app.ui.theme.DisplayCapabilities.configureUltraDisplay(this, currentPitchBlackMonochrome)
         runCatching {
             val hasAccess = androidx.core.app.NotificationManagerCompat

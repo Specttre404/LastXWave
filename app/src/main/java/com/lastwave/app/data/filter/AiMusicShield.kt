@@ -38,6 +38,13 @@ data class AiShieldVerdict(
     val matchedRule: String? = null,
 )
 
+data class QuarantinedTrackEntry(
+    val artistName: String,
+    val trackTitle: String,
+    val matchedRule: String,
+    val timestampMs: Long,
+)
+
 @Singleton
 class AiMusicShield @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -237,6 +244,11 @@ class AiMusicShield @Inject constructor(
         if (verdict != AiFilterVerdict.ALLOWED) {
             _sessionBlockedCount.value = sessionBlockedCounter.incrementAndGet()
             _globalBlockedSlopCount.value = globalBlockedSlopCounter.incrementAndGet()
+            recordQuarantinedTrack(
+                artistName = artist.orEmpty().ifBlank { "Unknown Artist" },
+                trackTitle = title.orEmpty().ifBlank { "Unknown Track" },
+                matchedRule = verdict.name,
+            )
         }
         return verdict
     }
@@ -262,9 +274,6 @@ class AiMusicShield @Inject constructor(
         }
 
         if (isAiTrack(cleanTitle, cleanArtist, cleanAlbum)) {
-            val count = sessionBlockedCounter.incrementAndGet()
-            _sessionBlockedCount.value = count
-            _globalBlockedSlopCount.value = globalBlockedSlopCounter.incrementAndGet()
             return AiShieldVerdict(
                 isFlagged = true,
                 reason = "Synthetic/AI Track or Artist detected ($cleanArtist)",
@@ -350,9 +359,71 @@ class AiMusicShield @Inject constructor(
         }
     }
 
+    suspend fun unghostAndWhitelistArtist(artistName: String) = withContext(Dispatchers.IO) {
+        val norm = normalizeName(artistName)
+        if (norm.isBlank()) return@withContext
+        whitelistedArtists.add(norm)
+        userBlockedArtists.remove(norm)
+        removeQuarantinedByArtist(artistName)
+        runCatching { settingsPreferences.removeBlockedAiArtist(artistName) }
+        runCatching { settingsPreferences.addWhitelistedHumanArtist(artistName) }
+    }
+
+    val quarantinedTracks: StateFlow<List<QuarantinedTrackEntry>> get() = Companion.quarantinedTracks
+
     val blockedSlopCount: StateFlow<Int> get() = Companion.blockedSlopCount
 
     companion object {
+        const val MAX_QUARANTINE_LOG = 50
+        private val quarantineLock = Any()
+        private val _quarantinedTracks = MutableStateFlow<List<QuarantinedTrackEntry>>(emptyList())
+        val quarantinedTracks: StateFlow<List<QuarantinedTrackEntry>> = _quarantinedTracks.asStateFlow()
+
+        fun recordQuarantinedTrack(
+            artistName: String,
+            trackTitle: String,
+            matchedRule: String,
+            timestampMs: Long = System.currentTimeMillis(),
+        ) {
+            val cleanArtist = artistName.trim().ifBlank { "Unknown Artist" }
+            val cleanTitle = trackTitle.trim().ifBlank { "Unknown Track" }
+            val dedupeKey = "${normalizeName(cleanArtist)}|${normalizeName(cleanTitle)}"
+            val entry = QuarantinedTrackEntry(
+                artistName = cleanArtist,
+                trackTitle = cleanTitle,
+                matchedRule = matchedRule.ifBlank { "BLOCKED_AI_RULE" },
+                timestampMs = timestampMs,
+            )
+            synchronized(quarantineLock) {
+                val filtered = _quarantinedTracks.value.filterNot {
+                    "${normalizeName(it.artistName)}|${normalizeName(it.trackTitle)}" == dedupeKey
+                }
+                val next = buildList(MAX_QUARANTINE_LOG) {
+                    add(entry)
+                    val takeCount = (MAX_QUARANTINE_LOG - 1).coerceAtMost(filtered.size)
+                    for (i in 0 until takeCount) add(filtered[i])
+                }
+                _quarantinedTracks.value = next
+            }
+        }
+
+        fun removeQuarantinedByArtist(artistName: String) {
+            val targetNorm = normalizeName(artistName)
+            if (targetNorm.isBlank()) return
+            synchronized(quarantineLock) {
+                _quarantinedTracks.value = _quarantinedTracks.value.filterNot {
+                    normalizeName(it.artistName) == targetNorm ||
+                        extractArtistTokens(it.artistName).any { tok -> tok == targetNorm }
+                }
+            }
+        }
+
+        fun clearQuarantine() {
+            synchronized(quarantineLock) {
+                _quarantinedTracks.value = emptyList()
+            }
+        }
+
         private val globalBlockedSlopCounter = AtomicInteger(0)
         private val _globalBlockedSlopCount = MutableStateFlow(0)
         val blockedSlopCount: StateFlow<Int> = _globalBlockedSlopCount.asStateFlow()

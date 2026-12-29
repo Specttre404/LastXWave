@@ -813,7 +813,107 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setIncognitoMode(enabled: Boolean) = launchSettingsAction("update incognito mode") {
+        com.lastwave.app.security.GhostSessionPolicy.setActive(enabled)
         settingsPreferences.setIncognitoMode(enabled)
+    }
+
+    fun toggleIncognitoGhostMode() = launchSettingsAction("toggle ghost mode") {
+        val next = !misc.value.isIncognitoMode
+        com.lastwave.app.security.GhostSessionPolicy.setActive(next)
+        settingsPreferences.setIncognitoMode(next)
+        _uiState.update { it.copy(toastMessage = if (next) "Ghost Mode ON — zero history or scrobbles" else "Ghost Mode OFF — logging live") }
+    }
+
+    fun setVaultLockAppEnabled(enabled: Boolean) = launchSettingsAction("update app vault lock") {
+        settingsPreferences.setVaultLockAppEnabled(enabled)
+        if (!enabled) com.lastwave.app.security.VaultBiometricLock.lockScope(com.lastwave.app.security.VaultLockScope.APP_LAUNCH)
+    }
+
+    fun setVaultLockCratesEnabled(enabled: Boolean) = launchSettingsAction("update crates vault lock") {
+        settingsPreferences.setVaultLockCratesEnabled(enabled)
+        if (!enabled) com.lastwave.app.security.VaultBiometricLock.lockScope(com.lastwave.app.security.VaultLockScope.PRIVATE_CRATES)
+    }
+
+    fun setVaultLockKeysEnabled(enabled: Boolean) = launchSettingsAction("update keys vault lock") {
+        settingsPreferences.setVaultLockKeysEnabled(enabled)
+        if (!enabled) com.lastwave.app.security.VaultBiometricLock.lockScope(com.lastwave.app.security.VaultLockScope.API_KEYS)
+    }
+
+    fun setDohProvider(provider: com.lastwave.app.network.DohProvider) = launchSettingsAction("update DoH provider") {
+        val misc = misc.value
+        settingsPreferences.setDohProviderName(provider.id)
+        com.lastwave.app.network.PrivacyDnsAndProxy.updateConfig(
+            com.lastwave.app.network.PrivacyNetworkConfig(
+                dohProvider = provider,
+                customDohUrl = misc.customDohUrl,
+                proxyType = com.lastwave.app.network.ProxyType.fromId(misc.proxyType),
+                proxyHost = misc.proxyHost,
+                proxyPort = misc.proxyPort,
+            ),
+        )
+    }
+
+    fun setCustomDohUrl(rawUrl: String) = launchSettingsAction("update custom DoH URL") {
+        val validated = com.lastwave.app.network.PrivacyDnsAndProxy.validateDohUrl(rawUrl)
+        if (rawUrl.isNotBlank() && validated == null) {
+            _uiState.update { it.copy(toastMessage = "DoH URL needs valid https:// host with zero creds") }
+            return@launchSettingsAction
+        }
+        val clean = validated.orEmpty()
+        settingsPreferences.setCustomDohUrl(clean)
+        val misc = misc.value
+        com.lastwave.app.network.PrivacyDnsAndProxy.updateConfig(
+            com.lastwave.app.network.PrivacyNetworkConfig(
+                dohProvider = com.lastwave.app.network.DohProvider.fromId(misc.dohProviderName),
+                customDohUrl = clean,
+                proxyType = com.lastwave.app.network.ProxyType.fromId(misc.proxyType),
+                proxyHost = misc.proxyHost,
+                proxyPort = misc.proxyPort,
+            ),
+        )
+        _uiState.update { it.copy(toastMessage = if (clean.isBlank()) "Custom DoH cleared" else "Custom DoH locked in live") }
+    }
+
+    fun setProxyConfig(type: com.lastwave.app.network.ProxyType, host: String, port: Int) = launchSettingsAction("update proxy rig") {
+        if (!com.lastwave.app.network.PrivacyDnsAndProxy.validateProxyConfig(type, host, port)) {
+            _uiState.update { it.copy(toastMessage = "Need valid proxy host and port (1–65535)") }
+            return@launchSettingsAction
+        }
+        val cleanHost = if (type == com.lastwave.app.network.ProxyType.NONE) "" else host.trim()
+        val cleanPort = if (type == com.lastwave.app.network.ProxyType.NONE) 0 else port
+        settingsPreferences.setProxyConfig(type.id, cleanHost, cleanPort)
+        val misc = misc.value
+        com.lastwave.app.network.PrivacyDnsAndProxy.updateConfig(
+            com.lastwave.app.network.PrivacyNetworkConfig(
+                dohProvider = com.lastwave.app.network.DohProvider.fromId(misc.dohProviderName),
+                customDohUrl = misc.customDohUrl,
+                proxyType = type,
+                proxyHost = cleanHost,
+                proxyPort = cleanPort,
+            ),
+        )
+        _uiState.update { it.copy(toastMessage = if (type == com.lastwave.app.network.ProxyType.NONE) "Proxy bypassed — direct rig" else "${type.label} proxy active live") }
+    }
+
+    fun toggleSponsorBlockCategory(categoryId: String) = launchSettingsAction("toggle SponsorBlock category") {
+        val current = misc.value.sponsorBlockEnabledCategories
+        val next = if (categoryId in current) current - categoryId else current + categoryId
+        settingsPreferences.setSponsorBlockEnabledCategories(next)
+    }
+
+    fun resetSponsorBlockTimeSaved() = launchSettingsAction("reset SponsorBlock time saved") {
+        settingsPreferences.resetSponsorBlockTimeSaved()
+        _uiState.update { it.copy(toastMessage = "Fluff time-saved counter wiped") }
+    }
+
+    fun unghostQuarantinedArtist(artistName: String) = launchSettingsAction("un-ghost quarantined artist") {
+        aiMusicShield.unghostAndWhitelistArtist(artistName)
+        _uiState.update { it.copy(toastMessage = "Un-ghosted $artistName as human") }
+    }
+
+    fun clearSlopQuarantine() = launchSettingsAction("clear slop quarantine") {
+        com.lastwave.app.data.filter.AiMusicShield.clearQuarantine()
+        _uiState.update { it.copy(toastMessage = "Quarantine vault wiped") }
     }
 
     fun setSingleBandQ(bandIndex: Int, q: Float) = launchSettingsAction("update single band Q") {

@@ -76,6 +76,7 @@ class YtMusicHistorySyncManager @Inject constructor(
     private val innerTube: InnerTubeMusicApi,
     private val ytAuth: YtMusicAuthManager,
     private val preferences: YtMusicPreferences,
+    private val settingsPreferences: com.lastwave.app.data.local.SettingsPreferences,
     private val applicationScope: CoroutineScope,
 ) {
     @Volatile private var started = false
@@ -100,8 +101,15 @@ class YtMusicHistorySyncManager @Inject constructor(
         if (started) return
         started = true
         applicationScope.launch(Dispatchers.Main.immediate) {
-            combine(musicPlayer.state, ytAuth.connection, preferences.historySyncEnabled) { state, account, enabled ->
-                Triple(state, account, enabled)
+            combine(
+                musicPlayer.state,
+                ytAuth.connection,
+                preferences.historySyncEnabled,
+                settingsPreferences.settings,
+            ) { state, account, enabled, misc ->
+                val ghostBlocked = !com.lastwave.app.security.GhostSessionPolicy.shouldRecordActivity(misc.isIncognitoMode)
+                com.lastwave.app.security.GhostSessionPolicy.setActive(misc.isIncognitoMode)
+                Triple(state, account, enabled && !ghostBlocked)
             }.collect { (state, account, enabled) ->
                 if (account != activeAccount || enabled != historyEnabled) {
                     cancelActive("account or preference change")
@@ -183,8 +191,8 @@ class YtMusicHistorySyncManager @Inject constructor(
     }
 
     private suspend fun submitWithRetry(pending: PendingListen) {
-        if (!preferences.historySyncEnabled.first()) {
-            Log.d(TAG, "History sync off; dropping ${pending.sessionId}")
+        if (!preferences.historySyncEnabled.first() || !com.lastwave.app.security.GhostSessionPolicy.shouldRecordActivityNow()) {
+            Log.d(TAG, "History sync off or Ghost Mode active; dropping ${pending.sessionId}")
             return
         }
         if (!pending.account.isConnected || ytAuth.connection.value != pending.account) {

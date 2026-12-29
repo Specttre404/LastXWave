@@ -297,7 +297,28 @@ fun PlaylistScreen(
                                                 shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(20.dp),
                                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
                                                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-                                                onClick = { onOpenPlaylist(crate.id) },
+                                                onClick = {
+                                                    val enabledScopes = if (misc.vaultLockCratesEnabled) {
+                                                        setOf(com.lastwave.app.security.VaultLockScope.PRIVATE_CRATES)
+                                                    } else emptySet()
+                                                    val unlocked = com.lastwave.app.security.VaultBiometricLock.isScopeUnlocked(
+                                                        scope = com.lastwave.app.security.VaultLockScope.PRIVATE_CRATES,
+                                                        enabledScopes = enabledScopes,
+                                                    )
+                                                    val hostActivity = context as? android.app.Activity
+                                                    if (!unlocked && hostActivity != null) {
+                                                        com.lastwave.app.security.VaultBiometricLock.authenticate(
+                                                            activity = hostActivity,
+                                                            scope = com.lastwave.app.security.VaultLockScope.PRIVATE_CRATES,
+                                                            title = "Unlock Pinned Vault Crate",
+                                                            subtitle = "Verify to peek inside ${crate.title}",
+                                                            onSuccess = { onOpenPlaylist(crate.id) },
+                                                            onError = { msg -> android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show() },
+                                                        )
+                                                    } else {
+                                                        onOpenPlaylist(crate.id)
+                                                    }
+                                                },
                                                 modifier = Modifier.width(156.dp),
                                             ) {
                                                 Column(Modifier.padding(12.dp)) {

@@ -370,9 +370,12 @@ internal fun AiShieldManagerSheet(
     onWhitelist: (String) -> Unit,
     onRemoveWhitelist: (String) -> Unit,
     onDismiss: () -> Unit,
+    onUnghostQuarantined: ((String) -> Unit)? = null,
+    onClearQuarantine: (() -> Unit)? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var newHumanArtist by remember { mutableStateOf("") }
+    val quarantined by com.lastwave.app.data.filter.AiMusicShield.quarantinedTracks.collectAsStateWithLifecycle()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -451,6 +454,40 @@ internal fun AiShieldManagerSheet(
                     }
                 }
             }
+
+            if (onUnghostQuarantined != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("Slop Quarantine Vault (${quarantined.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    if (quarantined.isNotEmpty() && onClearQuarantine != null) {
+                        TextButton(onClick = onClearQuarantine) { Text("Clear Vault") }
+                    }
+                }
+                if (quarantined.isEmpty()) {
+                    Text("Vault spotless — zero synthetic slop caught yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 150.dp)) {
+                        items(quarantined, key = { "${it.artistName}|${it.trackTitle}|${it.timestampMs}" }) { entry ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("${entry.trackTitle} — ${entry.artistName}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(entry.matchedRule, style = com.lastwave.app.ui.theme.MicroBadgeStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                TextButton(onClick = { onUnghostQuarantined(entry.artistName) }) {
+                                    Text("Un-Ghost")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -475,10 +512,20 @@ internal fun ExternalApiProvidersCard(
     onToggleLyricsTranslation: (Boolean) -> Unit,
     onToggleTrackInsights: (Boolean) -> Unit,
     onTestConnection: (String) -> Unit,
+    vaultLockKeysEnabled: Boolean = false,
 ) {
+    val context = LocalContext.current
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     val liquidGlass = LocalLiquidGlass.current
     val shape = CardOuterShape
+    val unlockedScopes by com.lastwave.app.security.VaultBiometricLock.unlockedScopes.collectAsStateWithLifecycle()
+    val keysLocked = remember(vaultLockKeysEnabled, unlockedScopes) {
+        val scopes = if (vaultLockKeysEnabled) setOf(com.lastwave.app.security.VaultLockScope.API_KEYS) else emptySet()
+        !com.lastwave.app.security.VaultBiometricLock.isScopeUnlocked(
+            scope = com.lastwave.app.security.VaultLockScope.API_KEYS,
+            enabledScopes = scopes,
+        )
+    }
 
     var apiKeyInput by remember { mutableStateOf("") }
     var showApiKey by remember { mutableStateOf(false) }
@@ -621,7 +668,34 @@ internal fun ExternalApiProvidersCard(
                 if (currentProvider != com.lastwave.app.data.api.ExternalApiProvider.NONE) {
                     val isKeyRequired = currentProvider == com.lastwave.app.data.api.ExternalApiProvider.GEMINI || currentProvider == com.lastwave.app.data.api.ExternalApiProvider.OPENAI || currentProvider == com.lastwave.app.data.api.ExternalApiProvider.CLAUDE || currentProvider == com.lastwave.app.data.api.ExternalApiProvider.OPENROUTER || currentProvider == com.lastwave.app.data.api.ExternalApiProvider.GROQ || currentProvider == com.lastwave.app.data.api.ExternalApiProvider.DEEPSEEK
                     val keyFieldLabel = if (isKeyRequired) "API Key" else "API Key (Optional)"
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (keysLocked) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.55f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text("API Key Vault Locked", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                                TextButton(
+                                    onClick = {
+                                        val act = context as? android.app.Activity ?: return@TextButton
+                                        com.lastwave.app.security.VaultBiometricLock.authenticate(
+                                            activity = act,
+                                            scope = com.lastwave.app.security.VaultLockScope.API_KEYS,
+                                            title = "Unlock API Key Vault",
+                                            subtitle = "Verify to peek or swap keys",
+                                            onSuccess = {},
+                                            onError = { msg -> android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show() },
+                                        )
+                                    },
+                                ) { Text("Unlock") }
+                            }
+                        }
+                    } else Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(keyFieldLabel, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                             if (hasApiKey) {
@@ -709,6 +783,399 @@ internal fun ExternalApiProvidersCard(
                             color = if (status.startsWith("Connected")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                             modifier = Modifier.padding(top = 2.dp),
                         )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun VaultBiometricLockCard(
+    vaultLockAppEnabled: Boolean,
+    vaultLockCratesEnabled: Boolean,
+    vaultLockKeysEnabled: Boolean,
+    onToggleAppLock: (Boolean) -> Unit,
+    onToggleCratesLock: (Boolean) -> Unit,
+    onToggleKeysLock: (Boolean) -> Unit,
+) {
+    val context = LocalContext.current
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val liquidGlass = LocalLiquidGlass.current
+    val shape = CardOuterShape
+    val hasDeviceLock = remember { com.lastwave.app.security.VaultBiometricLock.canUseDeviceLock(context) }
+
+    fun guardToggle(next: Boolean, apply: (Boolean) -> Unit) {
+        if (next && !com.lastwave.app.security.VaultBiometricLock.canUseDeviceLock(context)) {
+            android.widget.Toast.makeText(
+                context,
+                "Set a fingerprint, face, or screen lock in OS Settings first.",
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
+            return
+        }
+        apply(next)
+    }
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isPitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent),
+        modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.VpnKey, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Native Vault Biometric Lock", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (hasDeviceLock) "Android 15+ BiometricPrompt / PIN • 60s relock grace" else "No OS lock enrolled — set one to arm gates",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Seal App Launch", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                    Text("Prompt on cold open or after 60s away", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = vaultLockAppEnabled, onCheckedChange = { guardToggle(it, onToggleAppLock) })
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Seal Pinned Vault Crates", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                    Text("Lock peeking inside your Top-4 pinned crates", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = vaultLockCratesEnabled, onCheckedChange = { guardToggle(it, onToggleCratesLock) })
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Seal API Keys & Tokens", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                    Text("Require print/PIN to edit External API & ListenBrainz tokens", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = vaultLockKeysEnabled, onCheckedChange = { guardToggle(it, onToggleKeysLock) })
+            }
+        }
+    }
+}
+
+@Composable
+internal fun GhostSessionModeCard(
+    isGhostModeActive: Boolean,
+    onToggleGhostMode: (Boolean) -> Unit,
+) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val liquidGlass = LocalLiquidGlass.current
+    val shape = CardOuterShape
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isPitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(
+            width = 1.dp,
+            color = when {
+                isGhostModeActive -> MaterialTheme.colorScheme.tertiary
+                isPitchBlack -> Color.White.copy(alpha = 0.35f)
+                else -> Color.Transparent
+            },
+        ),
+        modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.VisibilityOff, contentDescription = null, tint = if (isGhostModeActive) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text("Incognito Ghost Mode", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (isGhostModeActive) "Silent spin active — zero history, Pulse stats, YT pings, or scrobbles" else "Spin off the record with zero local or remote trails",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Switch(checked = isGhostModeActive, onCheckedChange = onToggleGhostMode)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DohAndProxyRigCard(
+    dohProviderName: String,
+    customDohUrl: String,
+    proxyTypeId: String,
+    proxyHost: String,
+    proxyPort: Int,
+    onSelectDohProvider: (com.lastwave.app.network.DohProvider) -> Unit,
+    onSaveCustomDohUrl: (String) -> Unit,
+    onSaveProxyConfig: (com.lastwave.app.network.ProxyType, String, Int) -> Unit,
+) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val liquidGlass = LocalLiquidGlass.current
+    val shape = CardOuterShape
+    val selectedDoh = com.lastwave.app.network.DohProvider.fromId(dohProviderName)
+    val selectedProxy = com.lastwave.app.network.ProxyType.fromId(proxyTypeId)
+    var dohInput by remember(customDohUrl) { mutableStateOf(customDohUrl) }
+    var hostInput by remember(proxyHost) { mutableStateOf(proxyHost) }
+    var portInput by remember(proxyPort) { mutableStateOf(if (proxyPort > 0) proxyPort.toString() else "") }
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isPitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent),
+        modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Security, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Encrypted DoH & Proxy Rig", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Pure-OkHttp RFC 8484 DNS & live HTTP/SOCKS5 selector • zero restart", style = MaterialTheme.typography.bodySmall, color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            Text("DNS-over-HTTPS Provider", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                com.lastwave.app.network.DohProvider.entries.forEach { provider ->
+                    FilterChip(
+                        selected = provider == selectedDoh,
+                        onClick = { onSelectDohProvider(provider) },
+                        label = { Text(provider.label, style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
+            }
+            if (selectedDoh == com.lastwave.app.network.DohProvider.CUSTOM) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = dohInput,
+                        onValueChange = { dohInput = it },
+                        label = { Text("https://.../dns-query") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Button(onClick = { onSaveCustomDohUrl(dohInput) }) { Text("Save") }
+                }
+            }
+
+            Text("Proxy Route", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                com.lastwave.app.network.ProxyType.entries.forEach { pType ->
+                    FilterChip(
+                        selected = pType == selectedProxy,
+                        onClick = {
+                            if (pType == com.lastwave.app.network.ProxyType.NONE) {
+                                onSaveProxyConfig(com.lastwave.app.network.ProxyType.NONE, "", 0)
+                            } else {
+                                onSaveProxyConfig(pType, hostInput, portInput.toIntOrNull() ?: 1080)
+                            }
+                        },
+                        label = { Text(pType.label, style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
+            }
+            if (selectedProxy != com.lastwave.app.network.ProxyType.NONE) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = hostInput,
+                        onValueChange = { hostInput = it },
+                        label = { Text("Proxy Host") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1.6f),
+                    )
+                    OutlinedTextField(
+                        value = portInput,
+                        onValueChange = { portInput = it.filter(Char::isDigit) },
+                        label = { Text("Port") },
+                        singleLine = true,
+                        modifier = Modifier.weight(0.9f),
+                    )
+                }
+                Button(
+                    onClick = { onSaveProxyConfig(selectedProxy, hostInput, portInput.toIntOrNull() ?: 0) },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Lock In ${selectedProxy.label} Route") }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SponsorBlockCategoriesCard(
+    enabledCategories: Set<String>,
+    timeSavedMs: Long,
+    onToggleCategory: (String) -> Unit,
+    onResetTimeSaved: () -> Unit,
+) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val liquidGlass = LocalLiquidGlass.current
+    val shape = CardOuterShape
+    val formattedSaved = com.lastwave.app.data.sponsorblock.SponsorBlockCategory.formatTimeSaved(timeSavedMs)
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isPitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent),
+        modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                    Icon(Icons.Filled.FastForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text("Fluff-Skipper Categories", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("Pick which SponsorBlock segments vanish mid-spin", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Text(
+                        text = "$formattedSaved saved",
+                        style = TabularNumericStyle,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                com.lastwave.app.data.sponsorblock.SponsorBlockCategory.entries.forEach { cat ->
+                    FilterChip(
+                        selected = cat.apiId in enabledCategories,
+                        onClick = { onToggleCategory(cat.apiId) },
+                        label = { Text(cat.label, style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
+            }
+            TextButton(onClick = onResetTimeSaved, modifier = Modifier.align(Alignment.End)) {
+                Text("Reset Fluff Counter")
+            }
+        }
+    }
+}
+
+@Composable
+internal fun BlockedDomainsLogCard() {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val liquidGlass = LocalLiquidGlass.current
+    val shape = CardOuterShape
+    val entries by com.lastwave.app.util.PrivacyAndAdShield.blockedDomainLog.collectAsStateWithLifecycle()
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isPitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent),
+        modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Ghosted Snoops Log (${entries.size}/50)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Sanitized host + path ring buffer • zero query tokens stored", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(
+                    onClick = { com.lastwave.app.util.PrivacyAndAdShield.clearBlockedDomainLog() },
+                    enabled = entries.isNotEmpty(),
+                ) { Text("Wipe Log") }
+            }
+            if (entries.isEmpty()) {
+                Text("Zero tracker pings sniped yet this session.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(entries, key = { "${it.host}|${it.sanitizedPath}|${it.timestampMs}" }) { item ->
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                                Text(item.host, style = TabularNumericStyle, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(item.sanitizedPath, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun SlopQuarantineVaultCard(
+    onUnghostArtist: (String) -> Unit,
+    onClearVault: () -> Unit,
+) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val liquidGlass = LocalLiquidGlass.current
+    val shape = CardOuterShape
+    val entries by com.lastwave.app.data.filter.AiMusicShield.quarantinedTracks.collectAsStateWithLifecycle()
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (isPitchBlack) Color.Black else liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent),
+        modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Slop Quarantine Vault (${entries.size}/50)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Review caught synthetic tracks & 1-tap un-ghost human artists", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = onClearVault, enabled = entries.isNotEmpty()) {
+                    Text("Clear Vault")
+                }
+            }
+            if (entries.isEmpty()) {
+                Text("Quarantine clean — nothing flagged yet this session.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 200.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(entries, key = { "${it.artistName}|${it.trackTitle}|${it.timestampMs}" }) { item ->
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("${item.trackTitle} — ${item.artistName}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(item.matchedRule, style = com.lastwave.app.ui.theme.MicroBadgeStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                TextButton(onClick = { onUnghostArtist(item.artistName) }) {
+                                    Text("Un-Ghost (Human)")
+                                }
+                            }
+                        }
                     }
                 }
             }

@@ -64,6 +64,8 @@ import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Whatshot
@@ -257,9 +259,41 @@ fun FeedScreen(
                 actions = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.padding(end = 4.dp),
                     ) {
+                        val ghostActive = misc.isIncognitoMode
+                        Surface(
+                            onClick = { viewModel.toggleIncognitoGhostMode() },
+                            shape = CircleShape,
+                            color = if (ghostActive) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                if (ghostActive) MaterialTheme.colorScheme.tertiary else Color.Transparent,
+                            ),
+                            modifier = Modifier.height(34.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(horizontal = 9.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (ghostActive) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    contentDescription = if (ghostActive) "Ghost Mode active" else "Turn on Ghost Mode",
+                                    tint = if (ghostActive) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = if (ghostActive) "Ghost" else "Log",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (ghostActive) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+
                         // Explore Genres & Moods
                         Box(
                             modifier = Modifier

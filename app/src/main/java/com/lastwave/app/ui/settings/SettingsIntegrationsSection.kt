@@ -386,10 +386,51 @@ internal fun LazyListScope.settingsIntegrationsPageItems(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel("Integrations / Free Scrobbling", domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.GENERAL)
-                    ListenBrainzIntegrationCard(
-                        currentToken = misc.listenBrainzToken,
-                        onSaveToken = viewModel::validateAndSaveListenBrainzToken,
-                    )
+                    val integrationsCtx = LocalContext.current
+                    val unlockedScopes by com.lastwave.app.security.VaultBiometricLock.unlockedScopes.collectAsStateWithLifecycle()
+                    val lbKeysLocked = remember(misc.vaultLockKeysEnabled, unlockedScopes) {
+                        val scopes = if (misc.vaultLockKeysEnabled) setOf(com.lastwave.app.security.VaultLockScope.API_KEYS) else emptySet()
+                        !com.lastwave.app.security.VaultBiometricLock.isScopeUnlocked(
+                            scope = com.lastwave.app.security.VaultLockScope.API_KEYS,
+                            enabledScopes = scopes,
+                        )
+                    }
+                    if (lbKeysLocked) {
+                        Surface(
+                            shape = CardOuterShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("ListenBrainz Token Sealed", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                    Text("Verify biometric/PIN to peek or swap token", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                TextButton(
+                                    onClick = {
+                                        val act = integrationsCtx as? android.app.Activity ?: return@TextButton
+                                        com.lastwave.app.security.VaultBiometricLock.authenticate(
+                                            activity = act,
+                                            scope = com.lastwave.app.security.VaultLockScope.API_KEYS,
+                                            title = "Unlock ListenBrainz Token",
+                                            subtitle = "Verify to access token settings",
+                                            onSuccess = {},
+                                            onError = { msg -> android.widget.Toast.makeText(integrationsCtx, msg, android.widget.Toast.LENGTH_SHORT).show() },
+                                        )
+                                    },
+                                ) { Text("Unlock") }
+                            }
+                        }
+                    } else {
+                        ListenBrainzIntegrationCard(
+                            currentToken = misc.listenBrainzToken,
+                            onSaveToken = viewModel::validateAndSaveListenBrainzToken,
+                        )
+                    }
                 }
             }
 

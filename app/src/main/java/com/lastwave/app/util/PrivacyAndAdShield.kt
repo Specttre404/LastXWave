@@ -9,13 +9,49 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import java.net.URI
 
+data class BlockedDomainEntry(
+    val host: String,
+    val sanitizedPath: String,
+    val timestampMs: Long,
+)
+
 object PrivacyAndAdShield {
+
+    const val MAX_BLOCKED_LOG = 50
 
     private val _blockedCount = MutableStateFlow(0)
     val blockedCount: StateFlow<Int> = _blockedCount.asStateFlow()
 
+    private val blockedLogLock = Any()
+    private val _blockedDomainLog = MutableStateFlow<List<BlockedDomainEntry>>(emptyList())
+    val blockedDomainLog: StateFlow<List<BlockedDomainEntry>> = _blockedDomainLog.asStateFlow()
+
     fun incrementBlockedCount() {
         _blockedCount.value += 1
+    }
+
+    fun recordBlockedUrl(url: String, timestampMs: Long = System.currentTimeMillis()) {
+        if (url.isBlank()) return
+        val stripped = stripTrackingParams(url).substringBefore('?').substringBefore('#')
+        val uri = runCatching { URI.create(stripped) }.getOrNull()
+        val host = redactSensitiveData(uri?.host?.lowercase()?.takeIf { it.isNotBlank() } ?: stripped.take(64))
+        val path = redactSensitiveData(uri?.path?.ifBlank { "/" } ?: "/").take(96)
+        val entry = BlockedDomainEntry(host = host, sanitizedPath = path, timestampMs = timestampMs)
+        synchronized(blockedLogLock) {
+            val next = buildList(MAX_BLOCKED_LOG) {
+                add(entry)
+                val existing = _blockedDomainLog.value
+                val takeCount = (MAX_BLOCKED_LOG - 1).coerceAtMost(existing.size)
+                for (i in 0 until takeCount) add(existing[i])
+            }
+            _blockedDomainLog.value = next
+        }
+    }
+
+    fun clearBlockedDomainLog() {
+        synchronized(blockedLogLock) {
+            _blockedDomainLog.value = emptyList()
+        }
     }
 
     private val BLOCKED_HOSTS = setOf(
@@ -140,6 +176,7 @@ class AdAndTrackerShieldInterceptor : Interceptor {
 
         if (PrivacyAndAdShield.isBlockedAdOrTrackerUrl(urlString)) {
             PrivacyAndAdShield.incrementBlockedCount()
+            PrivacyAndAdShield.recordBlockedUrl(urlString)
             return Response.Builder()
                 .request(originalRequest)
                 .protocol(Protocol.HTTP_1_1)

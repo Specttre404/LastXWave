@@ -359,6 +359,9 @@ class MusicPlayer @Inject constructor(
     internal var sponsorBlockEnabled = true
     @Volatile
     private var skipMusicVideoIntros = true
+    @Volatile
+    private var sponsorBlockEnabledCategories: Set<String> = com.lastwave.app.data.sponsorblock.SponsorBlockCategory.DEFAULT_ENABLED_IDS
+    private val countedSkippedSegmentKeys = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     internal val skipSegmentsCache = java.util.concurrent.ConcurrentHashMap<String, List<com.lastwave.app.data.sponsorblock.SkipSegment>>()
     private var currentSkipSegments: List<com.lastwave.app.data.sponsorblock.SkipSegment> = emptyList()
     private var sponsorBlockJob: Job? = null
@@ -531,7 +534,7 @@ class MusicPlayer @Inject constructor(
      */
     private fun recordLocalListenSignal(reason: Int) {
         val currentMisc = cachedMiscSettings
-        if (currentMisc?.isIncognitoMode == true) return
+        if (!com.lastwave.app.security.GhostSessionPolicy.shouldRecordActivity(currentMisc?.isIncognitoMode == true)) return
         val previousTrack = _state.value.current ?: return
         val previousPositionMs = _state.value.positionMs
         val previousDurationMs = _state.value.durationMs
@@ -736,11 +739,15 @@ class MusicPlayer @Inject constructor(
                             }
                         }
                         val rawSegments = cached.orEmpty()
-                        currentSkipSegments = if (skipMusicVideoIntros) {
-                            rawSegments
+                        val effectiveCategories = if (skipMusicVideoIntros) {
+                            sponsorBlockEnabledCategories
                         } else {
-                            rawSegments.filter { it.category != "intro" && it.category != "music_offtopic" }
+                            sponsorBlockEnabledCategories - setOf("intro", "music_offtopic")
                         }
+                        currentSkipSegments = com.lastwave.app.data.sponsorblock.SponsorBlockCategory.filterEnabledSegments(
+                            segments = rawSegments,
+                            enabledCategoryIds = effectiveCategories,
+                        )
                         lastSkippedSegmentStartMs = -1L
 
                         val initialSegment = currentSkipSegments.firstOrNull { it.startMs <= 1000L }
@@ -748,6 +755,15 @@ class MusicPlayer @Inject constructor(
                             android.util.Log.d("MusicPlayer", "SponsorBlock: pre-seeking from ${initialSegment.startMs}ms to ${initialSegment.endMs}ms before playback renders")
                             player.seekTo(initialSegment.endMs)
                             lastSkippedSegmentStartMs = initialSegment.startMs
+                            val segKey = "$videoId|${initialSegment.category}|${initialSegment.startMs}|${initialSegment.endMs}"
+                            if (countedSkippedSegmentKeys.add(segKey)) {
+                                val deltaMs = (initialSegment.endMs - initialSegment.startMs).coerceAtLeast(0L)
+                                if (deltaMs > 0L) {
+                                    applicationScope.launch(Dispatchers.IO) {
+                                        runCatching { settingsPreferences.addSponsorBlockTimeSavedMs(deltaMs) }
+                                    }
+                                }
+                            }
                         }
                     }
                 } else {
@@ -1359,8 +1375,16 @@ class MusicPlayer @Inject constructor(
                             if (segmentToSkip != null) {
                                 lastSkippedSegmentStartMs = segmentToSkip.startMs
                                 sponsorSkipNoticeUntilMs = SystemClock.elapsedRealtime() + 3_200L
+                                val skipVid = _state.value.current?.videoId.orEmpty()
+                                val segKey = "$skipVid|${segmentToSkip.category}|${segmentToSkip.startMs}|${segmentToSkip.endMs}"
+                                val deltaMs = (segmentToSkip.endMs - segmentToSkip.startMs).coerceAtLeast(0L)
+                                if (skipVid.isNotBlank() && deltaMs > 0L && countedSkippedSegmentKeys.add(segKey)) {
+                                    applicationScope.launch(Dispatchers.IO) {
+                                        runCatching { settingsPreferences.addSponsorBlockTimeSavedMs(deltaMs) }
+                                    }
+                                }
                                 android.util.Log.d("MusicPlayer", "SponsorBlock: skipping ${segmentToSkip.category} [${segmentToSkip.startMs}ms -> ${segmentToSkip.endMs}ms]")
-                                _state.update { it.copy(sponsorSkipNotice = "Skipped fluff • SponsorBlock") }
+                                _state.update { it.copy(sponsorSkipNotice = "Skipped ${segmentToSkip.category} • +${deltaMs / 1000}s saved") }
                                 player.seekTo(segmentToSkip.endMs)
                             }
                         }
@@ -1447,6 +1471,8 @@ class MusicPlayer @Inject constructor(
                 skipSilenceEnabled = settings.skipSilenceEnabled
                 sponsorBlockEnabled = settings.sponsorBlockEnabled
                 skipMusicVideoIntros = settings.skipMusicVideoIntros
+                sponsorBlockEnabledCategories = settings.sponsorBlockEnabledCategories
+                com.lastwave.app.security.GhostSessionPolicy.setActive(settings.isIncognitoMode)
                 sleepTimerFadeOutEnabled = settings.sleepTimerFadeOutEnabled
                 sleepShakeToExtend = settings.sleepShakeToExtend
                 pauseOnFaceDownPocket = settings.pauseOnFaceDownPocket

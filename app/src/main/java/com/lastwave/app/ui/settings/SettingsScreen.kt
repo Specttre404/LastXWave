@@ -942,10 +942,21 @@ fun SettingsScreen(
             item {
                 ConvolutionIrCard(
                     wetLevel = misc.convolutionWetLevel,
+                    activePresetId = misc.convolutionPresetId,
+                    preDelayMs = misc.convolutionPreDelayMs,
+                    onSelectPreset = viewModel::applyConvolutionPreset,
                     onSelectFile = { irPickerLauncher.launch("audio/*") },
                     onWetChange = viewModel::setConvolutionWetLevel,
+                    onPreDelayChange = viewModel::setConvolutionPreDelayMs,
                     player = com.lastwave.app.ui.player.LocalMusicPlayer.current,
                     onClearIr = viewModel::clearImpulseResponse,
+                )
+            }
+
+            item {
+                ProAudioRigStudioCard(
+                    misc = misc,
+                    viewModel = viewModel,
                 )
             }
 

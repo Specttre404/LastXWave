@@ -173,6 +173,8 @@ bool AudioEngine::startLocked(std::int32_t preferredOutputSampleRate) {
     outputSampleRate_.store(sampleRate, std::memory_order_release);
     activeRingBuffer_.store(ringBuffer_.get(), std::memory_order_release);
     stream_ = std::move(openedStream);
+    // Hint ADPF / performance manager when available (API 36+, safely ignored otherwise).
+    (void) stream_->setPerformanceHintEnabled(true);
     if (stream_->requestStart() != oboe::Result::OK) {
         activeRingBuffer_.store(nullptr, std::memory_order_release);
         stream_->close();
@@ -437,18 +439,44 @@ void AudioEngine::setConvolutionImpulseResponse(
     std::size_t frameCount,
     int sampleRate,
     float wetMix) noexcept {
+    std::shared_ptr<oboe::AudioStream> activeStream;
+    {
+        std::lock_guard<std::mutex> lock(controlMutex_);
+        activeStream = stream_;
+    }
+    if (activeStream != nullptr) {
+        (void) activeStream->notifyWorkloadIncrease(true, false, "lw_ir_swap");
+    }
     oboeDsp_.setConvolutionImpulseResponse(leftIr, rightIr, frameCount, sampleRate, wetMix);
     mediaDsp_.setConvolutionImpulseResponse(leftIr, rightIr, frameCount, sampleRate, wetMix);
 }
 
 void AudioEngine::clearConvolutionImpulseResponse() noexcept {
+    std::shared_ptr<oboe::AudioStream> activeStream;
+    {
+        std::lock_guard<std::mutex> lock(controlMutex_);
+        activeStream = stream_;
+    }
     oboeDsp_.clearConvolutionImpulseResponse();
     mediaDsp_.clearConvolutionImpulseResponse();
+    if (activeStream != nullptr) {
+        (void) activeStream->notifyWorkloadReset(true, false, "lw_ir_clear");
+    }
 }
 
 void AudioEngine::setConvolutionWetMix(float wetMix) noexcept {
     oboeDsp_.setConvolutionWetMix(wetMix);
     mediaDsp_.setConvolutionWetMix(wetMix);
+}
+
+void AudioEngine::setConvolutionParams(float wetMix, float preDelayMs) noexcept {
+    oboeDsp_.setConvolutionParams(wetMix, preDelayMs);
+    mediaDsp_.setConvolutionParams(wetMix, preDelayMs);
+}
+
+void AudioEngine::setVolumeBoostDb(float boostDb) noexcept {
+    oboeDsp_.setVolumeBoostDb(boostDb);
+    mediaDsp_.setVolumeBoostDb(boostDb);
 }
 
 bool AudioEngine::isBitPerfect() const noexcept {

@@ -343,7 +343,7 @@ data class MiscSettings(
     /** Stream codec & container forcing preference. */
     val preferredAudioCodec: PreferredAudioCodec = PreferredAudioCodec.AUTO,
     /** Silence trimming parameters. */
-    val silenceThresholdDb: Float = -42.0f,
+    val silenceThresholdDb: Float = -40.0f,
     val minSilenceDurationMs: Long = 250L,
     /** Incognito / Private listening session. */
     val isIncognitoMode: Boolean = false,
@@ -421,6 +421,20 @@ data class MiscSettings(
     val sleepTimerFadeOutEnabled: Boolean = true,
     val prismReflectionsEnabled: Boolean = true,
     val prismBokehDensity: Float = 0.75f,
+    val convolutionPresetId: String = "off",
+    val convolutionPreDelayMs: Float = 15.0f,
+    val outputProfilesJson: String = "",
+    val autoSwitchOutputProfile: Boolean = true,
+    val pauseOnOutputUnplug: Boolean = true,
+    val autoResumeOnReconnect: Boolean = false,
+    val audioFocusMode: String = "pause",
+    val volumeBoostDb: Float = 0.0f,
+    val hardwareVolumeSteps: Int = 30,
+    val replayGainMode: String = "off",
+    val replayGainTargetLufs: Float = -14.0f,
+    val replayGainFallbackPreampDb: Float = 0.0f,
+    val gaplessPrebufferMs: Int = 1500,
+    val showRealtimeAudioMeters: Boolean = true,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -575,8 +589,8 @@ class SettingsPreferences @Inject constructor(
                 lyricsOffsetMs = (p.readSafely(Keys.LYRICS_OFFSET_MS) ?: 0L).coerceIn(-5000L, 5000L),
                 miniPlayerSwipeStyle = MiniPlayerSwipeStyle.fromId(p.readSafely(Keys.MINI_PLAYER_SWIPE_STYLE)),
                 preferredAudioCodec = PreferredAudioCodec.fromId(p.readSafely(Keys.PREFERRED_AUDIO_CODEC)),
-                silenceThresholdDb = (p.readSafely(Keys.SILENCE_THRESHOLD_DB) ?: -42.0f).coerceIn(-60.0f, -25.0f),
-                minSilenceDurationMs = (p.readSafely(Keys.MIN_SILENCE_DURATION_MS) ?: 250L).coerceIn(50L, 1500L),
+                silenceThresholdDb = (p.readSafely(Keys.SILENCE_THRESHOLD_DB) ?: -40.0f).coerceIn(-50.0f, -30.0f),
+                minSilenceDurationMs = (p.readSafely(Keys.MIN_SILENCE_DURATION_MS) ?: 250L).coerceIn(150L, 1000L),
                 isIncognitoMode = p.readSafely(Keys.IS_INCOGNITO_MODE) ?: false,
                 lrcRedEnabled = p.readSafely(Keys.LRC_RED_ENABLED) ?: true,
                 syncLrcEnabled = p.readSafely(Keys.SYNC_LRC_ENABLED) ?: true,
@@ -637,6 +651,20 @@ class SettingsPreferences @Inject constructor(
                 sleepTimerFadeOutEnabled = p.readSafely(Keys.SLEEP_TIMER_FADE_OUT_ENABLED) ?: true,
                 prismReflectionsEnabled = p.readSafely(Keys.PRISM_REFLECTIONS_ENABLED) ?: true,
                 prismBokehDensity = (p.readSafely(Keys.PRISM_BOKEH_DENSITY) ?: 0.75f).coerceIn(0.2f, 1.0f),
+                convolutionPresetId = p.readSafely(Keys.CONVOLUTION_PRESET_ID) ?: "off",
+                convolutionPreDelayMs = (p.readSafely(Keys.CONVOLUTION_PRE_DELAY_MS) ?: 15.0f).coerceIn(0.0f, 100.0f),
+                outputProfilesJson = p.readSafely(Keys.OUTPUT_PROFILES_JSON).orEmpty(),
+                autoSwitchOutputProfile = p.readSafely(Keys.AUTO_SWITCH_OUTPUT_PROFILE) ?: true,
+                pauseOnOutputUnplug = p.readSafely(Keys.PAUSE_ON_OUTPUT_UNPLUG) ?: true,
+                autoResumeOnReconnect = p.readSafely(Keys.AUTO_RESUME_ON_RECONNECT) ?: false,
+                audioFocusMode = p.readSafely(Keys.AUDIO_FOCUS_MODE) ?: "pause",
+                volumeBoostDb = (p.readSafely(Keys.VOLUME_BOOST_DB) ?: 0.0f).coerceIn(0.0f, 12.0f),
+                hardwareVolumeSteps = (p.readSafely(Keys.HARDWARE_VOLUME_STEPS) ?: 30).let { if (it in setOf(15, 30, 50)) it else 30 },
+                replayGainMode = p.readSafely(Keys.REPLAY_GAIN_MODE) ?: "off",
+                replayGainTargetLufs = (p.readSafely(Keys.REPLAY_GAIN_TARGET_LUFS) ?: -14.0f).coerceIn(-18.0f, -11.0f),
+                replayGainFallbackPreampDb = (p.readSafely(Keys.REPLAY_GAIN_FALLBACK_PREAMP_DB) ?: 0.0f).coerceIn(-6.0f, 6.0f),
+                gaplessPrebufferMs = (p.readSafely(Keys.GAPLESS_PREBUFFER_MS) ?: 1500).let { if (it in setOf(0, 500, 1500, 3000)) it else 1500 },
+                showRealtimeAudioMeters = p.readSafely(Keys.SHOW_REALTIME_AUDIO_METERS) ?: true,
             )
         }
 
@@ -1286,6 +1314,64 @@ class SettingsPreferences @Inject constructor(
             val current = prefs[Keys.AI_WHITELISTED_ARTISTS].orEmpty()
             prefs[Keys.AI_WHITELISTED_ARTISTS] = current - trimmed
         }
+    }
+
+    suspend fun setConvolutionPresetId(presetId: String) {
+        dataStore.edit { it[Keys.CONVOLUTION_PRESET_ID] = presetId }
+    }
+
+    suspend fun setConvolutionPreDelayMs(delayMs: Float) {
+        dataStore.edit { it[Keys.CONVOLUTION_PRE_DELAY_MS] = delayMs.coerceIn(0.0f, 100.0f) }
+    }
+
+    suspend fun setOutputProfilesJson(json: String) {
+        dataStore.edit { it[Keys.OUTPUT_PROFILES_JSON] = json }
+    }
+
+    suspend fun setAutoSwitchOutputProfile(enabled: Boolean) {
+        dataStore.edit { it[Keys.AUTO_SWITCH_OUTPUT_PROFILE] = enabled }
+    }
+
+    suspend fun setPauseOnOutputUnplug(enabled: Boolean) {
+        dataStore.edit { it[Keys.PAUSE_ON_OUTPUT_UNPLUG] = enabled }
+    }
+
+    suspend fun setAutoResumeOnReconnect(enabled: Boolean) {
+        dataStore.edit { it[Keys.AUTO_RESUME_ON_RECONNECT] = enabled }
+    }
+
+    suspend fun setAudioFocusMode(modeId: String) {
+        dataStore.edit { it[Keys.AUDIO_FOCUS_MODE] = modeId }
+    }
+
+    suspend fun setVolumeBoostDb(boostDb: Float) {
+        dataStore.edit { it[Keys.VOLUME_BOOST_DB] = boostDb.coerceIn(0.0f, 12.0f) }
+    }
+
+    suspend fun setHardwareVolumeSteps(steps: Int) {
+        val safe = if (steps in setOf(15, 30, 50)) steps else 30
+        dataStore.edit { it[Keys.HARDWARE_VOLUME_STEPS] = safe }
+    }
+
+    suspend fun setReplayGainMode(modeId: String) {
+        dataStore.edit { it[Keys.REPLAY_GAIN_MODE] = modeId }
+    }
+
+    suspend fun setReplayGainTargetLufs(targetLufs: Float) {
+        dataStore.edit { it[Keys.REPLAY_GAIN_TARGET_LUFS] = targetLufs.coerceIn(-18.0f, -11.0f) }
+    }
+
+    suspend fun setReplayGainFallbackPreampDb(preampDb: Float) {
+        dataStore.edit { it[Keys.REPLAY_GAIN_FALLBACK_PREAMP_DB] = preampDb.coerceIn(-6.0f, 6.0f) }
+    }
+
+    suspend fun setGaplessPrebufferMs(ms: Int) {
+        val safe = if (ms in setOf(0, 500, 1500, 3000)) ms else 1500
+        dataStore.edit { it[Keys.GAPLESS_PREBUFFER_MS] = safe }
+    }
+
+    suspend fun setShowRealtimeAudioMeters(enabled: Boolean) {
+        dataStore.edit { it[Keys.SHOW_REALTIME_AUDIO_METERS] = enabled }
     }
 
     private companion object {

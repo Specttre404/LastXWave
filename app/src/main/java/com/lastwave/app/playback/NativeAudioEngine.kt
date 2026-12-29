@@ -311,6 +311,14 @@ class NativeAudioEngine @Inject constructor(
         withHandle(Unit) { nativeSetConvolutionWetMix(it, wetMix.coerceIn(0f, 1f)) }
     }
 
+    fun setConvolutionParams(wetMix: Float, preDelayMs: Float) {
+        withHandle(Unit) { nativeSetConvolutionParams(it, wetMix.coerceIn(0f, 1f), preDelayMs.coerceIn(0f, 100f)) }
+    }
+
+    fun setVolumeBoostDb(boostDb: Float) {
+        withHandle(Unit) { nativeSetVolumeBoostDb(it, boostDb.coerceIn(0f, 12f)) }
+    }
+
     /** Drains libsoxr's delayed sinc tail at end-of-stream. */
     fun flushResampler() {
         withHandle(Unit) { nativeFlushResampler(it) }
@@ -429,6 +437,8 @@ class NativeAudioEngine @Inject constructor(
     )
     private external fun nativeClearConvolutionImpulseResponse(handle: Long)
     private external fun nativeSetConvolutionWetMix(handle: Long, wetMix: Float)
+    private external fun nativeSetConvolutionParams(handle: Long, wetMix: Float, preDelayMs: Float)
+    private external fun nativeSetVolumeBoostDb(handle: Long, boostDb: Float)
     private external fun nativeConfigureMediaProcessor(
         handle: Long,
         inputSampleRate: Int,

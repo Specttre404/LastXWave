@@ -848,18 +848,109 @@ class SettingsViewModel @Inject constructor(
 
     fun loadImpulseResponseUri(context: android.content.Context, uri: android.net.Uri) = launchSettingsAction("load IR WAV") {
         val wetMix = misc.value.convolutionWetLevel
-        val result = SettingsDspController.loadImpulseResponse(context, uri, wetMix, audioEngine.get())
+        val preDelay = misc.value.convolutionPreDelayMs
+        val result = SettingsDspController.loadImpulseResponse(context, uri, wetMix, preDelay, audioEngine.get())
+        if (result.success) {
+            settingsPreferences.setConvolutionPresetId(com.lastwave.app.data.audio.ConvolutionRoomPreset.CUSTOM_WAV_ID)
+        }
+        _uiState.update { it.copy(toastMessage = result.statusMessage) }
+    }
+
+    fun applyConvolutionPreset(preset: com.lastwave.app.data.audio.ConvolutionRoomPreset) = launchSettingsAction("apply IR room preset") {
+        val wetMix = misc.value.convolutionWetLevel
+        val preDelay = misc.value.convolutionPreDelayMs
+        settingsPreferences.setConvolutionPresetId(preset.id)
+        val result = SettingsDspController.loadProceduralPreset(preset, wetMix, preDelay, audioEngine.get())
         _uiState.update { it.copy(toastMessage = result.statusMessage) }
     }
 
     fun clearImpulseResponse() = launchSettingsAction("clear IR WAV") {
+        settingsPreferences.setConvolutionPresetId(com.lastwave.app.data.audio.ConvolutionRoomPreset.OFF_ID)
         val msg = SettingsDspController.clearImpulseResponse(audioEngine.get())
         _uiState.update { it.copy(toastMessage = msg) }
     }
 
     fun setConvolutionWetLevel(level: Float) = launchSettingsAction("update convolution wet level") {
         settingsPreferences.setConvolutionWetLevel(level)
-        audioEngine.get().setConvolutionWetMix(level)
+        audioEngine.get().setConvolutionParams(level, misc.value.convolutionPreDelayMs)
+    }
+
+    fun setConvolutionPreDelayMs(delayMs: Float) = launchSettingsAction("update convolution pre-delay") {
+        settingsPreferences.setConvolutionPreDelayMs(delayMs)
+        audioEngine.get().setConvolutionParams(misc.value.convolutionWetLevel, delayMs)
+    }
+
+    fun stashOutputAudioProfileForActiveRig() = launchSettingsAction("save output audio profile") {
+        val activeType = com.lastwave.app.playback.AudioOutputProfileManager.detectActiveOutputType(context)
+        val currentMap = com.lastwave.app.playback.AudioOutputProfileManager.decodeProfiles(misc.value.outputProfilesJson).toMutableMap()
+        val eq = equalizer.value
+        currentMap[activeType] = com.lastwave.app.playback.OutputAudioProfile(
+            eqPresetName = eq.presetName,
+            eqGainsDb = eq.gainsDb,
+            autoEqId = null,
+            crossfeedEnabled = misc.value.crossfeedEnabled,
+            spatialEnabled = false,
+            bassHapticsEnabled = misc.value.bassHapticsEnabled,
+            preampCeilingDb = eq.preampDb,
+        )
+        settingsPreferences.setOutputProfilesJson(
+            com.lastwave.app.playback.AudioOutputProfileManager.encodeProfiles(currentMap),
+        )
+        _uiState.update { it.copy(toastMessage = "Stashed EQ & DSP rig for ${activeType.label}") }
+    }
+
+    fun setAutoSwitchOutputProfile(enabled: Boolean) = launchSettingsAction("update auto switch output profile") {
+        settingsPreferences.setAutoSwitchOutputProfile(enabled)
+    }
+
+    fun setPauseOnOutputUnplug(enabled: Boolean) = launchSettingsAction("update pause on unplug") {
+        settingsPreferences.setPauseOnOutputUnplug(enabled)
+    }
+
+    fun setAutoResumeOnReconnect(enabled: Boolean) = launchSettingsAction("update auto resume on reconnect") {
+        settingsPreferences.setAutoResumeOnReconnect(enabled)
+    }
+
+    fun setAudioFocusMode(mode: com.lastwave.app.playback.AudioFocusMode) = launchSettingsAction("update audio focus mode") {
+        settingsPreferences.setAudioFocusMode(mode.id)
+    }
+
+    fun setVolumeBoostDb(boostDb: Float) = launchSettingsAction("update volume boost") {
+        settingsPreferences.setVolumeBoostDb(boostDb)
+        audioEngine.get().setVolumeBoostDb(boostDb)
+    }
+
+    fun setHardwareVolumeSteps(steps: Int) = launchSettingsAction("update hardware volume steps") {
+        settingsPreferences.setHardwareVolumeSteps(steps)
+        com.lastwave.app.playback.UsbDacVolumeController.setVolumeSteps(steps)
+    }
+
+    fun setReplayGainMode(mode: com.lastwave.app.playback.ReplayGainMode) = launchSettingsAction("update replaygain mode") {
+        settingsPreferences.setReplayGainMode(mode.id)
+    }
+
+    fun setReplayGainTargetLufs(lufs: Float) = launchSettingsAction("update replaygain target lufs") {
+        settingsPreferences.setReplayGainTargetLufs(lufs)
+    }
+
+    fun setReplayGainFallbackPreampDb(preampDb: Float) = launchSettingsAction("update replaygain fallback preamp") {
+        settingsPreferences.setReplayGainFallbackPreampDb(preampDb)
+    }
+
+    fun setGaplessPrebufferMs(ms: Int) = launchSettingsAction("update gapless prebuffer") {
+        settingsPreferences.setGaplessPrebufferMs(ms)
+    }
+
+    fun setSilenceThresholdDb(db: Float) = launchSettingsAction("update silence threshold") {
+        settingsPreferences.setSilenceSettings(db.coerceIn(-50f, -30f), misc.value.minSilenceDurationMs.coerceIn(150L, 1000L))
+    }
+
+    fun setMinSilenceDurationMs(ms: Long) = launchSettingsAction("update min silence duration") {
+        settingsPreferences.setSilenceSettings(misc.value.silenceThresholdDb.coerceIn(-50f, -30f), ms.coerceIn(150L, 1000L))
+    }
+
+    fun setShowRealtimeAudioMeters(enabled: Boolean) = launchSettingsAction("update realtime audio meters") {
+        settingsPreferences.setShowRealtimeAudioMeters(enabled)
     }
 
     fun setPrismReflectionsEnabled(enabled: Boolean) = launchSettingsAction("update prism reflections") {

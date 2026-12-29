@@ -568,6 +568,14 @@ internal fun EqualizerSheet(
                 }
             }
 
+            val eqPlayer = com.lastwave.app.ui.player.LocalMusicPlayer.current
+            val eqPlayback by eqPlayer.chromeState.collectAsStateWithLifecycle()
+            com.lastwave.app.ui.player.RealtimeAudioMetersOverlay(
+                isPlaying = eqPlayback.isPlaying,
+                pollMeters = eqPlayer::getAudioMeters,
+                compact = false,
+            )
+
             if (isBitPerfectEnabled) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),

@@ -469,7 +469,20 @@ internal fun PlayerAudioControlsSheet(
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Text("Sound Rig, DSP & Speed Deck", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            var showLiveMeters by remember { mutableStateOf(true) }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Sound Rig, DSP & Speed Deck", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                TextButton(onClick = { showLiveMeters = !showLiveMeters }) {
+                    Text(if (showLiveMeters) "Hide Meters" else "Live Meters", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                }
+            }
+            if (showLiveMeters) {
+                RealtimeAudioMetersOverlay(
+                    isPlaying = state.isPlaying,
+                    pollMeters = player::getAudioMeters,
+                    compact = true,
+                )
+            }
 
             // 1. A-B Loop Controls
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

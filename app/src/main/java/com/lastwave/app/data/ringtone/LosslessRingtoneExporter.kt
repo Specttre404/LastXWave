@@ -31,13 +31,53 @@ enum class RingtoneExportFormat(
     UNIVERSAL_M4A("m4a", "Universal AAC (320 kbps M4A)", "m4a", "audio/mp4"),
 }
 
+@Immutable
+enum class RingtoneTarget(
+    val id: String,
+    val label: String,
+    val ringtoneManagerType: Int,
+    val directoryName: String,
+) {
+    RINGTONE("ringtone", "Ringtone", RingtoneManager.TYPE_RINGTONE, "Ringtones"),
+    ALARM("alarm", "Alarm", RingtoneManager.TYPE_ALARM, "Alarms"),
+    NOTIFICATION("notification", "Ping / Notif", RingtoneManager.TYPE_NOTIFICATION, "Notifications");
+
+    companion object {
+        fun fromId(id: String?): RingtoneTarget =
+            entries.firstOrNull { it.id == id } ?: RINGTONE
+    }
+}
+
 object LosslessRingtoneExporter {
+
+    data class PreviewPcm(
+        val samples: ShortArray,
+        val sampleRate: Int,
+        val channels: Int,
+    )
 
     private data class DecodedPcm(
         val samples: ShortArray,
         val sampleRate: Int,
         val channels: Int,
     )
+
+    suspend fun decodePreviewPcmWithFades(
+        context: Context,
+        sourceUri: Uri,
+        startMs: Long,
+        endMs: Long,
+        applyFades: Boolean,
+    ): PreviewPcm? = withContext(Dispatchers.IO) {
+        val decoded = decodeTrimmedPcm(context, sourceUri, startMs, endMs) ?: return@withContext null
+        val safeStart = RingtonePeakAnalyzer.snapToZeroCrossing(decoded.samples, 0)
+        val safeEnd = RingtonePeakAnalyzer.snapToZeroCrossing(decoded.samples, decoded.samples.lastIndex)
+        val trimmed = decoded.samples.copyOfRange(safeStart, (safeEnd + 1).coerceAtMost(decoded.samples.size))
+        if (applyFades) {
+            RingtonePeakAnalyzer.applyLinearFades(trimmed, decoded.sampleRate, decoded.channels)
+        }
+        PreviewPcm(trimmed, decoded.sampleRate, decoded.channels)
+    }
 
     private fun decodeTrimmedPcm(
         context: Context,
@@ -357,6 +397,7 @@ object LosslessRingtoneExporter {
         endMs: Long,
         format: RingtoneExportFormat,
         applyFades: Boolean,
+        target: RingtoneTarget = RingtoneTarget.RINGTONE,
     ): Result<Uri> = withContext(Dispatchers.IO) {
         if (sourceUri == Uri.EMPTY || sourceUri.scheme.equals("http", true) || sourceUri.scheme.equals("https", true)) {
             return@withContext Result.failure(IllegalStateException("Download this track first to trim and export a ringtone."))
@@ -414,6 +455,7 @@ object LosslessRingtoneExporter {
                 format = format,
                 extensionOverride = finalExt,
                 mimeTypeOverride = finalMime,
+                target = target,
             )
             val uri = context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
                 ?: run {
@@ -467,7 +509,11 @@ object LosslessRingtoneExporter {
         }.getOrElse { Result.failure(it) }
     }
 
-    fun setAsDefaultRingtone(context: Context, ringtoneUri: Uri): Boolean {
+    fun setAsDefaultRingtone(
+        context: Context,
+        ringtoneUri: Uri,
+        target: RingtoneTarget = RingtoneTarget.RINGTONE,
+    ): Boolean {
         if (!Settings.System.canWrite(context)) {
             val intent = android.content.Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
                 data = Uri.parse("package:${context.packageName}")
@@ -480,7 +526,7 @@ object LosslessRingtoneExporter {
         return try {
             RingtoneManager.setActualDefaultRingtoneUri(
                 context,
-                RingtoneManager.TYPE_RINGTONE,
+                target.ringtoneManagerType,
                 ringtoneUri,
             )
             true
@@ -494,25 +540,24 @@ object LosslessRingtoneExporter {
         format: RingtoneExportFormat,
         extensionOverride: String? = null,
         mimeTypeOverride: String? = null,
+        target: RingtoneTarget = RingtoneTarget.RINGTONE,
     ): ContentValues {
-        val safeTitle = title.trim().ifBlank { "LastXWave Ringtone" }
+        val safeTitle = title.trim().ifBlank { "LastXWave Cut" }
         val ext = extensionOverride ?: format.extension
         val mime = mimeTypeOverride ?: format.mimeType
-        val filename = "LastXWave_${safeTitle.replace(Regex("[^a-zA-Z0-9_]"), "_")}.$ext"
+        val filename = "LastXWave_${target.id}_${safeTitle.replace(Regex("[^a-zA-Z0-9_]"), "_")}.$ext"
 
         return ContentValues().apply {
             put(MediaStore.Audio.Media.TITLE, safeTitle)
             put(MediaStore.Audio.Media.DISPLAY_NAME, filename)
             put(MediaStore.Audio.Media.MIME_TYPE, mime)
-            put(MediaStore.Audio.Media.IS_RINGTONE, 1)
-            put(MediaStore.Audio.Media.IS_NOTIFICATION, 0)
-            put(MediaStore.Audio.Media.IS_ALARM, 0)
+            put(MediaStore.Audio.Media.IS_RINGTONE, if (target == RingtoneTarget.RINGTONE) 1 else 0)
+            put(MediaStore.Audio.Media.IS_NOTIFICATION, if (target == RingtoneTarget.NOTIFICATION) 1 else 0)
+            put(MediaStore.Audio.Media.IS_ALARM, if (target == RingtoneTarget.ALARM) 1 else 0)
             put(MediaStore.Audio.Media.IS_MUSIC, 0)
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_RINGTONES + "/LastXWave")
-                put(MediaStore.Audio.Media.IS_PENDING, 1)
-            }
+            put(MediaStore.Audio.Media.RELATIVE_PATH, "${target.directoryName}/LastXWave")
+            put(MediaStore.Audio.Media.IS_PENDING, 1)
         }
     }
 

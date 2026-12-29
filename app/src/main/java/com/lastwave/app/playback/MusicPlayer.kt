@@ -302,7 +302,46 @@ class MusicPlayer @Inject constructor(
     internal var sleepTimerStep = 0
     internal var sleepTimerRemainingTracks: Int? = null
     @Volatile
-    private var sleepTimerFadeOutEnabled = true
+    internal var sleepTimerFadeOutEnabled = true
+    @Volatile internal var pauseOnOutputUnplug = true
+    @Volatile internal var autoResumeOnReconnect = false
+    @Volatile internal var pausedByUnplugAtMs = 0L
+    @Volatile internal var audioFocusMode = AudioFocusMode.PAUSE
+    @Volatile internal var audioFocusGainFactor = 1.0f
+    @Volatile internal var replayGainMode = ReplayGainMode.OFF
+    @Volatile internal var replayGainTargetLufs = -14.0f
+    @Volatile internal var replayGainFallbackPreampDb = 0.0f
+    @Volatile internal var activeOutputType: AudioOutputType = AudioOutputType.SPEAKER
+    private var audioDeviceCallback: android.media.AudioDeviceCallback? = null
+    private var audioFocusRequest: android.media.AudioFocusRequest? = null
+    private val duckFocusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+        when (focusChange) {
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                if (audioFocusMode == AudioFocusMode.DUCK) audioFocusGainFactor = 0.25f
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                if (audioFocusMode == AudioFocusMode.DUCK) audioFocusGainFactor = 0.25f
+                else if (audioFocusMode == AudioFocusMode.PAUSE && playerDelegate.isInitialized()) pause()
+            }
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                audioFocusGainFactor = 1.0f
+            }
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                if (audioFocusMode == AudioFocusMode.PAUSE && playerDelegate.isInitialized()) pause()
+            }
+        }
+    }
+    private var noisyReceiverRegistered = false
+    private val becomingNoisyReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && pauseOnOutputUnplug) {
+                if (playerDelegate.isInitialized() && player.isPlaying) {
+                    pausedByUnplugAtMs = SystemClock.elapsedRealtime()
+                    pause()
+                }
+            }
+        }
+    }
     @Volatile
     private var bassHapticsEnabled = false
     @Volatile
@@ -941,23 +980,53 @@ class MusicPlayer @Inject constructor(
         applyAutoTunedRouting(profile)
 
         val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-        audioManager?.registerAudioDeviceCallback(object : android.media.AudioDeviceCallback() {
+        if (!noisyReceiverRegistered) {
+            val _ = runCatching {
+                appContext.registerReceiver(
+                    becomingNoisyReceiver,
+                    android.content.IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
+                    Context.RECEIVER_NOT_EXPORTED,
+                )
+                noisyReceiverRegistered = true
+            }
+        }
+        val callback = object : android.media.AudioDeviceCallback() {
             override fun onAudioDevicesAdded(addedDevices: Array<out android.media.AudioDeviceInfo>?) {
                 val updatedProfile = autoHardwareAudioTuner.probeAndApply()
                 applyAutoTunedRouting(updatedProfile)
+                val newType = AudioOutputProfileManager.detectActiveOutputType(appContext)
+                if (newType != activeOutputType) {
+                    activeOutputType = newType
+                    applySavedOutputProfileIfEnabled(newType)
+                }
+                if (autoResumeOnReconnect && pausedByUnplugAtMs > 0L) {
+                    val elapsed = SystemClock.elapsedRealtime() - pausedByUnplugAtMs
+                    if (elapsed in 0L..(15 * 60_000L) && newType != AudioOutputType.SPEAKER) {
+                        pausedByUnplugAtMs = 0L
+                        resume()
+                    }
+                }
             }
 
             override fun onAudioDevicesRemoved(removedDevices: Array<out android.media.AudioDeviceInfo>?) {
                 val updatedProfile = autoHardwareAudioTuner.probeAndApply()
                 applyAutoTunedRouting(updatedProfile)
+                val newType = AudioOutputProfileManager.detectActiveOutputType(appContext)
+                if (newType != activeOutputType) {
+                    activeOutputType = newType
+                    applySavedOutputProfileIfEnabled(newType)
+                }
             }
-        }, null)
+        }
+        audioDeviceCallback = callback
+        audioManager?.registerAudioDeviceCallback(callback, null)
 
+        val gaplessTarget = cachedMiscSettings.gaplessPrebufferMs.coerceIn(0, 3000)
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(
                 profile.minBufferMs,
                 profile.maxBufferMs,
-                profile.playbackBufferMs,
+                maxOf(profile.playbackBufferMs, gaplessTarget),
                 5000
             )
             .setPrioritizeTimeOverSizeThresholds(true)
@@ -992,9 +1061,22 @@ class MusicPlayer @Inject constructor(
                     enableFloatOutput: Boolean,
                     enableAudioTrackPlaybackParams: Boolean,
                 ): androidx.media3.exoplayer.audio.AudioSink {
+                    val silenceProc = androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor(
+                        cachedMiscSettings.minSilenceDurationMs.coerceIn(150L, 1000L) * 1000L,
+                        0.01f,
+                        20_000L,
+                        0,
+                        silenceDbToLinearShortThreshold(cachedMiscSettings.silenceThresholdDb),
+                    )
+                    val processorChain = DefaultAudioSink.DefaultAudioProcessorChain(
+                        arrayOf(),
+                        silenceProc,
+                        androidx.media3.common.audio.SonicAudioProcessor(),
+                    )
                     val fallbackSink = DefaultAudioSink.Builder(context)
                         .setEnableFloatOutput(false)
                         .setEnableAudioTrackPlaybackParams(false)
+                        .setAudioProcessorChain(processorChain)
                         .build()
                     val engine = runCatching(engineProvider).getOrNull()
                     if (engine?.isAvailable != true) {
@@ -1005,6 +1087,7 @@ class MusicPlayer @Inject constructor(
                         DefaultAudioSink.Builder(context)
                             .setEnableFloatOutput(true)
                             .setEnableAudioTrackPlaybackParams(false)
+                            .setAudioProcessorChain(processorChain)
                             .build()
                     } catch (error: Exception) {
                         android.util.Log.w("MusicPlayer", "Enhanced audio sink unavailable; using PCM16", error)
@@ -1075,9 +1158,9 @@ class MusicPlayer @Inject constructor(
                         .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
                         .setAllowedCapturePolicy(C.ALLOW_CAPTURE_BY_ALL)
                         .build(),
-                    handleAudioFocus,
+                    handleAudioFocus && audioFocusMode == AudioFocusMode.PAUSE,
                 )
-                setHandleAudioBecomingNoisy(true)
+                setHandleAudioBecomingNoisy(pauseOnOutputUnplug)
                 setWakeMode(C.WAKE_MODE_NETWORK)
                 skipSilenceEnabled = this@MusicPlayer.skipSilenceEnabled
                 addListener(object : Player.Listener {
@@ -1149,16 +1232,23 @@ class MusicPlayer @Inject constructor(
                 try {
                     if (_state.value.current != null && playerDelegate.isInitialized()) {
                         val remaining = sleepTimerDeadlineMs?.minus(SystemClock.elapsedRealtime())
+                        val sleepFade = if (sleepTimerFadeOutEnabled && remaining != null && remaining in 1..MusicPlayerDspSync.SLEEP_FADE_WINDOW_MS) {
+                            MusicPlayerDspSync.computeSleepFadeFactor(remaining)
+                        } else 1.0f
+                        val rgLinear = ReplayGainEngine.computeLinearGain(
+                            mode = replayGainMode,
+                            metadata = null,
+                            targetLufs = replayGainTargetLufs,
+                            fallbackPreampDb = replayGainFallbackPreampDb,
+                        ).coerceIn(0.05f, 1.0f)
+                        val targetCombinedVol = if (bitPerfectEnabled) 1.0f else (sleepFade * audioFocusGainFactor * rgLinear).coerceIn(0f, 1f)
                         if (remaining != null && remaining <= 0) {
                             sleepTimerDeadlineMs = null
                             sleepTimerStep = 0
                             if (playerDelegate.isInitialized()) player.volume = 1f
                             player.pause()
-                        } else if (sleepTimerFadeOutEnabled && remaining != null && remaining in 1..MusicPlayerDspSync.SLEEP_FADE_WINDOW_MS) {
-                            val fadeFactor = MusicPlayerDspSync.computeSleepFadeFactor(remaining)
-                            if (playerDelegate.isInitialized()) player.volume = fadeFactor
-                        } else if (remaining != null && (remaining > MusicPlayerDspSync.SLEEP_FADE_WINDOW_MS || !sleepTimerFadeOutEnabled)) {
-                            if (playerDelegate.isInitialized() && player.volume < 1f) player.volume = 1f
+                        } else if (playerDelegate.isInitialized() && kotlin.math.abs(player.volume - targetCombinedVol) > 0.01f) {
+                            player.volume = targetCombinedVol
                         }
                         if (player.currentMediaItem?.mediaId != _state.value.current?.mediaIdKey()) {
                             if (isLooping) exitLoop()
@@ -1307,6 +1397,37 @@ class MusicPlayer @Inject constructor(
                 sponsorBlockEnabled = settings.sponsorBlockEnabled
                 skipMusicVideoIntros = settings.skipMusicVideoIntros
                 sleepTimerFadeOutEnabled = settings.sleepTimerFadeOutEnabled
+                pauseOnOutputUnplug = settings.pauseOnOutputUnplug
+                autoResumeOnReconnect = settings.autoResumeOnReconnect
+                audioFocusMode = AudioFocusMode.fromId(settings.audioFocusMode)
+                val am = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                if (am != null) {
+                    if (audioFocusMode == AudioFocusMode.DUCK && audioFocusRequest == null) {
+                        val req = android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                            .setAudioAttributes(
+                                android.media.AudioAttributes.Builder()
+                                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                                    .build(),
+                            )
+                            .setAcceptsDelayedFocusGain(true)
+                            .setOnAudioFocusChangeListener(duckFocusListener)
+                            .build()
+                        audioFocusRequest = req
+                        val _ = runCatching { am.requestAudioFocus(req) }
+                    } else if (audioFocusMode != AudioFocusMode.DUCK) {
+                        audioFocusRequest?.let { req ->
+                            val _ = runCatching { am.abandonAudioFocusRequest(req) }
+                            audioFocusRequest = null
+                        }
+                        audioFocusGainFactor = 1.0f
+                    }
+                }
+                replayGainMode = ReplayGainMode.fromId(settings.replayGainMode)
+                replayGainTargetLufs = settings.replayGainTargetLufs
+                replayGainFallbackPreampDb = settings.replayGainFallbackPreampDb
+                UsbDacVolumeController.setVolumeSteps(settings.hardwareVolumeSteps)
+                nativeAudioEngine.get().setVolumeBoostDb(settings.volumeBoostDb)
                 bassHapticsEnabled = settings.bassHapticsEnabled
                 bassHapticsIntensity = settings.bassHapticsIntensity
                 com.lastwave.app.playback.haptics.BassHapticDriver.getInstance(context).apply {
@@ -2425,7 +2546,43 @@ class MusicPlayer @Inject constructor(
         preparedStreams.clear()
         _state.value = MusicPlayerState()
         if (clearSession) clearPersistedPlaybackSession()
+        val _ = runCatching {
+            if (noisyReceiverRegistered) {
+                appContext.unregisterReceiver(becomingNoisyReceiver)
+                noisyReceiverRegistered = false
+            }
+        }
+        audioDeviceCallback?.let { cb ->
+            val am = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            val _ = runCatching { am?.unregisterAudioDeviceCallback(cb) }
+            audioDeviceCallback = null
+        }
+        audioFocusRequest?.let { req ->
+            val am = appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+            val _ = runCatching { am?.abandonAudioFocusRequest(req) }
+            audioFocusRequest = null
+        }
         appContext.stopService(Intent(appContext, MusicPlaybackService::class.java))
+    }
+
+    private fun applySavedOutputProfileIfEnabled(type: AudioOutputType) {
+        val misc = cachedMiscSettings
+        if (!misc.autoSwitchOutputProfile) return
+        val profiles = AudioOutputProfileManager.decodeProfiles(misc.outputProfilesJson)
+        val profile = profiles[type] ?: return
+        applicationScope.launch(Dispatchers.IO) {
+            if (profile.eqGainsDb.size == NativeAudioEngine.EQUALIZER_BAND_COUNT) {
+                nativeAudioEngine.get().setEqualizer(true, profile.preampCeilingDb, profile.eqGainsDb.toFloatArray())
+            }
+            nativeAudioEngine.get().setCrossfeed(profile.crossfeedEnabled)
+            bassHapticsEnabled = profile.bassHapticsEnabled
+        }
+    }
+
+    private fun silenceDbToLinearShortThreshold(db: Float): Short {
+        val safeDb = db.coerceIn(-50f, -30f)
+        val linear = Math.pow(10.0, safeDb.toDouble() / 20.0)
+        return (linear * Short.MAX_VALUE.toDouble()).toInt().coerceIn(1, Short.MAX_VALUE.toInt()).toShort()
     }
     fun removeQueueItem(index: Int) = onMain {
         cancelCrossfade()

@@ -309,6 +309,106 @@ fun RingtoneStudioSheet(
                 }
             }
 
+            var selectedTarget by remember { mutableStateOf(com.lastwave.app.data.ringtone.RingtoneTarget.RINGTONE) }
+            var isPreviewing by remember { mutableStateOf(false) }
+            var previewTrack by remember { mutableStateOf<android.media.AudioTrack?>(null) }
+
+            androidx.compose.runtime.DisposableEffect(Unit) {
+                onDispose {
+                    val _ = runCatching {
+                        previewTrack?.stop()
+                        previewTrack?.release()
+                    }
+                    previewTrack = null
+                }
+            }
+
+            Text("Drop Target", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.lastwave.app.data.ringtone.RingtoneTarget.entries.forEach { tgt ->
+                    val isSel = tgt == selectedTarget
+                    Surface(
+                        onClick = {
+                            ExpressiveHaptics.tick(view)
+                            selectedTarget = tgt
+                        },
+                        shape = CircleShape,
+                        color = if (isSel) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = if (isSel) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Text(tgt.label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                    }
+                }
+            }
+
+            if (!isOnlineStream) {
+                OutlinedButton(
+                    onClick = {
+                        ExpressiveHaptics.tick(view)
+                        if (isPreviewing) {
+                            val _ = runCatching {
+                                previewTrack?.stop()
+                                previewTrack?.release()
+                            }
+                            previewTrack = null
+                            isPreviewing = false
+                        } else {
+                            scope.launch {
+                                val src = track.playbackUrl?.let { android.net.Uri.parse(it) } ?: return@launch
+                                val pcm = LosslessRingtoneExporter.decodePreviewPcmWithFades(
+                                    context = context,
+                                    sourceUri = src,
+                                    startMs = startMs.toLong(),
+                                    endMs = endMs.toLong(),
+                                    applyFades = applyFades,
+                                ) ?: return@launch
+                                val channelMask = if (pcm.channels <= 1) android.media.AudioFormat.CHANNEL_OUT_MONO else android.media.AudioFormat.CHANNEL_OUT_STEREO
+                                val byteSize = (pcm.samples.size * 2).coerceAtLeast(
+                                    android.media.AudioTrack.getMinBufferSize(
+                                        pcm.sampleRate,
+                                        channelMask,
+                                        android.media.AudioFormat.ENCODING_PCM_16BIT,
+                                    ),
+                                )
+                                val at = runCatching {
+                                    android.media.AudioTrack.Builder()
+                                        .setAudioAttributes(
+                                            android.media.AudioAttributes.Builder()
+                                                .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                                                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                                                .build(),
+                                        )
+                                        .setAudioFormat(
+                                            android.media.AudioFormat.Builder()
+                                                .setSampleRate(pcm.sampleRate)
+                                                .setChannelMask(channelMask)
+                                                .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+                                                .build(),
+                                        )
+                                        .setBufferSizeInBytes(byteSize)
+                                        .setTransferMode(android.media.AudioTrack.MODE_STATIC)
+                                        .build()
+                                }.getOrNull() ?: return@launch
+                                val frames = (pcm.samples.size / pcm.channels.coerceAtLeast(1)).coerceAtLeast(1)
+                                at.write(pcm.samples, 0, pcm.samples.size)
+                                at.setLoopPoints(0, frames, -1)
+                                at.play()
+                                val _ = runCatching {
+                                    previewTrack?.stop()
+                                    previewTrack?.release()
+                                }
+                                previewTrack = at
+                                isPreviewing = true
+                            }
+                        }
+                    },
+                    shape = CircleShape,
+                    modifier = Modifier.fillMaxWidth().height(42.dp),
+                ) {
+                    Text(if (isPreviewing) "Stop Preview Loop" else "Preview Cut (Loop + Fades)", fontWeight = FontWeight.Bold)
+                }
+            }
+
             exportResult?.let { res ->
                 Text(res, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
             }
@@ -330,6 +430,7 @@ fun RingtoneStudioSheet(
                                 endMs = endMs.toLong(),
                                 format = selectedFormat,
                                 applyFades = applyFades,
+                                target = selectedTarget,
                             )
                             isExporting = false
                             if (res.isSuccess) {
@@ -364,13 +465,13 @@ fun RingtoneStudioSheet(
                                             }
                                             val sizeKb = (sizeBytes / 1024f).coerceAtLeast(0f)
                                             val sizeLabel = if (sizeKb >= 1024f) "%.2f MB".format(sizeKb / 1024f) else "%.0f KB".format(sizeKb)
-                                            "Exported $fmtLabel • %.1fs • $sizeLabel".format(clipSec)
+                                            "Stashed $fmtLabel ${selectedTarget.label} • %.1fs • $sizeLabel".format(clipSec)
                                         }.getOrNull()
                                     }
-                                } ?: "Exported ${selectedFormat.extension.uppercase()} • %.1fs clip to MediaStore!".format(clipSec)
+                                } ?: "Stashed ${selectedFormat.extension.uppercase()} ${selectedTarget.label} • %.1fs clip!".format(clipSec)
                                 exportResult = metaSummary
                             } else {
-                                exportResult = res.exceptionOrNull()?.message ?: "Export failed"
+                                exportResult = res.exceptionOrNull()?.message ?: "Export glitched out"
                             }
                         }
                     },
@@ -380,16 +481,16 @@ fun RingtoneStudioSheet(
                 ) {
                     Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (isExporting) "Exporting..." else "Export Ringtone", fontWeight = FontWeight.Bold)
+                    Text(if (isExporting) "Cooking..." else "Stash ${selectedTarget.label}", fontWeight = FontWeight.Bold)
                 }
 
                 exportedUri?.let { uri ->
                     OutlinedButton(
                         onClick = {
                             ExpressiveHaptics.confirm(view)
-                            val ok = LosslessRingtoneExporter.setAsDefaultRingtone(context, uri)
+                            val ok = LosslessRingtoneExporter.setAsDefaultRingtone(context, uri, selectedTarget)
                             if (ok) {
-                                exportResult = "Set as default ringtone!"
+                                exportResult = "Locked in as default ${selectedTarget.label}!"
                             }
                         },
                         shape = CircleShape,

@@ -697,3 +697,26 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetConvolutionWetMix(
         engine->setConvolutionWetMix(wetMix);
     }
 }
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetConvolutionParams(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jfloat wetMix,
+    jfloat preDelayMs) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setConvolutionParams(wetMix, preDelayMs);
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetVolumeBoostDb(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jfloat boostDb) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setVolumeBoostDb(boostDb);
+    }
+}

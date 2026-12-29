@@ -66,6 +66,8 @@ public:
         float wetMix) noexcept;
     void clearConvolutionImpulseResponse() noexcept;
     void setConvolutionWetMix(float wetMix) noexcept;
+    void setConvolutionParams(float wetMix, float preDelayMs) noexcept;
+    void setVolumeBoostDb(float boostDb) noexcept;
     // Read-back for UI truthfulness: true only when both DSP instances
     // actually bypass. Lets the signal-path verdict distinguish
     // bitPerfectRequested from bitPerfectActuallyActive.

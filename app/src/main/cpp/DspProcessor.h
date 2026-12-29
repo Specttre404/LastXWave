@@ -47,6 +47,8 @@ public:
         float wetMix) noexcept;
     void clearConvolutionImpulseResponse() noexcept;
     void setConvolutionWetMix(float wetMix) noexcept;
+    void setConvolutionParams(float wetMix, float preDelayMs) noexcept;
+    void setVolumeBoostDb(float boostDb) noexcept;
     void getAudioMeters(float& peakL, float& peakR, float& lufs, float& correlation) const noexcept;
 
     void process(
@@ -192,6 +194,7 @@ private:
     std::atomic<bool> monoDownmixEnabled_{false};
     std::atomic<float> hearingGuardLimitDb_{0.0f};
     std::atomic<float> liveprogGainDb_{0.0f};
+    std::atomic<float> volumeBoostDb_{0.0f};
 
     struct SpatialReverb final {
         std::array<float, 4096> delayBufferLeft{};
@@ -259,8 +262,12 @@ private:
         void setWetMix(float wetMix) noexcept {
             wetLevel_.store(std::clamp(wetMix, 0.0f, 1.0f), std::memory_order_release);
         }
+        void setParams(float wetMix, float preDelayMs) noexcept {
+            wetLevel_.store(std::clamp(wetMix, 0.0f, 1.0f), std::memory_order_release);
+            preDelayMs_.store(std::clamp(preDelayMs, 0.0f, 100.0f), std::memory_order_release);
+        }
         void resetState() noexcept;
-        void process(float& left, float& right) noexcept;
+        void process(float& left, float& right, double engineSampleRate) noexcept;
 
     private:
         struct IrBank {
@@ -283,6 +290,13 @@ private:
         // Shared atomic publish pointer (lock-free read on RT audio thread)
         std::atomic<const IrBank*> activeBank_{nullptr};
         std::atomic<float> wetLevel_{0.35f};
+        std::atomic<float> preDelayMs_{15.0f};
+
+        // Pre-allocated stereo circular pre-delay buffer (supports 100 ms up to 96 kHz, zero RT allocs)
+        static constexpr std::size_t kMaxPreDelaySamples = 9600;
+        std::size_t preDelayWrite_{0};
+        std::array<float, kMaxPreDelaySamples> preDelayL_{};
+        std::array<float, kMaxPreDelaySamples> preDelayR_{};
 
         // RT audio-thread state (zero allocations in process)
         std::uint64_t observedGeneration_{0};

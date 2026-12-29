@@ -1,7 +1,9 @@
 #include <jni.h>
 #include <FLAC/stream_encoder.h>
-#include <vector>
+#include <algorithm>
 #include <cstring>
+#include <thread>
+#include <vector>
 
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
@@ -35,6 +37,11 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
     FLAC__stream_encoder_set_sample_rate(encoder, static_cast<unsigned>(sampleRate));
     FLAC__stream_encoder_set_compression_level(encoder, 5);
     FLAC__stream_encoder_set_total_samples_estimate(encoder, static_cast<FLAC__uint64>(samplesPerChannel));
+    const unsigned int hwThreads = std::clamp(std::thread::hardware_concurrency(), 1u, 4u);
+    if (hwThreads > 1u) {
+        const auto threadStatus = FLAC__stream_encoder_set_num_threads(encoder, hwThreads);
+        (void) threadStatus;
+    }
 
     auto writeCallback = [](const FLAC__StreamEncoder *, const FLAC__byte buffer[], size_t bytes, unsigned, unsigned, void *client_data) -> FLAC__StreamEncoderWriteStatus {
         auto *c = static_cast<FlacEncoderContext *>(client_data);

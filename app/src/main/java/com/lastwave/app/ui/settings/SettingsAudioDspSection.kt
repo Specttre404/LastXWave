@@ -745,59 +745,113 @@ internal fun AudioOffloadCard(
 @Composable
 internal fun ConvolutionIrCard(
     wetLevel: Float,
+    activePresetId: String = "off",
+    preDelayMs: Float = 15f,
+    onSelectPreset: ((com.lastwave.app.data.audio.ConvolutionRoomPreset) -> Unit)? = null,
     onSelectFile: () -> Unit,
     onWetChange: (Float) -> Unit,
+    onPreDelayChange: ((Float) -> Unit)? = null,
     player: com.lastwave.app.playback.MusicPlayer,
     onClearIr: (() -> Unit)? = null,
 ) {
-    var preDelayMs by remember { mutableFloatStateOf(15f) }
+    var localPreDelayMs by remember(preDelayMs) { mutableFloatStateOf(preDelayMs) }
     var tailTrim by remember { mutableFloatStateOf(0.85f) }
     var stereoWidth by remember { mutableFloatStateOf(1.4f) }
     var lowCutHz by remember { mutableFloatStateOf(80f) }
     var highCutHz by remember { mutableFloatStateOf(14000f) }
+
+    val activePreset = com.lastwave.app.data.audio.ConvolutionRoomPreset.fromId(activePresetId)
+    val badgeText = when {
+        activePreset != null -> "${activePreset.label} • 48 kHz • ${activePreset.frameCount} taps (${activePreset.frameCount * 1000 / 48_000} ms)"
+        activePresetId == com.lastwave.app.data.audio.ConvolutionRoomPreset.CUSTOM_WAV_ID -> "Custom WAV IR active • max 16,384 taps"
+        else -> "Bypassed — dry signal untouched"
+    }
 
     Card(
         shape = CardOuterShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
         modifier = Modifier.fillMaxWidth().wrapContentHeight(),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("FIR Convolution Studio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Acoustic impulse response profiling and partitioned convolution", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("FIR Convolution Studio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Room acoustics & partitioned C++20 overlap-add reverb", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (onClearIr != null && activePresetId != "off") {
+                    TextButton(onClick = onClearIr) {
+                        Text("Reset", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
 
-            Canvas(modifier = Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+            ) {
+                Text(
+                    badgeText,
+                    style = TabularNumericStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                )
+            }
+
+            // Procedural Room IR Presets
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                com.lastwave.app.data.audio.ConvolutionRoomPreset.entries.forEach { preset ->
+                    val selected = activePresetId == preset.id
+                    FilterChip(
+                        selected = selected,
+                        onClick = { onSelectPreset?.invoke(preset) },
+                        label = { Text(preset.label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
+                    )
+                }
+                FilterChip(
+                    selected = activePresetId == com.lastwave.app.data.audio.ConvolutionRoomPreset.CUSTOM_WAV_ID,
+                    onClick = onSelectFile,
+                    label = { Text("Custom WAV", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
+                )
+            }
+
+            Canvas(modifier = Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest)) {
                 val step = size.width / 48f
+                val activeFrac = if (activePresetId == "off") 0.12f else 0.78f * tailTrim
                 for (i in 0 until 48) {
-                    val freqFactor = i / 48f
-                    val curveHeight = kotlin.math.sin(freqFactor * Math.PI.toFloat()) * size.height * 0.75f * tailTrim
+                    val decay = kotlin.math.exp(-i / (16f + (activePreset?.decaySeconds ?: 0.08f) * 180f))
+                    val curveHeight = (decay * size.height * activeFrac).coerceAtLeast(3f)
                     drawRect(
-                        color = Color(0xFF00E5FF).copy(alpha = 0.7f),
-                        topLeft = androidx.compose.ui.geometry.Offset(i * step, size.height - curveHeight.coerceAtLeast(4f)),
-                        size = androidx.compose.ui.geometry.Size(step * 0.75f, curveHeight.coerceAtLeast(4f)),
+                        color = Color(0xFF00E5FF).copy(alpha = if (activePresetId == "off") 0.28f else 0.75f),
+                        topLeft = androidx.compose.ui.geometry.Offset(i * step, size.height - curveHeight),
+                        size = androidx.compose.ui.geometry.Size(step * 0.75f, curveHeight),
                     )
                 }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = onSelectFile, modifier = Modifier.weight(1f)) {
-                    Text("Load Custom Impulse WAV")
+                    Text("Load Custom WAV")
                 }
                 if (onClearIr != null) {
                     OutlinedButton(onClick = onClearIr) {
-                        Text("Clear IR")
+                        Text("Bypass IR")
                     }
                 }
             }
 
-            Text("Reverb Wet Level: ${(wetLevel * 100).toInt()}%", style = MaterialTheme.typography.labelSmall)
+            Text("Wet / Dry Blend: ${(wetLevel * 100).toInt()}%", style = MaterialTheme.typography.labelSmall)
             Slider(value = wetLevel, onValueChange = onWetChange, valueRange = 0f..1f)
 
-            Text("Pre-Delay: ${preDelayMs.toInt()} ms", style = MaterialTheme.typography.labelSmall)
+            Text("Pre-Delay: ${localPreDelayMs.toInt()} ms", style = MaterialTheme.typography.labelSmall)
             Slider(
-                value = preDelayMs,
+                value = localPreDelayMs,
                 onValueChange = {
-                    preDelayMs = it
-                    player.setConvolutionParams(preDelayMs, tailTrim, stereoWidth, lowCutHz, highCutHz)
+                    localPreDelayMs = it
+                    onPreDelayChange?.invoke(it)
+                    player.setConvolutionParams(localPreDelayMs, tailTrim, stereoWidth, lowCutHz, highCutHz)
                 },
                 valueRange = 0f..100f,
             )
@@ -807,7 +861,7 @@ internal fun ConvolutionIrCard(
                 value = stereoWidth,
                 onValueChange = {
                     stereoWidth = it
-                    player.setConvolutionParams(preDelayMs, tailTrim, stereoWidth, lowCutHz, highCutHz)
+                    player.setConvolutionParams(localPreDelayMs, tailTrim, stereoWidth, lowCutHz, highCutHz)
                 },
                 valueRange = 0.5f..2.5f,
             )
@@ -817,7 +871,7 @@ internal fun ConvolutionIrCard(
                 value = lowCutHz,
                 onValueChange = {
                     lowCutHz = it
-                    player.setConvolutionParams(preDelayMs, tailTrim, stereoWidth, lowCutHz, highCutHz)
+                    player.setConvolutionParams(localPreDelayMs, tailTrim, stereoWidth, lowCutHz, highCutHz)
                 },
                 valueRange = 20f..500f,
             )
@@ -827,10 +881,155 @@ internal fun ConvolutionIrCard(
                 value = highCutHz,
                 onValueChange = {
                     highCutHz = it
-                    player.setConvolutionParams(preDelayMs, tailTrim, stereoWidth, lowCutHz, highCutHz)
+                    player.setConvolutionParams(localPreDelayMs, tailTrim, stereoWidth, lowCutHz, highCutHz)
                 },
                 valueRange = 2000f..20000f,
             )
+        }
+    }
+}
+
+@Composable
+internal fun ProAudioRigStudioCard(
+    misc: MiscSettings,
+    viewModel: SettingsViewModel,
+) {
+    val context = LocalContext.current
+    val activeRig = remember(misc.outputProfilesJson) {
+        com.lastwave.app.playback.AudioOutputProfileManager.detectActiveOutputType(context)
+    }
+    val savedProfiles = remember(misc.outputProfilesJson) {
+        com.lastwave.app.playback.AudioOutputProfileManager.decodeProfiles(misc.outputProfilesJson)
+    }
+    val liquidGlass = LocalLiquidGlass.current
+    val shape = CardOuterShape
+
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh)),
+        modifier = Modifier.fillMaxWidth().wrapContentHeight().liquidGlassChrome(shape, liquidGlass),
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Pro Rig Studio & Output Profiles", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                "Active rig: ${activeRig.label} • ${savedProfiles.size}/5 stashed • zero-clip soft-knee boost",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = viewModel::stashOutputAudioProfileForActiveRig, modifier = Modifier.weight(1f)) {
+                    Text("Stash Profile (${activeRig.label})", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Auto-Switch Rig Profile", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Flips EQ & DSP live when you swap DAC, cans, or car", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = misc.autoSwitchOutputProfile, onCheckedChange = viewModel::setAutoSwitchOutputProfile)
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Pause on Unplug", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Auto-hush instantly when cans or BT disconnect", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = misc.pauseOnOutputUnplug, onCheckedChange = viewModel::setPauseOnOutputUnplug)
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Auto-Resume on Reconnect", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Picks up the bop if your rig snaps back within 15 min", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = misc.autoResumeOnReconnect, onCheckedChange = viewModel::setAutoResumeOnReconnect)
+            }
+
+            Text("Audio Focus Mode", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.lastwave.app.playback.AudioFocusMode.entries.forEach { mode ->
+                    FilterChip(
+                        selected = misc.audioFocusMode == mode.id,
+                        onClick = { viewModel.setAudioFocusMode(mode) },
+                        label = { Text(mode.label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
+                    )
+                }
+            }
+
+            Text("Volume Boost (Soft-Knee Limiter): +${"%.1f".format(misc.volumeBoostDb)} dB", style = MaterialTheme.typography.labelSmall)
+            Slider(
+                value = misc.volumeBoostDb,
+                onValueChange = viewModel::setVolumeBoostDb,
+                valueRange = 0f..12f,
+            )
+
+            Text("Hardware Volume Steps: ${misc.hardwareVolumeSteps}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(15, 30, 50).forEach { steps ->
+                    FilterChip(
+                        selected = misc.hardwareVolumeSteps == steps,
+                        onClick = { viewModel.setHardwareVolumeSteps(steps) },
+                        label = { Text("$steps steps", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
+                    )
+                }
+            }
+
+            Text("ReplayGain & LUFS Leveler", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.lastwave.app.playback.ReplayGainMode.entries.forEach { rgMode ->
+                    FilterChip(
+                        selected = misc.replayGainMode == rgMode.id,
+                        onClick = { viewModel.setReplayGainMode(rgMode) },
+                        label = { Text(rgMode.label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
+                    )
+                }
+            }
+            Text("Target LUFS: ${"%.1f".format(misc.replayGainTargetLufs)} LUFS", style = MaterialTheme.typography.labelSmall)
+            Slider(
+                value = misc.replayGainTargetLufs,
+                onValueChange = viewModel::setReplayGainTargetLufs,
+                valueRange = -18f..-11f,
+            )
+            Text("Untagged Fallback Preamp: ${if (misc.replayGainFallbackPreampDb > 0f) "+" else ""}${"%.1f".format(misc.replayGainFallbackPreampDb)} dB", style = MaterialTheme.typography.labelSmall)
+            Slider(
+                value = misc.replayGainFallbackPreampDb,
+                onValueChange = viewModel::setReplayGainFallbackPreampDb,
+                valueRange = -6f..6f,
+            )
+
+            Text("Gapless Pre-Buffer: ${misc.gaplessPrebufferMs} ms", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0, 500, 1500, 3000).forEach { ms ->
+                    FilterChip(
+                        selected = misc.gaplessPrebufferMs == ms,
+                        onClick = { viewModel.setGaplessPrebufferMs(ms) },
+                        label = { Text("${ms}ms", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) },
+                    )
+                }
+            }
+
+            Text("Skip-Silence Threshold: ${"%.0f".format(misc.silenceThresholdDb)} dB", style = MaterialTheme.typography.labelSmall)
+            Slider(
+                value = misc.silenceThresholdDb,
+                onValueChange = viewModel::setSilenceThresholdDb,
+                valueRange = -50f..-30f,
+            )
+            Text("Skip-Silence Min Gap: ${misc.minSilenceDurationMs} ms", style = MaterialTheme.typography.labelSmall)
+            Slider(
+                value = misc.minSilenceDurationMs.toFloat(),
+                onValueChange = { viewModel.setMinSilenceDurationMs(it.toLong()) },
+                valueRange = 150f..1000f,
+            )
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Live DSP Telemetry Meters", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                    Text("Peak L/R, LUFS & phase correlation inside EQ + Player", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = misc.showRealtimeAudioMeters, onCheckedChange = viewModel::setShowRealtimeAudioMeters)
+            }
         }
     }
 }

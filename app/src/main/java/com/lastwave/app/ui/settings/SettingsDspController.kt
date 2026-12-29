@@ -2,14 +2,16 @@ package com.lastwave.app.ui.settings
 
 import android.content.Context
 import android.net.Uri
+import com.lastwave.app.data.audio.ConvolutionRoomPreset
+import com.lastwave.app.data.audio.ProceduralIrGenerator
 import com.lastwave.app.data.audio.WavImpulseResponseParser
 import com.lastwave.app.playback.NativeAudioEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Cohesive DSP helper extracted from [SettingsViewModel] to handle real
- * RIFF/WAVE Impulse Response decoding and native C++20 partitioned convolver uploads.
+ * Cohesive DSP helper handling both real RIFF/WAVE Impulse Response decoding and
+ * bundled procedural room presets fed into the native C++20 partitioned convolver.
  */
 object SettingsDspController {
 
@@ -22,6 +24,7 @@ object SettingsDspController {
         context: Context,
         uri: Uri,
         wetMix: Float,
+        preDelayMs: Float,
         nativeAudioEngine: NativeAudioEngine,
     ): IrLoadResult = withContext(Dispatchers.IO) {
         val rawBytes = runCatching {
@@ -31,11 +34,11 @@ object SettingsDspController {
         }.getOrNull()
 
         if (rawBytes == null || rawBytes.isEmpty()) {
-            return@withContext IrLoadResult(false, "Could not open impulse WAV file")
+            return@withContext IrLoadResult(false, "Ghost WAV — couldn't open that impulse file")
         }
 
         val parsed = WavImpulseResponseParser.parseToStereoFloatPcm(rawBytes)
-            ?: return@withContext IrLoadResult(false, "Unsupported WAV format (use 16/24-bit PCM or 32-bit Float)")
+            ?: return@withContext IrLoadResult(false, "Unsupported WAV — drop 16/24-bit PCM or 32-bit Float")
 
         val loaded = nativeAudioEngine.loadImpulseResponse(
             leftIr = parsed.left,
@@ -44,17 +47,42 @@ object SettingsDspController {
             wetMix = wetMix,
         )
         if (loaded) {
+            nativeAudioEngine.setConvolutionParams(wetMix, preDelayMs)
             IrLoadResult(
                 success = true,
-                statusMessage = "IR loaded • ${parsed.sampleRate} Hz • ${parsed.frameCount} taps (${parsed.durationMs} ms)",
+                statusMessage = "Custom IR locked • ${parsed.sampleRate} Hz • ${parsed.frameCount} taps (${parsed.durationMs} ms)",
             )
         } else {
-            IrLoadResult(false, "Native C++20 DSP engine unavailable — fallback active")
+            IrLoadResult(false, "Native C++20 rig sleeping — fallback active")
+        }
+    }
+
+    suspend fun loadProceduralPreset(
+        preset: ConvolutionRoomPreset,
+        wetMix: Float,
+        preDelayMs: Float,
+        nativeAudioEngine: NativeAudioEngine,
+    ): IrLoadResult = withContext(Dispatchers.Default) {
+        val ir = ProceduralIrGenerator.generate(preset)
+        val loaded = nativeAudioEngine.loadImpulseResponse(
+            leftIr = ir.left,
+            rightIr = ir.right,
+            sampleRate = ir.sampleRate,
+            wetMix = wetMix,
+        )
+        if (loaded) {
+            nativeAudioEngine.setConvolutionParams(wetMix, preDelayMs)
+            IrLoadResult(
+                success = true,
+                statusMessage = "${preset.label} locked • ${ir.sampleRate} Hz • ${ir.frameCount} taps (${ir.durationMs} ms)",
+            )
+        } else {
+            IrLoadResult(false, "${preset.label} staged — native C++20 rig idle")
         }
     }
 
     fun clearImpulseResponse(nativeAudioEngine: NativeAudioEngine): String {
         nativeAudioEngine.clearImpulseResponse()
-        return "Convolution IR cleared"
+        return "Convolution IR bypassed — dry signal clean"
     }
 }

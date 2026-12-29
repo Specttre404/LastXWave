@@ -1,13 +1,26 @@
 package com.lastwave.app.playback
 
 import android.content.Context
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.view.KeyEvent
 import java.util.Locale
+import kotlin.math.roundToInt
 
 object UsbDacVolumeController {
 
+    const val MIN_DB = -48.0f
+    const val MAX_DB = 0.0f
+
     @Volatile
     var isBitPerfectUsbActive: Boolean = false
+
+    @Volatile
+    var configuredSteps: Int = 30
+
+    @Volatile
+    var currentNormalizedStep: Int = 30
+        private set
 
     @Volatile
     var onDacGainChanged: ((Float) -> Unit)? = null
@@ -15,8 +28,24 @@ object UsbDacVolumeController {
     var dacPreampGainDb: Float = 0.0f
         private set
 
-    fun formatGainReadout(gainDb: Float = dacPreampGainDb): String =
-        String.format(Locale.US, "USB DAC • %.1f dB", gainDb)
+    fun stepDeltaFraction(steps: Int = configuredSteps): Float {
+        val safeSteps = sanitizeSteps(steps)
+        return 1f / safeSteps.toFloat()
+    }
+
+    fun sanitizeSteps(steps: Int): Int = if (steps in setOf(15, 30, 50)) steps else 30
+
+    fun setVolumeSteps(steps: Int) {
+        val safe = sanitizeSteps(steps)
+        val frac = (currentNormalizedStep.toFloat() / sanitizeSteps(configuredSteps).toFloat()).coerceIn(0f, 1f)
+        configuredSteps = safe
+        currentNormalizedStep = (frac * safe).roundToInt().coerceIn(0, safe)
+    }
+
+    fun formatGainReadout(gainDb: Float = dacPreampGainDb): String {
+        val steps = sanitizeSteps(configuredSteps)
+        return String.format(Locale.US, "USB DAC • %d/%d • %.1f dB", currentNormalizedStep, steps, gainDb)
+    }
 
     fun handleDacVolumeKey(context: Context, keyCode: Int, event: KeyEvent): Boolean {
         if (keyCode != KeyEvent.KEYCODE_VOLUME_UP && keyCode != KeyEvent.KEYCODE_VOLUME_DOWN) {
@@ -24,11 +53,11 @@ object UsbDacVolumeController {
         }
         if (!isBitPerfectUsbActive || onDacGainChanged == null) return false
 
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager ?: return false
-        val devices = audioManager.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)
+        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        val devices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
         val hasUsbDac = devices.any {
-            it.type == android.media.AudioDeviceInfo.TYPE_USB_DEVICE ||
-                it.type == android.media.AudioDeviceInfo.TYPE_USB_HEADSET
+            it.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
+                it.type == AudioDeviceInfo.TYPE_USB_HEADSET
         }
         if (!hasUsbDac) return false
 
@@ -38,14 +67,18 @@ object UsbDacVolumeController {
         }
         if (event.action != KeyEvent.ACTION_DOWN) return false
 
+        val steps = sanitizeSteps(configuredSteps)
+        val dbStep = (MAX_DB - MIN_DB) / steps.toFloat()
         return when (keyCode) {
             KeyEvent.KEYCODE_VOLUME_UP -> {
-                dacPreampGainDb = (dacPreampGainDb + 1.5f).coerceAtMost(0.0f)
+                currentNormalizedStep = (currentNormalizedStep + 1).coerceAtMost(steps)
+                dacPreampGainDb = (MIN_DB + currentNormalizedStep * dbStep).coerceIn(MIN_DB, MAX_DB)
                 onDacGainChanged?.invoke(dacPreampGainDb)
                 true
             }
             KeyEvent.KEYCODE_VOLUME_DOWN -> {
-                dacPreampGainDb = (dacPreampGainDb - 1.5f).coerceAtLeast(-48.0f)
+                currentNormalizedStep = (currentNormalizedStep - 1).coerceAtLeast(0)
+                dacPreampGainDb = (MIN_DB + currentNormalizedStep * dbStep).coerceIn(MIN_DB, MAX_DB)
                 onDacGainChanged?.invoke(dacPreampGainDb)
                 true
             }

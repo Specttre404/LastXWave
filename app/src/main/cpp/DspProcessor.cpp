@@ -162,6 +162,9 @@ void DspProcessor::PartitionedConvolver::resetState() noexcept {
     outR_.fill(0.0f);
     overlapL_.fill(0.0f);
     overlapR_.fill(0.0f);
+    preDelayWrite_ = 0;
+    preDelayL_.fill(0.0f);
+    preDelayR_.fill(0.0f);
     if (fdlReL_) for (auto& p : *fdlReL_) p.fill(0.0f);
     if (fdlImL_) for (auto& p : *fdlImL_) p.fill(0.0f);
     if (fdlReR_) for (auto& p : *fdlReR_) p.fill(0.0f);
@@ -295,7 +298,7 @@ void DspProcessor::PartitionedConvolver::processBlock(const IrBank& bank) noexce
     fdlWrite_ = (fdlWrite_ + 1U) % kMaxPartitions;
 }
 
-void DspProcessor::PartitionedConvolver::process(float& left, float& right) noexcept {
+void DspProcessor::PartitionedConvolver::process(float& left, float& right, double engineSampleRate) noexcept {
     const IrBank* bank = activeBank_.load(std::memory_order_acquire);
     if (bank == nullptr || bank->partitionCount == 0) return;
 
@@ -307,8 +310,23 @@ void DspProcessor::PartitionedConvolver::process(float& left, float& right) noex
         resetState();
     }
 
-    inputL_[blockPos_] = left;
-    inputR_[blockPos_] = right;
+    const float delayMs = preDelayMs_.load(std::memory_order_relaxed);
+    const std::size_t delayFrames = std::min(
+        kMaxPreDelaySamples - 1U,
+        static_cast<std::size_t>(std::max(0.0, (static_cast<double>(delayMs) * engineSampleRate) / 1000.0)));
+    float delayedL = left;
+    float delayedR = right;
+    if (delayFrames > 0U) {
+        preDelayL_[preDelayWrite_] = left;
+        preDelayR_[preDelayWrite_] = right;
+        const std::size_t readIdx = (preDelayWrite_ + kMaxPreDelaySamples - delayFrames) % kMaxPreDelaySamples;
+        delayedL = preDelayL_[readIdx];
+        delayedR = preDelayR_[readIdx];
+        preDelayWrite_ = (preDelayWrite_ + 1U) % kMaxPreDelaySamples;
+    }
+
+    inputL_[blockPos_] = delayedL;
+    inputR_[blockPos_] = delayedR;
     const float convL = std::isfinite(outL_[blockPos_]) ? std::clamp(outL_[blockPos_], -1.5f, 1.5f) : 0.0f;
     const float convR = std::isfinite(outR_[blockPos_]) ? std::clamp(outR_[blockPos_], -1.5f, 1.5f) : 0.0f;
 
@@ -337,6 +355,14 @@ void DspProcessor::clearConvolutionImpulseResponse() noexcept {
 
 void DspProcessor::setConvolutionWetMix(float wetMix) noexcept {
     convolver_.setWetMix(wetMix);
+}
+
+void DspProcessor::setConvolutionParams(float wetMix, float preDelayMs) noexcept {
+    convolver_.setParams(wetMix, preDelayMs);
+}
+
+void DspProcessor::setVolumeBoostDb(float boostDb) noexcept {
+    volumeBoostDb_.store(std::clamp(boostDb, 0.0f, 12.0f), std::memory_order_release);
 }
 
 void DspProcessor::setStudioMasterClarity(bool enabled) noexcept {
@@ -558,7 +584,7 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             targetBitcrusherDownsample_.load(std::memory_order_acquire));
 
         // Convolver
-        convolver_.process(outputLeft, outputRight);
+        convolver_.process(outputLeft, outputRight, sampleRate_);
 
         // Band-limited Mid-Side Vocal Attenuation (250 Hz - 4.5 kHz)
         if (vocalRemoverEnabled_.load(std::memory_order_acquire) && channelCount == 2) {
@@ -618,6 +644,14 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             float gainFactor = std::pow(10.0f, eelGainDb / 20.0f);
             outputLeft *= gainFactor;
             outputRight *= gainFactor;
+        }
+
+        // Volume boost (0..+12 dB) guarded with soft-knee saturation so it never hard-clips
+        const float boostDb = volumeBoostDb_.load(std::memory_order_acquire);
+        if (boostDb > 0.01f) {
+            const float boostGain = std::pow(10.0f, boostDb / 20.0f);
+            outputLeft = softSaturate(outputLeft * boostGain);
+            outputRight = softSaturate(outputRight * boostGain);
         }
 
         if (protectionRequired) {

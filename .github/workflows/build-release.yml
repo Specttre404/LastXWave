@@ -35,7 +35,7 @@ jobs:
       - name: Accept Android SDK & NDK Licenses
         run: |
           yes | sdkmanager --licenses || true
-          sdkmanager "ndk;28.2.13676358" "cmake;3.22.1"
+          sdkmanager --channel=3 "ndk;31.0.16996043" "cmake;4.1.2" "platforms;android-37.2"
 
       - name: Grant Execute Permission for Gradlew
         run: chmod +x ./gradlew
@@ -46,9 +46,15 @@ jobs:
           RELEASE_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD || secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.ALIAS || secrets.RELEASE_KEY_ALIAS || 'release_key' }}
           RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew app:assembleRelease -PrequireReleaseSigning=true --stacktrace --no-daemon
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            ./gradlew app:assembleRelease -PrequireReleaseSigning=false --stacktrace --no-daemon
+          else
+            ./gradlew app:assembleRelease -PrequireReleaseSigning=true --stacktrace --no-daemon
+          fi
 
       - name: Verify Release APK Signature (Reject Debug Keystore)
+        if: github.event_name != 'pull_request'
         run: |
           APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
           APK_PATH="app/build/outputs/apk/release/app-release.apk"

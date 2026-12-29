@@ -58,7 +58,8 @@ android {
 
     val requireReleaseSigning = providers.gradleProperty("requireReleaseSigning")
         .map { it.toBoolean() }
-        .getOrElse(false) || System.getenv("CI").equals("true", ignoreCase = true)
+        .orElse(System.getenv("CI").equals("true", ignoreCase = true))
+        .get()
     val isReleasePackageRequested = gradle.startParameter.taskNames.any { task ->
         task.contains("assembleRelease", ignoreCase = true) ||
             task.contains("bundleRelease", ignoreCase = true) ||

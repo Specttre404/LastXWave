@@ -2,23 +2,20 @@ package com.lastwave.app.ui.theme.fusion
 
 import android.graphics.RuntimeShader
 import android.os.Build
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -26,18 +23,77 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import com.lastwave.app.ui.common.ExpressiveHaptics
+import com.lastwave.app.ui.theme.LocalDisplayOptics
 import com.lastwave.app.ui.theme.LocalIsDarkTheme
 import com.lastwave.app.ui.theme.LocalPitchBlackOled
 import com.lastwave.app.ui.theme.LocalReducedMotion
-import kotlinx.coroutines.launch
 import org.intellij.lang.annotations.Language
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
+
+/**
+ * Zero-allocation ring buffer storing active non-consuming touch ripples for the
+ * global 240Hz Harmonious Prism caustic renderer.
+ */
+class PrismTouchController {
+    val capacity: Int = MAX_RIPPLES
+
+    private val xs = FloatArray(MAX_RIPPLES)
+    private val ys = FloatArray(MAX_RIPPLES)
+    private val startNanos = LongArray(MAX_RIPPLES)
+    private val intensities = FloatArray(MAX_RIPPLES)
+    private var writeIndex = 0
+    private var lastDownHapticMs = 0L
+
+    var revision by mutableIntStateOf(0)
+        private set
+
+    fun recordTouch(x: Float, y: Float, nowNanos: Long = System.nanoTime(), intensity: Float = 1.0f) {
+        if (!x.isFinite() || !y.isFinite()) return
+        val idx = writeIndex
+        xs[idx] = x
+        ys[idx] = y
+        startNanos[idx] = nowNanos
+        intensities[idx] = intensity.coerceIn(0.2f, 1.4f)
+        writeIndex = (idx + 1) % MAX_RIPPLES
+        revision++
+    }
+
+    fun shouldFireHaptic(nowMs: Long): Boolean {
+        if (nowMs - lastDownHapticMs < 85L) return false
+        lastDownHapticMs = nowMs
+        return true
+    }
+
+    fun rippleX(index: Int): Float = xs[index]
+    fun rippleY(index: Int): Float = ys[index]
+    fun rippleStartNanos(index: Int): Long = startNanos[index]
+    fun rippleIntensity(index: Int): Float = intensities[index]
+
+    fun hasActiveRipples(nowNanos: Long): Boolean {
+        for (i in 0 until MAX_RIPPLES) {
+            val start = startNanos[i]
+            if (start != 0L && (nowNanos - start) in 0L until RIPPLE_DURATION_NANOS) {
+                return true
+            }
+        }
+        return false
+    }
+
+    companion object {
+        const val MAX_RIPPLES = 6
+        const val RIPPLE_DURATION_NANOS = 950_000_000L
+    }
+}
+
+val LocalPrismTouchController = staticCompositionLocalOf<PrismTouchController?> { null }
 
 object HarmoniousPrismMath {
 
@@ -74,11 +130,40 @@ object HarmoniousPrismMath {
         }
 
         val boost = vibrance.coerceIn(0.5f, 2.0f)
-        // Smooth saturation boost favors muted tones without crushing already vivid hues
         val boostedS = (s + (1f - s) * s * (boost - 1f) * 1.4f + (boost - 1f) * 0.08f).coerceIn(0f, 1f)
         val boostedL = (l + (0.5f - l) * 0.08f).coerceIn(0.08f, 0.92f)
 
         return hslToColor(h, boostedS, boostedL, color.alpha.coerceIn(0f, 1f))
+    }
+
+    /**
+     * Produces true Extended-Luminance HDR specular colors (`> 1.0f` in `ColorSpaces.ExtendedSrgb`)
+     * on capable displays, falling back cleanly to clamped `ColorSpaces.Srgb` otherwise.
+     */
+    fun extendedLuminanceColor(
+        base: Color,
+        headroomBoost: Float = 1.42f,
+        supportsHdr: Boolean,
+    ): Color {
+        val safeBoost = headroomBoost.coerceIn(1.0f, 1.6f)
+        val a = base.alpha.coerceIn(0f, 1f)
+        return if (supportsHdr) {
+            Color(
+                red = (base.red * safeBoost).coerceIn(0f, 1.55f),
+                green = (base.green * safeBoost).coerceIn(0f, 1.55f),
+                blue = (base.blue * safeBoost).coerceIn(0f, 1.55f),
+                alpha = a,
+                colorSpace = ColorSpaces.ExtendedSrgb,
+            )
+        } else {
+            Color(
+                red = base.red.coerceIn(0f, 1f),
+                green = base.green.coerceIn(0f, 1f),
+                blue = base.blue.coerceIn(0f, 1f),
+                alpha = a,
+                colorSpace = ColorSpaces.Srgb,
+            )
+        }
     }
 
     private fun hslToColor(h: Float, s: Float, l: Float, alpha: Float): Color {
@@ -142,6 +227,179 @@ private const val PRISM_DITHER_AGSL = """
 """
 
 private const val BOKEH_ORB_COUNT = 9
+private const val AMBIENT_ORB_COUNT = 6
+
+private fun drawPrismRipples(
+    drawScope: androidx.compose.ui.graphics.drawscope.DrawScope,
+    controller: PrismTouchController?,
+    nowNanos: Long,
+    vividPrimary: Color,
+    vividSecondary: Color,
+    isDark: Boolean,
+    supportsHdr: Boolean,
+    maxDim: Float,
+    alphaMultiplier: Float,
+) {
+    if (controller == null) return
+    val specularBase = HarmoniousPrismMath.extendedLuminanceColor(Color.White, 1.48f, supportsHdr)
+    val ringPrimary = HarmoniousPrismMath.extendedLuminanceColor(vividPrimary, 1.38f, supportsHdr)
+    val ringSecondary = HarmoniousPrismMath.extendedLuminanceColor(vividSecondary, 1.32f, supportsHdr)
+
+    for (i in 0 until controller.capacity) {
+        val start = controller.rippleStartNanos(i)
+        if (start == 0L) continue
+        val elapsed = nowNanos - start
+        if (elapsed < 0L || elapsed >= PrismTouchController.RIPPLE_DURATION_NANOS) continue
+        val t = (elapsed.toFloat() / PrismTouchController.RIPPLE_DURATION_NANOS.toFloat()).coerceIn(0f, 1f)
+        val easeOut = 1f - (1f - t) * (1f - t) * (1f - t)
+        val fade = (1f - t) * controller.rippleIntensity(i) * alphaMultiplier
+        val origin = Offset(controller.rippleX(i), controller.rippleY(i))
+
+        val bloomRadius = maxOf(1f, maxDim * 0.24f * (0.55f + easeOut * 0.50f))
+        drawScope.drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    specularBase.copy(alpha = (if (isDark) 0.26f else 0.34f) * fade),
+                    ringPrimary.copy(alpha = 0.22f * fade),
+                    ringSecondary.copy(alpha = 0f),
+                ),
+                center = origin,
+                radius = bloomRadius,
+            ),
+            center = origin,
+            radius = bloomRadius,
+            blendMode = BlendMode.SrcOver,
+        )
+
+        val ringRadius1 = maxOf(1f, maxDim * 0.38f * easeOut)
+        val ringRadius2 = maxOf(1f, maxDim * 0.27f * easeOut)
+        drawScope.drawCircle(
+            color = ringPrimary.copy(alpha = 0.42f * fade),
+            radius = ringRadius1,
+            center = origin,
+            style = Stroke(width = 3.5f * (1f - easeOut * 0.6f)),
+        )
+        drawScope.drawCircle(
+            color = ringSecondary.copy(alpha = 0.34f * fade),
+            radius = ringRadius2,
+            center = origin,
+            style = Stroke(width = 2.0f * (1f - easeOut * 0.6f)),
+        )
+    }
+}
+
+/**
+ * Lightweight app-wide Harmonious Prism ambient bokeh & non-consuming touch caustic layer.
+ * Mounts behind tab content in MainShell and inside standalone screens without stealing input.
+ */
+@Composable
+fun HarmoniousPrismAppAmbientLayer(
+    modifier: Modifier = Modifier,
+) {
+    val isPitchBlack = LocalPitchBlackOled.current
+    if (isPitchBlack) return
+
+    val isDark = LocalIsDarkTheme.current
+    val isReducedMotion = LocalReducedMotion.current
+    val isBackdropFrozen = LocalBackdropFrozen.current
+    val isScreenOn = rememberIsScreenOn()
+    val displayOptics = LocalDisplayOptics.current
+    val supportsHdr = displayOptics.supportsHdr && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+    val touchController = LocalPrismTouchController.current
+    val touchRev = touchController?.revision ?: 0
+
+    val primary = MaterialTheme.colorScheme.primary
+    val secondary = MaterialTheme.colorScheme.secondary
+    val tertiary = MaterialTheme.colorScheme.tertiary
+
+    val vividPrimary = remember(primary) { HarmoniousPrismMath.boostVividChroma(primary, 1.28f) }
+    val vividSecondary = remember(secondary) { HarmoniousPrismMath.boostVividChroma(secondary, 1.25f) }
+    val vividTertiary = remember(tertiary) { HarmoniousPrismMath.boostVividChroma(tertiary, 1.22f) }
+    val orbColors = remember(vividPrimary, vividSecondary, vividTertiary) {
+        arrayOf(vividPrimary, vividSecondary, vividTertiary)
+    }
+
+    var phaseRad by remember { mutableFloatStateOf(0f) }
+    var frameNanosState by remember { mutableLongStateOf(0L) }
+    val ambientAnimate = isScreenOn && !isReducedMotion && !isBackdropFrozen
+
+    LaunchedEffect(ambientAnimate, touchRev) {
+        val now0 = System.nanoTime()
+        frameNanosState = now0
+        if (!ambientAnimate && (touchController == null || !touchController.hasActiveRipples(now0))) {
+            return@LaunchedEffect
+        }
+        var lastNanos = 0L
+        while (true) {
+            val frameNanos = withFrameNanos { it }
+            frameNanosState = System.nanoTime()
+            if (lastNanos == 0L) {
+                lastNanos = frameNanos
+                continue
+            }
+            val dtSec = ((frameNanos - lastNanos) / 1_000_000_000f).coerceIn(0f, 0.05f)
+            lastNanos = frameNanos
+            if (ambientAnimate) {
+                phaseRad = (phaseRad + dtSec * 0.26f) % (Math.PI.toFloat() * 200f)
+            }
+            if (!ambientAnimate && (touchController == null || !touchController.hasActiveRipples(frameNanosState))) {
+                break
+            }
+        }
+    }
+
+    Canvas(modifier = modifier.fillMaxSize()) {
+        val w = size.width
+        val h = size.height
+        if (w <= 1f || h <= 1f || !w.isFinite() || !h.isFinite()) return@Canvas
+        val p = phaseRad
+        val maxDim = maxOf(w, h)
+
+        for (i in 0 until AMBIENT_ORB_COUNT) {
+            val depth = i / 2
+            val speedScale = 0.55f + depth * 0.35f
+            val (bx, by) = HarmoniousPrismMath.computeBokehOrbit(i + 1, p * speedScale, w, h)
+            val radius = maxDim * (0.30f + (i % 3) * 0.08f)
+            val alpha = when {
+                isDark && depth == 0 -> 0.24f
+                isDark && depth == 1 -> 0.18f
+                isDark -> 0.12f
+                depth == 0 -> 0.18f
+                depth == 1 -> 0.13f
+                else -> 0.09f
+            }
+            val coreColor = HarmoniousPrismMath.extendedLuminanceColor(
+                base = orbColors[i % orbColors.size],
+                headroomBoost = if (depth == 2) 1.38f else 1.22f,
+                supportsHdr = supportsHdr,
+            )
+            val center = Offset(bx, by)
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(coreColor.copy(alpha = alpha), coreColor.copy(alpha = 0f)),
+                    center = center,
+                    radius = maxOf(1f, radius),
+                ),
+                center = center,
+                radius = maxOf(1f, radius),
+            )
+        }
+
+        if (!isReducedMotion) {
+            drawPrismRipples(
+                drawScope = this,
+                controller = touchController,
+                nowNanos = frameNanosState,
+                vividPrimary = vividPrimary,
+                vividSecondary = vividSecondary,
+                isDark = isDark,
+                supportsHdr = supportsHdr,
+                maxDim = maxDim,
+                alphaMultiplier = 0.85f,
+            )
+        }
+    }
+}
 
 @Composable
 fun HarmoniousPrismBackdrop(
@@ -163,8 +421,14 @@ fun HarmoniousPrismBackdrop(
     val isReducedMotion = LocalReducedMotion.current
     val isBackdropFrozen = LocalBackdropFrozen.current
     val isScreenOn = rememberIsScreenOn()
+    val displayOptics = LocalDisplayOptics.current
+    val supportsHdr = displayOptics.supportsHdr && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
     val view = LocalView.current
-    val scope = rememberCoroutineScope()
+
+    val globalTouchController = LocalPrismTouchController.current
+    val localTouchController = remember { PrismTouchController() }
+    val activeController = globalTouchController ?: localTouchController
+    val touchRev = activeController.revision
 
     val vividPrimary = remember(primaryColor) { HarmoniousPrismMath.boostVividChroma(primaryColor, 1.32f) }
     val vividSecondary = remember(secondaryColor) { HarmoniousPrismMath.boostVividChroma(secondaryColor, 1.28f) }
@@ -175,27 +439,31 @@ fun HarmoniousPrismBackdrop(
 
     // 240Hz zero-alloc draw-phase clock paused when screen off, reduced motion, or fling-frozen
     var phaseRad by remember { mutableFloatStateOf(0f) }
+    var frameNanosState by remember { mutableLongStateOf(0L) }
     val shouldAnimate = isPlaying && isScreenOn && !isReducedMotion && !isBackdropFrozen
 
-    LaunchedEffect(shouldAnimate) {
-        if (!shouldAnimate) return@LaunchedEffect
+    LaunchedEffect(shouldAnimate, touchRev) {
+        val now0 = System.nanoTime()
+        frameNanosState = now0
+        if (!shouldAnimate && !activeController.hasActiveRipples(now0)) return@LaunchedEffect
         var lastNanos = 0L
         while (true) {
             val frameNanos = withFrameNanos { it }
+            frameNanosState = System.nanoTime()
             if (lastNanos == 0L) {
                 lastNanos = frameNanos
                 continue
             }
             val dtSec = ((frameNanos - lastNanos) / 1_000_000_000f).coerceIn(0f, 0.05f)
             lastNanos = frameNanos
-            phaseRad = (phaseRad + dtSec * 0.42f) % (Math.PI.toFloat() * 200f)
+            if (shouldAnimate) {
+                phaseRad = (phaseRad + dtSec * 0.42f) % (Math.PI.toFloat() * 200f)
+            }
+            if (!shouldAnimate && !activeController.hasActiveRipples(frameNanosState)) {
+                break
+            }
         }
     }
-
-    // Touch-reactive prism caustic burst state
-    var touchOrigin by remember { mutableStateOf(Offset.Unspecified) }
-    val rippleProgress = remember { Animatable(1f) }
-    val lensAlpha = remember { Animatable(0f) }
 
     val ditherShader = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && AgslShaderEngine.isAgslSupported()) {
@@ -210,27 +478,23 @@ fun HarmoniousPrismBackdrop(
 
     val baseBg = if (isDark) Color(0xFF070A12) else Color(0xFFF3F6FC)
 
-    val touchModifier = if (interactiveTouch && !isReducedMotion) {
-        Modifier.pointerInput(view) {
-            awaitEachGesture {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                touchOrigin = down.position
-                ExpressiveHaptics.prismPulse(view)
-                scope.launch {
-                    rippleProgress.snapTo(0f)
-                    rippleProgress.animateTo(1f, tween(920, easing = FastOutSlowInEasing))
-                }
-                scope.launch {
-                    lensAlpha.snapTo(1f)
-                    lensAlpha.animateTo(0f, tween(1100, easing = FastOutSlowInEasing))
-                }
-                do {
-                    val event = awaitPointerEvent()
-                    val active = event.changes.firstOrNull()
-                    if (active != null && active.pressed) {
-                        touchOrigin = active.position
+    // Non-consuming PointerEventPass.Initial fallback when no global touch controller is present
+    val touchModifier = if (interactiveTouch && !isReducedMotion && globalTouchController == null) {
+        Modifier.pointerInput(localTouchController, view) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull() ?: continue
+                    val nowNanos = System.nanoTime()
+                    if (change.pressed && !change.previousPressed) {
+                        localTouchController.recordTouch(change.position.x, change.position.y, nowNanos, 1.0f)
+                        if (localTouchController.shouldFireHaptic(nowNanos / 1_000_000L)) {
+                            ExpressiveHaptics.prismPulse(view)
+                        }
+                    } else if (change.pressed && change.position != change.previousPosition) {
+                        localTouchController.recordTouch(change.position.x, change.position.y, nowNanos, 0.55f)
                     }
-                } while (event.changes.any { it.pressed })
+                }
             }
         }
     } else {
@@ -265,18 +529,23 @@ fun HarmoniousPrismBackdrop(
                 else -> maxDim * (0.14f + (i % 3) * 0.04f)
             }
             val alpha = when {
-                isDark && depth == 0 -> 0.34f
-                isDark && depth == 1 -> 0.24f
-                isDark -> 0.16f
-                depth == 0 -> 0.22f
-                depth == 1 -> 0.15f
-                else -> 0.10f
+                isDark && depth == 0 -> 0.36f
+                isDark && depth == 1 -> 0.26f
+                isDark -> 0.19f
+                depth == 0 -> 0.24f
+                depth == 1 -> 0.17f
+                else -> 0.12f
             }
-            val orbColor = orbColors[i % orbColors.size]
+            val rawOrbColor = orbColors[i % orbColors.size]
+            val coreColor = HarmoniousPrismMath.extendedLuminanceColor(
+                base = rawOrbColor,
+                headroomBoost = if (depth == 2) 1.48f else 1.24f,
+                supportsHdr = supportsHdr,
+            )
             val center = Offset(bx, by)
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(orbColor.copy(alpha = alpha), orbColor.copy(alpha = 0f)),
+                    colors = listOf(coreColor.copy(alpha = alpha), rawOrbColor.copy(alpha = 0f)),
                     center = center,
                     radius = maxOf(1f, radius),
                 ),
@@ -285,40 +554,18 @@ fun HarmoniousPrismBackdrop(
             )
         }
 
-        // Interactive expanding prismatic caustic rings + specular lens bloom
-        val origin = touchOrigin
-        val rp = rippleProgress.value
-        val la = lensAlpha.value
-        if (origin != Offset.Unspecified && la > 0.01f) {
-            val bloomRadius = maxOf(1f, maxDim * 0.28f * (0.65f + rp * 0.55f))
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = (if (isDark) 0.20f else 0.32f) * la),
-                        vividPrimary.copy(alpha = 0.18f * la),
-                        vividSecondary.copy(alpha = 0f),
-                    ),
-                    center = origin,
-                    radius = bloomRadius,
-                ),
-                center = origin,
-                radius = bloomRadius,
-                blendMode = BlendMode.SrcOver,
-            )
-
-            val ringRadius1 = maxOf(1f, maxDim * 0.42f * rp)
-            val ringRadius2 = maxOf(1f, maxDim * 0.32f * rp)
-            drawCircle(
-                color = vividPrimary.copy(alpha = 0.34f * (1f - rp)),
-                radius = ringRadius1,
-                center = origin,
-                style = Stroke(width = 3.5f * (1f - rp * 0.6f)),
-            )
-            drawCircle(
-                color = vividSecondary.copy(alpha = 0.28f * (1f - rp)),
-                radius = ringRadius2,
-                center = origin,
-                style = Stroke(width = 2.0f * (1f - rp * 0.6f)),
+        // Interactive expanding prismatic caustic rings + extended-luminance specular lens bloom
+        if (interactiveTouch && !isReducedMotion) {
+            drawPrismRipples(
+                drawScope = this,
+                controller = activeController,
+                nowNanos = frameNanosState,
+                vividPrimary = vividPrimary,
+                vividSecondary = vividSecondary,
+                isDark = isDark,
+                supportsHdr = supportsHdr,
+                maxDim = maxDim,
+                alphaMultiplier = 1.0f,
             )
         }
 

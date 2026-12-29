@@ -190,6 +190,11 @@ fun SearchScreen(
             .background(if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
+        if (!isPitchBlack) {
+            com.lastwave.app.ui.theme.fusion.HarmoniousPrismAppAmbientLayer(
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         Column(
             Modifier
                 .fillMaxSize()

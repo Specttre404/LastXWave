@@ -55,8 +55,9 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
         return nullptr;
     }
 
-    std::vector<FLAC__int32> pcm32(sampleCount);
-    for (jsize i = 0; i < sampleCount; ++i) {
+    const size_t totalSamples = static_cast<size_t>(sampleCount);
+    std::vector<FLAC__int32> pcm32(totalSamples);
+    for (size_t i = 0; i < totalSamples; ++i) {
         pcm32[i] = static_cast<FLAC__int32>(samples[i]);
     }
 

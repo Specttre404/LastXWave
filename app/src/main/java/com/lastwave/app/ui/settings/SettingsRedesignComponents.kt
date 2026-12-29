@@ -149,8 +149,8 @@ fun LiquidGlassOpticsCard(
                 )
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("Liquid Glass Optics & Refraction", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Adjust continuous glass clarity & frosted refraction opacity", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Harmonious Prism & Glass Optics", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Tune live Haze 2.3.0 frost, bokeh vibe & 12-bit extended luminance — zero lag, zero fluff", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -213,40 +213,45 @@ fun LiquidGlassOpticsCard(
                         )
                     }
                 } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(0.85f)
-                            .height(44.dp)
-                            .border(
-                                width = if (highContrast) 1.5.dp else 1.dp,
-                                color = Color.White.copy(alpha = (opticsProfile.rimSpecularAlpha * sliderIntensity).coerceIn(0.15f, 1.0f)),
-                                shape = RoundedCornerShape(18.dp),
-                            )
-                            .hazeGlassSurface(
-                                hazeState = hazeState,
-                                shape = RoundedCornerShape(18.dp),
-                            )
-                            .liquidGlassSurface(
-                                shape = RoundedCornerShape(18.dp),
-                                clarity = sliderClarity,
-                                tint = previewTint.copy(alpha = opticsProfile.tintAlpha),
-                            )
-                            .padding(horizontal = 14.dp),
-                        contentAlignment = Alignment.Center,
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.lastwave.app.ui.theme.fusion.LocalGlassClarity provides sliderClarity,
+                        com.lastwave.app.ui.theme.fusion.LocalGlassTintBalance provides sliderTintBalance,
                     ) {
-                        val clarityLabel = if (!reduceTransparency) {
-                            "${translucentMaterialStyle.title} · ${(sliderClarity * 100).toInt()}% Clarity"
-                        } else {
-                            "Opaque M3 Surfaces Active"
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.85f)
+                                .height(44.dp)
+                                .border(
+                                    width = if (highContrast) 1.5.dp else 1.dp,
+                                    color = Color.White.copy(alpha = (opticsProfile.rimSpecularAlpha * sliderIntensity).coerceIn(0.15f, 1.0f)),
+                                    shape = RoundedCornerShape(18.dp),
+                                )
+                                .hazeGlassSurface(
+                                    hazeState = hazeState,
+                                    shape = RoundedCornerShape(18.dp),
+                                )
+                                .liquidGlassSurface(
+                                    shape = RoundedCornerShape(18.dp),
+                                    clarity = sliderClarity,
+                                    tint = previewTint.copy(alpha = opticsProfile.tintAlpha),
+                                )
+                                .padding(horizontal = 14.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            val clarityLabel = if (!reduceTransparency) {
+                                "${translucentMaterialStyle.title} · ${(sliderClarity * 100).toInt()}% Clarity"
+                            } else {
+                                "Opaque M3 Surfaces Active"
+                            }
+                            Text(
+                                clarityLabel,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontFeatureSettings = "tnum",
+                                ),
+                                color = previewTextColor,
+                            )
                         }
-                        Text(
-                            clarityLabel,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontFeatureSettings = "tnum",
-                            ),
-                            color = previewTextColor,
-                        )
                     }
                 }
             }

@@ -2072,12 +2072,14 @@ fun PlayerHost(
     }
 
     val showGlobalMiniPlayer = state.current != null && !expanded
+    val shellBackdrop = remember { dev.chrisbanes.haze.HazeState() }
 
     CompositionLocalProvider(
         LocalMusicPlayer provides viewModel.player,
         LocalAddToPlaylist provides requestAddToPlaylist,
         LocalMiniPlayerScrollClearance provides if (showGlobalMiniPlayer) 84.dp else 0.dp,
         LocalExpandPlayer provides { expanded = true },
+        LocalLiquidGlassOverlayBackdrop provides shellBackdrop,
     ) {
         Box(Modifier.fillMaxSize()) {
             var isPlayerCoverSettled by remember { mutableStateOf(false) }
@@ -2090,7 +2092,6 @@ fun PlayerHost(
                 }
             }
             val coveredByPlayer = isPlayerCoverSettled && expanded && state.current != null
-            val shellBackdrop = com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop.current
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -2099,7 +2100,10 @@ fun PlayerHost(
                         if (!coveredByPlayer) drawContent()
                     },
             ) {
-                content()
+                // Prevent descendants inside the captured source from self-sampling shellBackdrop
+                CompositionLocalProvider(LocalLiquidGlassBackdrop provides null) {
+                    content()
+                }
             }
             AnimatedVisibility(
                 visible = showGlobalMiniPlayer,

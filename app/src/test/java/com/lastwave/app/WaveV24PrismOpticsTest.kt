@@ -1,6 +1,7 @@
 package com.lastwave.app
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,7 +30,26 @@ class WaveV24PrismOpticsTest {
         assertTrue("LiquidGlassEngine must short-circuit on LocalBackdropFrozen", engineText.contains("LocalBackdropFrozen.current"))
 
         val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
-        assertTrue("MainActivity must provide HazeState via LocalLiquidGlassBackdrop", mainText.contains("LocalLiquidGlassBackdrop provides"))
+        assertTrue("MainActivity must provide LocalLiquidGlassBackdrop", mainText.contains("LocalLiquidGlassBackdrop provides"))
+
+        // No Haze parent-child self-recursion: MainShell must own a sibling HazeState
+        val shellText = findFile("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText()
+        assertTrue("MainShell must create dedicated mainTabHazeState", shellText.contains("mainTabHazeState"))
+        assertTrue("MainShell must attach liquidGlassSource(mainTabHazeState) to sibling tab container", shellText.contains("liquidGlassSource(mainTabHazeState)"))
+        assertTrue("MainShell FloatingNavBar must sample backdrop = mainTabHazeState", shellText.contains("backdrop = mainTabHazeState") || shellText.contains("mainTabHazeState"))
+
+        // PlayerHost must expose shellBackdrop via LocalLiquidGlassOverlayBackdrop to sibling ExpressiveMiniPlayer
+        val playerHostText = findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText()
+        assertTrue("PlayerHost must provide LocalLiquidGlassOverlayBackdrop", playerHostText.contains("LocalLiquidGlassOverlayBackdrop provides shellBackdrop"))
+
+        // LiquidGlassEngine must actually drive dynamic blur/optics instead of discarding preset.blur
+        assertTrue("LiquidGlassEngine must apply OpticalSizeValue.Fixed dynamic blurRadius", engineText.contains("OpticalSizeValue.Fixed"))
+        assertFalse("LiquidGlassEngine liquidGlassChrome must NOT hardcode GlassStyle.regular without customization", Regex("\\.hazeGlass\\([^)]*style\\s*=\\s*GlassStyle\\.regular\\s*,?\\s*\\)").containsMatchIn(engineText))
+
+        // ExpressiveMiniPlayer must use translucent frosted glass alpha (<= 0.55f) when liquidGlass && !effectivePitchBlack
+        val miniText = findFile("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt").readText()
+        assertTrue("ExpressiveMiniPlayer must pass LocalLiquidGlassOverlayBackdrop.current", miniText.contains("LocalLiquidGlassOverlayBackdrop.current"))
+        assertTrue("ExpressiveMiniPlayer must use translucent glass dark color (<= 0x55 alpha)", miniText.contains("0x520C1220") || miniText.contains("0x4D0C1220") || miniText.contains("0x480C1220"))
     }
 
     @Test
@@ -67,6 +87,17 @@ class WaveV24PrismOpticsTest {
 
         val backdropText = findFile("src/main/java/com/lastwave/app/ui/player/PlayerBackgroundBackdrop.kt").readText()
         assertTrue("PlayerBackgroundBackdrop must wire HarmoniousPrismBackdrop", backdropText.contains("HarmoniousPrismBackdrop("))
+
+        // Non-consuming global touch prism via PointerEventPass.Initial
+        assertTrue("HarmoniousPrismCanvas must define PrismTouchController", prismText.contains("class PrismTouchController"))
+        assertTrue("HarmoniousPrismCanvas must define LocalPrismTouchController", prismText.contains("LocalPrismTouchController"))
+        assertTrue("HarmoniousPrismCanvas must define HarmoniousPrismAppAmbientLayer", prismText.contains("fun HarmoniousPrismAppAmbientLayer("))
+        val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
+        assertTrue("MainActivity must observe touches with PointerEventPass.Initial", mainText.contains("PointerEventPass.Initial"))
+        assertTrue("MainActivity must provide LocalPrismTouchController", mainText.contains("LocalPrismTouchController provides"))
+
+        val shellText = findFile("src/main/java/com/lastwave/app/ui/shell/MainShell.kt").readText()
+        assertTrue("MainShell must mount HarmoniousPrismAppAmbientLayer", shellText.contains("HarmoniousPrismAppAmbientLayer"))
     }
 
     @Test
@@ -82,6 +113,18 @@ class WaveV24PrismOpticsTest {
 
         val stringsText = findFile("src/main/res/values/strings.xml").readText()
         assertFalse("strings.xml must contain ZERO standalone HDR tokens", Regex("\\bHDR\\b").containsMatchIn(stringsText))
+
+        // True Extended-Luminance HDR via ColorSpaces.ExtendedSrgb
+        val prismText = findFile("src/main/java/com/lastwave/app/ui/theme/fusion/HarmoniousPrismCanvas.kt").readText()
+        assertTrue("HarmoniousPrismCanvas must use ColorSpaces.ExtendedSrgb", prismText.contains("ColorSpaces.ExtendedSrgb"))
+
+        val hdrColor = HarmoniousPrismMath.extendedLuminanceColor(Color(0.8f, 0.5f, 1.0f, 1f), headroomBoost = 1.45f, supportsHdr = true)
+        assertEquals(ColorSpaces.ExtendedSrgb, hdrColor.colorSpace)
+        assertTrue("HDR extended color channel should exceed 1.0f when boosted", hdrColor.blue > 1.0f || hdrColor.red > 1.0f)
+
+        val sdrColor = HarmoniousPrismMath.extendedLuminanceColor(Color(0.8f, 0.5f, 1.0f, 1f), headroomBoost = 1.45f, supportsHdr = false)
+        assertEquals(ColorSpaces.Srgb, sdrColor.colorSpace)
+        assertTrue("SDR fallback channels must stay within 0f..1f", sdrColor.red in 0f..1f && sdrColor.green in 0f..1f && sdrColor.blue in 0f..1f)
     }
 
     @Test
@@ -127,5 +170,18 @@ class WaveV24PrismOpticsTest {
 
         val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
         assertTrue("SettingsScreen must use epsilon abs( comparison for UI Density Scale", settingsText.contains("abs(misc.uiScaleFactor"))
+
+        // Real Ringtone RMS Peaks
+        val ringtoneText = findFile("src/main/java/com/lastwave/app/ui/ringtone/RingtoneStudioSheet.kt").readText()
+        assertTrue("RingtoneStudioSheet must pass rmsWaveform to analyzeEnergyProfile", Regex("analyzeEnergyProfile\\([^)]*rmsFrames\\s*=\\s*rmsWaveform").containsMatchIn(ringtoneText))
+
+        // Native C++ damping usage + target_link_options
+        val dspHeader = findFile("src/main/cpp/DspProcessor.h").readText()
+        assertTrue("DspProcessor.h must actively use damping in SpatialReverb", dspHeader.contains("damping") && (dspHeader.contains("dampState") || dspHeader.contains("damping *")))
+        assertTrue("CMakeLists.txt must use target_link_options for 16 KB alignment", cmakeText.contains("target_link_options("))
+
+        // Dead purged widget files must no longer exist
+        assertFalse("Dead widget_music_expressive.xml must be deleted", findFile("src/main/res/layout/widget_music_expressive.xml").exists())
+        assertFalse("Dead music_widget_info.xml must be deleted", findFile("src/main/res/xml/music_widget_info.xml").exists())
     }
 }

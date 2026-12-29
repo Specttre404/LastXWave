@@ -100,10 +100,15 @@ fun RingtoneStudioSheet(
         }
     }
 
-    val suggestions = remember(totalDurationMs) {
+    val suggestions = remember(totalDurationMs, rmsWaveform) {
+        val frameDurMs = if (rmsWaveform.isNotEmpty()) {
+            (totalDurationMs / rmsWaveform.size.toLong()).coerceAtLeast(1L)
+        } else {
+            1000L
+        }
         RingtonePeakAnalyzer.analyzeEnergyProfile(
-            rmsFrames = FloatArray(0),
-            frameDurationMs = 1000L,
+            rmsFrames = rmsWaveform,
+            frameDurationMs = frameDurMs,
             totalDurationMs = totalDurationMs,
         )
     }

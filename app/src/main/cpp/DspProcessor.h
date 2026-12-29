@@ -187,6 +187,7 @@ private:
         std::array<float, 4096> delayBufferLeft{};
         std::array<float, 4096> delayBufferRight{};
         std::size_t writeIdx{0};
+        float dampState{0.0f};
 
         inline void process(float& left, float& right, bool enabled, float roomSize, float damping, float haasDelayMs, float widthRatio, double sampleRate) noexcept {
             if (!enabled) return;
@@ -198,11 +199,14 @@ private:
 
             std::size_t readIdx = (writeIdx + 4096 - haasSamples) % 4096;
             float delayedRight = delayBufferRight[readIdx];
+            const float dampCoeff = std::clamp(damping, 0.0f, 0.95f);
+            dampState = delayedRight * (1.0f - dampCoeff) + dampState * dampCoeff;
+            if (!std::isfinite(dampState) || std::abs(dampState) < 1.0e-20f) dampState = 0.0f;
 
             float mid = (left + right) * 0.5f;
             float side = (left - right) * 0.5f * widthRatio;
             left = mid + side;
-            right = mid - side + (delayedRight * roomSize * 0.35f);
+            right = mid - side + (dampState * roomSize * 0.35f);
 
             writeIdx = (writeIdx + 1) % 4096;
         }
@@ -253,14 +257,10 @@ private:
     std::array<float, kEqualizerBandCount> currentEqGainsDb_{};
     std::array<Biquad, kEqualizerBandCount> equalizerBands_{};
     std::array<Biquad, kEqualizerBandCount> correctionEqBands_{};
-    std::int32_t equalizerUpdateCountdown_{0};
-    std::int32_t equalizerHeadroomCountdown_{0};
     std::uint32_t appliedEqualizerRevision_{0};
     std::uint32_t activeEqualizerBands_{0};
     std::uint32_t activeCorrectionBands_{0};
-    float currentPreampDb_{0.0F};
     float currentPreampGain_{1.0F};
-    float equalizerMaximumBoostDb_{0.0F};
     float limiterGain_{1.0F};
     float equalizerGainSmoothing_{0.1F};
     float limiterRelease_{0.001F};
@@ -270,7 +270,6 @@ private:
     std::array<double, 2> dcXPrev_{};
     std::array<double, 2> dcYPrev_{};
     std::int32_t microFadeFrameCount_{96};
-    std::int32_t microFadePosition_{0};
     bool clarityChainActive_{false};
     Biquad subBassHighPass_{};
     Biquad bassFoundation_{};

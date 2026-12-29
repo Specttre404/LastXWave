@@ -162,10 +162,18 @@ fun PlaylistScreen(
     var showSmartCrateSheet by remember { mutableStateOf(false) }
 
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val isGlassPlaylist = com.lastwave.app.ui.theme.fusion.LocalLiquidGlass.current
+    val isDarkPlaylist = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.background),
+            .background(
+                when {
+                    isPitchBlack -> Color.Black
+                    isGlassPlaylist -> MaterialTheme.colorScheme.background.copy(alpha = if (isDarkPlaylist) 0.54f else 0.62f)
+                    else -> MaterialTheme.colorScheme.background
+                },
+            ),
     ) {
         Column(
             Modifier

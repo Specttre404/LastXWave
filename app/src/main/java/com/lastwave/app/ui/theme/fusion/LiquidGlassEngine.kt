@@ -44,6 +44,7 @@ import com.lastwave.app.ui.theme.LocalReducedMotion
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
 import dev.chrisbanes.haze.hazeSource
 
@@ -99,10 +100,13 @@ fun liquidGlassContainerColor(
     val isDark = LocalIsDarkTheme.current
     val isPitchBlack = LocalPitchBlackOled.current
     val reduceTransparency = LocalReduceTransparency.current
-    val clarity = LocalGlassClarity.current
-    val tintBalance = LocalGlassTintBalance.current
-    val baseAlpha = LiquidGlassEngine.computeGlassBodyAlpha(clarity, reduceTransparency)
-    val bodyAlpha = (baseAlpha * (0.50f + tintBalance * 0.50f)).coerceIn(0.12f, 0.95f)
+    val clarity = LocalGlassClarity.current.coerceIn(0f, 1f)
+    val tintBalance = LocalGlassTintBalance.current.coerceIn(0f, 1f)
+    val translucentAlpha = if (isDark) {
+        (0.46f - clarity * 0.18f).coerceIn(0.28f, 0.46f)
+    } else {
+        (0.68f - clarity * 0.20f).coerceIn(0.48f, 0.68f)
+    }
 
     val targetTint = if (isDark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
     val blendedColor = androidx.compose.ui.graphics.lerp(color, targetTint, (tintBalance * 0.42f).coerceIn(0f, 0.45f))
@@ -110,13 +114,53 @@ fun liquidGlassContainerColor(
     return when {
         isPitchBlack -> Color.Black
         reduceTransparency -> color
-        enabled -> blendedColor.copy(alpha = if (isDark) (bodyAlpha * 0.88f).coerceIn(0.15f, 0.92f) else bodyAlpha)
-        else -> blendedColor
+        enabled -> blendedColor.copy(alpha = translucentAlpha)
+        else -> color
     }
 }
 
 @Composable
 fun isLiquidGlassEnabled(): Boolean = LocalLiquidGlass.current
+
+@Composable
+private fun rememberDynamicHazeGlassStyle(
+    preset: LiquidGlassPreset,
+    shape: Shape,
+    clarity: Float,
+    tintBalance: Float,
+    isDark: Boolean,
+): GlassStyle {
+    val safeClarity = clarity.coerceIn(0f, 1f)
+    val safeTint = tintBalance.coerceIn(0f, 1f)
+    // Higher clarity = lighter crisp frost (~10dp); lower clarity = deep refractive frost (~28dp)
+    val dynamicBlurDp = (28f - safeClarity * 18f).coerceIn(10f, 28f) * (preset.blur / 12f).coerceIn(0.85f, 1.35f)
+    val primaryAccent = MaterialTheme.colorScheme.primary
+    val baseTint = if (isDark) Color(0xFF0C1220) else Color(0xFFF4F7FC)
+    val tintedGlass = androidx.compose.ui.graphics.lerp(baseTint, primaryAccent, (0.06f + safeTint * 0.24f).coerceIn(0f, 0.34f))
+    val glassAlpha = if (isDark) {
+        (0.42f - safeClarity * 0.14f).coerceIn(0.28f, 0.46f)
+    } else {
+        (0.64f - safeClarity * 0.16f).coerceIn(0.48f, 0.68f)
+    }
+    val roundedShape = shape as? RoundedCornerShape
+    return remember(dynamicBlurDp, tintedGlass, glassAlpha, isDark, roundedShape, safeClarity, safeTint) {
+        GlassStyle.regular.then {
+            if (roundedShape != null) {
+                shape(roundedShape)
+            }
+            optics {
+                copy(
+                    blurRadius = OpticalSizeValue.Fixed(dynamicBlurDp.dp),
+                )
+            }
+            tint(tintedGlass.copy(alpha = glassAlpha))
+            backgroundColor(tintedGlass.copy(alpha = glassAlpha * 0.72f))
+            chromaticAberrationStrength(if (safeClarity < 0.45f) 0.42f else 0.20f)
+            specularIntensity(if (isDark) 0.86f else 0.96f)
+            chromaMultiplier(1.20f + safeTint * 0.20f)
+        }
+    }
+}
 
 /**
  * Haze 2.3.0 live glass decoration with specular rim stroke.
@@ -136,20 +180,27 @@ fun Modifier.liquidGlassChrome(
     val reduceTransparency = LocalReduceTransparency.current
     val isBackdropFrozen = LocalBackdropFrozen.current
     val clarity = LocalGlassClarity.current
+    val tintBalance = LocalGlassTintBalance.current
     val effectiveBlurActive =
         backdrop is HazeState &&
             !isPitchBlack &&
             !reduceTransparency &&
             !isBackdropFrozen &&
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            (preset.blur * (0.4f + (1f - clarity.coerceIn(0f, 1f)) * 0.8f)) > 1.0f
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     val base = if (effectiveBlurActive) {
+        val dynamicStyle = rememberDynamicHazeGlassStyle(
+            preset = preset,
+            shape = shape,
+            clarity = clarity,
+            tintBalance = tintBalance,
+            isDark = isDark,
+        )
         this
             .clip(shape)
             .hazeGlass(
-                input = HazeInput.Sources(backdrop as HazeState),
-                style = GlassStyle.regular,
+                input = HazeInput.Sources(backdrop),
+                style = dynamicStyle,
             )
     } else {
         this
@@ -454,11 +505,21 @@ object LiquidGlassEngine {
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
         }
+        val clarity = LocalGlassClarity.current
+        val tintBalance = LocalGlassTintBalance.current
+        val isDark = LocalIsDarkTheme.current
+        val dynamicStyle = rememberDynamicHazeGlassStyle(
+            preset = LiquidGlassPreset.Card,
+            shape = shape,
+            clarity = clarity,
+            tintBalance = tintBalance,
+            isDark = isDark,
+        )
         return this
             .clip(shape)
             .hazeGlass(
                 input = HazeInput.Sources(hazeState),
-                style = GlassStyle.regular,
+                style = dynamicStyle,
             )
     }
 }

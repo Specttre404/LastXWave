@@ -212,45 +212,65 @@ fun MainShell(
     val updateStatus by com.lastwave.app.data.update.AppUpdateChecker.updateStatus.collectAsStateWithLifecycle()
     var updateBannerDismissed by remember { mutableStateOf(false) }
     val view = LocalView.current
+    val isDarkShell = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val isPitchBlackShell = misc.pitchBlackMonochrome && isDarkShell
+    // Dedicated sibling HazeState: attached ONLY to the tab content Box, NEVER to FloatingNavBar.
+    val mainTabHazeState = remember { dev.chrisbanes.haze.HazeState() }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(if (isPitchBlackShell) Color.Black else MaterialTheme.colorScheme.background),
+    ) {
         val feedIndex = tabs.indexOf(MainTab.FEED)
-        HorizontalPager(
-            state = pagerState,
-            beyondViewportPageCount = 0,
-            modifier = Modifier.fillMaxSize(),
-        ) { page ->
-            val isCurrent = page == pagerState.currentPage
-            PredictiveBackScreen(
-                enabled = isCurrent && tabs[page] != MainTab.FEED,
-                onBack = { scope.launch { pagerState.animateScrollToPage(feedIndex) } },
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .liquidGlassSource(mainTabHazeState),
+        ) {
+            // App-wide Harmonious Prism ambient bokeh & touch caustics behind tabs and nav glass
+            com.lastwave.app.ui.theme.fusion.HarmoniousPrismAppAmbientLayer(
+                modifier = Modifier.fillMaxSize(),
+            )
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop provides null,
             ) {
-                when (tabs[page]) {
-                    MainTab.FEED -> FeedScreen(
-                        onOpenSettings = onOpenSettings,
-                        onOpenSearch = onOpenSearch,
-                        onOpenDiscover = onOpenDiscover,
-                        onOpenPlaylist = onOpenPlaylist,
-                        onOpenFeedPlaylist = onOpenFeedPlaylist,
-                        onOpenGenerator = onOpenGenerator,
-                        onOpenFriends = onOpenFriends,
-                        onOpenFriendProfile = onOpenFriendProfile,
-                        onOpenNewReleases = onOpenNewReleases,
-                    )
-                    MainTab.DISCOVER -> DiscoverScreen(
-                        onBack = null,
-                    )
-                    MainTab.PLAYLISTS -> PlaylistScreen(
-                        onOpenPlaylist = onOpenPlaylist,
-                    )
-                    MainTab.DOWNLOADS -> com.lastwave.app.ui.settings.DownloadsScreen(
-                        onBack = null,
-                    )
+                HorizontalPager(
+                    state = pagerState,
+                    beyondViewportPageCount = 0,
+                    modifier = Modifier.fillMaxSize(),
+                ) { page ->
+                    val isCurrent = page == pagerState.currentPage
+                    PredictiveBackScreen(
+                        enabled = isCurrent && tabs[page] != MainTab.FEED,
+                        onBack = { scope.launch { pagerState.animateScrollToPage(feedIndex) } },
+                    ) {
+                        when (tabs[page]) {
+                            MainTab.FEED -> FeedScreen(
+                                onOpenSettings = onOpenSettings,
+                                onOpenSearch = onOpenSearch,
+                                onOpenDiscover = onOpenDiscover,
+                                onOpenPlaylist = onOpenPlaylist,
+                                onOpenFeedPlaylist = onOpenFeedPlaylist,
+                                onOpenGenerator = onOpenGenerator,
+                                onOpenFriends = onOpenFriends,
+                                onOpenFriendProfile = onOpenFriendProfile,
+                                onOpenNewReleases = onOpenNewReleases,
+                            )
+                            MainTab.DISCOVER -> DiscoverScreen(
+                                onBack = null,
+                            )
+                            MainTab.PLAYLISTS -> PlaylistScreen(
+                                onOpenPlaylist = onOpenPlaylist,
+                            )
+                            MainTab.DOWNLOADS -> com.lastwave.app.ui.settings.DownloadsScreen(
+                                onBack = null,
+                            )
+                        }
+                    }
                 }
             }
         }
-
-        val view = LocalView.current
 
         if (updateStatus is com.lastwave.app.data.update.UpdateStatus.Available && !updateBannerDismissed) {
             val status = updateStatus as com.lastwave.app.data.update.UpdateStatus.Available
@@ -308,6 +328,7 @@ fun MainShell(
             isPlaying = chromeState.isPlaying,
             hideLabels = misc.hideNavLabels,
             pitchBlackMonochrome = misc.pitchBlackMonochrome,
+            navBackdrop = mainTabHazeState,
             onSelect = { index ->
                 com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
                 scope.launch { pagerState.animateScrollToPage(index) }
@@ -324,12 +345,14 @@ private fun FloatingNavBar(
     isPlaying: Boolean,
     hideLabels: Boolean = false,
     pitchBlackMonochrome: Boolean = false,
+    navBackdrop: dev.chrisbanes.haze.HazeState? = null,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val dockShape = RoundedCornerShape(32.dp)
     val dockHeight = if (hideLabels) 52.dp else 60.dp
     val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
+    val liquidGlass = LocalLiquidGlass.current
     val effectivePitchBlack = pitchBlackMonochrome && isDark
 
     Box(
@@ -345,6 +368,14 @@ private fun FloatingNavBar(
                         .clip(dockShape)
                         .background(Color.Black)
                         .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)), dockShape)
+                } else if (liquidGlass && navBackdrop != null) {
+                    Modifier
+                        .liquidGlassChrome(
+                            shape = dockShape,
+                            enabled = true,
+                            preset = LiquidGlassPreset.BottomNavigation,
+                            backdrop = navBackdrop,
+                        )
                 } else {
                     Modifier.liquidGlassSurface(shape = dockShape)
                 }

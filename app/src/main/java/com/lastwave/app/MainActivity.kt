@@ -28,6 +28,8 @@ import com.lastwave.app.ui.player.PlayerHost
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import com.lastwave.app.ui.theme.LastWaveTheme
 import com.lastwave.app.ui.theme.SymbioteThemeTransition
 import com.lastwave.app.ui.theme.ThemeViewModel
@@ -239,7 +241,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             }
 
             val symbioteController = androidx.compose.runtime.remember { com.lastwave.app.ui.theme.SymbioteToggleController() }
-            val appBackdropState = androidx.compose.runtime.remember { dev.chrisbanes.haze.HazeState() }
+            val prismTouchController = androidx.compose.runtime.remember { com.lastwave.app.ui.theme.fusion.PrismTouchController() }
+            val rootView = androidx.compose.ui.platform.LocalView.current
             val backdropFreezeState = remember { com.lastwave.app.ui.theme.fusion.BackdropFreezeState() }
             val freezeConnection = com.lastwave.app.ui.theme.fusion.rememberBackdropScrollFreezeConnection(backdropFreezeState)
             val uiScale = com.lastwave.app.data.local.UiScaleSafety.clampScale(themeState.uiScaleFactor)
@@ -251,7 +254,8 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
                 com.lastwave.app.ui.theme.LocalSymbioteToggleController provides symbioteController,
-                com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop provides appBackdropState,
+                com.lastwave.app.ui.theme.fusion.LocalPrismTouchController provides prismTouchController,
+                com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop provides null,
                 com.lastwave.app.ui.theme.fusion.LocalBackdropFreezeState provides backdropFreezeState,
                 com.lastwave.app.ui.theme.fusion.LocalBackdropFrozen provides backdropFreezeState.isFrozen,
                 androidx.compose.ui.platform.LocalDensity provides customDensity,
@@ -260,6 +264,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     LastWaveTheme(themeState = themeState) {
                         val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
                         val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
+                        val isReducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
 
                         val reveal = remember { androidx.compose.animation.core.Animatable(0f) }
                         androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -269,6 +274,36 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                         androidx.compose.foundation.layout.Box(
                             modifier = androidx.compose.ui.Modifier
                                 .fillMaxSize()
+                                .pointerInput(prismTouchController, rootView, isReducedMotion) {
+                                    awaitPointerEventScope {
+                                        var lastDragNanos = 0L
+                                        while (true) {
+                                            val event = awaitPointerEvent(PointerEventPass.Initial)
+                                            if (isReducedMotion) continue
+                                            val change = event.changes.firstOrNull() ?: continue
+                                            val nowNanos = System.nanoTime()
+                                            if (change.pressed && !change.previousPressed) {
+                                                prismTouchController.recordTouch(
+                                                    x = change.position.x,
+                                                    y = change.position.y,
+                                                    nowNanos = nowNanos,
+                                                    intensity = 1.0f,
+                                                )
+                                                if (prismTouchController.shouldFireHaptic(nowNanos / 1_000_000L)) {
+                                                    com.lastwave.app.ui.common.ExpressiveHaptics.prismPulse(rootView)
+                                                }
+                                            } else if (change.pressed && change.position != change.previousPosition && nowNanos - lastDragNanos > 75_000_000L) {
+                                                lastDragNanos = nowNanos
+                                                prismTouchController.recordTouch(
+                                                    x = change.position.x,
+                                                    y = change.position.y,
+                                                    nowNanos = nowNanos,
+                                                    intensity = 0.50f,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                                 .nestedScroll(freezeConnection)
                                 .graphicsLayer {
                                     scaleX = 1.03f - 0.03f * revealVal

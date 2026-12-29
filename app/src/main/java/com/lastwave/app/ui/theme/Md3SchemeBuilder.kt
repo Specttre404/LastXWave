@@ -54,13 +54,14 @@ object Md3SchemeBuilder {
     fun buildDarkScheme(hex: String, amoled: Boolean, liquidGlass: Boolean = false, intensity: Float = 1.0f): ColorScheme {
         val h = hueOf(hex)
         val hT = (h + 60) % 360
+        val effectiveIntensity = if (liquidGlass) (intensity * 1.18f).coerceAtMost(1.45f) else intensity
         return build(
             primaryHue = h,
             secondaryHue = h,
             tertiaryHue = hT,
             neutralHue = h,
             amoled = amoled,
-            intensity = intensity,
+            intensity = effectiveIntensity,
         )
     }
 
@@ -69,13 +70,14 @@ object Md3SchemeBuilder {
     fun buildLightScheme(hex: String, liquidGlass: Boolean = false, intensity: Float = 1.0f): ColorScheme {
         val h = hueOf(hex)
         val hT = (h + 60) % 360
+        val effectiveIntensity = if (liquidGlass) (intensity * 1.18f).coerceAtMost(1.45f) else intensity
         return buildLight(
             primaryHue = h,
             secondaryHue = h,
             tertiaryHue = hT,
             neutralHue = h,
             monochrome = false,
-            intensity = intensity,
+            intensity = effectiveIntensity,
         )
     }
 

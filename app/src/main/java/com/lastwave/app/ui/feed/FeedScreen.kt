@@ -233,10 +233,18 @@ fun FeedScreen(
     }
 
     val isPitchBlackFeed = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val isGlassFeed = com.lastwave.app.ui.theme.fusion.LocalLiquidGlass.current
+    val isDarkFeed = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(if (isPitchBlackFeed) Color.Black else MaterialTheme.colorScheme.background),
+            .background(
+                when {
+                    isPitchBlackFeed -> Color.Black
+                    isGlassFeed -> MaterialTheme.colorScheme.background.copy(alpha = if (isDarkFeed) 0.54f else 0.62f)
+                    else -> MaterialTheme.colorScheme.background
+                },
+            ),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(

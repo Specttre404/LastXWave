@@ -179,23 +179,37 @@ fun ExpressiveMiniPlayer(
 
         val containerColor = when {
             effectivePitchBlack -> Color.Black
+            liquidGlass && isDark -> Color(0x520C1220)
+            liquidGlass -> Color(0x88F4F7FC)
             isDark -> Color(0xF2101522)
             else -> Color(0xF7F4F7FC)
         }
 
         val borderStroke = when {
             effectivePitchBlack -> androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.35f))
+            liquidGlass && isDark -> androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.24f))
+            liquidGlass -> androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.65f))
             isDark -> androidx.compose.foundation.BorderStroke(1.dp, accentTone.copy(alpha = 0.28f))
             else -> androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
         }
 
+        val miniBackdrop = com.lastwave.app.ui.theme.fusion.LocalLiquidGlassOverlayBackdrop.current
         val chromeModifier = if (effectivePitchBlack) {
             Modifier
         } else {
-            Modifier.liquidGlassChrome(MiniPlayerPillShape, liquidGlass)
+            Modifier.liquidGlassChrome(
+                shape = MiniPlayerPillShape,
+                enabled = liquidGlass,
+                preset = com.lastwave.app.ui.theme.fusion.LiquidGlassPreset.MiniPlayer,
+                backdrop = miniBackdrop,
+            )
         }
 
-        val surfaceColor = if (effectivePitchBlack) Color.Black else liquidGlassContainerColor(containerColor)
+        val surfaceColor = when {
+            effectivePitchBlack -> Color.Black
+            liquidGlass -> containerColor
+            else -> liquidGlassContainerColor(containerColor)
+        }
 
     val view = androidx.compose.ui.platform.LocalView.current
 

@@ -6,11 +6,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Support 16 KB page sizes on Android 15+ (e.g. Galaxy S25 series)
-# Android 15+ devices may run 16 KB memory-page kernels. Shared libraries
-# that are only 4 KB ELF-aligned trigger loader compatibility warnings (or
-# fail outright) on such devices. Directory-wide so the bundled soxr shared
-# library inherits the same alignment.
-add_link_options("-Wl,-z,max-page-size=16384")
+# Applied strictly via target_link_options on shared library targets so clang++
+# never emits "linker input unused" warnings during compilation.
 
 if(ANDROID_ABI STREQUAL "arm64-v8a")
     add_compile_options("-mbranch-protection=standard")
@@ -25,6 +22,7 @@ FetchContent_Declare(
     soxr_source
     URL https://github.com/chirlu/soxr/archive/refs/tags/0.1.3.tar.gz
     URL_HASH SHA256=db6ca1b1e8405c6ef92f8294fc123d910abf0a114003b3f0f13fa57a95fd62d0
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_GetProperties(soxr_source)
 if(NOT soxr_source_POPULATED)
@@ -43,6 +41,7 @@ if(NOT soxr_source_POPULATED)
     # Android APKs need an unversioned DT_SONAME/file name for reliable
     # packaging and namespace loading of transitive native dependencies.
     set_target_properties(soxr PROPERTIES VERSION "" SOVERSION "")
+    target_link_options(soxr PRIVATE "-Wl,-z,max-page-size=16384")
 endif()
 
 find_package(ZLIB REQUIRED)
@@ -51,6 +50,7 @@ FetchContent_Declare(
     utfcpp_source
     URL https://github.com/nemtrif/utfcpp/archive/refs/tags/v4.0.6.tar.gz
     URL_HASH SHA256=6920a6a5d6a04b9a89b2a89af7132f8acefd46e0c2a7b190350539e9213816c0
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_GetProperties(utfcpp_source)
 if(NOT utfcpp_source_POPULATED)
@@ -64,6 +64,7 @@ FetchContent_Declare(
     taglib_source
     URL https://github.com/taglib/taglib/archive/refs/tags/v2.3.2.tar.gz
     URL_HASH SHA256=cda2d6dac7f12a84e46fbb0907bb1a1ec0679e4722b5237576be5563e295244e
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_GetProperties(taglib_source)
 if(NOT taglib_source_POPULATED)
@@ -80,6 +81,7 @@ FetchContent_Declare(
     flac_source
     URL https://github.com/xiph/flac/archive/refs/tags/1.5.0.tar.gz
     URL_HASH SHA256=aea54ed186ad07a34750399cb27fc216a2b62d0ffcd6dc2e3064a3518c3146f8
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_GetProperties(flac_source)
 if(NOT flac_source_POPULATED)
@@ -125,6 +127,12 @@ target_compile_options(
     -Wpedantic
     -Wconversion
     -Wshadow
+)
+
+target_link_options(
+    lastwave_audio
+    PRIVATE
+    "-Wl,-z,max-page-size=16384"
 )
 
 target_link_libraries(

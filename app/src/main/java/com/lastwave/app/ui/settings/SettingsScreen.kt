@@ -463,10 +463,18 @@ fun SettingsScreen(
         if (uri != null) viewModel.exportBackup(uri, appVersionName(context))
     }
 
+    val isPitchBlackSettings = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .background(if (isPitchBlackSettings) Color.Black else MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
+        if (!isPitchBlackSettings) {
+            com.lastwave.app.ui.theme.fusion.HarmoniousPrismAppAmbientLayer(
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         Column(
             Modifier
                 .fillMaxSize()

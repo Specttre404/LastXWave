@@ -270,12 +270,17 @@ internal fun FullPlayerArtworkStage(
     shownArtworkX: Float,
     swipeThreshold: Float,
     disableSwipeToChangeTrack: Boolean,
+    doubleTapSeekSeconds: Int = 10,
+    showRealtimeAudioMeters: Boolean = false,
     isReducedMotion: Boolean,
     artworkDragX: Float,
     onArtworkDragXChange: (Float) -> Unit,
     onDoubleTapLike: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val seekView = androidx.compose.ui.platform.LocalView.current
+    val isPitchBlackMeters = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val effectiveSeekSeconds = doubleTapSeekSeconds.coerceIn(5, 30)
     var seekOverlayDirection by remember(track.videoId, track.title) { mutableStateOf<SeekDirection?>(null) }
     var seekOverlaySeconds by remember(track.videoId, track.title) { mutableIntStateOf(0) }
     var lastTapTimestamp by remember(track.videoId, track.title) { mutableLongStateOf(0L) }
@@ -396,17 +401,19 @@ internal fun FullPlayerArtworkStage(
                                             lastTapSide = side
                                             lastTapTimestamp = now
                                         } else if (now - lastTapTimestamp < 450L) {
-                                            val newSeconds = if (seekOverlayDirection == side) seekOverlaySeconds + 5 else 5
+                                            val newSeconds = if (seekOverlayDirection == side) seekOverlaySeconds + effectiveSeekSeconds else effectiveSeekSeconds
                                             seekOverlaySeconds = newSeconds
                                             seekOverlayDirection = side
                                             lastTapTimestamp = now
-                                            val deltaMs = if (side == SeekDirection.FORWARD) 5_000L else -5_000L
+                                            com.lastwave.app.ui.common.ExpressiveHaptics.tick(seekView)
+                                            val stepMs = effectiveSeekSeconds * 1_000L
+                                            val deltaMs = if (side == SeekDirection.FORWARD) stepMs else -stepMs
                                             val newPos = (player.state.value.positionMs + deltaMs).coerceIn(0L, player.state.value.durationMs.coerceAtLeast(0L))
                                             player.seekTo(newPos)
 
                                             seekResetJob?.cancel()
                                             seekResetJob = coroutineScope.launch {
-                                                delay(700L)
+                                                delay(650L)
                                                 seekOverlayDirection = null
                                                 lastTapSide = null
                                             }
@@ -478,7 +485,14 @@ internal fun FullPlayerArtworkStage(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(topStart = 32.dp, bottomStart = 32.dp, topEnd = 120.dp, bottomEnd = 120.dp))
-                            .background(Color.Black.copy(alpha = 0.58f)),
+                            .background(
+                                Brush.radialGradient(
+                                    colors = listOf(
+                                        ambientColor.copy(alpha = 0.42f),
+                                        Color.Black.copy(alpha = 0.62f),
+                                    ),
+                                ),
+                            ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Column(
@@ -523,7 +537,14 @@ internal fun FullPlayerArtworkStage(
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(RoundedCornerShape(topEnd = 32.dp, bottomEnd = 32.dp, topStart = 120.dp, bottomStart = 120.dp))
-                            .background(Color.Black.copy(alpha = 0.58f)),
+                            .background(
+                                Brush.radialGradient(
+                                    colors = listOf(
+                                        ambientColor.copy(alpha = 0.42f),
+                                        Color.Black.copy(alpha = 0.62f),
+                                    ),
+                                ),
+                            ),
                         contentAlignment = Alignment.Center,
                     ) {
                         Column(
@@ -555,6 +576,20 @@ internal fun FullPlayerArtworkStage(
                     }
                 }
             }
+        }
+
+        if (showRealtimeAudioMeters) {
+            RealtimeAudioMetersOverlay(
+                isPlaying = state.isPlaying,
+                pollMeters = player::getAudioMeters,
+                compact = true,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .then(
+                        if (isPitchBlackMeters) Modifier else Modifier.graphicsLayer { alpha = 0.94f },
+                    ),
+            )
         }
     }
 }

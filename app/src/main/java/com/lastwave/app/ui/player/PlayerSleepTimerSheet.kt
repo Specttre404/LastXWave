@@ -20,6 +20,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,6 +43,8 @@ internal fun SleepTimerModalSheet(
     onDismiss: () -> Unit,
 ) {
     val isPitchBlack = LocalPitchBlackOled.current
+    var shakeEnabled by remember { mutableStateOf(player.sleepShakeToExtend) }
+    var faceDownEnabled by remember { mutableStateOf(player.pauseOnFaceDownPocket) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -86,6 +92,50 @@ internal fun SleepTimerModalSheet(
                     )
                 }
                 Switch(checked = sleepTimerFadeOutEnabled, onCheckedChange = onToggleSleepFadeOut)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "Shake to Add +5 Min",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        "Active only while timer ticks — 0% idle drain",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = shakeEnabled,
+                    onCheckedChange = {
+                        shakeEnabled = it
+                        player.setSleepShakeToExtend(it)
+                    },
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        "Face-Down / Pocket Auto-Hush",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        "Flip phone down or pocket it while spinning to pause",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = faceDownEnabled,
+                    onCheckedChange = {
+                        faceDownEnabled = it
+                        player.setPauseOnFaceDownPocket(it)
+                    },
+                )
             }
             val options = listOf(
                 "Off" to { player.clearSleepTimer() },

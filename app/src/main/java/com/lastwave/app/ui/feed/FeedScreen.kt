@@ -544,6 +544,7 @@ fun FeedScreen(
                                 currentPlayingVideoId = playbackState.current?.videoId,
                                 isPlaying = playbackState.isPlaying,
                                 coverSizeDp = misc.listCoverSize.dpSize,
+                                verticalSwipeMode = activeFilter == FeedCategoryFilter.QUICK_PICKS,
                                 onTrackClick = { index -> viewModel.playTracksQueue(state.feedData.quickPicks, index, "Quick Picks") },
                                 onMenuClick = { menuTrack = it },
                             )
@@ -1226,9 +1227,106 @@ private fun QuickPicksRows(
     currentPlayingVideoId: String?,
     isPlaying: Boolean,
     coverSizeDp: Int = 56,
+    verticalSwipeMode: Boolean = false,
     onTrackClick: (Int) -> Unit,
     onMenuClick: (YouTubeMusicTrack) -> Unit,
 ) {
+    val musicPlayer = LocalMusicPlayer.current
+    val swipePrefs = com.lastwave.app.ui.common.LocalTrackSwipePrefs.current
+    val toggleLike = com.lastwave.app.ui.common.LocalToggleLikeTrack.current
+    if (verticalSwipeMode) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            tracks.forEachIndexed { overallIndex, track ->
+                val isCurrent = track.videoId.isNotBlank() && track.videoId == currentPlayingVideoId
+                com.lastwave.app.ui.common.SwipeableTrackRow(
+                    leftAction = swipePrefs.leftAction,
+                    rightAction = swipePrefs.rightAction,
+                    onTriggerAction = { action ->
+                        val playable = PlayableTrack(
+                            title = track.title,
+                            artist = track.artist,
+                            album = track.album,
+                            artworkUrl = track.artworkUrl,
+                            videoId = track.videoId.takeIf(String::isNotBlank),
+                        )
+                        when (action) {
+                            com.lastwave.app.ui.common.TrackSwipeAction.PLAY_NEXT -> musicPlayer.playNext(playable)
+                            com.lastwave.app.ui.common.TrackSwipeAction.ADD_TO_QUEUE -> musicPlayer.addToQueue(playable)
+                            com.lastwave.app.ui.common.TrackSwipeAction.TOGGLE_LIKE -> toggleLike(playable)
+                            com.lastwave.app.ui.common.TrackSwipeAction.OFF -> Unit
+                        }
+                    },
+                ) {
+                    Surface(
+                        onClick = { onTrackClick(overallIndex) },
+                        shape = RoundedCornerShape(18.dp),
+                        color = if (isCurrent) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        else MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.65f),
+                        border = if (isCurrent) androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                        ) else null,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            Box(modifier = Modifier.size(coverSizeDp.dp)) {
+                                ArtworkImage(
+                                    name = track.title,
+                                    artist = ArtistHelper.primaryArtist(track.artist),
+                                    embeddedUrl = track.artworkUrl,
+                                    fallbackIcon = Icons.Filled.MusicNote,
+                                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)),
+                                )
+                                if (isCurrent && isPlaying) {
+                                    PlayingWaveBars(
+                                        isPlaying = isPlaying,
+                                        modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(24.dp, 18.dp),
+                                    )
+                                }
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    track.title,
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp),
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                )
+                                Text(
+                                    ArtistHelper.primaryArtist(track.artist),
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            IconButton(onClick = { onMenuClick(track) }, modifier = Modifier.size(36.dp)) {
+                                Icon(
+                                    Icons.Filled.MoreVert,
+                                    contentDescription = "More options for ${track.title}",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return
+    }
     val sizeClass = rememberWindowSizeClass()
     val widthFraction = when (sizeClass) {
         WindowSizeClass.COMPACT -> 0.88f

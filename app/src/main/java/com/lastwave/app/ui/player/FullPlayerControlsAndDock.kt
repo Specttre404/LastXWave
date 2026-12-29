@@ -461,23 +461,28 @@ internal fun PlayerUtilityControls(
     bassHapticsEnabled: Boolean = false,
     bassHapticsIntensity: Float = 0.7f,
     sleepTimerFadeOutEnabled: Boolean = true,
+    doubleTapSeekSeconds: Int = 10,
     onToggleBassHaptics: (Boolean) -> Unit = {},
     onChangeBassIntensity: (Float) -> Unit = {},
     onToggleSleepFadeOut: (Boolean) -> Unit = {},
+    onChangeDoubleTapSeekSeconds: (Int) -> Unit = {},
 ) {
     var showSignalPath by remember { mutableStateOf(false) }
     var showAudioControlsSheet by remember { mutableStateOf(false) }
     val signalPath by player.signalPath.collectAsStateWithLifecycle()
     val usbDac by player.usbDacState.collectAsStateWithLifecycle()
+    val abLoopState by player.abLoopState.collectAsStateWithLifecycle()
     val edgeButtonBackground = if (isTranslucent) {
         Color.White.copy(alpha = 0.12f)
     } else {
         MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f)
     }
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
-    Box(
+    val pillView = LocalView.current
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
             shape = CircleShape,
@@ -509,6 +514,39 @@ internal fun PlayerUtilityControls(
                     color = Color.White,
                     maxLines = 1,
                     modifier = Modifier.padding(start = 6.dp),
+                )
+            }
+        }
+        val abActive = abLoopState.isActive || abLoopState.isSettingB
+        val abAccent = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary
+        Surface(
+            shape = CircleShape,
+            color = when {
+                isPitchBlack -> Color.Black
+                abActive -> abAccent.copy(alpha = 0.28f)
+                else -> Color.White.copy(alpha = 0.11f)
+            },
+            border = BorderStroke(
+                width = if (abActive) 1.dp else 0.75.dp,
+                color = if (abActive) abAccent else Color.White.copy(alpha = if (isPitchBlack) 0.35f else 0.22f),
+            ),
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(pillView)
+                player.toggleAbLoopPoint()
+            },
+            modifier = Modifier
+                .wrapContentWidth()
+                .height(34.dp),
+        ) {
+            Box(
+                modifier = Modifier.padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = com.lastwave.app.playback.AbLoopController.formatBadge(abLoopState),
+                    style = com.lastwave.app.ui.theme.TabularNumericStyle.copy(fontSize = 11.5.sp, fontWeight = FontWeight.Bold),
+                    color = if (abActive && !isPitchBlack) abAccent else Color.White,
+                    maxLines = 1,
                 )
             }
         }
@@ -615,8 +653,10 @@ internal fun PlayerUtilityControls(
                 onResetPreset = onResetPreset,
                 bassHapticsEnabled = bassHapticsEnabled,
                 bassHapticsIntensity = bassHapticsIntensity,
+                doubleTapSeekSeconds = doubleTapSeekSeconds,
                 onToggleBassHaptics = onToggleBassHaptics,
                 onChangeBassIntensity = onChangeBassIntensity,
+                onChangeDoubleTapSeekSeconds = onChangeDoubleTapSeekSeconds,
             )
         }
 

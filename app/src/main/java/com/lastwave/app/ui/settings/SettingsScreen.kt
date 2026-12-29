@@ -840,6 +840,48 @@ fun SettingsScreen(
                                 onCheckedChange = viewModel::setDisableSwipeToChangeTrack,
                             )
                         }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Keep Screen Awake in Player", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                Text("Hold display lit while Full Player or Lyrics are open", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(
+                                checked = misc.keepScreenOnInPlayer,
+                                onCheckedChange = viewModel::setKeepScreenOnInPlayer,
+                            )
+                        }
+
+                        Text("Double-Tap Art Skip Step", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        val seekSteps = listOf(5, 10, 15, 30)
+                        com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                            items = seekSteps.map { "${it}s" to (misc.doubleTapSeekSeconds == it) },
+                            onSelect = { idx -> viewModel.setDoubleTapSeekSeconds(seekSteps[idx]) },
+                        )
+
+                        Text("Swipe-Down Dismiss Vibe", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        val sensOptions = listOf("snappy" to "Snappy", "balanced" to "Balanced", "relaxed" to "Relaxed")
+                        com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                            items = sensOptions.map { (id, lbl) -> lbl to (misc.playerDismissSensitivity == id) },
+                            onSelect = { idx -> viewModel.setPlayerDismissSensitivity(sensOptions[idx].first) },
+                        )
+
+                        Text("Track Row Left Swipe", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        val swipeActions = com.lastwave.app.ui.common.TrackSwipeAction.entries
+                        com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                            items = swipeActions.map { it.label to (misc.trackSwipeLeftAction == it.id) },
+                            onSelect = { idx -> viewModel.setTrackSwipeLeftAction(swipeActions[idx]) },
+                        )
+
+                        Text("Track Row Right Swipe", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                            items = swipeActions.map { it.label to (misc.trackSwipeRightAction == it.id) },
+                            onSelect = { idx -> viewModel.setTrackSwipeRightAction(swipeActions[idx]) },
+                        )
                     }
                 }
             }

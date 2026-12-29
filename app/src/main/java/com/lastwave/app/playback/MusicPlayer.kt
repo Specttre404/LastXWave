@@ -394,6 +394,36 @@ class MusicPlayer @Inject constructor(
     private var standbyIndex = C.INDEX_UNSET
     internal val _state = MutableStateFlow(MusicPlayerState())
     val state: StateFlow<MusicPlayerState> = _state.asStateFlow()
+    internal val _sessionHistory = MutableStateFlow<List<PlayableTrack>>(emptyList())
+    val sessionHistory: StateFlow<List<PlayableTrack>> = _sessionHistory.asStateFlow()
+    internal val _lastClearedUpcoming = MutableStateFlow<List<PlayableTrack>>(emptyList())
+    val lastClearedUpcoming: StateFlow<List<PlayableTrack>> = _lastClearedUpcoming.asStateFlow()
+    internal val _abLoopState = MutableStateFlow(AbLoopState())
+    val abLoopState: StateFlow<AbLoopState> = _abLoopState.asStateFlow()
+    internal val _lastDedupedCount = MutableStateFlow(0)
+    val lastDedupedCount: StateFlow<Int> = _lastDedupedCount.asStateFlow()
+    private var lastRecordedHistoryKey: String = ""
+    private var lastAbLoopTrackKey: String = ""
+    @Volatile internal var sleepShakeToExtend = false
+    @Volatile internal var pauseOnFaceDownPocket = false
+    private val sleepTimerSensorController: SleepTimerSensorController by lazy {
+        SleepTimerSensorController(
+            context = appContext,
+            onShakeExtend = {
+                val rem = sleepTimerDeadlineMs?.minus(SystemClock.elapsedRealtime()) ?: return@SleepTimerSensorController
+                if (rem > 0L) {
+                    val extendedMs = rem + 5 * 60_000L
+                    sleepTimerDeadlineMs = SystemClock.elapsedRealtime() + extendedMs
+                    _state.update { it.copy(sleepTimerRemainingMs = extendedMs) }
+                }
+            },
+            onFaceDownPause = {
+                if (playerDelegate.isInitialized() && player.isPlaying) {
+                    pause()
+                }
+            },
+        )
+    }
     val chromeState: StateFlow<PlaybackChromeState> = state
         .map {
             PlaybackChromeState(
@@ -1260,6 +1290,27 @@ class MusicPlayer @Inject constructor(
                         val rawPos = player.currentPosition.coerceAtLeast(0)
                         val pos = if (dur > 0) rawPos.coerceIn(0L, dur) else rawPos
 
+                        val currentTrack = _state.value.current
+                        val curTrackKey = currentTrack?.videoId ?: "${currentTrack?.title}|${currentTrack?.artist}"
+                        if (currentTrack != null && curTrackKey != lastRecordedHistoryKey && player.isPlaying) {
+                            lastRecordedHistoryKey = curTrackKey
+                            _sessionHistory.value = MusicPlayerQueueOps.appendSessionHistory(_sessionHistory.value, currentTrack)
+                        }
+                        if (curTrackKey != lastAbLoopTrackKey) {
+                            lastAbLoopTrackKey = curTrackKey
+                            if (_abLoopState.value.pointAMs != null || _abLoopState.value.pointBMs != null) {
+                                _abLoopState.value = AbLoopState()
+                            }
+                        }
+                        if (AbLoopController.shouldWrapToA(pos, _abLoopState.value)) {
+                            _abLoopState.value.pointAMs?.let { aMs -> player.seekTo(aMs) }
+                        }
+                        sleepTimerSensorController.updateRegistration(
+                            sleepTimerActive = sleepTimerDeadlineMs != null || sleepTimerRemainingTracks != null,
+                            shakeToExtendEnabled = sleepShakeToExtend,
+                            isPlaying = player.isPlaying,
+                            pauseOnFaceDownEnabled = pauseOnFaceDownPocket,
+                        )
                         val nowWall = SystemClock.elapsedRealtime()
                         if (pos > 0L) {
                             lastKnownGoodPositionMs = pos
@@ -1397,6 +1448,8 @@ class MusicPlayer @Inject constructor(
                 sponsorBlockEnabled = settings.sponsorBlockEnabled
                 skipMusicVideoIntros = settings.skipMusicVideoIntros
                 sleepTimerFadeOutEnabled = settings.sleepTimerFadeOutEnabled
+                sleepShakeToExtend = settings.sleepShakeToExtend
+                pauseOnFaceDownPocket = settings.pauseOnFaceDownPocket
                 pauseOnOutputUnplug = settings.pauseOnOutputUnplug
                 autoResumeOnReconnect = settings.autoResumeOnReconnect
                 audioFocusMode = AudioFocusMode.fromId(settings.audioFocusMode)
@@ -2515,8 +2568,61 @@ class MusicPlayer @Inject constructor(
         disableRadioQueue()
         val current = player.currentMediaItemIndex
         if (current >= 0 && current + 1 < player.mediaItemCount) {
+            val snapshot = _state.value.queue
+            val removed = if (current + 1 < snapshot.size) snapshot.subList(current + 1, snapshot.size).toList() else emptyList()
+            _lastClearedUpcoming.value = removed
             player.removeMediaItems(current + 1, player.mediaItemCount)
         }
+    }
+
+    fun undoClearUpcoming() = onMain {
+        val toRestore = _lastClearedUpcoming.value
+        if (toRestore.isEmpty()) return@onMain
+        _lastClearedUpcoming.value = emptyList()
+        val items = toRestore.map { it.toMediaItem() }
+        val insertAt = (player.currentMediaItemIndex.coerceAtLeast(0) + 1).coerceAtMost(player.mediaItemCount)
+        player.addMediaItems(insertAt, items)
+        refresh(player)
+    }
+
+    fun deduplicateUpcomingQueue() = onMain {
+        val snapshot = _state.value
+        val (deduped, removedCount) = MusicPlayerQueueOps.deduplicateUpcoming(snapshot.queue, snapshot.currentIndex)
+        _lastDedupedCount.value = removedCount
+        if (removedCount <= 0) return@onMain
+        val cur = snapshot.currentIndex.coerceAtLeast(0)
+        if (cur + 1 < player.mediaItemCount) {
+            player.removeMediaItems(cur + 1, player.mediaItemCount)
+        }
+        val upcoming = if (cur + 1 < deduped.size) deduped.subList(cur + 1, deduped.size) else emptyList()
+        if (upcoming.isNotEmpty()) {
+            player.addMediaItems(cur + 1, upcoming.map { it.toMediaItem() })
+        }
+        refresh(player)
+    }
+
+    fun toggleAbLoopPoint() = onMain {
+        val pos = if (playerDelegate.isInitialized()) player.currentPosition.coerceAtLeast(0L) else 0L
+        val dur = if (playerDelegate.isInitialized()) player.duration.coerceAtLeast(0L) else _state.value.durationMs
+        _abLoopState.value = AbLoopController.resolveNextTap(pos, dur, _abLoopState.value)
+    }
+
+    fun clearAbLoopState() {
+        _abLoopState.value = AbLoopState()
+    }
+
+    fun setSleepShakeToExtend(enabled: Boolean) {
+        sleepShakeToExtend = enabled
+        applicationScope.launch { settingsPreferences.setSleepShakeToExtend(enabled) }
+    }
+
+    fun setPauseOnFaceDownPocket(enabled: Boolean) {
+        pauseOnFaceDownPocket = enabled
+        applicationScope.launch { settingsPreferences.setPauseOnFaceDownPocket(enabled) }
+    }
+
+    fun saveLyricSyncOffset(trackId: String, offsetMs: Long) {
+        applicationScope.launch { settingsPreferences.saveLyricSyncOffsetForTrack(trackId, offsetMs) }
     }
     /**
      * Stops playback and tears down the service.
@@ -2562,6 +2668,7 @@ class MusicPlayer @Inject constructor(
             val _ = runCatching { am?.abandonAudioFocusRequest(req) }
             audioFocusRequest = null
         }
+        sleepTimerSensorController.release()
         appContext.stopService(Intent(appContext, MusicPlaybackService::class.java))
     }
 

@@ -953,6 +953,50 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setShowRealtimeAudioMeters(enabled)
     }
 
+    fun setDoubleTapSeekSeconds(seconds: Int) = launchSettingsAction("update double tap seek seconds") {
+        settingsPreferences.setDoubleTapSeekSeconds(seconds)
+    }
+
+    fun setPlayerDismissSensitivity(level: String) = launchSettingsAction("update player dismiss sensitivity") {
+        settingsPreferences.setPlayerDismissSensitivity(level)
+    }
+
+    fun setKeepScreenOnInPlayer(enabled: Boolean) = launchSettingsAction("update keep screen on") {
+        settingsPreferences.setKeepScreenOnInPlayer(enabled)
+    }
+
+    fun setTrackSwipeLeftAction(action: com.lastwave.app.ui.common.TrackSwipeAction) = launchSettingsAction("update swipe left action") {
+        settingsPreferences.setTrackSwipeLeftAction(action.id)
+    }
+
+    fun setTrackSwipeRightAction(action: com.lastwave.app.ui.common.TrackSwipeAction) = launchSettingsAction("update swipe right action") {
+        settingsPreferences.setTrackSwipeRightAction(action.id)
+    }
+
+    fun setSleepShakeToExtend(enabled: Boolean) = launchSettingsAction("update sleep shake extend") {
+        settingsPreferences.setSleepShakeToExtend(enabled)
+    }
+
+    fun setPauseOnFaceDownPocket(enabled: Boolean) = launchSettingsAction("update face down pause") {
+        settingsPreferences.setPauseOnFaceDownPocket(enabled)
+    }
+
+    fun setLyricsFontSizeScale(scale: Float) = launchSettingsAction("update lyrics font scale") {
+        settingsPreferences.setLyricsFontSizeScale(scale)
+    }
+
+    fun setLyricsFontWeight(weight: String) = launchSettingsAction("update lyrics font weight") {
+        settingsPreferences.setLyricsFontWeight(weight)
+    }
+
+    fun setLyricsAlignment(align: String) = launchSettingsAction("update lyrics alignment") {
+        settingsPreferences.setLyricsAlignment(align)
+    }
+
+    fun setLyricsBlurInactiveLines(enabled: Boolean) = launchSettingsAction("update lyrics inactive blur") {
+        settingsPreferences.setLyricsBlurInactiveLines(enabled)
+    }
+
     fun setPrismReflectionsEnabled(enabled: Boolean) = launchSettingsAction("update prism reflections") {
         settingsPreferences.setPrismReflectionsEnabled(enabled)
     }

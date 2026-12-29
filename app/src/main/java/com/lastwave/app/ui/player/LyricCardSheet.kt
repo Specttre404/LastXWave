@@ -481,6 +481,7 @@ fun LyricCardSheet(
     artistName: String,
     artworkUrl: String?,
     forceDark: Boolean = false,
+    initialSelectedLines: List<String> = emptyList(),
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -497,8 +498,14 @@ fun LyricCardSheet(
         }
     }
 
-    var selectedIndices by remember {
-        mutableStateOf(displayLines.indices.take(2).toSet())
+    var selectedIndices by remember(initialSelectedLines, displayLines) {
+        val preselected = if (initialSelectedLines.isNotEmpty()) {
+            val wanted = initialSelectedLines.map { it.trim() }.toSet()
+            displayLines.indices.filter { displayLines[it].trim() in wanted }.take(6).toSet()
+        } else {
+            emptySet()
+        }
+        mutableStateOf(if (preselected.isNotEmpty()) preselected else displayLines.indices.take(2).toSet())
     }
     var selectedStyle by remember { mutableStateOf(LyricCardStyle.DYNAMIC_GRADIENT) }
     var loadedArtwork by remember { mutableStateOf<Bitmap?>(null) }
@@ -569,7 +576,7 @@ fun LyricCardSheet(
                     )
                 }
                 Text(
-                    text = "${selectedIndices.size} / 4 lines",
+                    text = "${selectedIndices.size} / 6 lines",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -622,7 +629,7 @@ fun LyricCardSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = "Select Lines (Tap to toggle up to 4 lines)",
+                    text = "Select Lines (Tap to toggle up to 6 lines)",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -647,10 +654,10 @@ fun LyricCardSheet(
                                     if (isSelected) {
                                         selectedIndices = selectedIndices - index
                                     } else {
-                                        if (selectedIndices.size < 4) {
+                                        if (selectedIndices.size < 6) {
                                             selectedIndices = selectedIndices + index
                                         } else {
-                                            Toast.makeText(context, "Maximum 4 lines selected", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, "Maximum 6 lines selected", Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 },

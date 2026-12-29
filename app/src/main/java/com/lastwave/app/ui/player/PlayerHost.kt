@@ -392,6 +392,35 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    /** Persists double-tap artwork seek step in seconds. */
+    fun setDoubleTapSeekSeconds(seconds: Int) {
+        viewModelScope.launch {
+            settingsPreferences.setDoubleTapSeekSeconds(seconds)
+        }
+    }
+
+    /** Persists per-track lyric sync offset (ms) in LRU-500 JSON storage. */
+    fun saveLyricSyncOffset(trackId: String, offsetMs: Long) {
+        viewModelScope.launch {
+            settingsPreferences.saveLyricSyncOffsetForTrack(trackId, offsetMs)
+        }
+    }
+
+    /** Persists AETHER lyrics typography and inactive-line blur preferences. */
+    fun updateLyricsStyle(sizeScale: Float, weight: String, align: String, blurInactive: Boolean) {
+        viewModelScope.launch {
+            settingsPreferences.setLyricsFontSizeScale(sizeScale)
+            settingsPreferences.setLyricsFontWeight(weight)
+            settingsPreferences.setLyricsAlignment(align)
+            settingsPreferences.setLyricsBlurInactiveLines(blurInactive)
+        }
+    }
+
+    /** Applies imported or manually edited local lyrics directly to the active player view. */
+    fun applyCustomLyrics(custom: LyricsUiState.Success) {
+        _lyricsState.value = custom
+    }
+
     private val _lyricsState = MutableStateFlow<LyricsUiState>(LyricsUiState.Idle)
     val lyricsState = _lyricsState.asStateFlow()
 
@@ -723,6 +752,11 @@ fun PlayerHost(
         LocalMiniPlayerScrollClearance provides if (showGlobalMiniPlayer) 96.dp else 0.dp,
         LocalExpandPlayer provides { expanded = true },
         LocalLiquidGlassOverlayBackdrop provides shellBackdrop,
+        com.lastwave.app.ui.common.LocalTrackSwipePrefs provides com.lastwave.app.ui.common.TrackSwipePrefs(
+            leftAction = com.lastwave.app.ui.common.TrackSwipeAction.fromId(hostSettings.trackSwipeLeftAction),
+            rightAction = com.lastwave.app.ui.common.TrackSwipeAction.fromId(hostSettings.trackSwipeRightAction),
+        ),
+        com.lastwave.app.ui.common.LocalToggleLikeTrack provides { track -> viewModel.toggleLiked(track) },
     ) {
         Box(Modifier.fillMaxSize()) {
             var isPlayerCoverSettled by remember { mutableStateOf(false) }
@@ -1095,6 +1129,20 @@ private fun FullPlayer(
             }
         }
     }
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val keepAwakeEnabled = settings.keepScreenOnInPlayer
+    DisposableEffect(view, keepAwakeEnabled) {
+        val activity = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>().firstOrNull()
+        if (keepAwakeEnabled) {
+            activity?.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        onDispose {
+            if (keepAwakeEnabled) {
+                activity?.window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
+        }
+    }
     var showTrackMenu by remember(track.videoId, track.title) { mutableStateOf(false) }
     var artworkDragX by remember(track.videoId, track.title) { mutableFloatStateOf(0f) }
     var dismissDragY by remember(track.videoId, track.title) { mutableFloatStateOf(0f) }
@@ -1116,7 +1164,12 @@ private fun FullPlayer(
         animationSpec = if (isDismissDragging) snap() else ExpressiveMotion.spatialSpring(),
         label = "fullPlayerDismissY",
     )
-    val swipeThreshold = with(LocalDensity.current) { 88.dp.toPx() }
+    val dismissSensitivityDp = when (settings.playerDismissSensitivity.lowercase()) {
+        "snappy" -> 56.dp
+        "relaxed" -> 128.dp
+        else -> 88.dp
+    }
+    val swipeThreshold = with(LocalDensity.current) { dismissSensitivityDp.toPx() }
 
     // Dominant cover-art color for the ambient background glow. Extracted
     // once per track through the shared Coil loader (normally a cache hit)
@@ -1196,7 +1249,6 @@ private fun FullPlayer(
         }
     }
 
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val playerBackdropState = remember { dev.chrisbanes.haze.HazeState() }
     CompositionLocalProvider(
         LocalLiquidGlassBackdrop provides playerBackdropState,
@@ -1392,9 +1444,11 @@ private fun FullPlayer(
                                 bassHapticsEnabled = settings.bassHapticsEnabled,
                                 bassHapticsIntensity = settings.bassHapticsIntensity,
                                 sleepTimerFadeOutEnabled = settings.sleepTimerFadeOutEnabled,
+                                doubleTapSeekSeconds = settings.doubleTapSeekSeconds,
                                 onToggleBassHaptics = viewModel::setBassHapticsEnabled,
                                 onChangeBassIntensity = viewModel::setBassHapticsIntensity,
                                 onToggleSleepFadeOut = viewModel::setSleepTimerFadeOutEnabled,
+                                onChangeDoubleTapSeekSeconds = viewModel::setDoubleTapSeekSeconds,
                             )
                         }
                         Column(
@@ -1409,6 +1463,14 @@ private fun FullPlayer(
                                 wavySeekbarEnabled = wavySeekbarEnabled,
                                 showTranslation = showLyricsTranslation,
                                 showPhonetic = showLyricsPhonetic,
+                                savedSyncOffsetsJson = settings.lyricsSyncOffsetsJson,
+                                lyricsFontSizeScale = settings.lyricsFontSizeScale,
+                                lyricsFontWeight = settings.lyricsFontWeight,
+                                lyricsAlignment = settings.lyricsAlignment,
+                                lyricsBlurInactiveLines = settings.lyricsBlurInactiveLines,
+                                onSaveSyncOffset = viewModel::saveLyricSyncOffset,
+                                onUpdateLyricsStyle = viewModel::updateLyricsStyle,
+                                onOverrideLyrics = viewModel::applyCustomLyrics,
                                 onToggleTranslation = onToggleTranslation,
                                 onTogglePhonetic = onTogglePhonetic,
                                 onRetry = onRetryLyrics,
@@ -1446,6 +1508,14 @@ private fun FullPlayer(
                                 wavySeekbarEnabled = wavySeekbarEnabled,
                                 showTranslation = showLyricsTranslation,
                                 showPhonetic = showLyricsPhonetic,
+                                savedSyncOffsetsJson = settings.lyricsSyncOffsetsJson,
+                                lyricsFontSizeScale = settings.lyricsFontSizeScale,
+                                lyricsFontWeight = settings.lyricsFontWeight,
+                                lyricsAlignment = settings.lyricsAlignment,
+                                lyricsBlurInactiveLines = settings.lyricsBlurInactiveLines,
+                                onSaveSyncOffset = viewModel::saveLyricSyncOffset,
+                                onUpdateLyricsStyle = viewModel::updateLyricsStyle,
+                                onOverrideLyrics = viewModel::applyCustomLyrics,
                                 onToggleTranslation = onToggleTranslation,
                                 onTogglePhonetic = onTogglePhonetic,
                                 onRetry = onRetryLyrics,
@@ -1487,6 +1557,8 @@ private fun FullPlayer(
                                         shownArtworkX = shownArtworkX,
                                         swipeThreshold = swipeThreshold,
                                         disableSwipeToChangeTrack = settings.disableSwipeToChangeTrack,
+                                        doubleTapSeekSeconds = settings.doubleTapSeekSeconds,
+                                        showRealtimeAudioMeters = settings.showRealtimeAudioMeters,
                                         isReducedMotion = isReducedMotion,
                                         artworkDragX = artworkDragX,
                                         onArtworkDragXChange = { artworkDragX = it },
@@ -1547,9 +1619,11 @@ private fun FullPlayer(
                                             bassHapticsEnabled = settings.bassHapticsEnabled,
                                             bassHapticsIntensity = settings.bassHapticsIntensity,
                                             sleepTimerFadeOutEnabled = settings.sleepTimerFadeOutEnabled,
+                                            doubleTapSeekSeconds = settings.doubleTapSeekSeconds,
                                             onToggleBassHaptics = viewModel::setBassHapticsEnabled,
                                             onChangeBassIntensity = viewModel::setBassHapticsIntensity,
                                             onToggleSleepFadeOut = viewModel::setSleepTimerFadeOutEnabled,
+                                            onChangeDoubleTapSeekSeconds = viewModel::setDoubleTapSeekSeconds,
                                         )
                                     }
                                 }

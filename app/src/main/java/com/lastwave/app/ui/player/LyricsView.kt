@@ -27,7 +27,29 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import com.lastwave.app.ui.theme.LocalIsDarkTheme
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import com.lastwave.app.data.lyrics.LocalLyricsParserAndEditor
+import com.lastwave.app.data.lyrics.LyricsEnhancements
+import com.lastwave.app.data.metadata.ScopedStorageTagWriter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -140,6 +162,7 @@ internal object LyricsSafety {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LyricsPanel(
     state: MusicPlayerState,
@@ -150,6 +173,14 @@ fun LyricsPanel(
     wavySeekbarEnabled: Boolean = true,
     showTranslation: Boolean = true,
     showPhonetic: Boolean = true,
+    savedSyncOffsetsJson: String = "",
+    lyricsFontSizeScale: Float = 1.0f,
+    lyricsFontWeight: String = "bold",
+    lyricsAlignment: String = "center",
+    lyricsBlurInactiveLines: Boolean = false,
+    onSaveSyncOffset: (trackId: String, offsetMs: Long) -> Unit = { _, _ -> },
+    onUpdateLyricsStyle: (sizeScale: Float, weight: String, align: String, blurInactive: Boolean) -> Unit = { _, _, _, _ -> },
+    onOverrideLyrics: (LyricsUiState.Success) -> Unit = {},
     onToggleTranslation: (() -> Unit)? = null,
     onTogglePhonetic: (() -> Unit)? = null,
     onRetry: () -> Unit = {},
@@ -158,8 +189,16 @@ fun LyricsPanel(
     modifier: Modifier = Modifier,
 ) {
     val track = state.current ?: return
+    val trackKey = track.videoId ?: "${track.artist}|${track.title}"
     val liquidGlass = LocalLiquidGlass.current
     val view = LocalView.current
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
+
+    val savedOffsetForTrack = remember(trackKey, savedSyncOffsetsJson) {
+        LyricsEnhancements.decodeSyncOffsets(savedSyncOffsetsJson)[trackKey] ?: 0L
+    }
 
     // High-frequency live progress stream
     val progress by (progressState ?: player.progressState).collectAsStateWithLifecycle(
@@ -170,8 +209,68 @@ fun LyricsPanel(
     var smoothedPositionMs by remember(track.videoId) { mutableLongStateOf(progress.positionMs) }
     var basePositionMs by remember(track.videoId) { mutableLongStateOf(progress.positionMs) }
     var lastSyncTime by remember(track.videoId) { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    var manualSyncOffsetMs by remember(track.videoId) { mutableLongStateOf(0L) }
+    var manualSyncOffsetMs by remember(trackKey, savedOffsetForTrack) { mutableLongStateOf(savedOffsetForTrack) }
     val effectivePositionMs = (smoothedPositionMs + manualSyncOffsetMs).coerceAtLeast(0L)
+
+    var showStyleSheet by remember { mutableStateOf(false) }
+    var showEditSheet by remember { mutableStateOf(false) }
+    var selectedLineIndices by remember(trackKey) { mutableStateOf(emptySet<Int>()) }
+    var preselectedCardLines by remember { mutableStateOf<List<String>>(emptyList()) }
+    var showLyricCardSheet by remember { mutableStateOf(false) }
+
+    val localLyricsPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val parsed = withContext(Dispatchers.IO) {
+                    LocalLyricsParserAndEditor.importFromUri(context, uri, trackKey)
+                }
+                if (parsed.isNotEmpty()) {
+                    val lyricLines = parsed.map { p ->
+                        LyricLine(
+                            timeMs = p.timestampMs,
+                            durationMs = ((p.endMs ?: p.timestampMs) - p.timestampMs).coerceAtLeast(0L),
+                            text = p.text,
+                        )
+                    }
+                    onOverrideLyrics(
+                        LyricsUiState.Success(
+                            lines = lyricLines,
+                            isSynced = lyricLines.any { it.timeMs > 0L },
+                            isWordSynced = false,
+                            plainLyrics = lyricLines.joinToString("\n") { it.text },
+                            source = "Local File",
+                        ),
+                    )
+                    android.widget.Toast.makeText(context, "Loaded ${lyricLines.size} local lyric lines", android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    android.widget.Toast.makeText(context, "Couldn't read .lrc / .ttml lines", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(trackKey) {
+        val cached = withContext(Dispatchers.IO) {
+            LocalLyricsParserAndEditor.loadCustomLyrics(context, trackKey)
+        }
+        if (cached.isNotEmpty()) {
+            val lyricLines = cached.map { p ->
+                LyricLine(
+                    timeMs = p.timestampMs,
+                    durationMs = ((p.endMs ?: p.timestampMs) - p.timestampMs).coerceAtLeast(0L),
+                    text = p.text,
+                )
+            }
+            onOverrideLyrics(
+                LyricsUiState.Success(
+                    lines = lyricLines,
+                    isSynced = lyricLines.any { it.timeMs > 0L },
+                    plainLyrics = lyricLines.joinToString("\n") { it.text },
+                    source = "Local Edit",
+                ),
+            )
+        }
+    }
 
     LaunchedEffect(progress.positionMs, state.isPlaying) {
         basePositionMs = progress.positionMs
@@ -269,6 +368,7 @@ fun LyricsPanel(
                                                     -300L -> -500L
                                                     else -> 0L
                                                 }
+                                                onSaveSyncOffset(trackKey, manualSyncOffsetMs)
                                             },
                                             shape = CircleShape,
                                             color = MaterialTheme.colorScheme.primaryContainer,
@@ -279,6 +379,60 @@ fun LyricsPanel(
                                                 style = com.lastwave.app.ui.theme.TabularNumericStyle,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 11.sp,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                            )
+                                        }
+                                    }
+                                    item {
+                                        Surface(
+                                            onClick = {
+                                                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                                showStyleSheet = true
+                                            },
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                        ) {
+                                            Text(
+                                                text = "Style",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                            )
+                                        }
+                                    }
+                                    item {
+                                        Surface(
+                                            onClick = {
+                                                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                                localLyricsPicker.launch(arrayOf("*/*"))
+                                            },
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                        ) {
+                                            Text(
+                                                text = "Import .LRC",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                            )
+                                        }
+                                    }
+                                    item {
+                                        Surface(
+                                            onClick = {
+                                                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                                showEditSheet = true
+                                            },
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            contentColor = MaterialTheme.colorScheme.onSurface,
+                                        ) {
+                                            Text(
+                                                text = "Edit",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                             )
                                         }
@@ -358,6 +512,19 @@ fun LyricsPanel(
                                             liquidGlass = liquidGlass,
                                             showPhonetic = showPhonetic,
                                             showTranslation = showTranslation,
+                                            fontSizeScale = lyricsFontSizeScale,
+                                            fontWeightName = lyricsFontWeight,
+                                            alignmentName = lyricsAlignment,
+                                            blurInactiveLines = lyricsBlurInactiveLines,
+                                            selectedIndices = selectedLineIndices,
+                                            onToggleSelectLine = { idx ->
+                                                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                                selectedLineIndices = when {
+                                                    idx in selectedLineIndices -> selectedLineIndices - idx
+                                                    selectedLineIndices.size < 6 -> selectedLineIndices + idx
+                                                    else -> selectedLineIndices
+                                                }
+                                            },
                                             modifier = Modifier.weight(1f).fillMaxWidth(),
                                         )
                                     }
@@ -382,9 +549,44 @@ fun LyricsPanel(
             }
         }
 
-        // Transparent playback controls; no separate player-bar container.
-        var showLyricCardSheet by remember { mutableStateOf(false) }
+        // Multi-line selection floating action bar
+        AnimatedVisibility(visible = selectedLineIndices.isNotEmpty() && lyricsState is LyricsUiState.Success) {
+            val activeLines = (lyricsState as? LyricsUiState.Success)?.lines.orEmpty()
+            val chosenTexts = selectedLineIndices.sorted().mapNotNull { activeLines.getOrNull(it)?.text?.takeIf { t -> t.isNotBlank() && t != "♪" } }
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("${selectedLineIndices.size}/6", style = com.lastwave.app.ui.theme.TabularNumericStyle, fontWeight = FontWeight.Bold)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = {
+                            if (chosenTexts.isNotEmpty()) {
+                                clipboard.setText(AnnotatedString(chosenTexts.joinToString("\n")))
+                                android.widget.Toast.makeText(context, "Copied ${chosenTexts.size} lines", android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                            selectedLineIndices = emptySet()
+                        }) { Text("Copy") }
+                        TextButton(onClick = {
+                            preselectedCardLines = chosenTexts
+                            selectedLineIndices = emptySet()
+                            showLyricCardSheet = true
+                        }) { Text("Cook Card", fontWeight = FontWeight.Bold) }
+                        TextButton(onClick = { selectedLineIndices = emptySet() }) { Text("Cancel") }
+                    }
+                }
+            }
+        }
 
+        // Transparent playback controls; no separate player-bar container.
         if (showLyricCardSheet) {
             val (lines, plain) = when (lyricsState) {
                 is LyricsUiState.Success -> lyricsState.lines to lyricsState.plainLyrics
@@ -397,7 +599,104 @@ fun LyricsPanel(
                 artistName = track.artist,
                 artworkUrl = track.artworkUrl,
                 forceDark = true,
-                onDismiss = { showLyricCardSheet = false },
+                initialSelectedLines = preselectedCardLines,
+                onDismiss = {
+                    showLyricCardSheet = false
+                    preselectedCardLines = emptyList()
+                },
+            )
+        }
+
+        if (showStyleSheet) {
+            LyricsStyleBottomSheet(
+                sizeScale = lyricsFontSizeScale,
+                weightName = lyricsFontWeight,
+                alignmentName = lyricsAlignment,
+                blurInactive = lyricsBlurInactiveLines,
+                syncOffsetMs = manualSyncOffsetMs,
+                onUpdate = onUpdateLyricsStyle,
+                onNudgeOffset = { delta ->
+                    val next = (manualSyncOffsetMs + delta).coerceIn(LyricsEnhancements.MIN_OFFSET_MS, LyricsEnhancements.MAX_OFFSET_MS)
+                    manualSyncOffsetMs = next
+                    onSaveSyncOffset(trackKey, next)
+                },
+                onResetOffset = {
+                    manualSyncOffsetMs = 0L
+                    onSaveSyncOffset(trackKey, 0L)
+                },
+                onDismiss = { showStyleSheet = false },
+            )
+        }
+
+        if (showEditSheet) {
+            val initialLrc = remember(lyricsState) {
+                when (lyricsState) {
+                    is LyricsUiState.Success -> if (lyricsState.lines.isNotEmpty()) {
+                        LocalLyricsParserAndEditor.serializeToLrc(
+                            lyricsState.lines.map { l ->
+                                com.lastwave.app.data.lyrics.ParsedLyricLine(
+                                    timestampMs = l.timeMs,
+                                    text = l.text,
+                                    endMs = if (l.durationMs > 0L) l.timeMs + l.durationMs else null,
+                                )
+                            },
+                        )
+                    } else lyricsState.plainLyrics.orEmpty()
+                    else -> ""
+                }
+            }
+            LocalLyricsEditorSheet(
+                initialText = initialLrc,
+                localAudioPath = track.playbackUrl?.takeIf { it.startsWith("/") || it.startsWith("file://") }?.removePrefix("file://"),
+                trackTitle = track.title,
+                trackArtist = track.artist,
+                onSaveLocal = { rawText ->
+                    scope.launch {
+                        val parsed = withContext(Dispatchers.IO) {
+                            val items = LocalLyricsParserAndEditor.parseAny(rawText, "manual.lrc")
+                            LocalLyricsParserAndEditor.saveCustomLyrics(context, trackKey, items)
+                            items
+                        }
+                        if (parsed.isNotEmpty()) {
+                            val lyricLines = parsed.map { p ->
+                                LyricLine(
+                                    timeMs = p.timestampMs,
+                                    durationMs = ((p.endMs ?: p.timestampMs) - p.timestampMs).coerceAtLeast(0L),
+                                    text = p.text,
+                                )
+                            }
+                            onOverrideLyrics(
+                                LyricsUiState.Success(
+                                    lines = lyricLines,
+                                    isSynced = lyricLines.any { it.timeMs > 0L },
+                                    plainLyrics = lyricLines.joinToString("\n") { it.text },
+                                    source = "Local Edit",
+                                ),
+                            )
+                            android.widget.Toast.makeText(context, "Saved local lyrics", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                        showEditSheet = false
+                    }
+                },
+                onEmbedTags = { rawText, filePath ->
+                    scope.launch {
+                        val ok = withContext(Dispatchers.IO) {
+                            ScopedStorageTagWriter.writeTagsToFile(
+                                file = File(filePath),
+                                title = track.title,
+                                artist = track.artist,
+                                album = track.album,
+                                syncedLyrics = rawText,
+                            )
+                        }
+                        android.widget.Toast.makeText(
+                            context,
+                            if (ok) "Embedded lyrics straight into file tags" else "Couldn't write tags on this file",
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                },
+                onDismiss = { showEditSheet = false },
             )
         }
 
@@ -422,6 +721,7 @@ fun LyricsPanel(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SyncedLyricsList(
     lines: List<LyricLine>,
@@ -432,8 +732,25 @@ private fun SyncedLyricsList(
     liquidGlass: Boolean,
     showPhonetic: Boolean = true,
     showTranslation: Boolean = true,
+    fontSizeScale: Float = 1.0f,
+    fontWeightName: String = "bold",
+    alignmentName: String = "center",
+    blurInactiveLines: Boolean = false,
+    selectedIndices: Set<Int> = emptySet(),
+    onToggleSelectLine: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val preferredTextAlign = when (alignmentName.lowercase()) {
+        "start", "left" -> TextAlign.Start
+        "end", "right" -> TextAlign.End
+        else -> TextAlign.Center
+    }
+    val preferredWeight = when (fontWeightName.lowercase()) {
+        "regular", "normal" -> FontWeight.Normal
+        "medium" -> FontWeight.Medium
+        "black" -> FontWeight.Black
+        else -> FontWeight.Bold
+    }
     val listState = rememberLazyListState()
     var userScrolledTime by remember { mutableLongStateOf(0L) }
 
@@ -700,19 +1017,25 @@ private fun SyncedLyricsList(
             }
             val lineLayoutDirection = if (isLineRtl || isSinger2) LayoutDirection.Rtl else LayoutDirection.Ltr
             val blurDp = when {
-                animationStyle != LyricsAnimation.CINEMATIC_BLUR -> 0.dp
                 isActive -> 0.dp
-                distance == 1 -> 2.5.dp
-                else -> 5.dp
+                blurInactiveLines -> if (distance == 1) 1.5.dp else 4.dp
+                animationStyle == LyricsAnimation.CINEMATIC_BLUR -> if (distance == 1) 2.5.dp else 5.dp
+                else -> 0.dp
             }
+            val isSelectedLine = index in selectedIndices
+            val nextLineTimeMs = lines.getOrNull(index + 1)?.timeMs ?: -1L
+            val showBreakDots = nextLineTimeMs > line.timeMs &&
+                LyricsEnhancements.isInstrumentalBreak(line.timeMs, nextLineTimeMs) &&
+                currentPositionMs in (line.timeMs + 1_200L) until (nextLineTimeMs - 200L)
             CompositionLocalProvider(LocalLayoutDirection provides lineLayoutDirection) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .graphicsLayer {
                             scaleX = scale * pulseScale
                             scaleY = scale * pulseScale
-                            this.alpha = alpha
+                            this.alpha = if (isSelectedLine) 1f else alpha
                             this.translationX = translationX * density
                             this.translationY = translationY * density
                             rotationZ = rotation
@@ -720,17 +1043,31 @@ private fun SyncedLyricsList(
                             if (depthRotation != 0f) cameraDistance = 24f * density
                         }
                         .then(
-                            if (blurDp > 0.dp && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            if (blurDp > 0.dp && !isSelectedLine && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                                 Modifier.blur(blurDp)
                             } else Modifier
                         )
-                        .clickable(
+                        .then(
+                            if (isSelectedLine) {
+                                Modifier
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f))
+                                    .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.65f), RoundedCornerShape(14.dp))
+                            } else Modifier
+                        )
+                        .combinedClickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
-                        ) {
-                            isAutoScrollPaused = false
-                            onSeek(line.timeMs)
-                        }
+                            onClick = {
+                                if (selectedIndices.isNotEmpty()) {
+                                    onToggleSelectLine(index)
+                                } else {
+                                    isAutoScrollPaused = false
+                                    onSeek(line.timeMs)
+                                }
+                            },
+                            onLongClick = { onToggleSelectLine(index) },
+                        )
                         .then(
                             if (animationStyle == LyricsAnimation.CARD_POP && isActive) {
                                 Modifier
@@ -755,16 +1092,23 @@ private fun SyncedLyricsList(
                                 .align(Alignment.CenterStart),
                         )
                     }
+                    val lineDirection = remember(line.text) {
+                        LyricsEnhancements.detectLineDirection(line.text)
+                    }
                     val fontStyle = if (isActive) {
                         MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = if (animationStyle == LyricsAnimation.APPLE_FLUID) FontWeight.Black else FontWeight.ExtraBold,
+                            fontSize = (24f * fontSizeScale).sp,
+                            fontWeight = if (animationStyle == LyricsAnimation.APPLE_FLUID && preferredWeight == FontWeight.Bold) FontWeight.Black else preferredWeight,
                             letterSpacing = (-0.3).sp,
-                            lineHeight = if (animationStyle == LyricsAnimation.APPLE_FLUID) 38.sp else 34.sp,
+                            lineHeight = ((if (animationStyle == LyricsAnimation.APPLE_FLUID) 38f else 34f) * fontSizeScale).sp,
+                            textDirection = lineDirection,
                         )
                     } else {
                         MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            lineHeight = 30.sp,
+                            fontSize = (20f * fontSizeScale).sp,
+                            fontWeight = if (preferredWeight == FontWeight.Black) FontWeight.Bold else FontWeight.SemiBold,
+                            lineHeight = (30f * fontSizeScale).sp,
+                            textDirection = lineDirection,
                         )
                     }
 
@@ -784,6 +1128,7 @@ private fun SyncedLyricsList(
                             animationStyle = animationStyle,
                             fontStyle = fontStyle,
                             isRtl = isLineRtl,
+                            textAlign = preferredTextAlign,
                         )
                         if (showPhonetic && !romaji.isNullOrBlank()) {
                             Spacer(Modifier.height(2.dp))
@@ -798,10 +1143,16 @@ private fun SyncedLyricsList(
                                     fontWeight = FontWeight.Medium,
                                     fontSize = 14.sp,
                                 ),
+                                textAlign = preferredTextAlign,
                                 color = romajiColor,
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                     }
+                }
+                if (showBreakDots) {
+                    InstrumentalBreakDots(isPlaying = isPlaying, modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
+                }
                 }
             }
         }
@@ -855,6 +1206,7 @@ private fun WordByWordLyricLine(
     animationStyle: LyricsAnimation,
     fontStyle: TextStyle,
     isRtl: Boolean = false,
+    textAlign: TextAlign = TextAlign.Start,
     modifier: Modifier = Modifier,
 ) {
     val lineLayoutDirection = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -862,13 +1214,17 @@ private fun WordByWordLyricLine(
         if (!line.hasSyllables || !isActive) {
             Column(
                 modifier = modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.Start,
+                horizontalAlignment = when (textAlign) {
+                    TextAlign.Center -> Alignment.CenterHorizontally
+                    TextAlign.End -> Alignment.End
+                    else -> Alignment.Start
+                },
             ) {
                 Text(
                     text = line.text.ifBlank { "♪" },
                     style = fontStyle,
                     color = if (isActive) activeColor else inactiveColor,
-                    textAlign = TextAlign.Start,
+                    textAlign = textAlign,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 val safeTranslit = remember(line.text, line.transliteration) {
@@ -1354,6 +1710,185 @@ private fun LyricsPlaybackControls(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.94f),
             )
+        }
+    }
+}
+
+@Composable
+private fun InstrumentalBreakDots(
+    isPlaying: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    var phase by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(isPlaying) {
+        if (!isPlaying) return@LaunchedEffect
+        while (isActive) {
+            withFrameMillis { ms ->
+                phase = (ms % 1800L) / 1800f
+            }
+        }
+    }
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(3) { i ->
+            val wave = kotlin.math.sin(((phase + i * 0.22f) % 1f) * Math.PI.toFloat() * 2f)
+            val dotAlpha = if (isPlaying) (0.35f + 0.55f * ((wave + 1f) * 0.5f)) else 0.45f
+            val dotScale = if (isPlaying) (0.85f + 0.30f * ((wave + 1f) * 0.5f)) else 0.9f
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .graphicsLayer {
+                        alpha = dotAlpha
+                        scaleX = dotScale
+                        scaleY = dotScale
+                    }
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LyricsStyleBottomSheet(
+    sizeScale: Float,
+    weightName: String,
+    alignmentName: String,
+    blurInactive: Boolean,
+    syncOffsetMs: Long,
+    onUpdate: (Float, String, String, Boolean) -> Unit,
+    onNudgeOffset: (Long) -> Unit,
+    onResetOffset: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var localSize by remember(sizeScale) { mutableFloatStateOf(sizeScale) }
+    var localWeight by remember(weightName) { mutableStateOf(weightName) }
+    var localAlign by remember(alignmentName) { mutableStateOf(alignmentName) }
+    var localBlur by remember(blurInactive) { mutableStateOf(blurInactive) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text("AETHER Lyrics Style", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Text Scale (${"%.2f".format(localSize)}x)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Slider(
+                value = localSize,
+                onValueChange = {
+                    localSize = it
+                    onUpdate(localSize, localWeight, localAlign, localBlur)
+                },
+                valueRange = 0.85f..1.35f,
+            )
+            Text("Font Weight", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            val weights = listOf("regular" to "Regular", "medium" to "Medium", "bold" to "Bold", "black" to "Black")
+            com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                items = weights.map { (id, lbl) -> lbl to (localWeight == id) },
+                onSelect = { idx ->
+                    localWeight = weights[idx].first
+                    onUpdate(localSize, localWeight, localAlign, localBlur)
+                },
+            )
+            Text("Line Alignment", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            val aligns = listOf("start" to "Start", "center" to "Center", "end" to "End")
+            com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                items = aligns.map { (id, lbl) -> lbl to (localAlign == id) },
+                onSelect = { idx ->
+                    localAlign = aligns[idx].first
+                    onUpdate(localSize, localWeight, localAlign, localBlur)
+                },
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Blur Inactive Lines", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    Text("Keeps the active lyric razor-sharp while softening surrounding lines", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(
+                    checked = localBlur,
+                    onCheckedChange = {
+                        localBlur = it
+                        onUpdate(localSize, localWeight, localAlign, localBlur)
+                    },
+                )
+            }
+            Text("Per-Track Sync Nudge (${if (syncOffsetMs > 0) "+" else ""}${syncOffsetMs}ms)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { onNudgeOffset(-100L) }, modifier = Modifier.weight(1f)) { Text("-100ms") }
+                OutlinedButton(onClick = onResetOffset, modifier = Modifier.weight(1f)) { Text("0ms") }
+                OutlinedButton(onClick = { onNudgeOffset(100L) }, modifier = Modifier.weight(1f)) { Text("+100ms") }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LocalLyricsEditorSheet(
+    initialText: String,
+    localAudioPath: String?,
+    trackTitle: String,
+    trackArtist: String,
+    onSaveLocal: (String) -> Unit,
+    onEmbedTags: (String, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var draft by remember(initialText) { mutableStateOf(initialText) }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("Edit Local Lyrics • $trackTitle", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Drop [mm:ss.xx] timestamps or plain lines for $trackArtist", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            OutlinedTextField(
+                value = draft,
+                onValueChange = { draft = it },
+                modifier = Modifier.fillMaxWidth().height(220.dp),
+                placeholder = { Text("[00:12.00] Drop your synced lines right here") },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                androidx.compose.material3.Button(
+                    onClick = { onSaveLocal(draft) },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text("Save Local")
+                }
+                if (localAudioPath != null && File(localAudioPath).exists()) {
+                    OutlinedButton(
+                        onClick = { onEmbedTags(draft, localAudioPath) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Embed Tags")
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
         }
     }
 }

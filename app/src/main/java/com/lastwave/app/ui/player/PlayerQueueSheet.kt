@@ -298,8 +298,26 @@ internal fun QueuePanel(
     val listState = rememberLazyListState()
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
+    val view = LocalView.current
+    val context = LocalContext.current
     var draggingIndex by remember { mutableIntStateOf(-1) }
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
+    var showHistoryTab by remember { mutableStateOf(false) }
+    val sessionHistory by player.sessionHistory.collectAsStateWithLifecycle()
+    val lastCleared by player.lastClearedUpcoming.collectAsStateWithLifecycle()
+    val lastDedupedCount by player.lastDedupedCount.collectAsStateWithLifecycle()
+    var showDedupedToast by remember { mutableStateOf(false) }
+
+    LaunchedEffect(lastDedupedCount) {
+        if (lastDedupedCount > 0 && showDedupedToast) {
+            android.widget.Toast.makeText(
+                context,
+                "Ghosted $lastDedupedCount duplicate ${if (lastDedupedCount == 1) "bop" else "bops"}",
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
+            showDedupedToast = false
+        }
+    }
 
     // Stable keys so animateItem() can animate moves instead of treating
     // every shifted row as a new item. Duplicates get occurrence suffixes.
@@ -326,13 +344,15 @@ internal fun QueuePanel(
         modifier = modifier.background(Color(0xE6080B14)),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(vertical = 12.dp, horizontal = 4.dp),
+            Modifier.fillMaxWidth().padding(vertical = 10.dp, horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text("Up next", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
                 Text(
-                    if (state.isEndlessQueue) {
+                    if (showHistoryTab) {
+                        "${sessionHistory.size} spun bops this session"
+                    } else if (state.isEndlessQueue) {
                         "Endless bops · #${state.currentIndex.coerceAtLeast(0) + 1} spinning"
                     } else {
                         "${state.queue.size} bops · #${state.currentIndex.coerceAtLeast(0) + 1} spinning"
@@ -340,7 +360,7 @@ internal fun QueuePanel(
                     style = MaterialTheme.typography.bodySmall,
                     color = Color(0xFFCBD5E1),
                 )
-                if (state.queue.size > 1) {
+                if (!showHistoryTab && state.queue.size > 1) {
                     Text(
                         stringResource(com.lastwave.app.R.string.queue_rearrange_hint),
                         style = MaterialTheme.typography.bodySmall,
@@ -348,29 +368,165 @@ internal fun QueuePanel(
                     )
                 }
             }
-            if (state.queue.isNotEmpty() && onSaveQueueAsCrate != null) {
+            if (!showHistoryTab && state.queue.size > state.currentIndex + 2) {
+                Surface(
+                    onClick = {
+                        com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                        showDedupedToast = true
+                        player.deduplicateUpcomingQueue()
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color.White.copy(alpha = 0.14f),
+                    contentColor = Color.White,
+                    modifier = Modifier.height(40.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 10.dp)) {
+                        Text("Dedupe", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.width(6.dp))
+            }
+            if (!showHistoryTab && state.queue.isNotEmpty() && onSaveQueueAsCrate != null) {
                 IconButton(
                     onClick = { onSaveQueueAsCrate("Queue Crate (${state.queue.size})") },
                     modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(14.dp))
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, "Save Queue as Crate", tint = Color.White)
                 }
                 Spacer(Modifier.width(6.dp))
             }
-            IconButton(
-                onClick = player::clearUpcoming,
-                enabled = state.currentIndex >= 0 && state.currentIndex + 1 < state.queue.size,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White.copy(alpha = 0.14f)),
-            ) {
-                Icon(Icons.Filled.ClearAll, "Clear upcoming songs", tint = Color.White)
+            if (!showHistoryTab) {
+                IconButton(
+                    onClick = {
+                        com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                        player.clearUpcoming()
+                    },
+                    enabled = state.currentIndex >= 0 && state.currentIndex + 1 < state.queue.size,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color.White.copy(alpha = 0.14f)),
+                ) {
+                    Icon(Icons.Filled.ClearAll, "Clear upcoming songs", tint = Color.White)
+                }
             }
         }
+
+        // Up Next / Spun History segmented pill switcher
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val pills = listOf(false to "Up Next (${state.queue.size})", true to "Spun History (${sessionHistory.size})")
+            pills.forEach { (isHist, label) ->
+                val selected = showHistoryTab == isHist
+                Surface(
+                    onClick = {
+                        com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                        showHistoryTab = isHist
+                    },
+                    shape = CircleShape,
+                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.White.copy(alpha = 0.10f),
+                    contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else Color.White.copy(alpha = 0.85f),
+                    modifier = Modifier.weight(1f).height(34.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                    }
+                }
+            }
+        }
+
+        // Animated Undo Clear Banner
+        AnimatedVisibility(visible = !showHistoryTab && lastCleared.isNotEmpty()) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp, vertical = 6.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Ghosted ${lastCleared.size} upcoming ${if (lastCleared.size == 1) "bop" else "bops"}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        onClick = {
+                            com.lastwave.app.ui.common.ExpressiveHaptics.confirm(view)
+                            player.undoClearUpcoming()
+                        },
+                    ) {
+                        Text("Undo", fontWeight = FontWeight.ExtraBold)
+                    }
+                }
+            }
+        }
+
+        if (showHistoryTab) {
+            if (sessionHistory.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(32.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Zero spun bops yet — queue up a track to build your session history",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFFCBD5E1),
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize().padding(top = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    itemsIndexed(sessionHistory, key = { idx, item -> "hist_${item.videoId ?: item.title}_$idx" }) { _, item ->
+                        LiquidGlassSurface(
+                            glassModifier = Modifier.liquidGlassChrome(RoundedCornerShape(20.dp), LocalLiquidGlass.current),
+                            onClick = { player.play(item, sourceLabel = "Spun History") },
+                            shape = RoundedCornerShape(20.dp),
+                            color = liquidGlassContainerColor(Color(0xD9121726)),
+                            contentColor = Color.White,
+                        ) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                PlayerArtwork(item, Modifier.size(46.dp), 12.dp)
+                                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                                    Text(item.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Color.White)
+                                    Text(item.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = Color(0xFFCBD5E1))
+                                }
+                                Surface(
+                                    onClick = {
+                                        com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                        player.addToQueue(item)
+                                    },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = Color.White.copy(alpha = 0.14f),
+                                ) {
+                                    Text("Re-Queue", style = MaterialTheme.typography.labelSmall, color = Color.White, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                                }
+                            }
+                        }
+                    }
+                    item { Spacer(Modifier.height(12.dp)) }
+                }
+            }
+            return@Column
+        }
+
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),

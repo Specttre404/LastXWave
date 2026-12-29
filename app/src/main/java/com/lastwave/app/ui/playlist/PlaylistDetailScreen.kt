@@ -669,8 +669,22 @@ fun PlaylistDetailScreen(
                     val isPlayingThisSong = playbackState.isPlaying &&
                         playbackState.current?.title.equals(track.name, ignoreCase = true) &&
                         playbackState.current?.artist.equals(track.artist, ignoreCase = true)
+                    val swipePrefs = com.lastwave.app.ui.common.LocalTrackSwipePrefs.current
+                    val toggleLike = com.lastwave.app.ui.common.LocalToggleLikeTrack.current
 
-                    Box {
+                    com.lastwave.app.ui.common.SwipeableTrackRow(
+                        leftAction = swipePrefs.leftAction,
+                        rightAction = swipePrefs.rightAction,
+                        onTriggerAction = { action ->
+                            val playable = track.toPlayableTrack()
+                            when (action) {
+                                com.lastwave.app.ui.common.TrackSwipeAction.PLAY_NEXT -> musicPlayer.playNext(playable)
+                                com.lastwave.app.ui.common.TrackSwipeAction.ADD_TO_QUEUE -> musicPlayer.addToQueue(playable)
+                                com.lastwave.app.ui.common.TrackSwipeAction.TOGGLE_LIKE -> toggleLike(playable)
+                                com.lastwave.app.ui.common.TrackSwipeAction.OFF -> Unit
+                            }
+                        },
+                    ) {
                         NativeTrackRow(
                             index = index + 1,
                             track = track,

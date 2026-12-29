@@ -2109,7 +2109,30 @@ private fun DownloadedTrackCard(
     onDelete: () -> Unit,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    val swipePrefs = com.lastwave.app.ui.common.LocalTrackSwipePrefs.current
+    val toggleLike = com.lastwave.app.ui.common.LocalToggleLikeTrack.current
 
+    com.lastwave.app.ui.common.SwipeableTrackRow(
+        leftAction = swipePrefs.leftAction,
+        rightAction = swipePrefs.rightAction,
+        onTriggerAction = { action ->
+            when (action) {
+                com.lastwave.app.ui.common.TrackSwipeAction.PLAY_NEXT -> onPlayNext()
+                com.lastwave.app.ui.common.TrackSwipeAction.ADD_TO_QUEUE -> onAddToQueue()
+                com.lastwave.app.ui.common.TrackSwipeAction.TOGGLE_LIKE -> toggleLike(
+                    com.lastwave.app.playback.PlayableTrack(
+                        title = track.title,
+                        artist = track.artist,
+                        album = track.album.takeIf { it.isNotBlank() },
+                        artworkUrl = track.artworkUrl?.takeIf { it.isNotBlank() },
+                        videoId = null,
+                        playbackUrl = track.filePath.takeIf { it.isNotBlank() },
+                    ),
+                )
+                com.lastwave.app.ui.common.TrackSwipeAction.OFF -> Unit
+            }
+        },
+    ) {
     Card(
         shape = groupShape(position),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -2330,6 +2353,7 @@ private fun DownloadedTrackCard(
                 }
             }
         }
+    }
     }
 }
 

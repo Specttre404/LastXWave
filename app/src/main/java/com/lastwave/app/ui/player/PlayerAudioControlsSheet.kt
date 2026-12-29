@@ -445,8 +445,10 @@ internal fun PlayerAudioControlsSheet(
     onResetPreset: (key: String) -> Unit,
     bassHapticsEnabled: Boolean = false,
     bassHapticsIntensity: Float = 0.7f,
+    doubleTapSeekSeconds: Int = 10,
     onToggleBassHaptics: (Boolean) -> Unit = {},
     onChangeBassIntensity: (Float) -> Unit = {},
+    onChangeDoubleTapSeekSeconds: (Int) -> Unit = {},
 ) {
     var speed by remember(state.speed) { mutableFloatStateOf(state.speed) }
     var softwareVol by remember(state.softwareVolume) { mutableFloatStateOf(state.softwareVolume) }
@@ -455,6 +457,7 @@ internal fun PlayerAudioControlsSheet(
     var slowedPresetOn by remember { mutableStateOf(false) }
     val keyLockOn by player.keyLockEnabled.collectAsStateWithLifecycle()
     val signalPath by player.signalPath.collectAsStateWithLifecycle()
+    val abLoopState by player.abLoopState.collectAsStateWithLifecycle()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -486,8 +489,34 @@ internal fun PlayerAudioControlsSheet(
 
             // 1. A-B Loop Controls
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("A–B Loop Pins", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text("A–B Loop Repeater", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Surface(
+                        shape = CircleShape,
+                        color = if (abLoopState.isActive || abLoopState.isSettingB) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
+                    ) {
+                        Text(
+                            text = com.lastwave.app.playback.AbLoopController.formatBadge(abLoopState),
+                            style = com.lastwave.app.ui.theme.TabularNumericStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                            color = if (abLoopState.isActive || abLoopState.isSettingB) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                        )
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = {
+                            player.toggleAbLoopPoint()
+                        },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        val stepLabel = when {
+                            abLoopState.pointAMs == null -> "Pin A"
+                            abLoopState.pointBMs == null -> "Pin B"
+                            else -> "Drop Loop"
+                        }
+                        Text(stepLabel, style = MaterialTheme.typography.labelMedium)
+                    }
                     OutlinedButton(
                         onClick = { player.setLoopA(state.positionMs) },
                         modifier = Modifier.weight(1f),
@@ -495,20 +524,26 @@ internal fun PlayerAudioControlsSheet(
                         val aText = state.loopA?.let { "A: %d:%02d".format(it / 60000, (it / 1000) % 60) } ?: "Set A"
                         Text(aText, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
                     }
-                    OutlinedButton(
-                        onClick = { player.setLoopB(state.positionMs) },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        val bText = state.loopB?.let { "B: %d:%02d".format(it / 60000, (it / 1000) % 60) } ?: "Set B"
-                        Text(bText, style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
-                    }
                     Button(
-                        onClick = { player.clearABLoop() },
-                        enabled = state.loopA != null || state.loopB != null,
+                        onClick = {
+                            player.clearABLoop()
+                            player.clearAbLoopState()
+                        },
+                        enabled = state.loopA != null || state.loopB != null || abLoopState.pointAMs != null,
                     ) {
                         Text("Clear", style = MaterialTheme.typography.labelMedium)
                     }
                 }
+            }
+
+            // 1b. Double-Tap Art Seek Step
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Double-Tap Art Skip Step", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                val stepOptions = listOf(5, 10, 15, 30)
+                com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(
+                    items = stepOptions.map { "${it}s" to (doubleTapSeekSeconds == it) },
+                    onSelect = { idx -> onChangeDoubleTapSeekSeconds(stepOptions[idx]) },
+                )
             }
 
             // 2. Repeat N Times

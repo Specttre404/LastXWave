@@ -435,6 +435,18 @@ data class MiscSettings(
     val replayGainFallbackPreampDb: Float = 0.0f,
     val gaplessPrebufferMs: Int = 1500,
     val showRealtimeAudioMeters: Boolean = true,
+    val doubleTapSeekSeconds: Int = 10,
+    val playerDismissSensitivity: String = "balanced",
+    val keepScreenOnInPlayer: Boolean = false,
+    val trackSwipeLeftAction: String = "add_to_queue",
+    val trackSwipeRightAction: String = "play_next",
+    val sleepShakeToExtend: Boolean = false,
+    val pauseOnFaceDownPocket: Boolean = false,
+    val lyricsSyncOffsetsJson: String = "",
+    val lyricsFontSizeScale: Float = 1.0f,
+    val lyricsFontWeight: String = "bold",
+    val lyricsAlignment: String = "center",
+    val lyricsBlurInactiveLines: Boolean = false,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -665,6 +677,18 @@ class SettingsPreferences @Inject constructor(
                 replayGainFallbackPreampDb = (p.readSafely(Keys.REPLAY_GAIN_FALLBACK_PREAMP_DB) ?: 0.0f).coerceIn(-6.0f, 6.0f),
                 gaplessPrebufferMs = (p.readSafely(Keys.GAPLESS_PREBUFFER_MS) ?: 1500).let { if (it in setOf(0, 500, 1500, 3000)) it else 1500 },
                 showRealtimeAudioMeters = p.readSafely(Keys.SHOW_REALTIME_AUDIO_METERS) ?: true,
+                doubleTapSeekSeconds = (p.readSafely(Keys.DOUBLE_TAP_SEEK_SECONDS) ?: 10).let { if (it in setOf(5, 10, 15, 30)) it else 10 },
+                playerDismissSensitivity = p.readSafely(Keys.PLAYER_DISMISS_SENSITIVITY) ?: "balanced",
+                keepScreenOnInPlayer = p.readSafely(Keys.KEEP_SCREEN_ON_IN_PLAYER) ?: false,
+                trackSwipeLeftAction = p.readSafely(Keys.TRACK_SWIPE_LEFT_ACTION) ?: "add_to_queue",
+                trackSwipeRightAction = p.readSafely(Keys.TRACK_SWIPE_RIGHT_ACTION) ?: "play_next",
+                sleepShakeToExtend = p.readSafely(Keys.SLEEP_SHAKE_TO_EXTEND) ?: false,
+                pauseOnFaceDownPocket = p.readSafely(Keys.PAUSE_ON_FACE_DOWN_POCKET) ?: false,
+                lyricsSyncOffsetsJson = p.readSafely(Keys.LYRICS_SYNC_OFFSETS_JSON).orEmpty(),
+                lyricsFontSizeScale = (p.readSafely(Keys.LYRICS_FONT_SIZE_SCALE) ?: 1.0f).coerceIn(0.85f, 1.35f),
+                lyricsFontWeight = p.readSafely(Keys.LYRICS_FONT_WEIGHT) ?: "bold",
+                lyricsAlignment = p.readSafely(Keys.LYRICS_ALIGNMENT) ?: "center",
+                lyricsBlurInactiveLines = p.readSafely(Keys.LYRICS_BLUR_INACTIVE_LINES) ?: false,
             )
         }
 
@@ -1372,6 +1396,62 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setShowRealtimeAudioMeters(enabled: Boolean) {
         dataStore.edit { it[Keys.SHOW_REALTIME_AUDIO_METERS] = enabled }
+    }
+
+    suspend fun setDoubleTapSeekSeconds(seconds: Int) {
+        val safe = if (seconds in setOf(5, 10, 15, 30)) seconds else 10
+        dataStore.edit { it[Keys.DOUBLE_TAP_SEEK_SECONDS] = safe }
+    }
+
+    suspend fun setPlayerDismissSensitivity(level: String) {
+        val safe = if (level in setOf("snappy", "balanced", "relaxed")) level else "balanced"
+        dataStore.edit { it[Keys.PLAYER_DISMISS_SENSITIVITY] = safe }
+    }
+
+    suspend fun setKeepScreenOnInPlayer(enabled: Boolean) {
+        dataStore.edit { it[Keys.KEEP_SCREEN_ON_IN_PLAYER] = enabled }
+    }
+
+    suspend fun setTrackSwipeLeftAction(actionId: String) {
+        dataStore.edit { it[Keys.TRACK_SWIPE_LEFT_ACTION] = actionId }
+    }
+
+    suspend fun setTrackSwipeRightAction(actionId: String) {
+        dataStore.edit { it[Keys.TRACK_SWIPE_RIGHT_ACTION] = actionId }
+    }
+
+    suspend fun setSleepShakeToExtend(enabled: Boolean) {
+        dataStore.edit { it[Keys.SLEEP_SHAKE_TO_EXTEND] = enabled }
+    }
+
+    suspend fun setPauseOnFaceDownPocket(enabled: Boolean) {
+        dataStore.edit { it[Keys.PAUSE_ON_FACE_DOWN_POCKET] = enabled }
+    }
+
+    suspend fun saveLyricSyncOffsetForTrack(trackId: String, offsetMs: Long) {
+        dataStore.edit { prefs ->
+            val existing = com.lastwave.app.data.lyrics.LyricsEnhancements.decodeSyncOffsets(prefs[Keys.LYRICS_SYNC_OFFSETS_JSON])
+            val updated = com.lastwave.app.data.lyrics.LyricsEnhancements.putSyncOffset(existing, trackId, offsetMs)
+            prefs[Keys.LYRICS_SYNC_OFFSETS_JSON] = com.lastwave.app.data.lyrics.LyricsEnhancements.encodeSyncOffsets(updated)
+        }
+    }
+
+    suspend fun setLyricsFontSizeScale(scale: Float) {
+        dataStore.edit { it[Keys.LYRICS_FONT_SIZE_SCALE] = scale.coerceIn(0.85f, 1.35f) }
+    }
+
+    suspend fun setLyricsFontWeight(weight: String) {
+        val safe = if (weight in setOf("normal", "medium", "bold")) weight else "bold"
+        dataStore.edit { it[Keys.LYRICS_FONT_WEIGHT] = safe }
+    }
+
+    suspend fun setLyricsAlignment(align: String) {
+        val safe = if (align in setOf("start", "center")) align else "center"
+        dataStore.edit { it[Keys.LYRICS_ALIGNMENT] = safe }
+    }
+
+    suspend fun setLyricsBlurInactiveLines(enabled: Boolean) {
+        dataStore.edit { it[Keys.LYRICS_BLUR_INACTIVE_LINES] = enabled }
     }
 
     private companion object {

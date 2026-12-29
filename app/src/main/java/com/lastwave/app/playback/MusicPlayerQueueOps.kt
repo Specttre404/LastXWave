@@ -54,4 +54,80 @@ internal object MusicPlayerQueueOps {
 
     fun sanitizeFilename(title: String): String =
         title.replace(SAFE_FILENAME_REGEX, "_").trim().ifBlank { "track" }
+
+    const val MAX_SESSION_HISTORY = 100
+
+    /**
+     * Removes duplicate upcoming entries (strictly after [currentIndex]) while
+     * preserving the active track, history prefix, and exact relative order.
+     * Returns the deduplicated queue and count of removed duplicates.
+     */
+    fun deduplicateUpcoming(
+        queue: List<PlayableTrack>,
+        currentIndex: Int,
+    ): Pair<List<PlayableTrack>, Int> {
+        if (queue.isEmpty()) return emptyList<PlayableTrack>() to 0
+        val splitIdx = currentIndex.coerceIn(0, queue.lastIndex)
+        val seenKeys = HashSet<String>()
+        val result = ArrayList<PlayableTrack>(queue.size)
+        for (i in 0..splitIdx) {
+            result.add(queue[i])
+            seenKeys.add(dedupeKey(queue[i]))
+        }
+        var removed = 0
+        for (i in (splitIdx + 1) until queue.size) {
+            val item = queue[i]
+            val key = dedupeKey(item)
+            if (seenKeys.add(key)) {
+                result.add(item)
+            } else {
+                removed++
+            }
+        }
+        return result to removed
+    }
+
+    private fun dedupeKey(track: PlayableTrack): String {
+        val id = track.videoId?.trim()
+        return if (!id.isNullOrEmpty()) "id:$id" else "t:${track.title.trim().lowercase()}|${track.artist.trim().lowercase()}"
+    }
+
+    /**
+     * Records played tracks in session history (consecutively deduped, newest first,
+     * capped at [maxSize]).
+     */
+    fun appendSessionHistory(
+        existing: List<PlayableTrack>,
+        track: PlayableTrack,
+        maxSize: Int = MAX_SESSION_HISTORY,
+    ): List<PlayableTrack> {
+        val newKey = dedupeKey(track)
+        if (existing.firstOrNull()?.let(::dedupeKey) == newKey) return existing
+        val next = ArrayList<PlayableTrack>(minOf(existing.size + 1, maxSize))
+        next.add(track)
+        for (item in existing) {
+            if (next.size >= maxSize) break
+            next.add(item)
+        }
+        return next
+    }
+
+    /**
+     * Restores previously cleared upcoming tracks right after the active index.
+     */
+    fun restoreClearedUpcoming(
+        currentQueue: List<PlayableTrack>,
+        currentIndex: Int,
+        restored: List<PlayableTrack>,
+    ): List<PlayableTrack> {
+        if (restored.isEmpty()) return currentQueue
+        val insertAt = (currentIndex.coerceAtLeast(0) + 1).coerceAtMost(currentQueue.size)
+        val merged = ArrayList<PlayableTrack>(currentQueue.size + restored.size)
+        merged.addAll(currentQueue.subList(0, insertAt))
+        merged.addAll(restored)
+        if (insertAt < currentQueue.size) {
+            merged.addAll(currentQueue.subList(insertAt, currentQueue.size))
+        }
+        return merged
+    }
 }

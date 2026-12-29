@@ -558,41 +558,61 @@ fun SearchScreen(
                                         val isItemPlaying = (state.tab == SearchTab.TRACKS || state.tab == SearchTab.LOCAL) && playbackState.isPlaying &&
                                             playbackState.current?.title.equals(item.name, ignoreCase = true) &&
                                             (item.artist.isNullOrBlank() || playbackState.current?.artist.equals(item.artist, ignoreCase = true))
-
-                                        SearchResultRow(
-                                            item = item,
-                                            tab = state.tab,
-                                            isPlaying = isItemPlaying,
-                                            onClick = {
-                                                when (state.tab) {
-                                                    SearchTab.ARTISTS -> onOpenArtist(item.name, item.entityId)
-                                                    SearchTab.ALBUMS -> onOpenAlbum(item.name, item.artist.orEmpty(), item.entityId)
-                                                    SearchTab.PLAYLISTS -> item.entityId?.let(onOpenPlaylist)
-                                                    else -> viewModel.playResult(item)
-                                                }
-                                            },
-                                            onLongClick = {
-                                                if (state.tab == SearchTab.TRACKS || state.tab == SearchTab.LOCAL) {
-                                                    addToPlaylist(
-                                                        com.lastwave.app.playback.PlayableTrack(
-                                                            title = item.name,
-                                                            artist = item.artist.orEmpty(),
-                                                            album = item.subtitle,
-                                                            artworkUrl = item.artworkUrl,
-                                                            videoId = item.videoId,
-                                                        ),
-                                                    )
-                                                }
-                                            },
-                                            onMenu = {
-                                                menuTarget = when (state.tab) {
-                                                    SearchTab.TRACKS, SearchTab.LOCAL -> TrackMenuTarget.Track(item.name, item.artist.orEmpty(), item.url)
-                                                    SearchTab.ARTISTS -> TrackMenuTarget.Artist(item.name, item.url)
-                                                    SearchTab.ALBUMS -> TrackMenuTarget.Album(item.name, item.artist.orEmpty(), item.url)
-                                                    SearchTab.PLAYLISTS, SearchTab.USERS -> null
-                                                }
-                                            },
-                                        )
+                                        val isSwipeableTrack = state.tab == SearchTab.TRACKS || state.tab == SearchTab.LOCAL
+                                        val swipePrefs = com.lastwave.app.ui.common.LocalTrackSwipePrefs.current
+                                        val toggleLike = com.lastwave.app.ui.common.LocalToggleLikeTrack.current
+                                        val playableForSwipe = if (isSwipeableTrack) {
+                                            com.lastwave.app.playback.PlayableTrack(
+                                                title = item.name,
+                                                artist = item.artist.orEmpty(),
+                                                album = item.subtitle,
+                                                artworkUrl = item.artworkUrl,
+                                                videoId = item.videoId,
+                                            )
+                                        } else null
+                                        val rowContent: @Composable () -> Unit = {
+                                            SearchResultRow(
+                                                item = item,
+                                                tab = state.tab,
+                                                isPlaying = isItemPlaying,
+                                                onClick = {
+                                                    when (state.tab) {
+                                                        SearchTab.ARTISTS -> onOpenArtist(item.name, item.entityId)
+                                                        SearchTab.ALBUMS -> onOpenAlbum(item.name, item.artist.orEmpty(), item.entityId)
+                                                        SearchTab.PLAYLISTS -> item.entityId?.let(onOpenPlaylist)
+                                                        else -> viewModel.playResult(item)
+                                                    }
+                                                },
+                                                onLongClick = {
+                                                    if (playableForSwipe != null) addToPlaylist(playableForSwipe)
+                                                },
+                                                onMenu = {
+                                                    menuTarget = when (state.tab) {
+                                                        SearchTab.TRACKS, SearchTab.LOCAL -> TrackMenuTarget.Track(item.name, item.artist.orEmpty(), item.url)
+                                                        SearchTab.ARTISTS -> TrackMenuTarget.Artist(item.name, item.url)
+                                                        SearchTab.ALBUMS -> TrackMenuTarget.Album(item.name, item.artist.orEmpty(), item.url)
+                                                        SearchTab.PLAYLISTS, SearchTab.USERS -> null
+                                                    }
+                                                },
+                                            )
+                                        }
+                                        if (playableForSwipe != null) {
+                                            com.lastwave.app.ui.common.SwipeableTrackRow(
+                                                leftAction = swipePrefs.leftAction,
+                                                rightAction = swipePrefs.rightAction,
+                                                onTriggerAction = { action ->
+                                                    when (action) {
+                                                        com.lastwave.app.ui.common.TrackSwipeAction.PLAY_NEXT -> musicPlayer.playNext(playableForSwipe)
+                                                        com.lastwave.app.ui.common.TrackSwipeAction.ADD_TO_QUEUE -> musicPlayer.addToQueue(playableForSwipe)
+                                                        com.lastwave.app.ui.common.TrackSwipeAction.TOGGLE_LIKE -> toggleLike(playableForSwipe)
+                                                        com.lastwave.app.ui.common.TrackSwipeAction.OFF -> Unit
+                                                    }
+                                                },
+                                                content = rowContent,
+                                            )
+                                        } else {
+                                            rowContent()
+                                        }
                                     }
                                 }
                             }

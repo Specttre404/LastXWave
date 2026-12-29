@@ -2090,9 +2090,11 @@ fun PlayerHost(
                 }
             }
             val coveredByPlayer = isPlayerCoverSettled && expanded && state.current != null
+            val shellBackdrop = com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop.current
             Box(
                 modifier = Modifier
                     .fillMaxSize()
+                    .liquidGlassSource(shellBackdrop)
                     .drawWithContent {
                         if (!coveredByPlayer) drawContent()
                     },
@@ -2984,8 +2986,9 @@ private fun FullPlayer(
     }
 
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val playerBackdropState = remember { dev.chrisbanes.haze.HazeState() }
     CompositionLocalProvider(
-        LocalLiquidGlassBackdrop provides null,
+        LocalLiquidGlassBackdrop provides playerBackdropState,
         LocalLiquidGlassOverlayBackdrop provides null,
         androidx.compose.material3.LocalContentColor provides Color.White,
     ) {
@@ -3014,6 +3017,7 @@ private fun FullPlayer(
             isPlaying = state.isPlaying,
             canvasUrl = localCanvasUrl,
             pitchBlackMonochrome = effectivePitchBlack,
+            backdropModifier = Modifier.liquidGlassSource(playerBackdropState),
             modifier = Modifier.fillMaxSize(),
         ) {
             if (!pitchBlackMonochrome) {

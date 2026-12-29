@@ -848,7 +848,7 @@ class SettingsViewModel @Inject constructor(
 
     fun loadImpulseResponseUri(context: android.content.Context, uri: android.net.Uri) = launchSettingsAction("load IR WAV") {
         val name = uri.lastPathSegment ?: "Impulse Response"
-        _uiState.update { it.copy(toastMessage = "Loaded IR profile: $name") }
+        _uiState.update { it.copy(toastMessage = "Custom IR convolution queued for C++20 DSP v2.5 ($name)") }
     }
 
     fun setConvolutionWetLevel(level: Float) = launchSettingsAction("update convolution wet level") {

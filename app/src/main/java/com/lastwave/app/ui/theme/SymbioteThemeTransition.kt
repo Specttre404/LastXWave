@@ -45,6 +45,12 @@ class SymbioteToggleController {
         lastToggleOffset = offset
     }
 
+    fun clearStaleSnapshotIfUnchanged(expectedIsDark: Boolean, currentIsDark: Boolean) {
+        if (!isRunning && expectedIsDark == currentIsDark) {
+            capturedSnapshot = null
+        }
+    }
+
     fun captureAndSetOrigin(view: View, origin: Offset, onCaptured: () -> Unit = {}) {
         lastToggleOffset = origin
 
@@ -72,7 +78,9 @@ class SymbioteToggleController {
 
         if (window != null) {
             val _ = runCatching {
-                val rect = android.graphics.Rect(0, 0, width, height)
+                val loc = IntArray(2)
+                view.rootView.getLocationInWindow(loc)
+                val rect = android.graphics.Rect(loc[0], loc[1], loc[0] + width, loc[1] + height)
                 PixelCopy.request(
                     window,
                     rect,
@@ -159,6 +167,14 @@ fun SymbioteThemeTransition(
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             if (isOverlayActive) finishImmediately()
+        }
+    }
+
+    // Reclaim orphaned ~18MB PixelCopy bitmap if a theme tap resolved to the same polarity
+    LaunchedEffect(controller?.capturedSnapshot, isAnimating) {
+        if (controller?.capturedSnapshot != null && !isAnimating && isDark == committedIsDark) {
+            kotlinx.coroutines.delay(400L)
+            controller.clearStaleSnapshotIfUnchanged(committedIsDark, isDark)
         }
     }
 

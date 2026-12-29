@@ -51,6 +51,16 @@ object ExpressiveHaptics {
         }
     }
 
+    private fun isReducedMotionEnabled(context: Context): Boolean {
+        return runCatching {
+            android.provider.Settings.Global.getFloat(
+                context.contentResolver,
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                1f,
+            ) == 0f
+        }.getOrDefault(false)
+    }
+
     private fun playVibration(
         context: Context,
         primitiveConstant: Int?,
@@ -59,6 +69,7 @@ object ExpressiveHaptics {
         waveformTimings: LongArray? = null,
         waveformAmplitudes: IntArray? = null,
     ): Boolean {
+        if (isReducedMotionEnabled(context)) return true
         val vibrator = resolveVibrator(context) ?: return false
         if (!hasVibratorHardware) return false
 
@@ -178,6 +189,24 @@ object ExpressiveHaptics {
                     view.performHapticFeedback(HapticFeedbackConstants.REJECT, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
                 } else {
                     view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING)
+                }
+            }
+        }
+    }
+
+    /** Soft liquid-prism tactile feedback for interactive caustic touch bursts and slider detents. */
+    fun prismPulse(view: View) {
+        if (isReducedMotionEnabled(view.context)) return
+        val primitive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            VibrationEffect.Composition.PRIMITIVE_TICK
+        } else null
+        val handled = playVibration(view.context, primitive, durationMs = 14L, amplitude = 155)
+        if (!handled) {
+            runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    view.performHapticFeedback(HapticFeedbackConstants.SEGMENT_FREQUENT_TICK)
+                } else {
+                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 }
             }
         }

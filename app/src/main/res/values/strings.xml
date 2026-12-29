@@ -98,10 +98,6 @@
     <string name="settings_discord_rpc" tools:ignore="MissingTranslation">Discord Rich Presence</string>
     <string name="settings_discord_rpc_sub" tools:ignore="MissingTranslation">Flex your live bop, artist, art &amp; progress in Discord</string>
     <string name="settings_download_lyrics">Stash Synced Lyrics</string>
-    <string name="widget_description" tools:ignore="MissingTranslation">LastXWave Music Player Home Screen Widget</string>
-    <string name="widget_compact_description" tools:ignore="MissingTranslation">LastXWave Compact Music Pill Widget</string>
-    <string name="widget_canary_description" tools:ignore="MissingTranslation">ArchiveTune Nightly Canary Pill Widget (4x1)</string>
-    <string name="widget_stable_description" tools:ignore="MissingTranslation">ArchiveTune Nightly Stable Audiophile Card Widget (4x2)</string>
     <string name="settings_show_translation" tools:ignore="MissingTranslation">Lyrics Translation</string>
     <string name="settings_show_translation_sub" tools:ignore="MissingTranslation">Show translated lines below synced lyrics when ready</string>
     <string name="settings_show_phonetic" tools:ignore="MissingTranslation">Non-Latin Romaji Guide</string>

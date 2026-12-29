@@ -271,7 +271,7 @@ class ArchitectureGuardrailTest {
         assertTrue("libs.versions.toml must exist", file.exists())
         val text = file.readText()
 
-        assertTrue("agp canary expected", text.contains("agp = \"9.7.0-alpha01\"") || text.contains("agp = \"9.6.0-alpha09\""))
+        assertTrue("agp canary expected", text.contains("agp = \"9.7.0-alpha02\"") || text.contains("agp = \"9.7.0-alpha01\"") || text.contains("agp = \"9.6.0-alpha09\""))
         assertTrue("ksp expected", text.contains("ksp = \"2.3.15\"") || text.contains("ksp = \"2.3.16\""))
         assertTrue("coreKtx 1.20.0 expected", text.contains("coreKtx = \"1.20.0\""))
         assertTrue("lifecycle 2.12.0-rc01 expected", text.contains("lifecycle = \"2.12.0-rc01\""))

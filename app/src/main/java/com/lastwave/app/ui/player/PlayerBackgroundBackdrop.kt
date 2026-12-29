@@ -5,10 +5,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -28,10 +26,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.unit.dp
 import com.lastwave.app.data.local.PlayerBackgroundStyle
 import com.lastwave.app.playback.PlayableTrack
 import com.lastwave.app.ui.common.ArtworkImage
+import com.lastwave.app.ui.theme.fusion.HarmoniousPrismBackdrop
 import kotlin.math.sin
 
 @Composable
@@ -43,6 +41,7 @@ fun LastWaveXPlayerRoot(
     isPlaying: Boolean = false,
     canvasUrl: String? = null,
     pitchBlackMonochrome: Boolean = false,
+    backdropModifier: Modifier = Modifier,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -55,6 +54,7 @@ fun LastWaveXPlayerRoot(
             dominantColor = dominantColor,
             accentColor = accentColor,
             pitchBlackMonochrome = pitchBlackMonochrome,
+            modifier = backdropModifier,
         )
         content()
     }
@@ -102,13 +102,10 @@ fun PlayerBackgroundBackdrop(
             InternalCanvasBackdrop(
                 canvasUrl = canvasUrl,
                 isPlaying = isPlaying,
-                isScreenOn = com.lastwave.app.ui.theme.fusion.rememberIsScreenOn(),
+                isScreenOn = isScreenOn,
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        val w = constraints.maxWidth.toFloat()
-        val h = constraints.maxHeight.toFloat()
-        val maxDim = maxOf(w, h, 1f)
 
         val isDarkTheme = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
         val baseCanvasColor = if (isDarkTheme) Color(0xFF0A0E17) else MaterialTheme.colorScheme.surfaceContainerLowest
@@ -148,7 +145,13 @@ fun PlayerBackgroundBackdrop(
                                 .background(scrimColor),
                         )
                     } else {
-                        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHigh))
+                        HarmoniousPrismBackdrop(
+                            primaryColor = dominantColor,
+                            secondaryColor = accentColor,
+                            tertiaryColor = MaterialTheme.colorScheme.secondary,
+                            isPlaying = isPlaying,
+                            modifier = Modifier.fillMaxSize(),
+                        )
                     }
                 }
             }
@@ -164,89 +167,42 @@ fun PlayerBackgroundBackdrop(
                         com.lastwave.app.ui.theme.fusion.AgslShaderEngine.createBrushFromShader(fluidShader)
                     } else null
                 }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(baseCanvasColor),
-                ) {
-                    androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-                        val phase = phaseState.value
-                        val cw = size.width
-                        val ch = size.height
-                        val intensity = if (isDarkTheme) 0.90f else 0.34f
-                        if (fluidShader != null && fluidBrush != null) {
+                Box(modifier = Modifier.fillMaxSize().background(baseCanvasColor)) {
+                    if (fluidShader != null && fluidBrush != null) {
+                        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                            val intensity = if (isDarkTheme) 0.72f else 0.28f
                             val isOk = com.lastwave.app.ui.theme.fusion.AgslShaderEngine.updateFluidMeshUniforms(
-                                fluidShader, cw, ch, phase, dominantColor, accentColor, baseCanvasColor, intensity
+                                fluidShader, size.width, size.height, phaseState.value, dominantColor, accentColor, baseCanvasColor, intensity
                             )
-                            if (isOk) {
-                                drawRect(brush = fluidBrush)
-                                return@Canvas
-                            }
+                            if (isOk) drawRect(brush = fluidBrush)
                         }
-                        val cMaxDim = maxOf(cw, ch, 1f)
-                        val offsetX1 = sin(phase) * (cw * 0.25f)
-                        val offsetY1 = kotlin.math.cos(phase) * (ch * 0.20f)
-                        val offsetX2 = sin(phase * 2f) * (cw * 0.20f)
-                        val offsetY2 = kotlin.math.cos(phase * 2f) * (ch * 0.25f)
-
-                        val domAlpha = if (isDarkTheme) 0.65f else 0.28f
-                        val accAlpha = if (isDarkTheme) 0.55f else 0.24f
-
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(dominantColor.copy(alpha = domAlpha), dominantColor.copy(alpha = 0f)),
-                                center = Offset(cw * 0.30f + offsetX1, ch * 0.30f + offsetY1),
-                                radius = maxOf(1f, cMaxDim * 0.65f),
-                            ),
-                            center = Offset(cw * 0.30f + offsetX1, ch * 0.30f + offsetY1),
-                            radius = maxOf(1f, cMaxDim * 0.65f),
-                        )
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(accentColor.copy(alpha = accAlpha), accentColor.copy(alpha = 0f)),
-                                center = Offset(cw * 0.70f + offsetX2, ch * 0.65f + offsetY2),
-                                radius = maxOf(1f, cMaxDim * 0.60f),
-                            ),
-                            center = Offset(cw * 0.70f + offsetX2, ch * 0.65f + offsetY2),
-                            radius = maxOf(1f, cMaxDim * 0.60f),
-                        )
                     }
+                    HarmoniousPrismBackdrop(
+                        primaryColor = dominantColor,
+                        secondaryColor = accentColor,
+                        tertiaryColor = MaterialTheme.colorScheme.secondary,
+                        isPlaying = isPlaying,
+                        interactiveTouch = true,
+                        drawBaseBackground = fluidShader == null,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
             }
 
             PlayerBackgroundStyle.DYNAMIC_MONET -> {
                 val primaryColor = MaterialTheme.colorScheme.primaryContainer
-                val secondaryColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                val secondaryColor = MaterialTheme.colorScheme.tertiaryContainer
                 val animatedPrimary by animateColorAsState(primaryColor, tween(1000, easing = FastOutSlowInEasing), label = "monetPrimary")
                 val animatedSecondary by animateColorAsState(secondaryColor, tween(1000, easing = FastOutSlowInEasing), label = "monetSecondary")
-                val isDark = com.lastwave.app.ui.theme.LocalIsDarkTheme.current
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(animatedPrimary, animatedSecondary, MaterialTheme.colorScheme.surface),
-                            ),
-                        ),
-                ) {
-                    androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-                        val phase = phaseState.value
-                        val cw = size.width
-                        val ch = size.height
-                        val alpha = if (isDark) 0.38f else 0.32f
-                        val ox = sin(phase) * (cw * 0.20f)
-                        val oy = kotlin.math.cos(phase) * (ch * 0.18f)
-
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(dominantColor.copy(alpha = alpha), dominantColor.copy(alpha = 0f)),
-                                center = Offset(cw * 0.30f + ox, ch * 0.35f + oy),
-                                radius = maxOf(1f, maxOf(cw, ch) * 0.60f),
-                            ),
-                        )
-                    }
-                }
+                HarmoniousPrismBackdrop(
+                    primaryColor = animatedPrimary,
+                    secondaryColor = dominantColor,
+                    tertiaryColor = animatedSecondary,
+                    isPlaying = isPlaying,
+                    interactiveTouch = true,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
 

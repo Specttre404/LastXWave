@@ -114,7 +114,7 @@ object DisplayCapabilities {
         }
 
         val activeColorSpace = when {
-            isHdr && !pitchBlackMonochrome -> "BT.2020 / FP16 HDR"
+            isHdr && !pitchBlackMonochrome -> "BT.2020 / FP16 Extended Luminance"
             isWideColor && !pitchBlackMonochrome -> "DisplayP3 Wide-Gamut"
             else -> "sRGB 8-bit"
         }

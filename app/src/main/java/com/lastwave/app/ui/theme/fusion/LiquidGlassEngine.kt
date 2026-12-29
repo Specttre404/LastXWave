@@ -45,6 +45,7 @@ import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
+import dev.chrisbanes.haze.hazeSource
 
 /** Shared opt-in flag for Settings > Experimental > Liquid Glass. */
 val LocalLiquidGlass = staticCompositionLocalOf { false }
@@ -70,12 +71,24 @@ enum class LiquidGlassPreset(val blur: Float, val lensHeight: Float, val lensAmo
 }
 
 @Composable
-fun isLiquidGlassBackdropSupported(): Boolean = false
+fun isLiquidGlassBackdropSupported(): Boolean {
+    val view = LocalView.current
+    return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        view.isHardwareAccelerated &&
+        !view.isInEditMode
+}
 
 @Composable
 fun Modifier.liquidGlassSource(
     backdrop: Any? = null,
-): Modifier = this
+): Modifier {
+    val isPitchBlack = LocalPitchBlackOled.current
+    val reduceTransparency = LocalReduceTransparency.current
+    val target = backdrop ?: LocalLiquidGlassBackdrop.current
+    if (isPitchBlack || reduceTransparency || target !is HazeState) return this
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
+    return this.hazeSource(state = target)
+}
 
 @Composable
 fun liquidGlassContainerColor(
@@ -105,7 +118,11 @@ fun liquidGlassContainerColor(
 @Composable
 fun isLiquidGlassEnabled(): Boolean = LocalLiquidGlass.current
 
-/** Canvas glass decoration; foreground content is drawn once without a render effect. */
+/**
+ * Haze 2.3.0 live glass decoration with specular rim stroke.
+ * Short-circuits live blur cleanly on OLED Pitch Black, Reduce Transparency,
+ * or during active flings (`LocalBackdropFrozen`) for locked 120/240Hz smoothness.
+ */
 @Composable
 fun Modifier.liquidGlassChrome(
     shape: Shape,
@@ -115,8 +132,29 @@ fun Modifier.liquidGlassChrome(
 ): Modifier {
     if (!enabled) return this
     val isDark = LocalIsDarkTheme.current
+    val isPitchBlack = LocalPitchBlackOled.current
+    val reduceTransparency = LocalReduceTransparency.current
     val isBackdropFrozen = LocalBackdropFrozen.current
-    return canvasLiquidGlassChrome(shape, isDark, isBackdropFrozen)
+    val clarity = LocalGlassClarity.current
+    val effectiveBlurActive =
+        backdrop is HazeState &&
+            !isPitchBlack &&
+            !reduceTransparency &&
+            !isBackdropFrozen &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            (preset.blur * (0.4f + (1f - clarity.coerceIn(0f, 1f)) * 0.8f)) > 1.0f
+
+    val base = if (effectiveBlurActive) {
+        this
+            .clip(shape)
+            .hazeGlass(
+                input = HazeInput.Sources(backdrop as HazeState),
+                style = GlassStyle.regular,
+            )
+    } else {
+        this
+    }
+    return base.canvasLiquidGlassChrome(shape, isDark, isBackdropFrozen || isPitchBlack)
 }
 
 fun Modifier.canvasLiquidGlassChrome(shape: Shape, isDark: Boolean = true, isBackdropFrozen: Boolean = false): Modifier = drawWithCache {
@@ -395,8 +433,8 @@ object LiquidGlassEngine {
     }
 
     /**
-     * Haze 2.2.0 Progressive Glass Bridge.
-     * Enforces a max budget of 2 simultaneous active mobile blur surfaces and honors LocalReduceTransparency.
+     * Haze 2.3.0 Progressive Glass Bridge.
+     * Honors LocalReduceTransparency, LocalPitchBlackOled, and LocalBackdropFrozen.
      */
     @Composable
     fun Modifier.hazeGlassSurface(
@@ -404,7 +442,14 @@ object LiquidGlassEngine {
         shape: Shape = RoundedCornerShape(20.dp),
     ): Modifier {
         val reduceTransparency = LocalReduceTransparency.current
-        if (reduceTransparency) {
+        val isPitchBlack = LocalPitchBlackOled.current
+        val isFrozen = LocalBackdropFrozen.current
+        if (isPitchBlack) {
+            return this
+                .clip(shape)
+                .background(Color.Black)
+        }
+        if (reduceTransparency || isFrozen) {
             return this
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)

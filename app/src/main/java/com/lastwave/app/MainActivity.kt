@@ -239,6 +239,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             }
 
             val symbioteController = androidx.compose.runtime.remember { com.lastwave.app.ui.theme.SymbioteToggleController() }
+            val appBackdropState = androidx.compose.runtime.remember { dev.chrisbanes.haze.HazeState() }
             val backdropFreezeState = remember { com.lastwave.app.ui.theme.fusion.BackdropFreezeState() }
             val freezeConnection = com.lastwave.app.ui.theme.fusion.rememberBackdropScrollFreezeConnection(backdropFreezeState)
             val uiScale = com.lastwave.app.data.local.UiScaleSafety.clampScale(themeState.uiScaleFactor)
@@ -250,6 +251,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
                 com.lastwave.app.ui.theme.LocalSymbioteToggleController provides symbioteController,
+                com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop provides appBackdropState,
                 com.lastwave.app.ui.theme.fusion.LocalBackdropFreezeState provides backdropFreezeState,
                 com.lastwave.app.ui.theme.fusion.LocalBackdropFrozen provides backdropFreezeState.isFrozen,
                 androidx.compose.ui.platform.LocalDensity provides customDensity,

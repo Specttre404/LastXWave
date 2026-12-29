@@ -50,6 +50,7 @@ find_package(ZLIB REQUIRED)
 FetchContent_Declare(
     utfcpp_source
     URL https://github.com/nemtrif/utfcpp/archive/refs/tags/v4.0.6.tar.gz
+    URL_HASH SHA256=6920a6a5d6a04b9a89b2a89af7132f8acefd46e0c2a7b190350539e9213816c0
 )
 FetchContent_GetProperties(utfcpp_source)
 if(NOT utfcpp_source_POPULATED)
@@ -62,6 +63,7 @@ include_directories("${utfcpp_source_SOURCE_DIR}/source")
 FetchContent_Declare(
     taglib_source
     URL https://github.com/taglib/taglib/archive/refs/tags/v2.3.2.tar.gz
+    URL_HASH SHA256=cda2d6dac7f12a84e46fbb0907bb1a1ec0679e4722b5237576be5563e295244e
 )
 FetchContent_GetProperties(taglib_source)
 if(NOT taglib_source_POPULATED)
@@ -76,7 +78,8 @@ endif()
 
 FetchContent_Declare(
     flac_source
-    URL https://github.com/xiph/flac/archive/refs/tags/1.4.3.tar.gz
+    URL https://github.com/xiph/flac/archive/refs/tags/1.5.0.tar.gz
+    URL_HASH SHA256=aea54ed186ad07a34750399cb27fc216a2b62d0ffcd6dc2e3064a3518c3146f8
 )
 FetchContent_GetProperties(flac_source)
 if(NOT flac_source_POPULATED)

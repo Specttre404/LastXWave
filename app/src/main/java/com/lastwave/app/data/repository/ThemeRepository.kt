@@ -145,22 +145,20 @@ class ThemeRepository @Inject constructor(
         // (cheap, no permission beyond what getWallpaperColors already
         // needs) so a value is always ready the moment the user switches
         // into Dynamic mode, not just after the next wallpaper change.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-            try {
-                WallpaperManager.getInstance(context).addOnColorsChangedListener(
-                    { _, which ->
-                        if (which and WallpaperManager.FLAG_SYSTEM != 0) refreshWallpaperAccent()
-                    },
-                    Handler(Looper.getMainLooper()),
-                )
-            } catch (e: Exception) {
-                android.util.Log.w("ThemeRepository", "Wallpaper listener unavailable", e)
-                // Some OEM configurations restrict this — Dynamic Color
-                // simply won't live-update on those devices; the
-                // startup/toggle-time refresh above still works.
-            } catch (error: LinkageError) {
-                android.util.Log.w("ThemeRepository", "Wallpaper listener unsupported on this ROM", error)
-            }
+        try {
+            WallpaperManager.getInstance(context).addOnColorsChangedListener(
+                { _, which ->
+                    if (which and WallpaperManager.FLAG_SYSTEM != 0) refreshWallpaperAccent()
+                },
+                Handler(Looper.getMainLooper()),
+            )
+        } catch (e: Exception) {
+            android.util.Log.w("ThemeRepository", "Wallpaper listener unavailable", e)
+            // Some OEM configurations restrict this — Dynamic Color
+            // simply won't live-update on those devices; the
+            // startup/toggle-time refresh above still works.
+        } catch (error: LinkageError) {
+            android.util.Log.w("ThemeRepository", "Wallpaper listener unsupported on this ROM", error)
         }
     }
 
@@ -174,7 +172,6 @@ class ThemeRepository @Inject constructor(
                 null
             }
         }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return null
         return try {
             val colors = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
             colors?.primaryColor?.let {

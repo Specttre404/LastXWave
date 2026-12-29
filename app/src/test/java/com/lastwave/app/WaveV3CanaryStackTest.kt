@@ -25,7 +25,8 @@ class WaveV3CanaryStackTest {
         assertTrue("gradle-wrapper must target gradle-9.10.0-milestone-3", wrapperText.contains("gradle-9.10.0-milestone-3"))
 
         val tomlText = findFile("gradle/libs.versions.toml").readText()
-        assertTrue("libs.versions.toml must pin agp = 9.7.0-alpha01", tomlText.contains("agp = \"9.7.0-alpha01\""))
+        assertTrue("libs.versions.toml must pin agp = 9.7.0-alpha02", tomlText.contains("agp = \"9.7.0-alpha02\""))
+        assertTrue("libs.versions.toml must pin haze = 2.3.0", tomlText.contains("haze = \"2.3.0\""))
         assertTrue("libs.versions.toml must pin kotlin = 2.5.20-Beta1", tomlText.contains("kotlin = \"2.5.20-Beta1\""))
         assertTrue("libs.versions.toml must pin composeBom = 2026.12.01", tomlText.contains("composeBom = \"2026.12.01\""))
         assertTrue("libs.versions.toml must pin media3 = 1.12.0-rc02", tomlText.contains("media3 = \"1.12.0-rc02\""))

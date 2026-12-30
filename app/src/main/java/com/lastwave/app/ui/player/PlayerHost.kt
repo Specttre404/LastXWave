@@ -781,7 +781,11 @@ fun PlayerHost(
                     },
             ) {
                 // Prevent descendants inside the captured source from self-sampling shellBackdrop
-                CompositionLocalProvider(LocalLiquidGlassBackdrop provides null) {
+                // or double-drawing background tap caustic ripples behind the expanded Full Player.
+                CompositionLocalProvider(
+                    LocalLiquidGlassBackdrop provides null,
+                    com.lastwave.app.ui.theme.fusion.LocalFullPlayerExpanded provides (expanded && state.current != null),
+                ) {
                     content()
                 }
             }

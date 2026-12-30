@@ -1188,6 +1188,10 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setPrismReflectionsEnabled(enabled)
     }
 
+    fun setTouchCausticRipplesEnabled(enabled: Boolean) = launchSettingsAction("update tap caustic ripples") {
+        settingsPreferences.setTouchCausticRipplesEnabled(enabled)
+    }
+
     fun setPrismBokehDensity(density: Float) = launchSettingsAction("update prism bokeh density") {
         settingsPreferences.setPrismBokehDensity(density)
     }

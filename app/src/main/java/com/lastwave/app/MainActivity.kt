@@ -203,6 +203,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             val themeState by themeViewModel.uiState.collectAsStateWithLifecycle()
             val displayOptics by displayOpticsState.collectAsStateWithLifecycle()
             var prismReflectionsEnabled by remember { androidx.compose.runtime.mutableStateOf(true) }
+            var touchCausticRipplesEnabled by remember { androidx.compose.runtime.mutableStateOf(true) }
             var prismBokehDensity by remember { androidx.compose.runtime.mutableFloatStateOf(0.75f) }
             var vaultLockAppEnabled by remember { androidx.compose.runtime.mutableStateOf(false) }
             var screenPrivacyLock by remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -217,6 +218,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     settingsPreferences.settings
                         .collect { misc ->
                             prismReflectionsEnabled = misc.prismReflectionsEnabled
+                            touchCausticRipplesEnabled = misc.touchCausticRipplesEnabled
                             prismBokehDensity = misc.prismBokehDensity
                             vaultLockAppEnabled = misc.vaultLockAppEnabled
                             screenPrivacyLock = misc.screenPrivacyLock
@@ -275,6 +277,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
                 com.lastwave.app.ui.theme.fusion.LocalPrismReflectionsEnabled provides prismReflectionsEnabled,
+                com.lastwave.app.ui.theme.fusion.LocalTouchCausticRipplesEnabled provides touchCausticRipplesEnabled,
                 com.lastwave.app.ui.theme.fusion.LocalPrismBokehDensity provides prismBokehDensity,
                 com.lastwave.app.ui.theme.fusion.LocalSymbioteSpeedStyle provides themeState.symbioteSpeedStyle,
                 com.lastwave.app.ui.theme.LocalSymbioteToggleController provides symbioteController,
@@ -294,15 +297,18 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                             reveal.animateTo(1f, animationSpec = androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing))
                         }
                         val revealVal = reveal.value
+                        val ripplesActive = touchCausticRipplesEnabled &&
+                            !isReducedMotion &&
+                            !currentPitchBlackMonochrome &&
+                            themeState.glassPerformanceMode != com.lastwave.app.ui.theme.fusion.GlassPerformanceMode.BATTERY_SAVER
                         androidx.compose.foundation.layout.Box(
                             modifier = androidx.compose.ui.Modifier
                                 .fillMaxSize()
-                                .pointerInput(prismTouchController, rootView, isReducedMotion) {
+                                .pointerInput(prismTouchController, rootView, ripplesActive, backdropFreezeState) {
                                     awaitPointerEventScope {
-                                        var lastDragNanos = 0L
                                         while (true) {
                                             val event = awaitPointerEvent(PointerEventPass.Initial)
-                                            if (isReducedMotion) continue
+                                            if (!ripplesActive || backdropFreezeState.isFrozen) continue
                                             val change = event.changes.firstOrNull() ?: continue
                                             val nowNanos = System.nanoTime()
                                             if (change.pressed && !change.previousPressed) {
@@ -311,17 +317,18 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                                                     y = change.position.y,
                                                     nowNanos = nowNanos,
                                                     intensity = 1.0f,
+                                                    isDrag = false,
                                                 )
                                                 if (prismTouchController.shouldFireHaptic(nowNanos / 1_000_000L)) {
                                                     com.lastwave.app.ui.common.ExpressiveHaptics.prismPulse(rootView)
                                                 }
-                                            } else if (change.pressed && change.position != change.previousPosition && nowNanos - lastDragNanos > 75_000_000L) {
-                                                lastDragNanos = nowNanos
+                                            } else if (change.pressed && change.position != change.previousPosition) {
                                                 prismTouchController.recordTouch(
                                                     x = change.position.x,
                                                     y = change.position.y,
                                                     nowNanos = nowNanos,
                                                     intensity = 0.50f,
+                                                    isDrag = true,
                                                 )
                                             }
                                         }

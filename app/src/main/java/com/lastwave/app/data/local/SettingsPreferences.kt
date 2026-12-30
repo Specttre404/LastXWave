@@ -421,6 +421,7 @@ data class MiscSettings(
     val bassHapticsIntensity: Float = 0.7f,
     val sleepTimerFadeOutEnabled: Boolean = true,
     val prismReflectionsEnabled: Boolean = true,
+    val touchCausticRipplesEnabled: Boolean = true,
     val prismBokehDensity: Float = 0.75f,
     val convolutionPresetId: String = "off",
     val convolutionPreDelayMs: Float = 15.0f,
@@ -722,6 +723,7 @@ class SettingsPreferences @Inject constructor(
                 bassHapticsIntensity = (p.readSafely(Keys.BASS_HAPTICS_INTENSITY) ?: 0.7f).coerceIn(0.2f, 1.0f),
                 sleepTimerFadeOutEnabled = p.readSafely(Keys.SLEEP_TIMER_FADE_OUT_ENABLED) ?: true,
                 prismReflectionsEnabled = p.readSafely(Keys.PRISM_REFLECTIONS_ENABLED) ?: true,
+                touchCausticRipplesEnabled = p.readSafely(Keys.TOUCH_CAUSTIC_RIPPLES_ENABLED) ?: true,
                 prismBokehDensity = (p.readSafely(Keys.PRISM_BOKEH_DENSITY) ?: 0.75f).coerceIn(0.2f, 1.0f),
                 convolutionPresetId = p.readSafely(Keys.CONVOLUTION_PRESET_ID) ?: "off",
                 convolutionPreDelayMs = (p.readSafely(Keys.CONVOLUTION_PRE_DELAY_MS) ?: 15.0f).coerceIn(0.0f, 100.0f),
@@ -1306,6 +1308,10 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setPrismReflectionsEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.PRISM_REFLECTIONS_ENABLED] = enabled }
+    }
+
+    suspend fun setTouchCausticRipplesEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.TOUCH_CAUSTIC_RIPPLES_ENABLED] = enabled }
     }
 
     suspend fun setPrismBokehDensity(density: Float) {

@@ -290,6 +290,25 @@ internal fun PrismOpticsCustomizationCard(
                 onSelect = { idx -> viewModel.setGlassPerformanceMode(perfModes[idx]) },
             )
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Tap Caustic Ripples", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Zero-alloc Srgb rings on deliberate taps (0% idle burn)",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = misc.touchCausticRipplesEnabled,
+                    onCheckedChange = viewModel::setTouchCausticRipplesEnabled,
+                )
+            }
+
             Text("Corner Curvature Scale", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             val cornerScales = com.lastwave.app.ui.theme.fusion.PrismCornerScale.entries
             com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(

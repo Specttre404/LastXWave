@@ -167,6 +167,18 @@
       .cmp-table td:nth-child(2) { color: var(--ink-muted); }
       .install-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
       .install-step { padding: 15px; border-radius: 14px; border: 1px solid var(--hairline); background: color-mix(in srgb, var(--bg) 42%, transparent); }
+      .lineage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .lineage-node { padding: 18px; border-radius: 16px; border: 1px solid var(--hairline); background: color-mix(in srgb, var(--bg) 42%, transparent); display: flex; flex-direction: column; gap: 6px; position: relative; }
+      .lineage-node.active-era { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
+      .lineage-step { font-family: var(--mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); }
+      .lineage-name { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
+      .lineage-sub { font-family: var(--mono); font-size: 0.69rem; color: var(--ink-muted); }
+      .lineage-body { font-size: 0.83rem; color: var(--ink-muted); line-height: 1.52; }
+      .lineage-flip { margin-top: 14px; border: 1px solid var(--hairline-strong); border-radius: 14px; background: color-mix(in srgb, var(--ink) 3%, transparent); padding: 14px 16px; }
+      .lineage-flip summary { cursor: pointer; font-family: var(--mono); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; color: var(--ink); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+      .lineage-flip summary::-webkit-details-marker { display: none; }
+      .lineage-flip-list { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hairline); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 0.81rem; color: var(--ink-muted); }
+      .lineage-flip-item strong { display: block; color: var(--ink); margin-bottom: 3px; font-size: 0.83rem; }
       .step-num { font-family: var(--mono); font-size: 0.68rem; font-weight: 700; color: var(--accent); letter-spacing: 0.08em; }
       .step-h { font-weight: 760; font-size: 0.94rem; margin: 3px 0 5px; }
       .step-p { font-size: 0.82rem; color: var(--ink-muted); }
@@ -199,13 +211,13 @@
       .hidden { display: none !important; }
       @media (max-width: 980px) {
         .hero { grid-template-columns: 1fr; }
-        .os-grid, .drivers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .os-grid, .drivers-grid, .lineage-grid, .lineage-flip-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .telemetry-ribbon { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .install-grid { grid-template-columns: 1fr; }
       }
       @media (max-width: 680px) {
         .nav-links { display: none; }
-        .controls-grid, .os-grid, .drivers-grid, .matrix-grid { grid-template-columns: 1fr; }
+        .controls-grid, .os-grid, .drivers-grid, .matrix-grid, .lineage-grid, .lineage-flip-list { grid-template-columns: 1fr; }
         .telemetry-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
     }
@@ -235,6 +247,7 @@
         <span class="live-pill"><span class="pulse-dot" aria-hidden="true"></span>CANARY / NIGHTLY / DEV</span>
       </div>
       <nav class="nav-links" aria-label="Primary sections">
+        <a href="#lineage">Signal Log</a>
         <a href="#blend">9-OS Blend</a>
         <a href="#comparison">vs Legacy</a>
         <a href="#canary">Canary Rig</a>
@@ -308,8 +321,49 @@
         <div class="tele-cell"><span class="tele-k">Release Profile</span><span class="tele-v">~21.2 MB · R8 Full</span></div>
         <div class="tele-cell"><span class="tele-k">DSP Runtime</span><span class="tele-v">C++20 · Oboe 1.11.2</span></div>
         <div class="tele-cell"><span class="tele-k">Trackers &amp; Cloud AI</span><span class="tele-v">0 Snoops · 0 SDKs</span></div>
-        <div class="tele-cell"><span class="tele-k">Guardrail Suite</span><span class="tele-v">367 / 367 · 76 Suites</span></div>
+        <div class="tele-cell"><span class="tele-k">Guardrail Suite</span><span class="tele-v">371 / 371 · 77 Suites</span></div>
       </div>
+
+      <!-- 3-Era AlgoSpeak Signal Log -->
+      <section id="lineage">
+        <div class="sec-head">
+          <div>
+            <span class="sec-index">00 // 3-ERA SIGNAL LOG</span>
+            <h2>LastWaveX → Ananta Dhvani → LastXWave.</h2>
+          </div>
+          <p class="sec-sub">Three chapters, one permanent bloodline: <code>com.specttre404.lastwavex</code>.</p>
+        </div>
+        <div class="prism-panel pad-lg">
+          <div class="lineage-grid">
+            <article class="lineage-node">
+              <span class="lineage-step">01 // DAY-ZERO RIG</span>
+              <div class="lineage-name">LastWaveX</div>
+              <span class="lineage-sub">Package: com.specttre404.lastwavex</span>
+              <p class="lineage-body">Dropped out of pure static at mainstream spin apps piling on snoops, ad-slop, and paywall gates while treating local vaults and scrobble logs like dead weight. Original package ID <code>com.specttre404.lastwavex</code> still runs under the hood today. Hanging <code>X</code> on the tail read like a modded fork or side-loaded reskin rather than a ground-up native client.</p>
+            </article>
+            <article class="lineage-node">
+              <span class="lineage-step">02 // THE ETHOS LOCK</span>
+              <div class="lineage-name">Ananta Dhvani</div>
+              <span class="lineage-sub">अनन्त ध्वनि · Sanskrit</span>
+              <p class="lineage-body"><em>Ananta</em> = no ceiling, no walls; <em>Dhvani</em> = raw acoustic resonance. Cut the cord from throwaway app-store naming after commercial feeds crushed bops into low-bit background noise wrapped in snoop telemetry. Welded in the permanent rules still running the rig: stashed offline vaults over rented streams, honest bit-perfect signal over fake loudness tricks, zero snoops, zero ad-slop, zero cloud-AI bloat.</p>
+            </article>
+            <article class="lineage-node active-era">
+              <span class="lineage-step">03 // POST-HIATUS HARD RESET</span>
+              <div class="lineage-name">LastXWave</div>
+              <span class="lineage-sub">v2.8 · minSdk 35 · C++20 · Antigravity</span>
+              <p class="lineage-body">Born after stepping off the keyboard for a break and returning to find legacy patches cooked — Android 15–18 locked in 16 KB ELF alignment, Canary/Nightly/Dev toolchains sprinted ahead, and stock <code>AudioEffect</code> wrappers hit a hard wall. Kept the <em>Ananta Dhvani</em> rules welded in while rebuilding bare-metal: lock-free C++20 DSP (<code>Oboe 1.11.2</code>, <code>libsoxr</code>, 16-band PEQ), 9-OS Harmonious Prism optics (22/20/14/11/9/8/6/5/5 = 100%), <strong>Antigravity</strong>, and <strong>100% AlgoSpeak</strong> on every screen.</p>
+            </article>
+          </div>
+          <details class="lineage-flip" open>
+            <summary><span>WHY LASTWAVEX FLIPPED TO LASTXWAVE · STRAIGHT RECEIPTS</span><span aria-hidden="true">TOGGLE</span></summary>
+            <div class="lineage-flip-list">
+              <div class="lineage-flip-item"><strong>01. Ghosting the modded-fork suffix</strong>Tail <code>X</code> (<code>LastWaveX</code>) sat in the same mental bin as "TubeX"/"AppPlus"; sliding <code>X</code> dead-center (<code>LastXWave</code>) locked a standalone identity while keeping the <code>com.specttre404.lastwavex</code> bloodline visible.</div>
+              <div class="lineage-flip-item"><strong>02. Matching post-break energy</strong><em>Ananta Dhvani</em> nailed the ethos, while the rebuilt rig came back heavier and louder on systems craft (Canary/Nightly/Dev, 16-band C++20 PEQ, 9-OS refractive glass, 100% AlgoSpeak).</div>
+              <div class="lineage-flip-item"><strong>03. Clean cut after the hiatus</strong>Tagging a <code>minSdk 35</code> / C++20 / R8 Full Mode bare-metal rewrite as <strong>LastXWave</strong> calls out the generational reset upfront instead of burying a fresh engine under an old tag.</div>
+            </div>
+          </details>
+        </div>
+      </section>
 
       <!-- Interactive 9-OS Harmonious Prism Blend Workbench -->
       <section id="blend">
@@ -348,7 +402,7 @@
               <tr><td>System &amp; Adaptive UX</td><td>Basic notification + phone-only UI</td><td>1-tap Media Output Switcher, <strong>3 QS Tiles</strong>, <strong>4 Dynamic Shortcuts</strong>, Media-Button Remapper, Mix Bookmarks, Infinite Radio + Reboot Queue Persistence, <strong>Foldable Two-Pane Player (&gt;= 720dp)</strong> &amp; Nav Rail</td></tr>
               <tr><td>Privacy &amp; Sovereign Vault</td><td>Plaintext prefs / JSON export</td><td>Android 15 <code>BiometricPrompt</code> Lock, Tink AEAD + <strong>AES-256-GCM <code>.lxw</code> Vault</strong>, <strong>Sovereign Offline Kill-Switch</strong>, pure-OkHttp DoH + HTTP/SOCKS5 Proxy, 6-Cat SponsorBlock + Time Saved, Ghosted Snoops &amp; Slop Quarantine</td></tr>
               <tr><td>Voice &amp; Branding</td><td>Generic corporate copy</td><td><strong>100% AlgoSpeak-Only</strong> native voice (zero English fallback toggle) + strict <strong>Antigravity</strong> branding</td></tr>
-              <tr><td>Verification Gates</td><td>Manual spot checks</td><td><strong>367 / 367</strong> executable unit &amp; guardrail tests (0 skipped), ColorSpace &amp; AlgoSpeak lint, <strong>0 C++ warnings</strong>, <strong>0 R8 warnings</strong></td></tr>
+              <tr><td>Verification Gates</td><td>Manual spot checks</td><td><strong>371 / 371</strong> executable unit &amp; guardrail tests (0 skipped), ColorSpace &amp; AlgoSpeak lint, <strong>0 C++ warnings</strong>, <strong>0 R8 warnings</strong></td></tr>
             </tbody>
           </table>
         </div>

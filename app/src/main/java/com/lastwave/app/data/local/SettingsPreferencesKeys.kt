@@ -144,6 +144,7 @@ internal object SettingsPreferencesKeys {
     val BASS_HAPTICS_INTENSITY = floatPreferencesKey("lw_bass_haptics_intensity")
     val SLEEP_TIMER_FADE_OUT_ENABLED = booleanPreferencesKey("lw_sleep_timer_fade_out_enabled")
     val PRISM_REFLECTIONS_ENABLED = booleanPreferencesKey("lw_prism_reflections_enabled")
+    val TOUCH_CAUSTIC_RIPPLES_ENABLED = booleanPreferencesKey("lw_touch_caustic_ripples_enabled")
     val PRISM_BOKEH_DENSITY = floatPreferencesKey("lw_prism_bokeh_density")
     val CONVOLUTION_PRESET_ID = stringPreferencesKey("lw_convolution_preset_id")
     val CONVOLUTION_PRE_DELAY_MS = floatPreferencesKey("lw_convolution_pre_delay_ms")

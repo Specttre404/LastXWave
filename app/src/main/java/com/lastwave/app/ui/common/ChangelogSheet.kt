@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -46,11 +47,12 @@ object ChangelogRegistry {
 
     fun cleanDisplayVersion(rawVersion: String): String = rawVersion.trim().removePrefix("v").removePrefix("V").substringBefore("-").substringBefore("+").trim().ifBlank { "2.8" }
 
-    val UPGRADES_SINCE_V1_7_0 = listOf(
+    val LATEST_DROP_LOG = listOf(
         ChangelogCategory(
             title = "v2.8 — Antigravity × Updated Harmonious Prism, Pro Audio & Sovereign Seal",
             highlights = listOf(
-                "Canary / Nightly / Dev Rig (Android 15–18 & Android Canary, minSdk 35, compileSdk 37.2, targetSdk 37, NDK 31, AGP 9.7.0-alpha02, Kotlin 2.5.20-Beta1, M3 1.6.0-alpha03, Media3 1.12.0-rc02, Room 3.1.0-rc01, Haze 2.3.0, OkHttp 5.5.1, Oboe 1.11.2, libFLAC 1.5.0, TagLib 2.3.2, 16 KB ELF).",
+                "Canary / Nightly / Dev Rig (Android 15–18 & Android Canary, minSdk 35, compileSdk 37.2, targetSdk 37, NDK 31, Gradle 9.10-Nightly, AGP 9.7.0-alpha02, Kotlin 2.5.20-Beta1, M3 1.6.0-alpha03, Media3 1.12.0-rc02, Room 3.1.0-rc01, Coroutines 1.12.0-rc01, Okio 3.19.0, MediaRouter 1.9.1, Haze 2.3.0, OkHttp 5.5.1, Oboe 1.11.2, libFLAC 1.5.0, TagLib 2.3.2, 16 KB ELF).",
+                "V2.8F–G Optics, Icons, Lyrics & Press-Kit Seal: re-engineered 9-OS Harmonious Prism DNA (22/20/14/11/9/8/6/5/5 = 100%), 7 custom ic_prism_* transport icons across all 5 surfaces, all 6 fixed Lyrics motion modes, 5-stop calibrated UI Density Scale (0.86×–1.16×), zero-alloc Srgb Tap Caustic Ripples (max 3, 520 ms, 0% idle burn), tight 1-screen About sheet hub + 3-Era Signal Log (LastWaveX → Ananta Dhvani → LastXWave), and zero-release-bloat cloud ARM64 press-kit harvester.",
                 "100% AlgoSpeak-Only Native Voice & full Antigravity rebrand across app, docs, SVGs & offline showcase.",
                 "V2.8A Startup & ColorSpace Rescue: repaired launcher aliases, R8 Full Mode JNI/@Serializable keeps, Room 3 self-heal, SafeColorSpaceGradients eliminating frame-1 mixed-ColorSpace crashes, unified DoH/Proxy + OkHttp 5.5.1 cache/redaction, libsoxr IR resampling, lock-free double-buffer convolver & automated AlgoSpeak lint.",
                 "V2.8B Pro-Audio C++20 Rig: 16-band lock-free Parametric EQ + AutoEQ .txt importer, dual-path Balance/Mono/Channel-Swap/Phase-Invert, Vinyl Varispeed Lock, 2 AM Night Rig compressor, Tube Warmth + Sub-Bass Harmonics, Honest Bit-Perfect Signal-Path Rig, Crossfade Curves + Album Gapless Guard, Micro-Fade & Per-Track Start/End Trim.",
@@ -174,6 +176,7 @@ fun ChangelogSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -195,20 +198,20 @@ fun ChangelogSheet(
                 }
                 Column {
                     Text(
-                        "What's New Since v1.7.0",
+                        "Updated Path & Drop Log (v$cleanVersion)",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        "LastXWave $cleanVersion · Major Architecture Upgrade",
+                        "LastXWave $cleanVersion · Active Canary Release Ledger",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
 
-            ChangelogRegistry.UPGRADES_SINCE_V1_7_0.forEach { category ->
+            ChangelogRegistry.LATEST_DROP_LOG.forEach { category ->
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,

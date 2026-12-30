@@ -167,8 +167,8 @@ internal fun LazyListScope.settingsAboutAndHealthItem(
                         icon = Icons.Filled.AutoAwesome,
                         iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
                         iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                        title = "Patch Notes & Changelogs (v1.7.0 → Current)",
-                        subtitle = "Objective upgrade ledger & architecture receipts",
+                        title = "Patch Notes & Changelogs (Latest v2.8)",
+                        subtitle = "Active release ledger & updated Canary path receipts",
                         onClick = {
                             ExpressiveHaptics.tick(view)
                             showChangelogSheet = true

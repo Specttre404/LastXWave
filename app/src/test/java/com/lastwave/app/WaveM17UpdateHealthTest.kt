@@ -49,8 +49,8 @@ class WaveM17UpdateHealthTest {
 
     @Test
     fun testChangelogRegistryIntegrity() {
-        assertTrue(ChangelogRegistry.UPGRADES_SINCE_V1_7_0.isNotEmpty())
-        val titles = ChangelogRegistry.UPGRADES_SINCE_V1_7_0.map { it.title }
+        assertTrue(ChangelogRegistry.LATEST_DROP_LOG.isNotEmpty())
+        val titles = ChangelogRegistry.LATEST_DROP_LOG.map { it.title }
         assertTrue(titles.contains("Audio Engine & Playback"))
         assertTrue(titles.contains("True Audio Telemetry"))
         assertTrue(titles.contains("Security, Privacy & Shields"))

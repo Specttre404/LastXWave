@@ -321,7 +321,7 @@
         <div class="tele-cell"><span class="tele-k">Release Profile</span><span class="tele-v">~21.2 MB · R8 Full</span></div>
         <div class="tele-cell"><span class="tele-k">DSP Runtime</span><span class="tele-v">C++20 · Oboe 1.11.2</span></div>
         <div class="tele-cell"><span class="tele-k">Trackers &amp; Cloud AI</span><span class="tele-v">0 Snoops · 0 SDKs</span></div>
-        <div class="tele-cell"><span class="tele-k">Guardrail Suite</span><span class="tele-v">373 / 373 · 78 Suites</span></div>
+        <div class="tele-cell"><span class="tele-k">Guardrail Suite</span><span class="tele-v">376 / 376 · 79 Suites</span></div>
       </div>
 
       <!-- PRESSKIT_GALLERY_START -->
@@ -383,29 +383,59 @@
         </div>
       </section>
 
-      <!-- In-Depth v2.8 vs Legacy Comparison -->
+      <!-- v2.8 Highlights, Tweaks, Options & Settings Flex -->
+      <section id="tweaks">
+        <div class="sec-head">
+          <div>
+            <span class="sec-index">01B // FULL V2.8 CONTROL DECK</span>
+            <h2>Every tweak, switch, option &amp; rig control.</h2>
+          </div>
+          <p class="sec-sub">No hidden fluff — real controls mapped straight to Compose, Haze <code>2.3.0</code>, OkHttp <code>5.5.1</code>, and lock-free C++20 DSP.</p>
+        </div>
+        <div class="prism-panel pad-lg">
+          <div class="lineage-grid">
+            <article class="lineage-node">
+              <span class="lineage-step">OPTICS &amp; ERGONOMICS</span>
+              <div class="lineage-name">Harmonious Prism Deck</div>
+              <p class="lineage-body">Clarity, Accent Chroma Intensity, Glass Tint Balance, 4 Translucent Tiers (<em>Crystal Realistic / Prism Natural / Velvet Soft / Lucent Hairline</em>), Specular Reflections, zero-alloc <strong>Tap Caustic Ripples</strong> toggle, 7 custom <code>ic_prism_*</code> icons across all 5 playback surfaces, 4-Icon Drip, outward Venom Symbiote (<em>Vishal Kaithoju</em>), Font Switcher, reworked <strong>UI Density Scale (0.86×–1.16×)</strong>, and Stealth <code>#000000</code> OLED.</p>
+            </article>
+            <article class="lineage-node">
+              <span class="lineage-step">C++20 PRO-AUDIO DSP</span>
+              <div class="lineage-name">Lock-Free Audio Rig</div>
+              <p class="lineage-body">16-Band Parametric EQ + <strong>AutoEQ <code>.txt</code></strong>, <code>libsoxr</code> WAV IR FFT Convolution + Pre-Delay wheel picker, <strong>2 AM Night Rig</strong>, <strong>Tube Warmth + Sub-Bass Harmonics</strong>, <strong>Vinyl Varispeed Lock</strong>, Balance / Mono / L-R Swap / Phase Invert, Honest Bit-Perfect Signal-Path Inspector, Crossfade Curves + Album Gapless Guard, Micro-Fade, and Per-Track Start/End Trim.</p>
+            </article>
+            <article class="lineage-node active-era">
+              <span class="lineage-step">LYRICS, VAULT &amp; SYSTEM</span>
+              <div class="lineage-name">Sovereign Daily Stack</div>
+              <p class="lineage-body">All 6 fixed Lyrics motion modes, LRCLIB Top-5 Swapper, Dual-LRC, Exclusive Personalized Track Drop Card Studio, Lyric Card Studio (<code>9:16/1:1/4:5</code>), OLED Stage Visualizer + burn-in pixel shift, Smart Dynamic Rule Crates, <code>.cue</code> FLAC parser, <code>TagLib 2.3.2</code> + Keyless Hi-Res Cover Art, <code>.m3u8/.xspf/.csv</code> export, Hygiene Cleaner, Download Queue (<code>1..4</code> concurrency, Wi-Fi/Cellular split, <code>&lt; 15%</code> battery pause), 1-Tap Output Switcher, 3 QS Tiles, 4 Dynamic Shortcuts, Media-Button Remapper, Mix Bookmarks, Infinite Radio + Reboot Queue Persistence, Foldable Two-Pane Split, Offline Pulse Recap Heatmap, <strong>AES-256-GCM <code>.lxw</code> Vault</strong>, Android 15 <code>BiometricPrompt</code>, <strong>Sovereign Offline Kill-Switch</strong>, Pure-OkHttp DoH + HTTP/SOCKS5 Proxy, 6-Cat SponsorBlock, Ghosted Snoops &amp; Slop Quarantine.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- In-Depth 3-Column v2.8 vs Previous v2.0 vs Legacy v1.7.0 Comparison -->
       <section id="comparison">
         <div class="sec-head">
           <div>
-            <span class="sec-index">02 // IN-DEPTH ENGINEERING LEDGER</span>
-            <h2>v2.8 vs. Legacy (v1.x–v2.4) Comparison.</h2>
+            <span class="sec-index">02 // GENERATIONAL ENGINEERING LEDGER</span>
+            <h2>v2.8 vs. Previous v2.0 vs. Legacy v1.7.0.</h2>
           </div>
-          <p class="sec-sub">Ten real engineering dimensions comparing the legacy baseline against <strong>LastXWave v2.8 (Antigravity)</strong>.</p>
+          <p class="sec-sub">Ten architectural layers across three eras — strictly on the website and repo README (in-app About stays locked to the latest v2.8 path).</p>
         </div>
         <div class="prism-panel pad-lg cmp-wrap">
           <table class="cmp-table">
-            <thead><tr><th>Dimension</th><th>Legacy (v1.x–v2.4)</th><th>LastXWave v2.8 (Antigravity)</th></tr></thead>
+            <thead><tr><th>Layer</th><th>Legacy v1.7.0</th><th>Previous v2.0</th><th>Current v2.8 (Antigravity)</th></tr></thead>
             <tbody>
-              <tr><td>Platform &amp; Binary Target</td><td>API 26–29, multi-ABI bloat, legacy 4 KB ELF</td><td><strong>minSdk 35</strong> (Android 15–18 &amp; Canary), pure <strong>arm64-v8a</strong>, <strong>16 KB (0x4000) ELF</strong>, ~21.2 MB Single-DEX R8 Full (0 warnings)</td></tr>
-              <tr><td>Toolchain &amp; Deps</td><td>Stable LTS lagging behind platform APIs</td><td>Gradle <code>9.10.0-20261225021112+0000</code>, AGP <code>9.7.0-alpha02</code>, Kotlin <code>2.5.20-Beta1</code>, Compose <code>2026.12.01</code>, M3 <code>1.6.0-alpha03</code>, Media3 <code>1.12.0-rc02</code>, Room 3 <code>3.1.0-rc01</code>, Coroutines <code>1.12.0-rc01</code>, Okio <code>3.19.0</code>, MediaRouter <code>1.9.1</code></td></tr>
-              <tr><td>Audio Engine &amp; Pro DSP</td><td>Stock ExoPlayer + Android <code>AudioEffect</code></td><td>C++20 lock-free <strong>Oboe 1.11.2</strong>, <strong>16-Band Parametric EQ + AutoEQ .txt</strong>, <code>libsoxr</code> WAV IR FFT Convolver, Balance/Mono/Swap/Phase, Vinyl Varispeed, 2 AM Night Rig, Tube Warmth + Sub-Bass Harmonics, Honest Signal-Path Inspector, Crossfade Curves &amp; Per-Track Trim</td></tr>
-              <tr><td>Optics, Icons &amp; Density</td><td>Flat Material + stock 2014 triangles</td><td><strong>9-OS Harmonious Prism (22/20/14/11/9/8/6/5/5)</strong>, Haze <code>2.3.0</code>, <code>SafeColorSpaceGradients</code>, custom <code>ic_prism_*</code> icons on <strong>all 5 surfaces</strong>, 4-Icon Drip, 5-stop calibrated UI Density Scale, Font Switcher &amp; Venom Symbiote</td></tr>
-              <tr><td>Lyrics, Drop Cards &amp; Stage</td><td>Static text + raw URL share</td><td><strong>All 6 working Lyrics motion modes</strong>, deterministic line-synced word sweep, LRCLIB Top-5 Swapper, Dual-Language <code>.lrc</code>, fixed <code>ARGB_8888</code> Lyric Card, <strong>Drop Card Studio</strong> &amp; OLED Stage Visualizer (45s burn-in shift)</td></tr>
-              <tr><td>Offline Library &amp; Archive</td><td>Basic local folder scan</td><td>Smart Dynamic Rule Crates, local <strong><code>.cue</code> FLAC Parser</strong>, <code>TagLib 2.3.2</code> + Keyless Cover Art Picker, <code>.m3u8</code>/<code>.xspf</code>/<code>.csv</code> SAF Export, Hygiene Cleaner, Download Queue Policy (1..4 slots, Wi-Fi/battery gate) &amp; Offline Pulse Recap Heatmap</td></tr>
-              <tr><td>System &amp; Adaptive UX</td><td>Basic notification + phone-only UI</td><td>1-tap Media Output Switcher, <strong>3 QS Tiles</strong>, <strong>4 Dynamic Shortcuts</strong>, Media-Button Remapper, Mix Bookmarks, Infinite Radio + Reboot Queue Persistence, <strong>Foldable Two-Pane Player (&gt;= 720dp)</strong> &amp; Nav Rail</td></tr>
-              <tr><td>Privacy &amp; Sovereign Vault</td><td>Plaintext prefs / JSON export</td><td>Android 15 <code>BiometricPrompt</code> Lock, Tink AEAD + <strong>AES-256-GCM <code>.lxw</code> Vault</strong>, <strong>Sovereign Offline Kill-Switch</strong>, pure-OkHttp DoH + HTTP/SOCKS5 Proxy, 6-Cat SponsorBlock + Time Saved, Ghosted Snoops &amp; Slop Quarantine</td></tr>
-              <tr><td>Voice &amp; Branding</td><td>Generic corporate copy</td><td><strong>100% AlgoSpeak-Only</strong> native voice (zero English fallback toggle) + strict <strong>Antigravity</strong> branding</td></tr>
-              <tr><td>Verification Gates</td><td>Manual spot checks</td><td><strong>373 / 373</strong> executable unit &amp; guardrail tests (0 skipped), ColorSpace &amp; AlgoSpeak lint, <strong>0 C++ warnings</strong>, <strong>0 R8 warnings</strong></td></tr>
+              <tr><td>Platform &amp; 16 KB ELF</td><td>API 26–29, multi-ABI bloat, legacy 4 KB pages</td><td>minSdk 29, arm64-v8a shift, early V2/V3 signing</td><td><strong>minSdk 35</strong> (Android 15–18 &amp; Canary), pure <strong>arm64-v8a</strong>, <strong>16 KB (0x4000) ELF</strong>, ~21.3 MB Single-DEX R8 Full (0 warnings)</td></tr>
+              <tr><td>Canary Toolchain</td><td>Older stable LTS + Retrofit / Glance</td><td>AGP <code>9.7.0-alpha01</code>, Gradle <code>9.10-M3</code>, Ktor <code>3.6.3</code></td><td>Gradle <code>9.10.0-20261225021112+0000</code>, AGP <code>9.7.0-alpha02</code>, Kotlin <code>2.5.20-Beta1</code>, KSP <code>2.3.16</code>, Media3 <code>1.12.0-rc02</code>, Room 3 <code>3.1.0-rc01</code>, Coroutines <code>1.12.0-rc01</code>, Okio <code>3.19.0</code>, MediaRouter <code>1.9.1</code></td></tr>
+              <tr><td>C++20 Pro-Audio DSP</td><td>Stock ExoPlayer + Android <code>AudioEffect</code></td><td>15-band EQ, basic spatial/pitch &amp; early Oboe</td><td>Lock-free <strong>Oboe 1.11.2</strong>, <strong>16-Band PEQ + AutoEQ .txt</strong>, <code>libsoxr</code> FFT Convolver + Pre-Delay, <strong>2 AM Night Rig</strong>, Tube Warmth + Sub-Bass Harmonics, Vinyl Varispeed Lock, Balance/Mono/Swap/Phase &amp; Signal-Path Inspector</td></tr>
+              <tr><td>9-OS Prism &amp; Density</td><td>Flat Material + 2014 triangle icons</td><td>Early Harmonic Glass &amp; single density switch</td><td><strong>9-OS Harmonious Prism (22/20/14/11/9/8/6/5/5)</strong>, 4 Translucent Tiers, zero-alloc <strong>Tap Caustic Ripples</strong>, 7 <code>ic_prism_*</code> icons on 5 surfaces, 4-Icon Drip, Venom Symbiote &amp; <strong>UI Density Scale (0.86×–1.16×)</strong></td></tr>
+              <tr><td>Lyrics, Cards &amp; Stage</td><td>Static text + raw URL share</td><td>4 lyrics styles &amp; basic card export</td><td><strong>All 6 fixed Lyrics motion modes</strong>, LRCLIB Top-5 Swapper, Dual-LRC, <code>ARGB_8888</code> Lyric Card (9:16/1:1/4:5), <strong>Drop Card Studio</strong> &amp; OLED Stage Visualizer (45s shift)</td></tr>
+              <tr><td>Offline Vault &amp; Crates</td><td>Basic folder listing &amp; manual cache</td><td>Downloads tab + initial <code>TagLib 2.0.2</code></td><td>Smart Dynamic Rule Crates, <strong><code>.cue</code> FLAC parser</strong>, <code>TagLib 2.3.2</code> + Keyless Cover Art, <code>.m3u8/.xspf/.csv</code> export, Hygiene Cleaner, Download Queue (1..4 slots, Wi-Fi/Cellular split, &lt;15% pause) &amp; Pulse Recap Heatmap</td></tr>
+              <tr><td>System &amp; Foldable UX</td><td>Single notification &amp; phone-only UI</td><td>Basic MediaSession + initial shortcut hooks</td><td>1-Tap Output Switcher, <strong>3 QS Tiles</strong>, <strong>4 Dynamic Shortcuts</strong>, Media-Button Remapper, Mix Bookmarks, Infinite Radio + Reboot Persistence, <strong>Foldable Two-Pane Split (&gt;=720dp)</strong> &amp; Nav Rail</td></tr>
+              <tr><td>Privacy &amp; <code>.lxw</code> Vault</td><td>Plaintext prefs &amp; raw JSON export</td><td>Tink bootstrap &amp; basic ad host list</td><td>Android 15 <code>BiometricPrompt</code>, Tink AEAD + <strong>AES-256-GCM <code>.lxw</code> Vault</strong>, <strong>Sovereign Offline Kill-Switch</strong>, Pure-OkHttp DoH + HTTP/SOCKS5 Proxy, 6-Cat SponsorBlock, Ghosted Snoops &amp; Slop Quarantine</td></tr>
+              <tr><td>Voice &amp; Lineage</td><td>Corporate copy</td><td>Transitional LastWave branding</td><td><strong>100% AlgoSpeak-Only</strong> (zero English fallback), strict <strong>Antigravity</strong> &amp; 3-Era Signal Log (<code>LastWaveX → Ananta Dhvani → LastXWave</code>)</td></tr>
+              <tr><td>Unit &amp; Binary Gates</td><td>Manual spot checks</td><td>~160 baseline checks</td><td><strong>376 / 376</strong> executable tests (0 skipped), ColorSpace &amp; AlgoSpeak lint, <strong>0 C++ warnings</strong>, <strong>0 R8 warnings</strong>, <code>PRESSKIT_BLOAT_LEAKS=0</code></td></tr>
             </tbody>
           </table>
         </div>

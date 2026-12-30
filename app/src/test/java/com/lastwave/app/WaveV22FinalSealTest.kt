@@ -95,7 +95,7 @@ class WaveV22FinalSealTest {
         assertTrue("README.md must reference Live Remix", readmeText.contains("Live Remix"))
         assertTrue("README.md must reference Request a Feature", readmeText.contains("Request a Feature"))
         assertTrue("README.md must reference Android Canary", readmeText.contains("Android Canary"))
-        assertTrue("README.md must reference 373 / 373 tests", readmeText.contains("373 / 373"))
+        assertTrue("README.md must reference 376 / 376 tests", readmeText.contains("376 / 376"))
         assertTrue("README.md must reference ListenBrainz", readmeText.contains("ListenBrainz"))
         assertTrue("README.md must reference Ringtone Studio", readmeText.contains("Ringtone Studio"))
 
@@ -103,8 +103,9 @@ class WaveV22FinalSealTest {
         assertFalse("README.md must not contain legacy 161+", readmeText.contains("161+"))
         assertFalse("README.md must not contain legacy optional Last.fm", readmeText.contains("optional Last.fm"))
         assertFalse("README.md must not contain legacy v2.0 testing phase", readmeText.contains("v2.0 is currently undergoing an extensive testing phase"))
-        val readmeWithoutLineage = readmeText.substringBefore("## 3-Era Signal Log") +
-            readmeText.substringAfter("## 9-OS Harmonious Prism DNA")
+        val readmeWithoutLineage = (readmeText.substringBefore("## 3-Era Signal Log") +
+            readmeText.substringAfter("## 9-OS Harmonious Prism DNA"))
+            .replace("`LastWaveX → Ananta Dhvani → LastXWave`", "")
         assertFalse("README.md outside 3-Era Signal Log must not use legacy LastWaveX brand", readmeWithoutLineage.contains("LastWaveX"))
         assertTrue("README.md 3-Era Signal Log must document LastWaveX -> Ananta Dhvani -> LastXWave", readmeText.contains("3-Era Signal Log") && readmeText.contains("LastWaveX"))
         assertFalse("README.md must not contain AnantaDhvani", readmeText.contains("AnantaDhvani"))

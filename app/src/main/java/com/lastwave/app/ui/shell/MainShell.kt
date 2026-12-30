@@ -325,19 +325,44 @@ fun MainShell(
             }
         }
 
-        FloatingNavBar(
-            tabs = tabs,
-            selectedIndex = pagerState.currentPage,
-            isPlaying = chromeState.isPlaying,
-            hideLabels = misc.hideNavLabels,
-            pitchBlackMonochrome = misc.pitchBlackMonochrome,
-            navBackdrop = mainTabHazeState,
-            onSelect = { index ->
-                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
-                scope.launch { pagerState.animateScrollToPage(index) }
-            },
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+        val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+        val useRail = com.lastwave.app.ui.common.AdaptiveLayoutSpec.shouldUseNavigationRail(screenWidthDp)
+        if (useRail) {
+            androidx.compose.material3.NavigationRail(
+                containerColor = if (isPitchBlackShell) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)),
+            ) {
+                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                tabs.forEachIndexed { index, tab ->
+                    androidx.compose.material3.NavigationRailItem(
+                        selected = pagerState.currentPage == index,
+                        onClick = {
+                            com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                            scope.launch { pagerState.animateScrollToPage(index) }
+                        },
+                        icon = { Icon(if (pagerState.currentPage == index && chromeState.isPlaying) Icons.Rounded.GraphicEq else tab.icon(), contentDescription = androidx.compose.ui.res.stringResource(tab.labelRes)) },
+                        label = if (!misc.hideNavLabels) ({ Text(androidx.compose.ui.res.stringResource(tab.labelRes), maxLines = 1) }) else null,
+                    )
+                }
+                androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            }
+        } else {
+            FloatingNavBar(
+                tabs = tabs,
+                selectedIndex = pagerState.currentPage,
+                isPlaying = chromeState.isPlaying,
+                hideLabels = misc.hideNavLabels,
+                pitchBlackMonochrome = misc.pitchBlackMonochrome,
+                navBackdrop = mainTabHazeState,
+                onSelect = { index ->
+                    com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                    scope.launch { pagerState.animateScrollToPage(index) }
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
     }
 }
 

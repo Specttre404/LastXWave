@@ -128,6 +128,7 @@ object NetworkModule {
 
         return configureTls13AndEch(
             OkHttpClient.Builder()
+            .addInterceptor(com.lastwave.app.network.SovereignOfflineInterceptor)
             .dns(com.lastwave.app.network.PrivacyDnsAndProxy.dynamicDns)
             .proxySelector(com.lastwave.app.network.PrivacyDnsAndProxy.dynamicProxySelector)
             .addInterceptor(com.lastwave.app.util.AdAndTrackerShieldInterceptor()),

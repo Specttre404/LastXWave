@@ -64,6 +64,7 @@ data class ThemeUiState(
     val hideMiniPlayerOnScrollDown: Boolean = false,
     val customAccentColorArgb: Long = 0L,
     val accentIntensity: Float = 1.0f,
+    val selectedFontFamily: com.lastwave.app.ui.theme.AppFontFamily = com.lastwave.app.ui.theme.AppFontFamily.GOOGLE_SANS_FLEX,
 )
 
 @Singleton
@@ -283,6 +284,7 @@ class ThemeRepository @Inject constructor(
             hideMiniPlayerOnScrollDown = misc.hideMiniPlayerOnScrollDown,
             customAccentColorArgb = misc.customAccentColorArgb,
             accentIntensity = misc.accentIntensity,
+            selectedFontFamily = com.lastwave.app.ui.theme.AppFontFamily.fromId(misc.selectedFontFamily),
         )
     }.stateIn(
         applicationScope,

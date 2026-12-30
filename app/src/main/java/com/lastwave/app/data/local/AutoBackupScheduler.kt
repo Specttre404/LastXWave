@@ -45,6 +45,7 @@ object AutoBackupScheduler {
         payloadJson: String,
         maxKeep: Int = DEFAULT_RETENTION_COUNT,
         nowMs: Long = System.currentTimeMillis(),
+        passphrase: CharArray? = null,
     ): File? = withContext(Dispatchers.IO) {
         runCatching {
             val primaryDir = File(
@@ -57,11 +58,19 @@ object AutoBackupScheduler {
                 File(context.noBackupFilesDir, "backups").apply { mkdirs() }
             }
             val stamp = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date(nowMs))
-            val outFile = File(targetDir, "lastxwave-auto-$stamp.json")
-            outFile.writeText(payloadJson, Charsets.UTF_8)
+            val useEncrypted = passphrase != null && com.lastwave.app.security.EncryptedBackupVault.isValidPassphrase(passphrase)
+            val outFile = if (useEncrypted) {
+                File(targetDir, "lastxwave-auto-$stamp.lxw").also {
+                    it.writeBytes(com.lastwave.app.security.EncryptedBackupVault.encryptPayload(payloadJson, passphrase!!))
+                }
+            } else {
+                File(targetDir, "lastxwave-auto-$stamp.json").also {
+                    it.writeText(payloadJson, Charsets.UTF_8)
+                }
+            }
 
             val allBackups = targetDir.listFiles { f ->
-                f.isFile && f.name.startsWith("lastxwave-auto-") && f.name.endsWith(".json")
+                f.isFile && f.name.startsWith("lastxwave-auto-") && (f.name.endsWith(".json") || f.name.endsWith(".lxw"))
             }?.sortedBy { it.name }.orEmpty()
 
             val toPrune = selectBackupsToPrune(allBackups.map { it.name }, maxKeep)

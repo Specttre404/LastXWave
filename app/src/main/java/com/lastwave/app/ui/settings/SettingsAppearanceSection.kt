@@ -311,6 +311,21 @@ internal fun PrismOpticsCustomizationCard(
                 onSelect = { idx -> viewModel.setSymbioteSpeedStyle(speeds[idx]) },
             )
 
+            Text("Font Family Vibe", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            val activeFont = com.lastwave.app.ui.theme.AppFontFamily.fromId(misc.selectedFontFamily)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                com.lastwave.app.ui.theme.AppFontFamily.entries.forEach { fam ->
+                    FilterChip(
+                        selected = activeFont == fam,
+                        onClick = {
+                            com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                            viewModel.setSelectedFontFamily(fam)
+                        },
+                        label = { Text(fam.algoLabel, style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
+            }
+
             Text("Codec & Link Telemetry Pill", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             val codecStyles = com.lastwave.app.ui.theme.fusion.CodecPillStyle.entries
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

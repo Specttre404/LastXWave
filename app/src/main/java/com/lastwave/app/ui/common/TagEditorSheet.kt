@@ -200,6 +200,56 @@ fun TagEditorSheet(
                 )
             }
 
+            var huntingCover by remember { mutableStateOf(false) }
+            var coverCandidates by remember { mutableStateOf<List<com.lastwave.app.data.metadata.CoverArtCandidate>>(emptyList()) }
+            OutlinedButton(
+                onClick = {
+                    huntingCover = true
+                    scope.launch {
+                        coverCandidates = com.lastwave.app.data.metadata.CoverArtFetcher.searchCandidates(artist, album.ifBlank { title })
+                        huntingCover = false
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(if (huntingCover) "Hunting Studio Covers..." else "Hunt Hi-Res Cover")
+            }
+            if (coverCandidates.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    coverCandidates.take(4).chunked(2).forEach { colItems ->
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            colItems.forEach { cand ->
+                                androidx.compose.material3.Surface(
+                                    onClick = {
+                                        scope.launch {
+                                            val bytes = com.lastwave.app.data.metadata.CoverArtFetcher.downloadCoverBytes(cand.highResUrl)
+                                            if (bytes != null) {
+                                                pickedCoverSizeKb = (bytes.size / 1024).coerceAtLeast(1)
+                                                Toast.makeText(context, "Staged ${cand.source} cover (${pickedCoverSizeKb} KB)", Toast.LENGTH_SHORT).show()
+                                                coverCandidates = emptyList()
+                                            } else {
+                                                Toast.makeText(context, "Cover pull blocked or >2 MB", Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    },
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Column(Modifier.padding(8.dp)) {
+                                        Text(cand.album.ifBlank { cand.title }, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                                        Text(cand.source, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             validationError?.let { err ->
                 Text(err, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
             }

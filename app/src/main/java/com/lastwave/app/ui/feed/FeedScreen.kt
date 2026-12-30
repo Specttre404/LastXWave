@@ -262,6 +262,23 @@ fun FeedScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.padding(end = 4.dp),
                     ) {
+                        if (misc.sovereignOfflineMode) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.errorContainer,
+                                modifier = Modifier.height(34.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp)) {
+                                    Text(
+                                        text = "Offline",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.onErrorContainer,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
                         val ghostActive = misc.isIncognitoMode
                         Surface(
                             onClick = { viewModel.toggleIncognitoGhostMode() },

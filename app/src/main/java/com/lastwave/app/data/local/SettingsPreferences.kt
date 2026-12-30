@@ -496,6 +496,16 @@ data class MiscSettings(
     val autoQueueInfiniteRadio: Boolean = true,
     val radioDiscoveryBias: String = "comfort",
     val showDualLanguageLyrics: Boolean = false,
+    val maxConcurrentDownloads: Int = 2,
+    val wifiOnlyDownloads: Boolean = true,
+    val pauseDownloadsLowBattery: Boolean = true,
+    val autoStashLikedBops: Boolean = false,
+    val autoStashPinnedCrates: Boolean = false,
+    val wifiStreamQualityTier: String = "LOSSLESS_MAX",
+    val cellularStreamQualityTier: String = "OPUS_128K",
+    val sovereignOfflineMode: Boolean = false,
+    val selectedFontFamily: String = "google_sans_flex",
+    val autoBackupPassphrase: String = "",
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -788,6 +798,16 @@ class SettingsPreferences @Inject constructor(
                 autoQueueInfiniteRadio = p.readSafely(Keys.AUTO_QUEUE_INFINITE_RADIO) ?: true,
                 radioDiscoveryBias = com.lastwave.app.playback.RadioDiscoveryBias.fromId(p.readSafely(Keys.RADIO_DISCOVERY_BIAS)).id,
                 showDualLanguageLyrics = p.readSafely(Keys.SHOW_DUAL_LANGUAGE_LYRICS) ?: false,
+                maxConcurrentDownloads = (p.readSafely(Keys.MAX_CONCURRENT_DOWNLOADS) ?: 2).coerceIn(1, 4),
+                wifiOnlyDownloads = p.readSafely(Keys.WIFI_ONLY_DOWNLOADS) ?: true,
+                pauseDownloadsLowBattery = p.readSafely(Keys.PAUSE_DOWNLOADS_LOW_BATTERY) ?: true,
+                autoStashLikedBops = p.readSafely(Keys.AUTO_STASH_LIKED_BOPS) ?: false,
+                autoStashPinnedCrates = p.readSafely(Keys.AUTO_STASH_PINNED_CRATES) ?: false,
+                wifiStreamQualityTier = p.readSafely(Keys.WIFI_STREAM_QUALITY_TIER) ?: "LOSSLESS_MAX",
+                cellularStreamQualityTier = p.readSafely(Keys.CELLULAR_STREAM_QUALITY_TIER) ?: "OPUS_128K",
+                sovereignOfflineMode = p.readSafely(Keys.SOVEREIGN_OFFLINE_MODE) ?: false,
+                selectedFontFamily = p.readSafely(Keys.SELECTED_FONT_FAMILY) ?: "google_sans_flex",
+                autoBackupPassphrase = readSecureToken(p.readSafely(Keys.AUTO_BACKUP_PASSPHRASE_ENC)),
             )
         }
 
@@ -1772,6 +1792,49 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setShowDualLanguageLyrics(enabled: Boolean) {
         dataStore.edit { it[Keys.SHOW_DUAL_LANGUAGE_LYRICS] = enabled }
+    }
+
+    suspend fun setMaxConcurrentDownloads(count: Int) {
+        dataStore.edit { it[Keys.MAX_CONCURRENT_DOWNLOADS] = count.coerceIn(1, 4) }
+    }
+
+    suspend fun setWifiOnlyDownloads(enabled: Boolean) {
+        dataStore.edit { it[Keys.WIFI_ONLY_DOWNLOADS] = enabled }
+    }
+
+    suspend fun setPauseDownloadsLowBattery(enabled: Boolean) {
+        dataStore.edit { it[Keys.PAUSE_DOWNLOADS_LOW_BATTERY] = enabled }
+    }
+
+    suspend fun setAutoStashLikedBops(enabled: Boolean) {
+        dataStore.edit { it[Keys.AUTO_STASH_LIKED_BOPS] = enabled }
+    }
+
+    suspend fun setAutoStashPinnedCrates(enabled: Boolean) {
+        dataStore.edit { it[Keys.AUTO_STASH_PINNED_CRATES] = enabled }
+    }
+
+    suspend fun setWifiStreamQualityTier(tier: String) {
+        dataStore.edit { it[Keys.WIFI_STREAM_QUALITY_TIER] = tier.ifBlank { "LOSSLESS_MAX" } }
+    }
+
+    suspend fun setCellularStreamQualityTier(tier: String) {
+        dataStore.edit { it[Keys.CELLULAR_STREAM_QUALITY_TIER] = tier.ifBlank { "OPUS_128K" } }
+    }
+
+    suspend fun setSovereignOfflineMode(enabled: Boolean) {
+        com.lastwave.app.network.SovereignOfflineSwitch.setOfflineLocked(enabled)
+        dataStore.edit { it[Keys.SOVEREIGN_OFFLINE_MODE] = enabled }
+    }
+
+    suspend fun setSelectedFontFamily(id: String) {
+        dataStore.edit { it[Keys.SELECTED_FONT_FAMILY] = com.lastwave.app.ui.theme.AppFontFamily.fromId(id).id }
+    }
+
+    suspend fun setAutoBackupPassphrase(passphrase: String) {
+        val clean = passphrase.trim()
+        val enc = if (clean.isBlank()) "" else EncryptedPreferenceCodec.encryptForStorage(appContext, clean)
+        dataStore.edit { it[Keys.AUTO_BACKUP_PASSPHRASE_ENC] = enc }
     }
 
     private companion object {

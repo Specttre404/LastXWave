@@ -520,7 +520,25 @@ fun DownloadsScreen(
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            TextButton(onClick = ensurePermAndScan) { Text("Rescan") }
+                            val cuePicker = androidx.activity.compose.rememberLauncherForActivityResult(
+                                androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+                            ) { cueUri ->
+                                if (cueUri != null) {
+                                    val parsed = runCatching {
+                                        val raw = localCtx.contentResolver.openInputStream(cueUri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+                                        com.lastwave.app.data.local.CueSheetParser.parseCueSheet(raw)
+                                    }.getOrDefault(emptyList())
+                                    android.widget.Toast.makeText(
+                                        localCtx,
+                                        if (parsed.isNotEmpty()) "Indexed ${parsed.size} tracks from .cue sheet" else "Couldn't read valid .cue tracks",
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                TextButton(onClick = { cuePicker.launch(arrayOf("*/*")) }) { Text("Load .cue") }
+                                TextButton(onClick = ensurePermAndScan) { Text("Rescan") }
+                            }
                         }
                         if (vaultMode == 2 && activeFolderFilter == null) {
                             LazyColumn(

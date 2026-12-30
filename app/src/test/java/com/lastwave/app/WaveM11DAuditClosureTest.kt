@@ -37,7 +37,7 @@ class WaveM11DAuditClosureTest {
         assertTrue("Theme.kt must exist", themeFile.exists())
         val themeText = themeFile.readText()
         assertTrue("Theme.kt must gate boostAccentForWideGamut on !themeState.pitchBlackMonochrome", themeText.contains("!themeState.pitchBlackMonochrome"))
-        assertTrue("Theme.kt must select typography using useCustomFont", themeText.contains("if (themeState.useCustomFont) LastWaveTypography else SystemTypography"))
+        assertTrue("Theme.kt must select typography using useCustomFont", themeText.contains("if (!themeState.useCustomFont) SystemTypography") && themeText.contains("buildAppTypography(themeState.selectedFontFamily)"))
 
         val settingsComponentsFile = File("src/main/java/com/lastwave/app/ui/settings/SettingsRedesignComponents.kt")
         assertTrue("SettingsRedesignComponents.kt must exist", settingsComponentsFile.exists())

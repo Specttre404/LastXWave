@@ -1184,3 +1184,51 @@ internal fun SlopQuarantineVaultCard(
     }
 }
 
+@Composable
+internal fun SovereignOfflineKillSwitchCard(
+    offlineLocked: Boolean,
+    onToggleOffline: (Boolean) -> Unit,
+) {
+    val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    val shape = CardOuterShape
+    Card(
+        shape = shape,
+        colors = CardDefaults.cardColors(
+            containerColor = when {
+                isPitchBlack -> Color.Black
+                offlineLocked -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
+                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+            contentColor = if (isPitchBlack) Color.White else if (offlineLocked) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface,
+        ),
+        border = BorderStroke(
+            width = if (offlineLocked) 1.5.dp else 1.dp,
+            color = if (offlineLocked) MaterialTheme.colorScheme.error else if (isPitchBlack) Color.White.copy(alpha = 0.35f) else Color.Transparent,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    text = if (offlineLocked) "Sovereign Offline — LOCKED" else "Sovereign Offline Kill-Switch",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                Text(
+                    text = if (offlineLocked) {
+                        "100% outbound network requests severed — Vault spins only"
+                    } else {
+                        "Cut every outbound OkHttp, Ktor, Coil, LRCLIB & metadata call instantly"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(checked = offlineLocked, onCheckedChange = onToggleOffline)
+        }
+    }
+}
+

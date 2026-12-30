@@ -374,6 +374,25 @@ internal fun QueuePanel(
                 Surface(
                     onClick = {
                         com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                        val activeSeed = state.current
+                        if (activeSeed != null) {
+                            player.play(activeSeed, startRadio = true)
+                            android.widget.Toast.makeText(context, "Infinite Radio sparked", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (state.isEndlessQueue) MaterialTheme.colorScheme.primaryContainer else Color.White.copy(alpha = 0.14f),
+                    contentColor = if (state.isEndlessQueue) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
+                    modifier = Modifier.height(40.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 10.dp)) {
+                        Text(if (state.isEndlessQueue) "Radio On" else "Radio", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Spacer(Modifier.width(6.dp))
+                Surface(
+                    onClick = {
+                        com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
                         multiSelectMode = !multiSelectMode
                         if (!multiSelectMode) selectedQueueIndices = emptySet()
                     },

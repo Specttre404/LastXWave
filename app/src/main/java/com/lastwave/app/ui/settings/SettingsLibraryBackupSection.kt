@@ -69,6 +69,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -469,8 +470,8 @@ internal fun DownloadConcurrencyCard(
                 }
             }
             Text("Parallel Download Threads", style = MaterialTheme.typography.labelSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                listOf(1, 2, 3, 5).forEach { count ->
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf(1, 2, 3, 4).forEach { count ->
                     val isSelected = count == concurrency
                     FilterChip(
                         selected = isSelected,
@@ -484,10 +485,86 @@ internal fun DownloadConcurrencyCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Download Over Wi-Fi Only", style = MaterialTheme.typography.bodyMedium)
+                Text("Stash Over Wi-Fi Only", style = MaterialTheme.typography.bodyMedium)
                 Switch(checked = wifiOnly, onCheckedChange = onWifiOnlyChange)
             }
         }
+    }
+}
+
+@Composable
+internal fun EncryptedBackupVaultAndHygieneCard(
+    onDropEncryptedVault: (CharArray) -> Unit,
+    onRestoreEncryptedVault: (CharArray) -> Unit,
+    onRunHygieneScan: () -> com.lastwave.app.data.local.HygieneAuditReport,
+    onSweepClutter: (com.lastwave.app.data.local.HygieneAuditReport) -> Unit,
+) {
+    var showVaultDialog by remember { mutableStateOf(false) }
+    var passphrase by remember { mutableStateOf("") }
+    var hygieneReport by remember { mutableStateOf<com.lastwave.app.data.local.HygieneAuditReport?>(null) }
+
+    Card(
+        shape = CardOuterShape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Encrypted .LXW Vault & Rig Hygiene", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("AES-256-GCM passphrase vault backup plus duplicate, dead-link & orphan sweep", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                androidx.compose.material3.Button(onClick = { showVaultDialog = true }, modifier = Modifier.weight(1f)) {
+                    Text("Drop .lxw Vault")
+                }
+                androidx.compose.material3.OutlinedButton(onClick = { hygieneReport = onRunHygieneScan() }, modifier = Modifier.weight(1f)) {
+                    Text("Scan Rig")
+                }
+            }
+
+            hygieneReport?.let { rep ->
+                Text(
+                    text = "Dupes: ${rep.duplicateEntries.size} · Dead links: ${rep.deadLocalLinks.size} · Orphans: ${rep.orphanedTempFiles.size}",
+                    style = TabularNumericStyle,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                if (rep.totalIssueCount > 0) {
+                    androidx.compose.material3.OutlinedButton(onClick = { onSweepClutter(rep); hygieneReport = null }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Sweep Clutter")
+                    }
+                }
+            }
+        }
+    }
+
+    if (showVaultDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showVaultDialog = false; passphrase = "" },
+            title = { Text("Vault Passphrase (8+ chars)") },
+            text = {
+                androidx.compose.material3.OutlinedTextField(
+                    value = passphrase,
+                    onValueChange = { passphrase = it },
+                    label = { Text("Passphrase") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().imePadding(),
+                )
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    enabled = passphrase.length >= com.lastwave.app.security.EncryptedBackupVault.MIN_PASSPHRASE_LENGTH,
+                    onClick = {
+                        onDropEncryptedVault(passphrase.toCharArray())
+                        passphrase = ""
+                        showVaultDialog = false
+                    },
+                ) { Text("Lock & Drop") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showVaultDialog = false; passphrase = "" }) {
+                    Text("Bail")
+                }
+            },
+        )
     }
 }
 

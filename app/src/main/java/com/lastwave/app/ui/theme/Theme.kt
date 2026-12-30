@@ -96,9 +96,13 @@ fun LastWaveTheme(
         }
     }
 
+    val resolvedTypography = remember(themeState.useCustomFont, themeState.selectedFontFamily) {
+        if (!themeState.useCustomFont) SystemTypography
+        else buildAppTypography(themeState.selectedFontFamily)
+    }
     MaterialTheme(
         colorScheme = boostedColorScheme,
-        typography = if (themeState.useCustomFont) LastWaveTypography else SystemTypography,
+        typography = resolvedTypography,
         shapes = LastWaveShapes,
     ) {
         Surface(

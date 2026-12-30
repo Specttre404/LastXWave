@@ -427,7 +427,12 @@ internal fun MusicPlayer.findDownloadFileByName(dirs: List<File>, fileName: Stri
 internal fun MusicPlayer.getEffectiveStreamingQuality(misc: MiscSettings): Int {
     if (!misc.autoDataSaverEnabled) return misc.losslessQuality
     val isWifi = isConnectedToWifi(appContext)
-    return if (isWifi) misc.wifiStreamingQuality else misc.cellularStreamingQuality
+    val tier = com.lastwave.app.data.download.DownloadQueuePolicy.resolveActiveStreamQuality(
+        isWifi = isWifi,
+        wifiQuality = misc.wifiStreamQualityTier,
+        cellularQuality = misc.cellularStreamQualityTier,
+    )
+    return com.lastwave.app.data.download.DownloadQueuePolicy.qualityPresetToInt(tier)
 }
 
 internal fun MusicPlayer.isConnectedToWifi(context: Context): Boolean {

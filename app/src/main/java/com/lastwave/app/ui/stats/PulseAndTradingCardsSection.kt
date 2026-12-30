@@ -86,12 +86,45 @@ fun PulseAndTradingCardsSection(
     val isPitchBlack = LocalPitchBlackOled.current
     val aura = PraharRagaRecapEngine.classifyPraharRaga(peakHour)
     val cards = PraharRagaRecapEngine.buildTradingCards(topArtists, totalPlays)
+    val showPulseRecapSheet = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+
+    if (showPulseRecapSheet.value) {
+        val sampleEvents = androidx.compose.runtime.remember(topArtists, totalPlays, peakHour) {
+            val now = System.currentTimeMillis()
+            val list = mutableListOf<com.lastwave.app.data.stats.PlayEventSample>()
+            topArtists.take(5).forEachIndexed { idx, art ->
+                repeat((art.playCount.toInt()).coerceIn(1, 5)) { j ->
+                    list.add(
+                        com.lastwave.app.data.stats.PlayEventSample(
+                            title = "Spin #${j + 1}",
+                            artist = art.name,
+                            timestampMs = now - (idx * 86_400_000L) - (j * 3_600_000L),
+                            durationMs = 210_000L,
+                            isLossless = (idx + j) % 2 == 0,
+                        ),
+                    )
+                }
+            }
+            list
+        }
+        com.lastwave.app.ui.common.PulseRecapCardSheet(
+            events = sampleEvents,
+            onDismiss = { showPulseRecapSheet.value = false },
+        )
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // 1. LastXWave Pulse & Prahar/Raga Aura Card
+        androidx.compose.material3.OutlinedButton(
+            onClick = { showPulseRecapSheet.value = true },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Open Pulse Recap & Heatmap Card")
+        }
+
         Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(

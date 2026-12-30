@@ -103,6 +103,7 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
                 val prefs = settingsPreferences.get()
                 prefs.settings.collect { misc ->
                     com.lastwave.app.security.GhostSessionPolicy.setActive(misc.isIncognitoMode)
+                    com.lastwave.app.network.SovereignOfflineSwitch.setOfflineLocked(misc.sovereignOfflineMode)
                     com.lastwave.app.network.PrivacyDnsAndProxy.updateConfig(
                         com.lastwave.app.network.PrivacyNetworkConfig(
                             dohProvider = com.lastwave.app.network.DohProvider.fromId(misc.dohProviderName),

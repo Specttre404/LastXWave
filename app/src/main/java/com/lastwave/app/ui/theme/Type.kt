@@ -119,6 +119,66 @@ val TabularNumeralsTextStyle = TextStyle(
     platformStyle = platformNoFontPadding,
 )
 
+enum class AppFontFamily(val id: String, val algoLabel: String) {
+    GOOGLE_SANS_FLEX("google_sans_flex", "Google Sans Flex"),
+    INTER_VARIABLE("inter_variable", "Inter Studio"),
+    PLUS_JAKARTA_SANS("plus_jakarta_sans", "Jakarta Geometric"),
+    SYSTEM_DEFAULT("system_default", "System Native");
+
+    companion object {
+        fun fromId(raw: String?): AppFontFamily =
+            entries.firstOrNull { it.id == raw } ?: GOOGLE_SANS_FLEX
+    }
+}
+
+fun buildAppTypography(fontFamily: AppFontFamily): Typography = when (fontFamily) {
+    AppFontFamily.GOOGLE_SANS_FLEX -> LastWaveTypography
+    AppFontFamily.SYSTEM_DEFAULT -> SystemTypography
+    AppFontFamily.INTER_VARIABLE -> LastWaveTypography.let { base ->
+        val body = interUi(FontWeight.Normal, 15f)
+        val bold = interUi(FontWeight.Bold, 22f)
+        base.copy(
+            displayLarge = base.displayLarge.copy(fontFamily = bold),
+            displayMedium = base.displayMedium.copy(fontFamily = bold),
+            displaySmall = base.displaySmall.copy(fontFamily = bold),
+            headlineLarge = base.headlineLarge.copy(fontFamily = bold),
+            headlineMedium = base.headlineMedium.copy(fontFamily = bold),
+            headlineSmall = base.headlineSmall.copy(fontFamily = bold),
+            titleLarge = base.titleLarge.copy(fontFamily = bold),
+            titleMedium = base.titleMedium.copy(fontFamily = interUi(FontWeight.SemiBold, 16f)),
+            titleSmall = base.titleSmall.copy(fontFamily = interUi(FontWeight.Medium, 14f)),
+            bodyLarge = base.bodyLarge.copy(fontFamily = body),
+            bodyMedium = base.bodyMedium.copy(fontFamily = body),
+            bodySmall = base.bodySmall.copy(fontFamily = interUi(FontWeight.Normal, 13f)),
+            labelLarge = base.labelLarge.copy(fontFamily = interUi(FontWeight.Bold, 14f)),
+            labelMedium = base.labelMedium.copy(fontFamily = interUi(FontWeight.SemiBold, 12f)),
+            labelSmall = base.labelSmall.copy(fontFamily = interUi(FontWeight.SemiBold, 11f)),
+        )
+    }
+    AppFontFamily.PLUS_JAKARTA_SANS -> LastWaveTypography.let { base ->
+        val pSemi = plusJakarta(FontWeight.SemiBold)
+        val pBold = plusJakarta(FontWeight.Bold)
+        val pMed = plusJakarta(FontWeight.Medium)
+        base.copy(
+            displayLarge = base.displayLarge.copy(fontFamily = pBold),
+            displayMedium = base.displayMedium.copy(fontFamily = pBold),
+            displaySmall = base.displaySmall.copy(fontFamily = pBold),
+            headlineLarge = base.headlineLarge.copy(fontFamily = pBold),
+            headlineMedium = base.headlineMedium.copy(fontFamily = pBold),
+            headlineSmall = base.headlineSmall.copy(fontFamily = pBold),
+            titleLarge = base.titleLarge.copy(fontFamily = pSemi),
+            titleMedium = base.titleMedium.copy(fontFamily = pSemi),
+            titleSmall = base.titleSmall.copy(fontFamily = pMed),
+            bodyLarge = base.bodyLarge.copy(fontFamily = pMed),
+            bodyMedium = base.bodyMedium.copy(fontFamily = pMed),
+            bodySmall = base.bodySmall.copy(fontFamily = pMed),
+            labelLarge = base.labelLarge.copy(fontFamily = pBold),
+            labelMedium = base.labelMedium.copy(fontFamily = pSemi),
+            labelSmall = base.labelSmall.copy(fontFamily = pSemi),
+        )
+    }
+}
+
 /** Plus Jakarta Sans SS02 OpenType Style for section headers, pills & chips */
 val PlusJakartaSansTextStyle = TextStyle(
     fontFamily = plusJakarta(FontWeight.Bold),

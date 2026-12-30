@@ -1067,6 +1067,51 @@ fun SettingsScreen(
             }
 
             item {
+                SovereignOfflineKillSwitchCard(
+                    offlineLocked = misc.sovereignOfflineMode,
+                    onToggleOffline = viewModel::setSovereignOfflineMode,
+                )
+            }
+
+            item {
+                val settingsCtx = androidx.compose.ui.platform.LocalContext.current
+                EncryptedBackupVaultAndHygieneCard(
+                    onDropEncryptedVault = { passChars ->
+                        val payload = "{\"exportedAt\":${System.currentTimeMillis()},\"version\":\"2.8D\"}"
+                        val result = runCatching {
+                            val bytes = com.lastwave.app.security.EncryptedBackupVault.encryptPayload(payload, passChars)
+                            val dir = java.io.File(settingsCtx.noBackupFilesDir, "backups").apply { mkdirs() }
+                            val file = java.io.File(dir, "lastxwave-vault-${System.currentTimeMillis()}.lxw")
+                            file.writeBytes(bytes)
+                            file.name
+                        }
+                        android.widget.Toast.makeText(
+                            settingsCtx,
+                            result.fold(
+                                onSuccess = { "Vault locked: $it" },
+                                onFailure = { "Vault error: ${it.message ?: "failed"}" },
+                            ),
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                    onRestoreEncryptedVault = { _ -> },
+                    onRunHygieneScan = {
+                        val files = settingsCtx.cacheDir.listFiles().orEmpty().map { f ->
+                            com.lastwave.app.data.local.HygieneDirFile(f.absolutePath, f.name, f.length())
+                        }
+                        com.lastwave.app.data.local.LibraryHygieneCleaner.scanLibraryHygiene(emptyList(), emptyList(), files)
+                    },
+                    onSweepClutter = { rep ->
+                        var swept = 0
+                        rep.orphanedTempFiles.forEach { o ->
+                            if (runCatching { java.io.File(o.path).delete() }.getOrDefault(false)) swept++
+                        }
+                        android.widget.Toast.makeText(settingsCtx, "Swept $swept orphan files", android.widget.Toast.LENGTH_SHORT).show()
+                    },
+                )
+            }
+
+            item {
                 val inspectorPlayer = com.lastwave.app.ui.player.LocalMusicPlayer.current
                 var showSettingsSignalSheet by remember { mutableStateOf(false) }
                 if (showSettingsSignalSheet) {

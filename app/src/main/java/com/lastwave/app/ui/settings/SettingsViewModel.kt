@@ -1994,4 +1994,50 @@ class SettingsViewModel @Inject constructor(
         launchSettingsAction("update dual-language lyrics") {
             settingsPreferences.setShowDualLanguageLyrics(enabled)
         }
+
+    fun setSelectedFontFamily(family: com.lastwave.app.ui.theme.AppFontFamily) =
+        launchSettingsAction("update app font family") {
+            settingsPreferences.setSelectedFontFamily(family.id)
+        }
+
+    fun setSovereignOfflineMode(enabled: Boolean) =
+        launchSettingsAction("update sovereign offline mode") {
+            settingsPreferences.setSovereignOfflineMode(enabled)
+            showToast(if (enabled) "Sovereign Offline LOCKED — outbound severed" else "Signal restored")
+        }
+
+    fun setWifiStreamQualityTier(tier: String) =
+        launchSettingsAction("update wifi stream quality") {
+            settingsPreferences.setWifiStreamQualityTier(tier)
+        }
+
+    fun setCellularStreamQualityTier(tier: String) =
+        launchSettingsAction("update cellular stream quality") {
+            settingsPreferences.setCellularStreamQualityTier(tier)
+        }
+
+    fun setMaxConcurrentDownloads(count: Int) =
+        launchSettingsAction("update max concurrent downloads") {
+            settingsPreferences.setMaxConcurrentDownloads(count)
+        }
+
+    fun setWifiOnlyDownloads(enabled: Boolean) =
+        launchSettingsAction("update wifi-only downloads") {
+            settingsPreferences.setWifiOnlyDownloads(enabled)
+        }
+
+    fun setPauseDownloadsLowBattery(enabled: Boolean) =
+        launchSettingsAction("update low battery download pause") {
+            settingsPreferences.setPauseDownloadsLowBattery(enabled)
+        }
+
+    fun setAutoStashLikedBops(enabled: Boolean) =
+        launchSettingsAction("update auto-stash liked") {
+            settingsPreferences.setAutoStashLikedBops(enabled)
+        }
+
+    fun setAutoStashPinnedCrates(enabled: Boolean) =
+        launchSettingsAction("update auto-stash pinned crates") {
+            settingsPreferences.setAutoStashPinnedCrates(enabled)
+        }
 }

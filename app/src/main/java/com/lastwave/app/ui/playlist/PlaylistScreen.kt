@@ -287,6 +287,60 @@ fun PlaylistScreen(
                             }
                         }
 
+                        item(key = "smart_dynamic_crates_rail") {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                                Text("Live Smart Crates", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    items(com.lastwave.app.data.local.SmartCratePreset.entries, key = { "smart_${it.id}" }) { preset ->
+                                        val smartCandidates = remember(state.playlists, preset) {
+                                            val all = state.playlists.flatMap { pl ->
+                                                pl.tracks.map { tr ->
+                                                    com.lastwave.app.data.local.SmartCrateTrackCandidate(
+                                                        key = tr.key,
+                                                        title = tr.name,
+                                                        artist = tr.artist,
+                                                        album = tr.album.orEmpty(),
+                                                        artworkUrl = tr.artworkUrl,
+                                                        formatBadge = "",
+                                                        isLocalOrDownloaded = false,
+                                                        bitDepth = 16,
+                                                        sampleRateHz = 44_100,
+                                                        durationMs = 0L,
+                                                        playCount = 0,
+                                                        playCountLast30d = 0,
+                                                        addedAtMs = System.currentTimeMillis(),
+                                                    )
+                                                }
+                                            }
+                                            com.lastwave.app.data.local.SmartCrateRuleEngine.evaluateSmartCrate(preset, all)
+                                        }
+                                        Surface(
+                                            shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(20.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+                                            onClick = {
+                                                android.widget.Toast.makeText(
+                                                    context,
+                                                    "${preset.title}: ${smartCandidates.size} bops locked",
+                                                    android.widget.Toast.LENGTH_SHORT,
+                                                ).show()
+                                            },
+                                        ) {
+                                            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                                                Text(preset.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                                Text(
+                                                    "${smartCandidates.size} bops · ${preset.subtitle}",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         if (pinnedPlaylists.isNotEmpty()) {
                             item(key = "pinned_top4_crates") {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {

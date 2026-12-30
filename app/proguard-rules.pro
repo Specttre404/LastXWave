@@ -108,6 +108,14 @@
 -keep class com.lastwave.app.playback.PersistedQueueTrack { *; }
 -keep class com.lastwave.app.playback.QueuePersistenceSnapshot { *; }
 -keep class com.lastwave.app.data.lyrics.LrclibCandidate { *; }
+-keep class com.lastwave.app.data.local.SmartCratePreset { *; }
+-keep class com.lastwave.app.data.local.SmartCrateRule { *; }
+-keep class com.lastwave.app.data.local.CueTrackEntry { *; }
+-keep class com.lastwave.app.data.metadata.CoverArtCandidate { *; }
+-keep class com.lastwave.app.data.stats.PlayEventSample { *; }
+-keep class com.lastwave.app.data.stats.RecapRankItem { *; }
+-keep class com.lastwave.app.data.stats.PulseRecapSnapshot { *; }
+-keep class com.lastwave.app.ui.theme.AppFontFamily { *; }
 -keep class com.lastwave.app.MainActivity*Alias { *; }
 -keepclassmembers class * implements kotlinx.serialization.KSerializer {
     public static ** INSTANCE;

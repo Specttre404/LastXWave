@@ -50,7 +50,10 @@
 
 > [!IMPORTANT]
 > **About LastXWave `v2.8` — Built with Antigravity (Not Another Music Wrapper)**  
-> LastXWave is a gatekeep-free, touch-grass offline-first sound rig engineered purely for **Android 15 through Android 18 & Android Canary (`minSdk = 35`, `arm64-v8a`, `16 KB` ELF `0x4000`)**. Zero trackers, un-alived snoops, zero cloud AI SDKs, zero plain-English toggle — every switch, meter, crate, and toast speaks fluent **AlgoSpeak**. Powered by lock-free **C++20 `Oboe 1.11.2` DSP**, **16-band Parametric EQ + AutoEQ `.txt`**, **static `libFLAC 1.5.0`**, **re-engineered 9-OS Harmonious Prism optics (`22/20/14/11/9/8/6/5/5 = 100%`)**, custom Harmonious Prism transport icons across all 5 playback surfaces, all 6 repaired Lyrics motion modes, reworked 5-stop UI Density Scale, **AES-256-GCM `.lxw` vault backups**, and a **Sovereign Offline Kill-Switch**. Verified by **371 / 371** passing unit & architectural guardrail tests (`0` skipped).
+> LastXWave is a gatekeep-free, touch-grass offline-first sound rig engineered purely for **Android 15 through Android 18 & Android Canary (`minSdk = 35`, `arm64-v8a`, `16 KB` ELF `0x4000`)**. Zero trackers, un-alived snoops, zero cloud AI SDKs, zero plain-English toggle — every switch, meter, crate, and toast speaks fluent **AlgoSpeak**. Powered by lock-free **C++20 `Oboe 1.11.2` DSP**, **16-band Parametric EQ + AutoEQ `.txt`**, **static `libFLAC 1.5.0`**, **re-engineered 9-OS Harmonious Prism optics (`22/20/14/11/9/8/6/5/5 = 100%`)**, custom Harmonious Prism transport icons across all 5 playback surfaces, all 6 repaired Lyrics motion modes, reworked 5-stop UI Density Scale, **AES-256-GCM `.lxw` vault backups**, and a **Sovereign Offline Kill-Switch**. Verified by **373 / 373** passing unit & architectural guardrail tests (`0` skipped).
+
+<!-- PRESSKIT_GALLERY_START -->
+<!-- PRESSKIT_GALLERY_END -->
 
 ---
 
@@ -99,7 +102,7 @@ Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary 
 | **System Integration & Adaptive UX** | Single notification & phone-only layout | 1-tap **System Media Output Switcher**, **3 Android Quick Settings Tiles**, **4 Dynamic Shortcuts**, BT/Wired Media-Button Remapper, Mix Bookmarks, Infinite Radio + Reboot Queue Persistence, **Foldable/Tablet Two-Pane Full Player (`>= 720dp`)** & `NavigationRail` |
 | **Privacy & Sovereign Security** | Plaintext prefs & JSON exports | Android 15 **`BiometricPrompt`** Lock, Tink AEAD + **AES-256-GCM `.lxw` Passphrase Backup Vault**, **True Sovereign Offline Kill-Switch**, pure-OkHttp DoH + HTTP/SOCKS5 Proxy, **6-Cat SponsorBlock** + Time Saved, **Ghosted Snoops** & **Slop Quarantine** (**Anti-AI Protection** & **Power Tweaks**) |
 | **Voice & Copy Philosophy** | Generic corporate strings | **100% AlgoSpeak-Only native voice** (zero English fallback toggle) + strict **Antigravity** branding (zero legacy branding / slop clichés) |
-| **Verification & Quality Gates** | Manual spot checks | **`371 / 371`** executable JUnit / Robolectric / Guardrail tests (`0` skipped), automated `SafeColorSpaceGradients` & AlgoSpeak lint, **`0` C++ warnings**, **`0` R8 warnings** |
+| **Verification & Quality Gates** | Manual spot checks | **`373 / 373`** executable JUnit / Robolectric / Guardrail tests (`0` skipped), automated `SafeColorSpaceGradients` & AlgoSpeak lint, **`0` C++ warnings**, **`0` R8 warnings** |
 
 ---
 

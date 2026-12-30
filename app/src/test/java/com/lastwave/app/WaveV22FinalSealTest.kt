@@ -95,7 +95,7 @@ class WaveV22FinalSealTest {
         assertTrue("README.md must reference Live Remix", readmeText.contains("Live Remix"))
         assertTrue("README.md must reference Request a Feature", readmeText.contains("Request a Feature"))
         assertTrue("README.md must reference Android Canary", readmeText.contains("Android Canary"))
-        assertTrue("README.md must reference 371 / 371 tests", readmeText.contains("371 / 371"))
+        assertTrue("README.md must reference 373 / 373 tests", readmeText.contains("373 / 373"))
         assertTrue("README.md must reference ListenBrainz", readmeText.contains("ListenBrainz"))
         assertTrue("README.md must reference Ringtone Studio", readmeText.contains("Ringtone Studio"))
 

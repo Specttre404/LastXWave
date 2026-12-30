@@ -1,0 +1,128 @@
+name: Harvest ARM64 Press-Kit (Shots + Venom Clip)
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_to_main:
+        description: 'Auto-commit harvested shots + Venom clip to main ([skip ci])'
+        required: true
+        type: boolean
+        default: true
+      api_level:
+        description: 'Android API level for native ARM64 AVD'
+        required: true
+        type: choice
+        options:
+          - '35'
+          - '36'
+        default: '35'
+
+permissions:
+  contents: write
+
+jobs:
+  harvest-arm64-presskit:
+    name: Harvest 5 Universal ARM64 Shots & Venom Clip
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install media encoders (ffmpeg + webp)
+        run: brew install ffmpeg webp
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK 31, CMake 4.1.2 & Platform 37.2
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager --channel=3 "ndk;31.0.16996043" "cmake;4.1.2" "platforms;android-37.2"
+
+      - name: Build Debug & AndroidTest APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew app:assembleDebug app:assembleDebugAndroidTest --console=plain --stacktrace
+
+      - name: Harvest 5 Universal Shots & Venom Symbiote Clip on Apple Silicon ARM64 AVD
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: arm64-v8a
+          profile: pixel_7_pro
+          ram-size: 4096M
+          emulator-options: -no-snapshot-save -no-window -gpu auto -no-boot-anim -camera-back none -no-audio
+          disable-animations: false
+          script: |
+            set -euo pipefail
+            mkdir -p fastlane/metadata/android/en-US/images/phoneScreenshots build/presskit_raw
+
+            # Lock Android System UI Demo Mode for clean 12:00 / 100% / Wi-Fi bars
+            adb shell settings put global sysui_demo_allowed 1
+            adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200
+            adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
+            adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e mobile hide
+            adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+
+            # 1) Capture 5 universal GPU-rendered store frames
+            adb shell am instrument -w -e mode shots com.specttre404.lastwavex.test/com.lastwave.app.PressKitCaptureTest
+            for i in 1 2 3 4 5; do
+              adb exec-out run-as com.specttre404.lastwavex cat "files/presskit/${i}.png" > "fastlane/metadata/android/en-US/images/phoneScreenshots/${i}.png"
+            done
+
+            # 2) Record outward Venom Symbiote Dark <-> Light Crystal transition loop
+            adb shell rm -f /sdcard/Download/venom_raw.mp4
+            adb shell "screenrecord --bit-rate 16000000 --time-limit 8 /sdcard/Download/venom_raw.mp4" &
+            REC_PID=$!
+            sleep 0.6
+            adb shell am instrument -w -e mode venom com.specttre404.lastwavex.test/com.lastwave.app.PressKitCaptureTest
+            adb shell pkill -INT screenrecord || true
+            wait "$REC_PID" || true
+            sleep 0.8
+            adb pull /sdcard/Download/venom_raw.mp4 build/presskit_raw/venom_raw.mp4
+
+            # Exit Demo Mode cleanly
+            adb shell am broadcast -a com.android.systemui.demo -e command exit || true
+
+      - name: Validate Assets, Encode WebP/MP4 & Inject Gallery Markers
+        run: python3 scripts/wire_presskit_gallery.py
+
+      - name: Upload Harvested Press-Kit Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lastxwave-v28-presskit-arm64
+          path: |
+            fastlane/metadata/android/en-US/images/phoneScreenshots/
+            docs/assets/screenshots/
+            docs/assets/clips/
+
+      - name: Commit Harvested Press-Kit to main ([skip ci])
+        if: ${{ inputs.commit_to_main == true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fastlane/metadata/android/en-US/images/phoneScreenshots docs/assets/screenshots docs/assets/clips README.md docs/index.html website/index.html
+          if git diff --cached --quiet; then
+            echo "No press-kit changes to commit."
+            exit 0
+          fi
+          git commit -m "chore(presskit): harvest 5 universal ARM64 shots & Venom Symbiote clip [skip ci]"
+          git push origin HEAD:main

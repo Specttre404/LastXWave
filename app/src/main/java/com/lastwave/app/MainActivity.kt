@@ -188,6 +188,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         handleShortcutAction(intent)
         handlePlaybackIntent(intent)
         handleNavigationIntent(intent)
+        com.lastwave.app.debug.PressKitSeedBridge.onLaunchIntent(this, intent)
         val _ = runCatching {
             androidx.core.view.WindowCompat.enableEdgeToEdge(window)
         }
@@ -350,6 +351,12 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                                 LastWaveNavHost(backStack = backStack)
                             }
                             com.lastwave.app.ui.common.LaunchBrandAnimationOverlay()
+                            com.lastwave.app.debug.PressKitSeedBridge.OverlayHost(
+                                isDarkTheme = isDarkTheme,
+                                symbioteController = symbioteController,
+                                settingsPreferences = settingsPreferences,
+                                onSetThemeMode = { themeViewModel.setThemeMode(it) },
+                            )
 
                             val canUseLock = remember(resumeTick) {
                                 runCatching {
@@ -571,6 +578,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         handleShortcutAction(intent)
         handlePlaybackIntent(intent)
         handleNavigationIntent(intent)
+        com.lastwave.app.debug.PressKitSeedBridge.onLaunchIntent(this, intent)
     }
 
     private companion object {

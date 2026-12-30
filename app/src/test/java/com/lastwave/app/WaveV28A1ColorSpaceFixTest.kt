@@ -76,7 +76,7 @@ class WaveV28A1ColorSpaceFixTest {
         assertTrue("Mixed ColorSpace gradient risk detected: $offenders", offenders.isEmpty())
 
         val engine = projectFile("app/src/main/java/com/lastwave/app/ui/theme/fusion/LiquidGlassEngine.kt").readText()
-        assertTrue("LiquidGlassEngine must clamp Haze tint to Srgb", engine.contains("tintedGlass.copy(alpha = glassAlpha).toClampedSrgb()"))
+        assertTrue("LiquidGlassEngine must clamp Haze tint to Srgb", engine.contains("prismOptics.tintColor.copy(alpha = glassAlpha).toClampedSrgb()"))
         assertTrue("LiquidGlassEngine must clamp Haze edgeOutline color to Srgb", engine.contains("edgeOutline(color = safeOutlineColor"))
         assertFalse("LiquidGlassEngine must not call raw Brush.linearGradient", engine.contains("Brush.linearGradient("))
     }

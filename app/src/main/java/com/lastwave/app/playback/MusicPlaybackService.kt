@@ -890,15 +890,15 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         val likeIcon = if (isCurrentTrackLiked) R.drawable.ic_favorite_tile else R.drawable.ic_favorite_outline
         val likeLabel = if (isCurrentTrackLiked) "Unlike" else "Like"
         val shuffleLabel = if (state.shuffleEnabled) "Shuffle On" else "Shuffle Off"
-        val shuffleIcon = if (state.shuffleEnabled) R.drawable.media3_icon_shuffle_on else R.drawable.media3_icon_shuffle_off
+        val shuffleIcon = if (state.shuffleEnabled) R.drawable.ic_prism_shuffle else R.drawable.media3_icon_shuffle_off
         val repeatLabel = when (state.repeatMode) {
             androidx.media3.common.Player.REPEAT_MODE_ONE -> "Repeat One"
             androidx.media3.common.Player.REPEAT_MODE_ALL -> "Repeat All"
             else -> "Repeat Off"
         }
         val repeatIcon = when (state.repeatMode) {
-            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.media3_icon_repeat_one
-            androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.media3_icon_repeat_all
+            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.ic_prism_repeat_one
+            androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.ic_prism_repeat_all
             else -> R.drawable.media3_icon_repeat_off
         }
 
@@ -938,6 +938,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                     .addCustomAction(PlaybackStateCompat.CustomAction.Builder(ACTION_CUSTOM_LIKE, likeLabel, likeIcon).build())
                     .addCustomAction(PlaybackStateCompat.CustomAction.Builder(ACTION_CUSTOM_SHUFFLE, shuffleLabel, shuffleIcon).build())
                     .addCustomAction(PlaybackStateCompat.CustomAction.Builder(ACTION_CUSTOM_REPEAT, repeatLabel, repeatIcon).build())
+                    .addCustomAction(PlaybackStateCompat.CustomAction.Builder(ACTION_STOP, "Stop", R.drawable.ic_notification_stop).build())
                     .setActiveQueueItemId(state.currentIndex.toLong())
                     .setBufferedPosition(state.bufferedPositionMs)
                     .setState(playbackState, state.positionMs, if (state.isPlaying) state.speed else 0f)
@@ -1166,16 +1167,16 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
         }
 
         val mediaStyle = Notification.MediaStyle()
-            .setShowActionsInCompactView(0, 1, 2)
+            .setShowActionsInCompactView(1, 2, 3)
         platformSessionToken?.let { mediaStyle.setMediaSession(it) }
 
         val repeatIcon = when (state.repeatMode) {
-            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.media3_icon_repeat_one
-            androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.media3_icon_repeat_all
+            androidx.media3.common.Player.REPEAT_MODE_ONE -> R.drawable.ic_prism_repeat_one
+            androidx.media3.common.Player.REPEAT_MODE_ALL -> R.drawable.ic_prism_repeat_all
             else -> R.drawable.media3_icon_repeat_off
         }
-        val shuffleIcon = if (state.shuffleEnabled) R.drawable.media3_icon_shuffle_on else R.drawable.media3_icon_shuffle_off
-        val playPauseIcon = if (state.isPlaying) R.drawable.media3_icon_pause else R.drawable.media3_icon_play
+        val shuffleIcon = if (state.shuffleEnabled) R.drawable.ic_prism_shuffle else R.drawable.media3_icon_shuffle_off
+        val playPauseIcon = if (state.isPlaying) R.drawable.ic_prism_pause else R.drawable.ic_prism_play
         val repeatLabel = when (state.repeatMode) {
             androidx.media3.common.Player.REPEAT_MODE_ONE -> "Repeat one"
             androidx.media3.common.Player.REPEAT_MODE_ALL -> "Repeat all"
@@ -1197,9 +1198,10 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setStyle(mediaStyle)
             .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, shuffleIcon), if (state.shuffleEnabled) "Shuffle on" else "Shuffle off", serviceAction(ACTION_SHUFFLE, 5)).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, R.drawable.ic_prism_skip_previous), "Previous", serviceAction(ACTION_PREVIOUS, 1)).build())
             .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, playPauseIcon), "Play or pause", serviceAction(ACTION_TOGGLE, 2)).build())
+            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, R.drawable.ic_prism_skip_next), "Next", serviceAction(ACTION_NEXT, 3)).build())
             .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, repeatIcon), repeatLabel, serviceAction(ACTION_REPEAT, 6)).build())
-            .addAction(Notification.Action.Builder(Icon.createWithResource(this@MusicPlaybackService, R.drawable.ic_notification_stop), "Stop", serviceAction(ACTION_STOP, 4)).build())
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
     }

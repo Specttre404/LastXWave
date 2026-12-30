@@ -48,6 +48,7 @@ import com.lastwave.app.data.lyrics.LocalLyricsParserAndEditor
 import com.lastwave.app.data.lyrics.LyricsEnhancements
 import com.lastwave.app.data.metadata.ScopedStorageTagWriter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -279,8 +280,9 @@ fun LyricsPanel(
         smoothedPositionMs = progress.positionMs
     }
 
-    LaunchedEffect(state.isPlaying, state.isBuffering, state.speed) {
-        if (!state.isPlaying || state.isBuffering) return@LaunchedEffect
+    val reducedMotionClock = com.lastwave.app.ui.theme.LocalReducedMotion.current
+    LaunchedEffect(state.isPlaying, state.isBuffering, state.speed, reducedMotionClock) {
+        if (!state.isPlaying || state.isBuffering || reducedMotionClock) return@LaunchedEffect
         while (isActive) {
             withFrameMillis {
                 val elapsed = ((SystemClock.elapsedRealtime() - lastSyncTime) * state.speed).toLong()
@@ -789,11 +791,9 @@ private fun SyncedLyricsList(
         else meaningfulLines.count { it.isRtl } > meaningfulLines.size / 2
     }
 
-    // Active line detection: Exact millisecond vocal onset matching with 150ms lead
-    val activeIndex by remember(lines, currentPositionMs) {
-        androidx.compose.runtime.derivedStateOf {
-            lines.indexOfLast { it.timeMs <= currentPositionMs + LyricsSafety.LYRIC_VOCAL_LEAD_MS }
-        }
+    // Active line detection: exact millisecond vocal onset matching with 150ms lead
+    val activeIndex = remember(lines, currentPositionMs) {
+        lines.indexOfLast { it.timeMs <= currentPositionMs + LyricsSafety.LYRIC_VOCAL_LEAD_MS }
     }
 
     var isAutoScrollPaused by remember(lines) { mutableStateOf(false) }
@@ -805,14 +805,23 @@ private fun SyncedLyricsList(
             isAutoScrollPaused = true
         }
     }
+    LaunchedEffect(isAutoScrollPaused, userScrolledTime, isUserDragging) {
+        if (isAutoScrollPaused && !isUserDragging && userScrolledTime > 0L) {
+            delay(3_000L)
+            isAutoScrollPaused = false
+        }
+    }
 
-    LaunchedEffect(activeIndex, isPlaying, isAutoScrollPaused) {
+    LaunchedEffect(activeIndex, isPlaying, isAutoScrollPaused, animationStyle) {
         if (!isAutoScrollPaused && lines.isNotEmpty() && activeIndex in lines.indices) {
             val safeIndex = LyricsSafety.safeTargetIndex(activeIndex, lines.size) ?: return@LaunchedEffect
-            val scrollOffset = when (animationStyle) {
-                LyricsAnimation.CINEMATIC_BLUR -> -190
-                else -> -180
+            val viewportH = listState.layoutInfo.viewportSize.height
+            val centerBias = when (animationStyle) {
+                LyricsAnimation.CINEMATIC_BLUR -> (viewportH * 0.36f).toInt()
+                LyricsAnimation.CARD_POP -> (viewportH * 0.34f).toInt()
+                else -> (viewportH * 0.32f).toInt()
             }
+            val scrollOffset = if (viewportH > 0) -centerBias else -180
             try {
                 listState.animateScrollToItem(
                     index = safeIndex,
@@ -1161,6 +1170,7 @@ private fun SyncedLyricsList(
                             fontStyle = fontStyle,
                             isRtl = isLineRtl,
                             textAlign = preferredTextAlign,
+                            nextLineTimeMs = nextLineTimeMs,
                         )
                         if (showPhonetic && !romaji.isNullOrBlank()) {
                             Spacer(Modifier.height(2.dp))
@@ -1239,6 +1249,7 @@ private fun WordByWordLyricLine(
     fontStyle: TextStyle,
     isRtl: Boolean = false,
     textAlign: TextAlign = TextAlign.Start,
+    nextLineTimeMs: Long = -1L,
     modifier: Modifier = Modifier,
 ) {
     val lineLayoutDirection = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -1252,13 +1263,43 @@ private fun WordByWordLyricLine(
                     else -> Alignment.Start
                 },
             ) {
-                Text(
-                    text = line.text.ifBlank { "♪" },
-                    style = fontStyle,
-                    color = if (isActive) activeColor else inactiveColor,
-                    textAlign = textAlign,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                val safeLineEnd = if (nextLineTimeMs > line.timeMs) nextLineTimeMs else line.timeMs + 3_500L
+                val lineProg = if (isActive) {
+                    LyricsEnhancements.computeLyricLineProgress(currentPositionMs, line.timeMs, safeLineEnd)
+                } else 0f
+                val activeDisplayText = if (isActive && line.text.isNotBlank() && animationStyle != LyricsAnimation.CARD_POP) {
+                    val words = remember(line.text) { line.text.split(" ").filter { it.isNotBlank() } }
+                    val wp = remember(words, lineProg) { LyricsEnhancements.computeActiveWordProgress(words, lineProg) }
+                    androidx.compose.ui.text.buildAnnotatedString {
+                        words.forEachIndexed { wi, w ->
+                            if (wi > 0) append(" ")
+                            val wColor = when {
+                                wi < wp.activeWordIndex -> activeColor
+                                wi == wp.activeWordIndex -> if (animationStyle == LyricsAnimation.APPLE_FLUID || animationStyle == LyricsAnimation.KINETIC_SLIDE) accentColor else activeColor
+                                else -> activeColor.copy(alpha = if (animationStyle == LyricsAnimation.CINEMATIC_BLUR) 0.42f else 0.56f)
+                            }
+                            pushStyle(androidx.compose.ui.text.SpanStyle(color = wColor))
+                            append(w)
+                            pop()
+                        }
+                    }
+                } else null
+                if (activeDisplayText != null) {
+                    Text(
+                        text = activeDisplayText,
+                        style = fontStyle,
+                        textAlign = textAlign,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    Text(
+                        text = line.text.ifBlank { "♪" },
+                        style = fontStyle,
+                        color = if (isActive) activeColor else inactiveColor,
+                        textAlign = textAlign,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 val safeTranslit = remember(line.text, line.transliteration) {
                     com.lastwave.app.data.lyrics.OfflineRomanizer.sanitizeTransliteration(line.text, line.transliteration)
                 }
@@ -1665,25 +1706,42 @@ private fun LyricsPlaybackControls(
             )
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                IconButton(
+                    onClick = {
+                        com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                        player.toggleShuffle()
+                    },
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    com.lastwave.app.ui.common.PrismTransportIcon(
+                        resId = com.lastwave.app.ui.common.PrismTransportIcons.shuffleRes,
+                        contentDescription = "Shuffle",
+                        tint = if (state.shuffleEnabled) MaterialTheme.colorScheme.primary else controlIconTint.copy(alpha = 0.65f),
+                        activeDot = state.shuffleEnabled,
+                        activeOutline = state.shuffleEnabled,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+
                 IconButton(
                     onClick = {
                         com.lastwave.app.ui.common.ExpressiveHaptics.thud(view)
                         player.previous()
                     },
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(44.dp)
                         .liquidGlassChrome(CircleShape, LocalLiquidGlass.current)
                         .clip(CircleShape)
                         .background(liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f))),
                 ) {
-                    Icon(
-                        com.lastwave.app.ui.common.LastXWaveIcons.SkipPrevious,
-                        "Previous",
-                        Modifier.size(24.dp),
+                    com.lastwave.app.ui.common.PrismTransportIcon(
+                        resId = com.lastwave.app.ui.common.PrismTransportIcons.skipPreviousRes,
+                        contentDescription = "Previous",
                         tint = controlIconTint,
+                        modifier = Modifier.size(22.dp),
                     )
                 }
 
@@ -1698,7 +1756,7 @@ private fun LyricsPlaybackControls(
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     tonalElevation = 0.dp,
                     shadowElevation = 0.dp,
-                    modifier = Modifier.size(56.dp),
+                    modifier = Modifier.size(54.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         if (state.isBuffering) {
@@ -1708,9 +1766,9 @@ private fun LyricsPlaybackControls(
                                 strokeWidth = 2.5.dp,
                             )
                         } else {
-                            AnimatedPlayPauseIcon(
+                            com.lastwave.app.ui.common.PrismAnimatedPlayPauseIcon(
                                 isPlaying = state.isPlaying,
-                                modifier = Modifier.size(28.dp),
+                                modifier = Modifier.size(26.dp),
                                 tint = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
@@ -1723,16 +1781,35 @@ private fun LyricsPlaybackControls(
                         player.next()
                     },
                     modifier = Modifier
-                        .size(48.dp)
+                        .size(44.dp)
                         .liquidGlassChrome(CircleShape, LocalLiquidGlass.current)
                         .clip(CircleShape)
                         .background(liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.40f))),
                 ) {
-                    Icon(
-                        com.lastwave.app.ui.common.LastXWaveIcons.SkipNext,
-                        "Next",
-                        Modifier.size(24.dp),
+                    com.lastwave.app.ui.common.PrismTransportIcon(
+                        resId = com.lastwave.app.ui.common.PrismTransportIcons.skipNextRes,
+                        contentDescription = "Next",
                         tint = controlIconTint,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+
+                val isRepeatOneLyrics = state.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE
+                val isRepeatActiveLyrics = state.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF
+                IconButton(
+                    onClick = {
+                        com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                        player.cycleRepeatMode()
+                    },
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    com.lastwave.app.ui.common.PrismTransportIcon(
+                        resId = if (isRepeatOneLyrics) com.lastwave.app.ui.common.PrismTransportIcons.repeatOneRes else com.lastwave.app.ui.common.PrismTransportIcons.repeatAllRes,
+                        contentDescription = "Repeat",
+                        tint = if (isRepeatActiveLyrics) MaterialTheme.colorScheme.primary else controlIconTint.copy(alpha = 0.65f),
+                        activeDot = isRepeatActiveLyrics,
+                        activeOutline = isRepeatActiveLyrics,
+                        modifier = Modifier.size(28.dp),
                     )
                 }
             }

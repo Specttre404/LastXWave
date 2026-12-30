@@ -122,19 +122,18 @@ class WaveV24MasterGuardrailTest {
         assertFalse("LastXWaveIcons must NOT contain stock 2014 Play stub", iconsText.contains("moveTo(8f, 5.14f)"))
 
         val playerHostText = (findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText())
-        assertTrue("PlayerHost must use LastXWaveIcons for SkipPrevious", playerHostText.contains("LastXWaveIcons.SkipPrevious"))
-        assertTrue("PlayerHost must use LastXWaveIcons for Shuffle", playerHostText.contains("LastXWaveIcons.Shuffle"))
-        assertTrue("PlayerHost must use LastXWaveIcons for Repeat", playerHostText.contains("LastXWaveIcons.Repeat"))
+        assertTrue("PlayerHost must use PrismTransportIcons for SkipPrevious", playerHostText.contains("PrismTransportIcons.skipPreviousRes"))
+        assertTrue("PlayerHost must use PrismTransportIcons for Shuffle", playerHostText.contains("PrismTransportIcons.shuffleRes"))
+        assertTrue("PlayerHost must use PrismTransportIcons for Repeat", playerHostText.contains("PrismTransportIcons.repeatAllRes"))
 
         val miniPlayerText = findFile("src/main/java/com/lastwave/app/ui/player/ExpressiveMiniPlayer.kt").readText()
-        assertTrue("ExpressiveMiniPlayer must use LastXWaveIcons.Play", miniPlayerText.contains("LastXWaveIcons.Play"))
-        assertTrue("ExpressiveMiniPlayer must use LastXWaveIcons.Pause", miniPlayerText.contains("LastXWaveIcons.Pause"))
-        assertTrue("ExpressiveMiniPlayer must use LastXWaveIcons.SkipPrevious", miniPlayerText.contains("LastXWaveIcons.SkipPrevious"))
-        assertTrue("ExpressiveMiniPlayer must use LastXWaveIcons.SkipNext", miniPlayerText.contains("LastXWaveIcons.SkipNext"))
+        assertTrue("ExpressiveMiniPlayer must use PrismAnimatedPlayPauseIcon", miniPlayerText.contains("PrismAnimatedPlayPauseIcon"))
+        assertTrue("ExpressiveMiniPlayer must use PrismTransportIcons.skipPreviousRes", miniPlayerText.contains("PrismTransportIcons.skipPreviousRes"))
+        assertTrue("ExpressiveMiniPlayer must use PrismTransportIcons.skipNextRes", miniPlayerText.contains("PrismTransportIcons.skipNextRes"))
 
         val lyricsText = findFile("src/main/java/com/lastwave/app/ui/player/LyricsView.kt").readText()
-        assertTrue("LyricsView must use LastXWaveIcons.SkipPrevious", lyricsText.contains("LastXWaveIcons.SkipPrevious"))
-        assertTrue("LyricsView must use LastXWaveIcons.SkipNext", lyricsText.contains("LastXWaveIcons.SkipNext"))
+        assertTrue("LyricsView must use PrismTransportIcons.skipPreviousRes", lyricsText.contains("PrismTransportIcons.skipPreviousRes"))
+        assertTrue("LyricsView must use PrismTransportIcons.skipNextRes", lyricsText.contains("PrismTransportIcons.skipNextRes"))
 
         val playDrawable = findFile("src/main/res/drawable/media3_icon_play.xml")
         assertTrue("media3_icon_play.xml must exist", playDrawable.exists())
@@ -179,7 +178,9 @@ class WaveV24MasterGuardrailTest {
         assertTrue("SettingsPreferences must persist uiScaleFactor", settingsPrefText.contains("uiScaleFactor"))
 
         val mainText = findFile("src/main/java/com/lastwave/app/MainActivity.kt").readText()
-        assertTrue("MainActivity must provide LocalDensity", mainText.contains("LocalDensity provides"))
+        val themeText = findFile("src/main/java/com/lastwave/app/ui/theme/Theme.kt").readText()
+        assertFalse("MainActivity must NOT double-scale LocalDensity", mainText.contains("LocalDensity provides customDensity"))
+        assertTrue("Theme.kt must provide single authoritative LocalDensity", themeText.contains("LocalDensity provides calibratedDensity"))
         assertTrue("MainActivity must override onKeyUp for USB DAC volume keys", mainText.contains("override fun onKeyUp("))
         assertTrue("MainActivity must delegate onKeyDown and onKeyUp to UsbDacVolumeController", mainText.contains("UsbDacVolumeController.handleDacVolumeKey"))
 

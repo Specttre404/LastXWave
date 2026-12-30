@@ -146,31 +146,26 @@ private fun rememberDynamicHazeGlassStyle(
     val safeTint = tintBalance.coerceIn(0f, 1f)
     val safeIntensity = accentIntensity.coerceIn(0.55f, 1.45f)
     val opticsProfile = materialStyle.opticsProfile(safeClarity, safeTint)
-    val styleBlurFactor = when (materialStyle) {
-        TranslucentMaterialStyle.REALISTIC -> 0.88f
-        TranslucentMaterialStyle.NATURAL -> 1.0f
-        TranslucentMaterialStyle.SOFT -> 1.24f
-    }
-    // Wide optical span: 0f = heavy frosted velvet (28dp), 1f = crystal optical lens (6dp)
+    val prismTier = PrismMaterialTier.fromTranslucentStyle(materialStyle)
+    val vividPrimary = HarmoniousPrismMath.boostVividChroma(MaterialTheme.colorScheme.primary, safeIntensity)
+    val prismOptics = resolveTranslucentMaterialOptics(
+        tier = prismTier,
+        clarity = safeClarity,
+        tintBalance = safeTint,
+        isDark = isDark,
+        accentColor = vividPrimary,
+    )
+    // Wide optical span driven by 9-OS Harmonious Prism DNA + user perf mode
     val dynamicBlurDp = (
-        (28f - safeClarity * 22f).coerceIn(6f, 28f) *
-            styleBlurFactor *
+        prismOptics.blurDp *
             (preset.blur / 12f).coerceIn(0.85f, 1.25f) *
             perfMode.blurScale
         ).coerceIn(4f, 34f)
-    val vividPrimary = HarmoniousPrismMath.boostVividChroma(MaterialTheme.colorScheme.primary, safeIntensity)
-    val baseTint = if (isDark) Color(0xFF0A0F1A) else Color(0xFFF5F8FD)
-    val accentBlendWeight = (safeTint * if (isDark) 0.58f else 0.48f).coerceIn(0f, 0.62f)
-    val tintedGlass = androidx.compose.ui.graphics.lerp(baseTint, vividPrimary, accentBlendWeight)
-    val glassAlpha = if (isDark) {
-        (0.52f - safeClarity * 0.28f + (opticsProfile.tintAlpha * 0.14f)).coerceIn(0.20f, 0.58f)
-    } else {
-        (0.72f - safeClarity * 0.28f + (opticsProfile.tintAlpha * 0.12f)).coerceIn(0.40f, 0.78f)
-    }
+    val glassAlpha = (prismOptics.tintColor.alpha + (opticsProfile.tintAlpha * 0.12f)).coerceIn(0.20f, 0.80f)
     val continuousShape = shape as? ContinuousRoundedCornerShape
     val roundedShape = shape as? RoundedCornerShape
     val chromaStrength = if (reflectionsEnabled) {
-        opticsProfile.refractionStrength * (0.45f + (1f - safeClarity) * 0.35f) * perfMode.chromaticStrengthScale
+        prismOptics.chromaticStrength * opticsProfile.refractionStrength * 1.15f * perfMode.chromaticStrengthScale
     } else {
         0f
     }
@@ -180,7 +175,7 @@ private fun rememberDynamicHazeGlassStyle(
             GlassPerformanceMode.BALANCED -> 0.92f
             GlassPerformanceMode.BATTERY_SAVER -> 0.35f
         }
-        (opticsProfile.rimSpecularAlpha * 1.45f * perfScale).coerceIn(0.18f, 1.0f)
+        (prismOptics.rimSpecularAlpha * 1.25f * perfScale).coerceIn(0.18f, 1.0f)
     } else {
         0f
     }
@@ -189,14 +184,14 @@ private fun rememberDynamicHazeGlassStyle(
     } else {
         0f
     }
-    val outlineColor = if (isDark) {
-        Color.White.copy(alpha = if (reflectionsEnabled) 0.28f else 0.14f)
+    val safeHazeTint = prismOptics.tintColor.copy(alpha = glassAlpha).toClampedSrgb()
+    val safeHazeBg = prismOptics.backgroundColor.copy(alpha = glassAlpha * 0.68f).toClampedSrgb()
+    val safeOutlineColor = if (reflectionsEnabled) {
+        prismOptics.outlineColor
     } else {
-        Color.Black.copy(alpha = if (reflectionsEnabled) 0.14f else 0.08f)
+        prismOptics.outlineColor.copy(alpha = prismOptics.outlineColor.alpha * 0.55f).toClampedSrgb()
     }
-    val safeHazeTint = tintedGlass.copy(alpha = glassAlpha).toClampedSrgb()
-    val safeHazeBg = tintedGlass.copy(alpha = glassAlpha * 0.68f).toClampedSrgb()
-    val safeOutlineColor = outlineColor.toClampedSrgb()
+    val outlineWidth = prismOptics.outlineWidthDp.dp
     return remember(
         dynamicBlurDp,
         safeHazeTint,
@@ -230,7 +225,7 @@ private fun rememberDynamicHazeGlassStyle(
             if (reflectionsEnabled && rimIntensity > 0f) {
                 rimHighlight(intensity = rimIntensity, width = 1.4.dp, sides = 0.72f)
             }
-            edgeOutline(color = safeOutlineColor, width = 0.85.dp, topAndBottomStrength = 1.0f)
+            edgeOutline(color = safeOutlineColor, width = outlineWidth, topAndBottomStrength = 1.0f)
         }
     }
 }

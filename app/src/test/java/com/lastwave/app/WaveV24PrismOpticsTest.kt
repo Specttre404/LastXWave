@@ -169,7 +169,9 @@ class WaveV24PrismOpticsTest {
         assertFalse("ThemeRepository must contain ZERO pre-API-29 O_MR1 checks", themeRepoText.contains("O_MR1"))
 
         val settingsText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsScreen.kt").readText()
-        assertTrue("SettingsScreen must use epsilon abs( comparison for UI Density Scale", settingsText.contains("abs(misc.uiScaleFactor"))
+        val densityScaleText = findFile("src/main/java/com/lastwave/app/ui/theme/UiDensityScale.kt").readText()
+        assertTrue("SettingsScreen must resolve UI Density Scale via UiDensityPreset.nearestTo", settingsText.contains("UiDensityPreset.nearestTo(misc.uiScaleFactor)"))
+        assertTrue("UiDensityScale must use epsilon abs( comparison for nearest preset", densityScaleText.contains("kotlin.math.abs(it.scale - safe)"))
 
         // Real Ringtone RMS Peaks
         val ringtoneText = findFile("src/main/java/com/lastwave/app/ui/ringtone/RingtoneStudioSheet.kt").readText()
@@ -199,7 +201,7 @@ class WaveV24PrismOpticsTest {
         assertFalse("MusicPlaybackService must NOT use shadowed ic_launcher_logo as smallIcon", serviceText.contains("setSmallIcon(R.drawable.ic_launcher_logo)"))
         assertTrue("MusicPlaybackService must use custom ic_notification_stop", serviceText.contains("R.drawable.ic_notification_stop"))
         assertFalse("MusicPlaybackService must NOT use stock ic_menu_close_clear_cancel", serviceText.contains("ic_menu_close_clear_cancel"))
-        assertTrue("MusicPlaybackService must use state-aware media3_icon_shuffle_on and media3_icon_repeat_all", serviceText.contains("media3_icon_shuffle_on") && serviceText.contains("media3_icon_repeat_all"))
+        assertTrue("MusicPlaybackService must use state-aware ic_prism_shuffle and ic_prism_repeat_all", serviceText.contains("ic_prism_shuffle") && serviceText.contains("ic_prism_repeat_all"))
         assertTrue("ic_notification_stop.xml must exist", findFile("src/main/res/drawable/ic_notification_stop.xml").exists())
 
         // Safe-area navigationBarsPadding on bottom sheets

@@ -304,6 +304,144 @@ internal fun PrismOpticsCustomizationCard(
                 onSelect = { idx -> viewModel.setUiDensityMode(densities[idx]) },
             )
 
+            // Reworked 5-stop Calibrated UI Density Scale (single root LocalDensity + tempered fontScale)
+            val densityPresets = com.lastwave.app.ui.theme.UiDensityPreset.entries
+            val activePreset = com.lastwave.app.ui.theme.UiDensityPreset.nearestTo(misc.uiScaleFactor)
+            val nestedCorner = com.lastwave.app.ui.theme.fusion.concentricCornerDp(24f, 8f).dp
+            Surface(
+                shape = RoundedCornerShape(nestedCorner),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "UI Density Scale · ${"%.2f".format(misc.uiScaleFactor)}× (${activePreset.algoLabel})",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        androidx.compose.material3.TextButton(
+                            onClick = { viewModel.setUiScaleFactor(com.lastwave.app.ui.theme.UiDensityPreset.NATIVE_1X.scale) },
+                        ) {
+                            Text("Reset 1.0×", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        densityPresets.forEach { preset ->
+                            FilterChip(
+                                selected = activePreset == preset,
+                                onClick = {
+                                    com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                                    viewModel.setUiScaleFactor(preset.scale)
+                                },
+                                label = { Text("${preset.algoLabel} (${"%.2f".format(preset.scale)}×)", style = MaterialTheme.typography.labelSmall) },
+                            )
+                        }
+                    }
+                    Slider(
+                        value = misc.uiScaleFactor.coerceIn(
+                            com.lastwave.app.ui.theme.UiDensityPreset.MIN_SCALE,
+                            com.lastwave.app.ui.theme.UiDensityPreset.MAX_SCALE,
+                        ),
+                        onValueChange = { next ->
+                            viewModel.setUiScaleFactor((kotlin.math.round(next * 100f) / 100f))
+                        },
+                        valueRange = com.lastwave.app.ui.theme.UiDensityPreset.MIN_SCALE..com.lastwave.app.ui.theme.UiDensityPreset.MAX_SCALE,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "Preview: ${activePreset.description}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        val (_, temperedFont) = com.lastwave.app.ui.theme.computeScaledDensity(1f, 1f, misc.uiScaleFactor)
+                        Text(
+                            "Text ${"%.2f".format(temperedFont)}×",
+                            style = com.lastwave.app.ui.theme.TabularNumericStyle,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+
+            // 9-OS Harmonious Prism Blend DNA Card (22/20/14/11/9/8/6/5/5 = 100%)
+            var showDnaBreakdown by remember { mutableStateOf(false) }
+            Surface(
+                shape = RoundedCornerShape(nestedCorner),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(0.75.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
+                modifier = Modifier.fillMaxWidth().clickable { showDnaBreakdown = !showDnaBreakdown },
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            "9-OS Harmonious Prism DNA (${com.lastwave.app.ui.theme.fusion.HarmoniousPrismBlendRegistry.totalBlendPercent()}%)",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            if (showDnaBreakdown) "Collapse" else "Inspect 9 OS",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(9.dp).clip(CircleShape),
+                    ) {
+                        com.lastwave.app.ui.theme.fusion.HarmoniousPrismBlendRegistry.pillars.forEach { pillar ->
+                            Box(
+                                modifier = Modifier
+                                    .weight(pillar.weightPercent.toFloat())
+                                    .fillMaxHeight()
+                                    .background(Color(pillar.swatchHex)),
+                            )
+                        }
+                    }
+                    if (showDnaBreakdown) {
+                        com.lastwave.app.ui.theme.fusion.HarmoniousPrismBlendRegistry.pillars.forEach { pillar ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        "${pillar.osName} · ${pillar.designLanguage}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        "${pillar.canaryChannel} — ${pillar.ownedSubsystem}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Text(
+                                    "${pillar.weightPercent}%",
+                                    style = com.lastwave.app.ui.theme.TabularNumericStyle,
+                                    color = Color(pillar.swatchHex),
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
             Text("Symbiote Morph Speed", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             val speeds = com.lastwave.app.ui.theme.fusion.SymbioteSpeedStyle.entries
             com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup(

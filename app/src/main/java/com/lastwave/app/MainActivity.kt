@@ -272,12 +272,6 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     }
                 }
             }
-            val uiScale = com.lastwave.app.data.local.UiScaleSafety.clampScale(themeState.uiScaleFactor)
-            val baseDensity = androidx.compose.ui.platform.LocalDensity.current
-            val customDensity = remember(baseDensity, uiScale) {
-                androidx.compose.ui.unit.Density(density = baseDensity.density * uiScale, fontScale = baseDensity.fontScale)
-            }
-
             androidx.compose.runtime.CompositionLocalProvider(
                 com.lastwave.app.ui.theme.LocalDisplayOptics provides displayOptics,
                 com.lastwave.app.ui.theme.fusion.LocalPrismReflectionsEnabled provides prismReflectionsEnabled,
@@ -288,7 +282,6 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 com.lastwave.app.ui.theme.fusion.LocalLiquidGlassBackdrop provides null,
                 com.lastwave.app.ui.theme.fusion.LocalBackdropFreezeState provides backdropFreezeState,
                 com.lastwave.app.ui.theme.fusion.LocalBackdropFrozen provides backdropFreezeState.isFrozen,
-                androidx.compose.ui.platform.LocalDensity provides customDensity,
             ) {
                 SymbioteThemeTransition(isDark = isDarkTheme) {
                     LastWaveTheme(themeState = themeState) {

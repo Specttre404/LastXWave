@@ -50,16 +50,21 @@ fun ConstellationsLyricsView(
 
     val nextTimeMs = nextLine?.timeMs ?: (activeLine?.timeMs?.plus(3500L) ?: (currentPositionMs + 3500L))
     val lineProgress = if (activeLine != null) {
-        ((currentPositionMs - activeLine.timeMs).toFloat() / (nextTimeMs - activeLine.timeMs).coerceAtLeast(500L)).coerceIn(0f, 1f)
+        com.lastwave.app.data.lyrics.LyricsEnhancements.computeLyricLineProgress(
+            positionMs = currentPositionMs,
+            lineStartMs = activeLine.timeMs,
+            nextLineStartMs = nextTimeMs,
+        )
     } else 0f
 
     val words = remember(activeLine?.text) {
         activeLine?.text?.split(" ")?.filter { it.isNotBlank() }.orEmpty()
     }
-    val activeWordIdx = remember(words, lineProgress) {
-        if (words.isEmpty()) 0
-        else (lineProgress * words.size).toInt().coerceIn(0, words.lastIndex)
+    val wordProgress = remember(words, lineProgress) {
+        com.lastwave.app.data.lyrics.LyricsEnhancements.computeActiveWordProgress(words, lineProgress)
     }
+    val activeWordIdx = wordProgress.activeWordIndex.coerceAtLeast(0)
+    val reducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
 
     val activeColorHdr = com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath.extendedLuminanceColor(
         base = Color.White,

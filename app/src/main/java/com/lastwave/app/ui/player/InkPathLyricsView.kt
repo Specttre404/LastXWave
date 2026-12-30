@@ -55,15 +55,20 @@ fun InkPathLyricsView(
         ((nextLine?.timeMs ?: (activeLine?.timeMs?.plus(3000L) ?: 3000L)) - (activeLine?.timeMs ?: 0L)).coerceAtLeast(600L)
     }
 
-    val targetReveal = remember(currentPositionMs, activeLine?.timeMs, lineDurationMs) {
+    val targetReveal = remember(currentPositionMs, activeLine?.timeMs, nextLine?.timeMs, lineDurationMs) {
         if (activeLine != null) {
-            ((currentPositionMs - activeLine.timeMs).toFloat() / lineDurationMs.toFloat()).coerceIn(0f, 1f)
+            com.lastwave.app.data.lyrics.LyricsEnhancements.computeLyricLineProgress(
+                positionMs = currentPositionMs,
+                lineStartMs = activeLine.timeMs,
+                nextLineStartMs = activeLine.timeMs + lineDurationMs,
+            )
         } else 0f
     }
+    val reducedMotion = com.lastwave.app.ui.theme.LocalReducedMotion.current
 
     val revealFraction by animateFloatAsState(
         targetValue = targetReveal,
-        animationSpec = tween(durationMillis = if (isPlaying) 90 else 0),
+        animationSpec = tween(durationMillis = if (isPlaying && !reducedMotion) 90 else 0),
         label = "inkReveal",
     )
 

@@ -168,4 +168,44 @@ object LyricsEnhancements {
         }
         return paired
     }
+
+    /**
+     * Deterministic active-line progress in `0f..1f`. Safe on zero/negative durations
+     * and out-of-range timestamps so all 6 Lyrics motion modes stay jitter-free.
+     */
+    fun computeLyricLineProgress(
+        positionMs: Long,
+        lineStartMs: Long,
+        nextLineStartMs: Long,
+    ): Float {
+        if (nextLineStartMs <= lineStartMs) {
+            return if (positionMs >= lineStartMs) 1f else 0f
+        }
+        val duration = (nextLineStartMs - lineStartMs).coerceAtLeast(1L)
+        return ((positionMs - lineStartMs).toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+    }
+
+    data class ActiveWordProgress(
+        val activeWordIndex: Int,
+        val activeWordFraction: Float,
+    )
+
+    /**
+     * Maps normalized line progress (`0f..1f`) cleanly onto a word list so
+     * line-synced `.lrc` files animate identically smoothly to word-synced files.
+     */
+    fun computeActiveWordProgress(
+        words: List<String>,
+        lineProgress: Float,
+    ): ActiveWordProgress {
+        if (words.isEmpty()) return ActiveWordProgress(activeWordIndex = -1, activeWordFraction = 0f)
+        val p = lineProgress.coerceIn(0f, 1f)
+        if (p >= 1f) return ActiveWordProgress(activeWordIndex = words.lastIndex, activeWordFraction = 1f)
+        val scaled = p * words.size.toFloat()
+        val idx = scaled.toInt().coerceIn(0, words.lastIndex)
+        return ActiveWordProgress(
+            activeWordIndex = idx,
+            activeWordFraction = (scaled - idx.toFloat()).coerceIn(0f, 1f),
+        )
+    }
 }

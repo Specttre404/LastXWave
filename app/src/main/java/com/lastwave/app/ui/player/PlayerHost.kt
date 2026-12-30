@@ -923,24 +923,11 @@ private fun ExpandedPlayer(
 
 @Composable
 internal fun AnimatedPlayPauseIcon(isPlaying: Boolean, modifier: Modifier = Modifier, tint: Color = androidx.compose.material3.LocalContentColor.current) {
-    AnimatedContent(
-        targetState = isPlaying,
-        transitionSpec = {
-            (fadeIn(tween(ExpressiveMotion.Quick)) +
-                scaleIn(ExpressiveMotion.spatialSpring(), initialScale = 0.7f)) togetherWith
-                (fadeOut(tween(ExpressiveMotion.Quick)) +
-                    scaleOut(tween(ExpressiveMotion.Quick), targetScale = 0.7f))
-        },
-        label = "playPauseIcon",
+    com.lastwave.app.ui.common.PrismAnimatedPlayPauseIcon(
+        isPlaying = isPlaying,
         modifier = modifier,
-    ) { playing ->
-        Icon(
-            if (playing) com.lastwave.app.ui.common.LastXWaveIcons.Pause else com.lastwave.app.ui.common.LastXWaveIcons.Play,
-            contentDescription = "Play or pause",
-            tint = tint,
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
+        tint = tint,
+    )
 }
 
 

@@ -663,15 +663,12 @@ fun SettingsScreen(
                                 iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                 iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 title = "UI Density Scale",
-                                subtitle = "Scale = ${"%.2f".format(misc.uiScaleFactor)}x • Pure-Compose LocalDensity",
+                                subtitle = "${com.lastwave.app.ui.theme.UiDensityPreset.nearestTo(misc.uiScaleFactor).algoLabel} • ${"%.2f".format(misc.uiScaleFactor)}× calibrated",
                                 onClick = {
-                                    val nextScale = when {
-                                        kotlin.math.abs(misc.uiScaleFactor - 0.90f) < 0.01f -> 1.00f
-                                        kotlin.math.abs(misc.uiScaleFactor - 1.00f) < 0.01f -> 1.08f
-                                        kotlin.math.abs(misc.uiScaleFactor - 1.08f) < 0.01f -> 1.15f
-                                        else -> 0.90f
-                                    }
-                                    viewModel.setUiScaleFactor(nextScale)
+                                    val presets = com.lastwave.app.ui.theme.UiDensityPreset.entries
+                                    val current = com.lastwave.app.ui.theme.UiDensityPreset.nearestTo(misc.uiScaleFactor)
+                                    val next = presets[(current.ordinal + 1) % presets.size]
+                                    viewModel.setUiScaleFactor(next.scale)
                                 },
                                 position = position,
                             )

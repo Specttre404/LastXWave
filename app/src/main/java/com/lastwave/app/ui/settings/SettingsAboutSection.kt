@@ -472,16 +472,18 @@ internal fun appVersionName(context: android.content.Context): String = try {
 private fun AboutCard(versionName: String) {
     val context = LocalContext.current
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current
+    var showAllPillars by remember { mutableStateOf(false) }
 
     Card(
-        shape = CardOuterShape,
+        shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh),
-        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.25f) else Color.Transparent),
+        border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
         modifier = Modifier.fillMaxWidth().wrapContentHeight(),
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(vertical = 24.dp, horizontal = 20.dp),
+            Modifier.fillMaxWidth().padding(vertical = 22.dp, horizontal = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(
                 Modifier
@@ -497,105 +499,167 @@ private fun AboutCard(versionName: String) {
                     modifier = Modifier.size(72.dp),
                 )
             }
-            Spacer(Modifier.height(14.dp))
 
             Surface(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(com.lastwave.app.ui.theme.fusion.concentricCornerDp(24f, 6f).dp),
                 color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.25f) else Color.Transparent),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 12.dp),
+                border = BorderStroke(0.75.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
-                    modifier = Modifier.padding(18.dp),
+                    modifier = Modifier.padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(
-                        text = "LastXWave",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
-                    )
                     val cleanVersion = com.lastwave.app.ui.common.ChangelogRegistry.cleanDisplayVersion(versionName)
                     Text(
-                        text = "Version $cleanVersion · Antigravity Build",
-                        style = MaterialTheme.typography.labelSmall,
+                        text = "LastXWave v$cleanVersion",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "ANTIGRAVITY × UPDATED HARMONIOUS PRISM · CANARY / NIGHTLY / DEV",
+                        style = TabularNumericStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "Canary / Nightly / Dev Rig · 100% AlgoSpeak-Only",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = "Built unapologetically on Android 15 through Android 18 & Android Canary (minSdk 35, compileSdk 37.2, targetSdk 37, arm64-v8a, 16 KB ELF aligned). Gatekeep-free, touch-grass offline, algo-proof rig with un-alived trackers, zero snoops, zero cloud AI SDKs, zero slop — every switch, crate & toast runs fluent AlgoSpeak.",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = "arm64-v8a · minSdk 35 · Android 15 to Android 18 & Canary · 16 KB ELF (0x4000)",
+                        style = TabularNumericStyle.copy(fontSize = 11.sp),
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = "Updated Harmonious Prism × Antigravity Optics: repaired Clarity, Chroma Intensity, Glass Tint Balance, Translucent Styles & Specular Reflections, frame-1 SafeColorSpaceGradients, 4-Icon Drip, outward Light↔Dark Venom Symbiote stealth morph, Exclusive Personalized Drop Cards & Edge-to-Edge OLED Stage Visualizer.",
+                        text = "Built unapologetically for zero snoops, un-alived trackers, zero cloud AI SDKs, zero slop — a gatekeep-free, touch-grass offline algo-proof sound rig cooked in lock-free C++20 where every switch, crate & toast speaks fluent AlgoSpeak.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (isPitchBlack) Color(0xFFE2E8F0) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = "True Bit-Exact Audio Telemetry · No-cap vibe-check cooked in C++20 lock-free 16-band PEQ + AutoEQ .txt, partitioned FFT convolution + libsoxr IR resampling, 2 AM Night Rig, Tube Warmth + Sub-Bass Harmonics, Vinyl Varispeed Lock, static libFLAC 1.5.0, AES-256-GCM .lxw Vault, Ghost mode & Sovereign Offline Kill-Switch — main-character bops, zero fluff.",
+                        text = "True Bit-Exact Audio Telemetry · No-cap vibe-check: 16-band PEQ + AutoEQ .txt, partitioned FFT convolution, 2 AM Night Rig, Tube Warmth, Vinyl Varispeed Lock, static libFLAC 1.5.0, AES-256-GCM .lxw Vault, Ghost mode, 4-Icon Drip, outward Venom Symbiote stealth morph (Vishal Kaithoju, MIT) & Sovereign Offline Kill-Switch — main-character bops, zero fluff.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = "Canary / Nightly / Dev Rig Receipts",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
-                    )
-
-                    val techChips = listOf(
-                        "Android 15–18 & Canary", "AGP 9.7.0-alpha02", "Gradle 9.10-M3",
-                        "Kotlin 2.5.20-Beta1", "Compose 2026.12.01", "M3 1.6.0-alpha03",
-                        "AGSL GPU", "Haze 2.3.0", "Media3 1.12.0-rc02", "Room3 3.1-rc01",
-                        "Ktor 3.6.3", "OkHttp 5.5.1", "Oboe 1.11.2", "libFLAC 1.5.0",
-                        "TagLib 2.3.2", "NDK 31", "16 KB ELF",
-                    )
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        techChips.forEach { chip ->
-                            Surface(
-                                shape = CircleShape,
-                                color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f),
-                                border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.25f) else Color.Transparent),
-                            ) {
-                                Text(
-                                    chip,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "Props to Vishal Kaithoju (Symbiote, MIT) for the outward Light↔Dark Venom Symbiote transition origin.",
-                        style = MaterialTheme.typography.labelSmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                 }
             }
 
-            Spacer(Modifier.height(8.dp))
+            // 9-OS Harmonious Prism Blend DNA (22/20/14/11/9/8/6/5/5 = 100%)
+            Surface(
+                shape = RoundedCornerShape(com.lastwave.app.ui.theme.fusion.concentricCornerDp(24f, 6f).dp),
+                color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(0.75.dp, if (isPitchBlack) Color.White.copy(alpha = 0.25f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                modifier = Modifier.fillMaxWidth().clickable { showAllPillars = !showAllPillars },
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "9-OS Harmonious Prism DNA (${com.lastwave.app.ui.theme.fusion.HarmoniousPrismBlendRegistry.totalBlendPercent()}%)",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = if (showAllPillars) "Hide" else "Expand 9 OS",
+                            style = TabularNumericStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(10.dp)
+                            .clip(CircleShape),
+                    ) {
+                        com.lastwave.app.ui.theme.fusion.HarmoniousPrismBlendRegistry.pillars.forEach { pillar ->
+                            Box(
+                                modifier = Modifier
+                                    .weight(pillar.weightPercent.toFloat())
+                                    .fillMaxHeight()
+                                    .background(Color(pillar.swatchHex)),
+                            )
+                        }
+                    }
+                    if (showAllPillars) {
+                        com.lastwave.app.ui.theme.fusion.HarmoniousPrismBlendRegistry.pillars.forEach { pillar ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        text = "${pillar.osName} · ${pillar.designLanguage}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        text = "${pillar.canaryChannel} — ${pillar.algoRole}",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Text(
+                                    text = "${pillar.weightPercent}%",
+                                    style = TabularNumericStyle.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                                    color = Color(pillar.swatchHex),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Live Canary / Nightly / Dev Stack Receipts
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "Canary / Nightly / Dev Stack Receipts",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                )
+                val techChips = listOf(
+                    "Android 15–18 & Canary", "Gradle 9.10-Nightly", "AGP 9.7.0-alpha02",
+                    "Kotlin 2.5.20-Beta1", "Compose 2026.12.01", "M3 1.6.0-alpha03",
+                    "AGSL GPU", "Haze 2.3.0", "Media3 1.12.0-rc02", "Room3 3.1-rc01",
+                    "Coroutines 1.12-rc01", "Ktor 3.6.3", "OkHttp 5.5.1", "Okio 3.19.0",
+                    "MediaRouter 1.9.1", "Oboe 1.11.2", "libFLAC 1.5.0", "TagLib 2.3.2",
+                    "NDK 31", "16 KB ELF",
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    techChips.forEach { chip ->
+                        Surface(
+                            shape = CircleShape,
+                            color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.62f),
+                            border = BorderStroke(0.75.dp, if (isPitchBlack) Color.White.copy(alpha = 0.25f) else Color.Transparent),
+                        ) {
+                            Text(
+                                chip,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                style = TabularNumericStyle.copy(fontSize = 10.sp),
+                                color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Text(
+                text = "Props to Vishal Kaithoju (Symbiote, MIT) for the outward Light↔Dark Venom Symbiote transition origin · GPL-3.0 open-source license receipts.",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
             OutlinedButton(
                 onClick = {
                     val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://x.com/Ishan____404"))
@@ -603,9 +667,8 @@ private fun AboutCard(versionName: String) {
                 },
                 shape = ExpressivePillShape,
             ) {
-                Text("@Ishan____404 on X (Twitter)", style = MaterialTheme.typography.labelMedium)
+                Text("@Ishan____404 on X", style = MaterialTheme.typography.labelMedium)
             }
-            Spacer(Modifier.height(8.dp))
             Text(
                 "Maintained by Ishan · Built with Antigravity · Zero snoops",
                 style = MaterialTheme.typography.bodySmall,

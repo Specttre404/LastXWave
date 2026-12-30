@@ -2,7 +2,7 @@
 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
-    <img src=".github/assets/hero-light.svg" alt="LastXWave v2.8 — Antigravity × Updated Harmonious Prism × Canary Stack" width="100%">
+    <img src=".github/assets/hero-light.svg" alt="LastXWave v2.8 — Antigravity × 9-OS Harmonious Prism × Canary Stack" width="100%">
   </picture>
 
   <br /><br />
@@ -12,23 +12,23 @@
     &nbsp;
     <img src="https://img.shields.io/badge/Track-Canary%20%7C%20Nightly%20%7C%20Dev-6D28D9?style=flat-square" alt="Canary Nightly Dev Track">
     &nbsp;
-    <img src="https://img.shields.io/badge/Voice-100%25%20AlgoSpeak-059669?style=flat-square" alt="100% AlgoSpeak-Only">
+    <img src="https://img.shields.io/badge/Optics-9--OS%20Harmonious%20Prism-0EA5E9?style=flat-square" alt="9-OS Harmonious Prism">
     &nbsp;
-    <img src="https://img.shields.io/badge/Optics-Harmonious%20Prism-0EA5E9?style=flat-square" alt="Updated Harmonious Prism">
+    <img src="https://img.shields.io/badge/Voice-100%25%20AlgoSpeak-059669?style=flat-square" alt="100% AlgoSpeak-Only">
     &nbsp;
     <img src="https://img.shields.io/badge/Engineered%20With-Antigravity-111827?style=flat-square" alt="Antigravity">
   </p>
 
   <p align="center">
-    <img src="https://img.shields.io/badge/Kotlin-2.5.20--Beta1-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.5.20-Beta1">
+    <img src="https://img.shields.io/badge/Gradle-9.10--Nightly-02303A?style=flat-square&logo=gradle&logoColor=white" alt="Gradle 9.10 Nightly">
     &nbsp;
     <img src="https://img.shields.io/badge/AGP-9.7.0--alpha02-3DDC84?style=flat-square&logo=android&logoColor=white" alt="AGP 9.7.0-alpha02">
+    &nbsp;
+    <img src="https://img.shields.io/badge/Kotlin-2.5.20--Beta1-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.5.20-Beta1">
     &nbsp;
     <img src="https://img.shields.io/badge/Haze-2.3.0-0284C7?style=flat-square" alt="Haze 2.3.0">
     &nbsp;
     <img src="https://img.shields.io/badge/Media3-1.12.0--rc02-EA4335?style=flat-square" alt="Media3 1.12.0-rc02">
-    &nbsp;
-    <img src="https://img.shields.io/badge/Room%203-3.1.0--rc01-2563EB?style=flat-square&logo=android&logoColor=white" alt="Room 3.1.0-rc01">
     &nbsp;
     <img src="https://img.shields.io/badge/16%20KB%20ELF-0x4000-0F766E?style=flat-square&logo=linux&logoColor=white" alt="16 KB ELF Aligned">
   </p>
@@ -36,12 +36,11 @@
   <br />
 
   <a href="https://specttre404.github.io/LastXWave/"><b>Live Showcase (specttre404.github.io/LastXWave)</b></a> &nbsp;·&nbsp;
-  <a href="#-how-to-install"><b>Install</b></a> &nbsp;·&nbsp;
-  <a href="#canary--nightly--dev-stack-receipts"><b>Canary Rig</b></a> &nbsp;·&nbsp;
-  <a href="#updated-harmonious-prism--antigravity-optics"><b>Prism Optics</b></a> &nbsp;·&nbsp;
-  <a href="#v28-rig-capabilities"><b>Capabilities</b></a> &nbsp;·&nbsp;
+  <a href="#-how-to-install"><b>How to Install</b></a> &nbsp;·&nbsp;
+  <a href="#v28-vs-legacy-v1xv24-comparison"><b>v2.8 vs Legacy</b></a> &nbsp;·&nbsp;
+  <a href="#9-os-harmonious-prism-dna-2220141198655--100"><b>9-OS Prism DNA</b></a> &nbsp;·&nbsp;
+  <a href="#canary--nightly--dev-stack-receipts"><b>Canary Stack</b></a> &nbsp;·&nbsp;
   <a href="#curated-android-daily-drivers-recommended-by-ishan"><b>Daily Drivers</b></a> &nbsp;·&nbsp;
-  <a href="#verify-sha-256--signature"><b>Verify</b></a> &nbsp;·&nbsp;
   <a href="#credits--open-source-receipts"><b>Credits</b></a>
 
   <br /><br />
@@ -49,122 +48,103 @@
 </div>
 
 > [!IMPORTANT]
-> **LastXWave `v2.8` — Built with Antigravity on Canary / Nightly / Dev Toolchains**  
-> A gatekeep-free, touch-grass offline-first Android sound rig locked to **Android 15 through Android 18 & Android Canary (`minSdk = 35`, `compileSdk = 37.2`, `targetSdk = 37`, `arm64-v8a`)**. Zero snoops, un-alived trackers, zero cloud AI SDKs, zero plain-English toggle — every switch, meter, crate, and toast runs fluent **AlgoSpeak**. Cooked with lock-free **C++20 Oboe 1.11.2 DSP**, **16-band Parametric EQ**, **static `libFLAC 1.5.0`**, **Haze 2.3.0 Updated Harmonious Prism optics**, **AES-256-GCM `.lxw` vault backups**, and **Sovereign Offline Kill-Switch**. Verified by **361 passing unit & architectural guardrail tests**.
+> **About LastXWave `v2.8` — Built with Antigravity (Not Another Music Wrapper)**  
+> LastXWave is a gatekeep-free, touch-grass offline-first sound rig engineered purely for **Android 15 through Android 18 & Android Canary (`minSdk = 35`, `arm64-v8a`, `16 KB` ELF `0x4000`)**. Zero trackers, un-alived snoops, zero cloud AI SDKs, zero plain-English toggle — every switch, meter, crate, and toast speaks fluent **AlgoSpeak**. Powered by lock-free **C++20 `Oboe 1.11.2` DSP**, **16-band Parametric EQ + AutoEQ `.txt`**, **static `libFLAC 1.5.0`**, **re-engineered 9-OS Harmonious Prism optics (`22/20/14/11/9/8/6/5/5 = 100%`)**, custom Harmonious Prism transport icons across all 5 playback surfaces, all 6 repaired Lyrics motion modes, reworked 5-stop UI Density Scale, **AES-256-GCM `.lxw` vault backups**, and a **Sovereign Offline Kill-Switch**. Verified by **367 / 367** passing unit & architectural guardrail tests (`0` skipped).
 
-| Spec | Receipt |
-| :--- | :--- |
-| **Platform Floor** | Android 15 through Android 18 & Android Canary (`API 35–38+`, `arm64-v8a`) |
-| **Native Alignment** | `16 KB` ELF page-aligned (`0x4000`) on `lastwave_audio`, `soxr`, and `quickjs` |
-| **Binary Profile** | Single-DEX R8 Full Mode APK (`~21 MB`), APK Signature v2 + v3 (`CN=Android Debug` rejected) |
-| **Audio Path** | C++20 lock-free DSP (`Oboe 1.11.2`, `libsoxr 0.1.3`, `libFLAC 1.5.0`, `TagLib 2.3.2`) |
-| **Privacy Posture** | `0` trackers, `0` analytics beacons, `0` cloud AI SDKs, Tink AEAD-256 + DoH/Proxy + Kill-Switch |
-| **Voice & Optics** | **100% AlgoSpeak-Only** + **Updated Harmonious Prism × Antigravity** (frame-1 `SafeColorSpaceGradients`) |
-| **Test Gate** | **361 / 361** passing JUnit / Robolectric / Guardrail tests across `75` suites (`0` skipped) |
+---
+
+## 9-OS Harmonious Prism DNA (`22/20/14/11/9/8/6/5/5 = 100%`)
+
+Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary / Nightly / Dev** channels — zero filler percentages, every pillar owns real Compose/Haze/Motion math:
+
+| Weight | OS & Canary / Dev Channel | Official UX / UI Language | Owned Subsystem in LastXWave |
+| :---: | :--- | :--- | :--- |
+| **`22%`** | **Android 18 Beta 2** (`API 38`) & **Canary `2612`** (`ZP11.261120.006`) | *Material 3 Expressive* | Structural/motion spine, `Spatial` vs. `Effects` springs, 35-shape morph, Nav 3 Shared-Axis, `Google Sans Flex`, API 38 output switcher & value-lock safety |
+| **`20%`** | **iOS 27.4 Dev Beta 1 v2** (`24D5036l`) & **macOS Golden Gate 27.4 Beta** | *Liquid Glass* | Primary optical refraction core, `concentricCornerDp(...)` nesting, uniform contrast refraction, Clear-to-Tinted appearance slider & `1px` specular rims |
+| **`14%`** | **OriginOS 7** (`Dec 2026 Wave`) | *Dynamic Translucent Material & Fluid Motion* | 3 calibrated translucent tiers (*Crystal Realistic / Prism Natural / Velvet Soft*), water-droplet merge, Light in Motion & GPU fling-freeze offload |
+| **`11%`** | **One UI 9.5 Beta 3 + Hotfix** | *One UI 9 / 9.5* | Bottom-weighted ergonomics, floating tab bars, glass button outlines, 4-step opacity discipline, dark scrims & album-tinted `WavySeekBar` |
+| **`9%`** | **ColorOS 17** (`Dec 29 Unified OPPO / OnePlus / realme`) | *Living Flow Design* | *Luminous Rendering* & *Laminar Flow* interruptible velocity, elastic press scale (`0.965f`) & continuous mini-to-full morph |
+| **`8%`** | **Nothing OS 5.0** (`Beta Hub V2.0` + `Dec 16 5.0`) | *Lucent* + *Geist* / *Gooey* / *Micrographics* | Anti-slop counterweight (`0.75dp` hairlines, tabular monospace telemetry, micrographic Stage meters, `#000000` Stealth OLED) |
+| **`6%`** | **HyperOS 4** (`Pilot/Beta 4.0.1.0.XPAINXM`) | *Effortless Aesthetics* (*Soft Light Glass*) | Breathing ambient color sensing, tap-to-glow / drag-to-flow light trails, content-adaptive transparency & variable clock typography |
+| **`5%`** | **MagicOS 11** (`Open Beta Wave 3 + Global`, `12` dev) | *Liquid Glass Interface* & *Evolved Magic Capsule* | *Luminous & Hummingbird* adaptive codec/link capsule pill & crisp detached context sheets |
+| **`5%`** | **HarmonyOS 7** (`7.0.0` / `Dev Beta API 26`) | *Harmony Design* | ArkGraphics 2D/3D spatial light bloom & pointer-origin caustic ripples on sliders, faders & transport controls |
+
+---
+
+## v2.8 vs. Legacy (`v1.x–v2.4`) Comparison
+
+| Dimension | Legacy (`v1.x–v2.4`) | LastXWave `v2.8` (Antigravity) |
+| :--- | :--- | :--- |
+| **Platform & Binary Target** | `API 26–29`, multi-ABI bloat, legacy `4 KB` ELF alignment | **`minSdk = 35`** (Android 15–18 & Canary), pure **`arm64-v8a`**, **`16 KB` (`0x4000`) ELF**, `~21.2 MB` Single-DEX R8 Full Mode (`0` R8 warnings) |
+| **Toolchain & Dependencies** | Stable LTS pinning lagging behind platform APIs | **100% Canary / Nightly / Dev**: Gradle `9.10.0-20261225021112+0000`, AGP `9.7.0-alpha02`, Kotlin `2.5.20-Beta1`, Compose `2026.12.01`, M3 `1.6.0-alpha03`, Media3 `1.12.0-rc02`, Room 3 `3.1.0-rc01`, Coroutines `1.12.0-rc01`, OkHttp `5.5.1`, Okio `3.19.0`, MediaRouter `1.9.1`, Haze `2.3.0`, Oboe `1.11.2` |
+| **Audio Engine & Pro DSP** | Stock ExoPlayer + legacy Android `AudioEffect` | **C++20 lock-free engine**: `Oboe 1.11.2`, **16-Band Parametric EQ + AutoEQ `.txt`**, `libsoxr` WAV IR Partitioned FFT Convolver, Balance/Mono/Swap/Phase, **Vinyl Varispeed Lock**, **2 AM Night Rig**, Tube Warmth + Sub-Bass Harmonics, Honest Bit-Perfect Signal-Path Rig, Crossfade Curves + Album Gapless Guard, Micro-Fade & Per-Track Trim |
+| **Optics, Icons & Typography** | Flat Material + stock 2014 triangle transport icons | **Re-engineered 9-OS Harmonious Prism (`22/20/14/11/9/8/6/5/5`)**, Haze `2.3.0`, `SafeColorSpaceGradients`, custom `ic_prism_*` transport icons across **all 5 surfaces** (Full Player, Mini Player, Notification, Lockscreen, Lyrics Dock), 4-Icon Drip, reworked 5-stop **UI Density Scale**, Font Switcher & outward Light↔Dark Venom Symbiote (Vishal Kaithoju) |
+| **Lyrics, Drop Cards & Stage** | Static text & raw URL sharing | **All 6 live Lyrics motion modes** (`Fluid Karaoke`, `Depth Blur`, `Kinetic Slide`, `Frosted Focus Card`, `Aether Constellations`, `Aether Ink Path`), deterministic word sweep on line-synced `.lrc`, LRCLIB Top-5 Swapper, Dual-Language `.lrc`, fixed `ARGB_8888` Lyric Card (`9:16`/`1:1`/`4:5` + Waveform), **Exclusive Personalized Track Drop Card Studio** & OLED Stage Visualizer (45s burn-in shift) |
+| **Offline Library & Archiving** | Basic local folder scan | **Smart Dynamic Rule Crates** (`Smart Crate`), local **`.cue` FLAC Parser**, **`TagLib 2.3.2`** + Keyless Hi-Res Cover Art Picker, `.m3u8`/`.xspf`/`.csv` SAF Export, Library Hygiene Cleaner, **Download Queue Policy** (`1..4` slots, Wi-Fi/battery/Sovereign gate, reorder) + Wi-Fi/Cellular split & Offline Pulse Recap Heatmap |
+| **System Integration & Adaptive UX** | Single notification & phone-only layout | 1-tap **System Media Output Switcher**, **3 Android Quick Settings Tiles**, **4 Dynamic Shortcuts**, BT/Wired Media-Button Remapper, Mix Bookmarks, Infinite Radio + Reboot Queue Persistence, **Foldable/Tablet Two-Pane Full Player (`>= 720dp`)** & `NavigationRail` |
+| **Privacy & Sovereign Security** | Plaintext prefs & JSON exports | Android 15 **`BiometricPrompt`** Lock, Tink AEAD + **AES-256-GCM `.lxw` Passphrase Backup Vault**, **True Sovereign Offline Kill-Switch**, pure-OkHttp DoH + HTTP/SOCKS5 Proxy, **6-Cat SponsorBlock** + Time Saved, **Ghosted Snoops** & **Slop Quarantine** (**Anti-AI Protection** & **Power Tweaks**) |
+| **Voice & Copy Philosophy** | Generic corporate strings | **100% AlgoSpeak-Only native voice** (zero English fallback toggle) + strict **Antigravity** branding (zero legacy branding / slop clichés) |
+| **Verification & Quality Gates** | Manual spot checks | **`367 / 367`** executable JUnit / Robolectric / Guardrail tests (`0` skipped), automated `SafeColorSpaceGradients` & AlgoSpeak lint, **`0` C++ warnings**, **`0` R8 warnings** |
 
 ---
 
 ## Canary / Nightly / Dev Stack Receipts
 
-No stale LTS pinning. Every layer ships directly from bleeding-edge **Canary / Nightly / Dev** channels — pulled verbatim from `gradle/libs.versions.toml`, `app/build.gradle.kts`, and `app/src/main/cpp/CMakeLists.txt`:
+Verified directly against `gradle/wrapper/gradle-wrapper.properties`, `gradle/libs.versions.toml`, `app/build.gradle.kts`, and `app/src/main/cpp/CMakeLists.txt`:
 
 | Layer | Component | Exact Version | Channel |
 | :--- | :--- | :--- | :--- |
-| **Build Engine** | Gradle Wrapper | `9.10.0-milestone-3` | Milestone / Canary |
-| **Build Plugin** | Android Gradle Plugin (AGP) | `9.7.0-alpha02` | Alpha / Canary |
-| **Language** | Kotlin + Compose Compiler | `2.5.20-Beta1` (`JVM 21`) | Beta / Dev |
-| **Annotation Proc** | KSP | `2.3.16` | Dev |
+| **Build Engine** | Gradle Wrapper | `9.10.0-20261225021112+0000` | Release Nightly (`HTTP 200`) |
+| **Build Plugin** | AGP | `9.7.0-alpha02` | Alpha / Canary |
+| **Language** | Kotlin / KSP | `2.5.20-Beta1` / `2.3.16` | Beta / Dev (`JVM 21`) |
 | **Platform SDK** | `compileSdk` / `targetSdk` / `minSdk` | `37.2` / `37` / `35` | Android 15–18 & Canary |
-| **UI Core** | Compose BOM | `2026.12.01` (`alpha`) | Canary |
-| **UI / Anim / Found.** | `ui` / `animation` / `foundation` / `activity-compose` | `1.14.0-alpha03` | Alpha |
-| **Design System** | Material 3 Expressive | `1.6.0-alpha03` | Alpha |
-| **Navigation** | Navigation 3 (`runtime` + `ui`) | `1.3.0-alpha07` | Alpha |
-| **Glass Optics** | Haze (`haze` + `haze-glass`) | `2.3.0` | Current |
-| **Playback** | AndroidX Media3 (`exoplayer`, `hls`, `dash`) | `1.12.0-rc02` | RC |
-| **Database** | Room 3 + Bundled SQLite | `3.1.0-rc01` / `2.8.0-rc01` | RC |
-| **Lifecycle** | `lifecycle-*` + `viewmodel-nav3` | `2.12.0-rc01` | RC |
-| **DataStore** | `datastore-preferences` | `1.4.0-alpha01` | Alpha |
-| **Networking** | OkHttp / Ktor / Coil 3 | `5.5.1` / `3.6.3` / `3.7.0` | Current / ECH |
-| **Crypto** | Google Tink (`tink-android`) | `1.24.0` | Current |
-| **Native Toolchain** | Android NDK / CMake / C++ Standard | `31.0.16996043` / `4.1.2` / `C++20` | Canary |
-| **Native Audio** | Oboe / `libFLAC` / `TagLib` / `libsoxr` / `utfcpp` | `1.11.2` / `1.5.0` / `2.3.2` / `0.1.3` / `v4.0.6` | SHA-256 Pinned |
+| **UI & Design** | Compose BOM / M3 Expressive / Core | `2026.12.01` / `1.6.0-alpha03` / `1.14.0-alpha03` | Canary / Alpha |
+| **Navigation & Glass** | Navigation 3 / Haze (`haze-glass`) | `1.3.0-alpha07` / `2.3.0` | Alpha / Current |
+| **Playback & Routing** | Media3 / MediaRouter | `1.12.0-rc02` / `1.9.1` | RC / Current |
+| **DB & Concurrency** | Room 3 / SQLite / Coroutines | `3.1.0-rc01` / `2.8.0-rc01` / `1.12.0-rc01` | RC |
+| **Network & Crypto** | OkHttp / Okio / Ktor / Coil 3 / Tink | `5.5.1` / `3.19.0` / `3.6.3` / `3.7.0` / `1.24.0` | Current |
+| **Native C++20** | NDK / CMake / Oboe / `libFLAC` / `TagLib` / `libsoxr` | `31.0.16996043` / `4.1.2` / `1.11.2` / `1.5.0` / `2.3.2` / `0.1.3` | SHA-256 Pinned |
 
 ---
 
-## 100% AlgoSpeak-Only Native Voice
+## Core Suites & Sound Features
 
-Zero corporate filler. Zero plain-English fallback toggle. Every button, toggle, meter, crate, and toast speaks fluent, readable **AlgoSpeak**:
-
-- **Settings & Safety:** `Ghosted Snoops`, `Slop Quarantine`, `Sovereign Offline Kill-Switch`, `Biometric Vault Lock`, `Incognito Ghost`
-- **Audio & Late Night:** `2 AM Night Rig`, `Honest Bit-Perfect Signal-Path Rig`, `Vinyl Varispeed Lock`, `Snooze Timer` + `Sleep Cut Wheel`
-- **Visuals & Sharing:** `Drop Card Studio`, `4-Icon Drip`, `Chroma Intensity`, `Glass Tint Balance`, `Unspun Lossless Vault`
-- **Actions:** `Lock In`, `Bail`, `Stash`, `Drop`, `Pick Multi`, `Nuke`
-
----
-
-## Updated Harmonious Prism × Antigravity Optics
-
-- **Optical Layer Math:** Repaired **Haze 2.3.0** sibling-backdrop refraction (`28 dp → 6 dp` blur mapped cleanly to **Glass Clarity**), live **Chroma Intensity** HSL scaling, **Glass Tint Balance**, **Translucent Material Styles**, and toggleable **Specular Reflections** (razor-thin 1px rims + diagonal caustic glint).
-- **Frame-1 ColorSpace Safety:** `SafeColorSpaceGradients` harmonizes every gradient stop before Skia/Android `Shader` construction — zero mixed `ExtendedSrgb` / `Srgb` frame-1 crashes.
-- **Outward Light↔Dark Venom Symbiote:** Liquid theme morph erupts outward from your tap origin — full credit to **Vishal Kaithoju (`vishalx0707/symbiote`, MIT)**.
-- **4-Icon Drip & Stage Mode:** 4 launcher aliases (`Default`, `Stealth`, `Cyber`, `Venom`), custom HSL/Hex accent wheel, Font Family switcher, and edge-to-edge **OLED Stage Visualizer** with 45s burn-in pixel shift.
-- **Zero Empty Spaces & Adaptive Foldables:** Resilient multi-tier Start Feed fallback (`cache → Room → Downloads → Device Vault`), `NavigationRail` (`>= 600dp`), **Foldable Two-Pane Full Player** (`>= 720dp`: 48% art/transport + 52% live Lyrics/Queue), and native snap-fling **`PrismWheelPicker`** dials.
-
----
-
-## v2.8 Rig Capabilities
-
-### C++20 Lock-Free Pro-Audio DSP
-- **16-Band Parametric EQ + AutoEQ `.txt` Importer** (lock-free atomic double-buffered biquads)
-- **Partitioned FFT Convolution Reverb** + `libsoxr` WAV IR resampling, 5 room presets, pre-delay wheel (`0–100 ms`), wet/dry blend
-- **Dual-Path Spatial & Output Conditioning:** Stereo Balance, Mono Sum, Channel Swap, Phase Invert, Tube Warmth, Sub-Bass Harmonics, **2 AM Night Rig** compressor
-- **Vinyl Varispeed Lock**, **Crossfade Curves** + Album Gapless Guard, **Micro-Fade** play/pause/seek, **Per-Track Start/End Trim** (LRU-500)
-- **Honest Bit-Perfect Signal-Path Rig**, **Song DNA**, **Prahar** mood routing, **Camelot** harmonic tags, **Pioneer Rekordbox XML** export, **Live Remix** & **Lossless Ringtone Studio** (`libFLAC 1.5.0` + 320 kbps AAC `.m4a` + full-song RMS scan)
-
-### Exclusive Drop Cards, Lyrics & System Mastery
-- **Track Share Drop Card Studio** + fixed software `ARGB_8888` **Lyric Card** (`9:16` / `1:1` / `4:5`, deterministic 36-bar waveform strip, Brand Stamp toggle)
-- **LRCLIB Top-5 Swapper**, **Dual-Language `.lrc`**, per-track sync offset, `.lrc`/`.ttml` picker & editor, mixed RTL/LTR rendering
-- **1-Tap System Media Output Switcher**, **3 Quick Settings Tiles**, **4 Dynamic App Shortcuts**, **BT/Wired Media-Button Remapper**
-- **Mix Bookmarks**, **Infinite Radio** + **Reboot Queue Persistence**, **Offline Pulse Recap & Heatmap Card**
-
-### Offline Crates, Vault Security & Power Tweaks
-- **Smart Dynamic Rule Crates** (`Smart Crate`), local **`.cue` FLAC Parser**, **Keyless Hi-Res Cover Art Picker** + **`TagLib 2.3.2` Tag Editor**
-- **Universal Crate Export** (`.m3u8` / `.xspf` / `.csv`) via Android SAF, **Library Hygiene Cleaner**, **Download Queue Policy** (Wi-Fi-only, `<15%` battery pause, `1..4` concurrency, reorder) & Wi-Fi/Cellular quality split
-- **Anti-AI Protection & Power Tweaks:** **6-category SponsorBlock** + live fluff time-saved, **Ghosted Snoops** ring log, **Slop Quarantine** with 1-tap un-ghost, **Anti-AI Shield**
-- **Sovereign Privacy:** Android 15 **`BiometricPrompt`** vault lock, **Incognito Ghost** mode, pure-OkHttp **RFC 8484 DoH & HTTP/SOCKS5 Proxy**, **Tink AEAD-256** DataStore, **Passphrase-Encrypted AES-256-GCM `.lxw` Backups**, **Sovereign Offline Kill-Switch**, **ListenBrainz** free scrobbling & Audio Twins
+- **Acoustic & DJ Rig:** **Song DNA**, **Prahar** mood routing, **Camelot** harmonic wheel tags, **Pioneer Rekordbox XML** export, **Live Remix**, **Smart Crate**, **Lossless Ringtone Studio** (`libFLAC 1.5.0` + 320 kbps AAC `.m4a`), **ListenBrainz** Audio Twins (free, zero API key).
+- **Anti-AI Protection & Power Tweaks:** 6-category SponsorBlock + live fluff saved, Ghosted Snoops ring log, Slop Quarantine with 1-tap un-ghost, Request a Feature straight to GitHub.
 
 ---
 
 ## 📲 How to Install
 
-1. Open [**GitHub Releases**](https://github.com/Specttre404/LastXWave/releases/latest) and grab **`LastWave-v2.8-universal.apk`** (`arm64-v8a`, Android 15–18 & Canary).
-2. Open the APK using Android's **Package installer** and approve install from your browser/file manager if prompted.
-3. Verify the `SHA-256` hash and signing certificate below before launching.
-4. Need to report a glitch or pitch a tweak? Hit **Settings → About → Request a Feature** or open an issue directly on GitHub.
+Exact release asset produced by [`.github/workflows/release.yml`](.github/workflows/release.yml): **`LastWave-v2.8-universal.apk`**.
 
-### Verify SHA-256 & Signature
+1. **Device Check:** Android **15, 16, 17, 18, or Canary** (`minSdk = 35`), 64-bit **`arm64-v8a`** device, `~25 MB` free storage.
+2. **Download Official APK:** Grab **`LastWave-v2.8-universal.apk`** from [**GitHub Releases**](https://github.com/Specttre404/LastXWave/releases/latest).
+3. **Optional Cryptographic Verify:** Confirm the `SHA-256` hash AND signing certificate before installing (release CI enforces `-PrequireReleaseSigning=true` and hard-rejects `CN=Android Debug`!).
+   ```powershell
+   # Windows PowerShell
+   Get-FileHash .\LastWave-v2.8-universal.apk -Algorithm SHA256
+   ```
+   ```bash
+   # Linux
+   sha256sum LastWave-v2.8-universal.apk
 
-```powershell
-# Windows PowerShell
-Get-FileHash .\LastWave-v2.8-universal.apk -Algorithm SHA256
-```
+   # macOS
+   shasum -a 256 LastWave-v2.8-universal.apk
 
-```bash
-# Linux
-sha256sum LastWave-v2.8-universal.apk
-
-# macOS
-shasum -a 256 LastWave-v2.8-universal.apk
-
-# APK Signature v2/v3 (CI hard-rejects CN=Android Debug)
-apksigner verify --verbose --print-certs LastWave-v2.8-universal.apk
-```
+   # APK Signature v2/v3 verification
+   apksigner verify --verbose --print-certs LastWave-v2.8-universal.apk
+   ```
+4. **Sideload on Android 15–18:** Open `Settings → Apps → Special app access → Install unknown apps` for your browser or file manager, allow it, tap the APK via Android's **Package installer**, and confirm (if Play Protect prompts on non-Play FOSS builds, tap *More details → Install anyway*).
+5. **Android 15+ Restricted Settings (Local Scrobbler):** If the Notification Listener toggle is greyed out after sideloading, open `Settings → Apps → LastXWave → ⋮ (top-right) → Allow restricted settings`, verify with biometrics/PIN, then toggle the Scrobbler on.
+6. **Upgrade Rules (Read Carefully):**
+   - **Official GitHub Release → Newer Official Release:** Installs directly in-place with zero data loss (same production keystore).
+   - **Local Debug-Signed (`CN=Android Debug`) ↔ Official GitHub Release:** Different signatures require uninstalling first — export an encrypted **`.lxw` backup vault** beforehand to keep all crates, presets, and stats!
+   - **Legacy `v2.4` or Earlier:** If a pinned home-screen icon shows *"App isn't installed"* after upgrading to the 4-icon `<activity-alias>` launcher architecture, remove the old shortcut and launch **LastXWave** from the app drawer.
 
 ---
 
 ## Curated Android Daily Drivers (Recommended by Ishan)
-
-Apps that actually earn home-screen space on Android 15–18 & Canary — pulled straight from Ishan's daily rotation:
 
 | App | Lane | Link & Take |
 | :--- | :--- | :--- |
@@ -184,7 +164,6 @@ Apps that actually earn home-screen space on Android 15–18 & Canary — pulled
 ### More by Ishan
 
 - [**OmniForge (`omniforge-8bf.pages.dev`)**](https://omniforge-8bf.pages.dev/) — Free, touch-grass offline browser utility workstation with 30 studios and 250+ zero-login tools.
-- **Helium Browser (Unofficial Android Fork — Gecko Engine)** — Zero-snoop Gecko fork in active dev.
 
 ---
 
@@ -194,16 +173,9 @@ Maintained by [**Ishan (@Specttre404)**](https://github.com/Specttre404) (X: [**
 
 - **Upstream Foundation:** [**LastWave-Native** (`Clash-Projects/LastWave-Native`)](https://github.com/Clash-Projects/LastWave-Native)
 - **Outward Light↔Dark Venom Symbiote:** **Vishal Kaithoju (`vishalx0707/symbiote`, MIT)**
-- **Open-Source Music Clients & UX References:** `BitChord`, `ArchiveTune`, `Metrolist` (`MetrolistGroup/Metrolist` & `innertubex`), `Vivi` / ViVi Music, `OuterTune` / `InnerTune`, `MeeTube`, `Cider`, `Nuvia`, `Morphe` (`MorpheApp/morphe-patches`), `southstar21`, `PatchLab`
-- **Audio & Native Core:** `Google Oboe`, `AndroidX Media3`, `Jellyfin media3-ffmpeg-decoder`, `libsoxr`, `libFLAC`, `TagLib`, `utfcpp`, `AutoEq`
-- **Extraction, Lyrics, Anti-Slop & Foundations:** `TeamNewPipe/NewPipeExtractor`, `LRCLIB`, `SyncLRC`, `SponsorBlock`, `CennoxX/spotify-ai-blocker`, `Override92/AiSList`, `MochaRealm/accompanist`, `Chris Banes (Haze)`, `dokar3 (quickjs-kt)`, `JetBrains (Kotlin & Ktor)`, `Coil 3`, `Square (OkHttp & LeakCanary)`, `Google Tink`
-
----
-
-## Security & Legal
-
-- Read [`SECURITY.md`](SECURITY.md) for SLSA Build Provenance, CycloneDX SBOM (`bom.json`), and private disclosure steps.
-- Independent open-source build under GPL-3.0 (`LICENSE`). Not affiliated with or endorsed by Google LLC, YouTube, Spotify, Apple, Nothing, vivo, OPPO, Xiaomi, Samsung, or Huawei.
+- **Open-Source Music Clients & References:** `BitChord`, `ArchiveTune`, `Metrolist`, `Vivi` / ViVi Music, `OuterTune` / `InnerTune`, `MeeTube`, `Cider`, `Nuvia`, `Morphe`, `southstar21`, `PatchLab`
+- **Core Stack:** `Google Oboe`, `AndroidX Media3`, `Jellyfin media3-ffmpeg-decoder`, `libsoxr`, `libFLAC`, `TagLib`, `utfcpp`, `AutoEq`, `NewPipeExtractor`, `LRCLIB`, `SyncLRC`, `SponsorBlock`, `Haze`, `quickjs-kt`, `Kotlin / Ktor`, `Coil 3`, `OkHttp / Okio`, `Google Tink`
+- **Security Policy:** [`SECURITY.md`](SECURITY.md) · **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md) · **License:** GPL-3.0
 
 <div align="center">
   <sub>© 2026 Ishan (@Specttre404) · LastXWave v2.8 · Built with Antigravity</sub>

@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Sculpted Harmonious Prism next chevron arrow + rounded bar -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4.5,7.3 C4.5,5.78 6.18,4.86 7.46,5.67 L14.88,10.36 C16.08,11.12 16.08,12.88 14.88,13.64 L7.46,18.33 C6.18,19.14 4.5,18.22 4.5,16.70 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M18.2,5.3 C18.92,5.3 19.5,5.88 19.5,6.6 L19.5,17.4 C19.5,18.12 18.92,18.7 18.2,18.7 C17.48,18.7 16.9,18.12 16.9,17.4 L16.9,6.6 C16.9,5.88 17.48,5.3 18.2,5.3 Z" />
+</vector>

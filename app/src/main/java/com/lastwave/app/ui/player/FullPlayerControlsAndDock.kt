@@ -135,12 +135,8 @@ import com.lastwave.app.ui.theme.PlayerTitleStyle
 import com.lastwave.app.ui.theme.PlayerArtistStyle
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.AlertDialog
@@ -355,11 +351,14 @@ internal fun MainControls(
             },
             modifier = Modifier.size(44.dp),
         ) {
-            Icon(
-                com.lastwave.app.ui.common.LastXWaveIcons.Shuffle,
+            com.lastwave.app.ui.common.PrismTransportIcon(
+                resId = com.lastwave.app.ui.common.PrismTransportIcons.shuffleRes,
                 contentDescription = "Shuffle",
                 tint = if (state.shuffleEnabled) (if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary) else Color.White.copy(alpha = 0.65f),
-                modifier = Modifier.size(22.dp),
+                activeDot = state.shuffleEnabled,
+                activeOutline = state.shuffleEnabled,
+                dotColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(34.dp),
             )
         }
         LiquidGlassSurface(
@@ -379,7 +378,12 @@ internal fun MainControls(
                 },
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(com.lastwave.app.ui.common.LastXWaveIcons.SkipPrevious, "Previous", Modifier.size(if (isTranslucent) 28.dp else 31.dp), tint = Color.White)
+                com.lastwave.app.ui.common.PrismTransportIcon(
+                    resId = com.lastwave.app.ui.common.PrismTransportIcons.skipPreviousRes,
+                    contentDescription = "Previous",
+                    tint = Color.White,
+                    modifier = Modifier.size(if (isTranslucent) 28.dp else 31.dp),
+                )
             }
         }
         LiquidGlassSurface(
@@ -406,7 +410,11 @@ internal fun MainControls(
                         strokeWidth = 3.dp,
                     )
                 } else {
-                    AnimatedPlayPauseIcon(state.isPlaying, Modifier.size(if (isTranslucent) 36.dp else 39.dp), tint = fabForeground)
+                    com.lastwave.app.ui.common.PrismAnimatedPlayPauseIcon(
+                        isPlaying = state.isPlaying,
+                        modifier = Modifier.size(if (isTranslucent) 36.dp else 39.dp),
+                        tint = fabForeground,
+                    )
                 }
             }
         }
@@ -427,7 +435,12 @@ internal fun MainControls(
                 },
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(com.lastwave.app.ui.common.LastXWaveIcons.SkipNext, "Next", Modifier.size(if (isTranslucent) 28.dp else 31.dp), tint = Color.White)
+                com.lastwave.app.ui.common.PrismTransportIcon(
+                    resId = com.lastwave.app.ui.common.PrismTransportIcons.skipNextRes,
+                    contentDescription = "Next",
+                    tint = Color.White,
+                    modifier = Modifier.size(if (isTranslucent) 28.dp else 31.dp),
+                )
             }
         }
         IconButton(
@@ -439,11 +452,14 @@ internal fun MainControls(
         ) {
             val isRepeatOne = state.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE
             val isRepeatActive = state.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF
-            Icon(
-                imageVector = if (isRepeatOne) com.lastwave.app.ui.common.LastXWaveIcons.RepeatOne else com.lastwave.app.ui.common.LastXWaveIcons.Repeat,
+            com.lastwave.app.ui.common.PrismTransportIcon(
+                resId = if (isRepeatOne) com.lastwave.app.ui.common.PrismTransportIcons.repeatOneRes else com.lastwave.app.ui.common.PrismTransportIcons.repeatAllRes,
                 contentDescription = "Repeat",
                 tint = if (isRepeatActive) (if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary) else Color.White.copy(alpha = 0.65f),
-                modifier = Modifier.size(22.dp),
+                activeDot = isRepeatActive,
+                activeOutline = isRepeatActive,
+                dotColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(34.dp),
             )
         }
     }

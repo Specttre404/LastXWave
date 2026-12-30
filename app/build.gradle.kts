@@ -381,6 +381,12 @@ configurations.all {
             if (requested.group == "io.github.dokar3" && requested.name.startsWith("quickjs-kt")) {
                 useVersion("1.0.18")
             }
+            if (requested.group == "com.squareup.okio") {
+                useVersion(libs.versions.okio.get())
+            }
+            if (requested.group == "androidx.mediarouter" && requested.name == "mediarouter") {
+                useVersion(libs.versions.mediarouter.get())
+            }
         }
     }
 }

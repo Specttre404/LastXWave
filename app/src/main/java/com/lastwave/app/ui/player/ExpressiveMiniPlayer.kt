@@ -323,8 +323,8 @@ fun ExpressiveMiniPlayer(
                         interactionSource = prevSource,
                         modifier = Modifier.size(36.dp).expressivePressScale(prevSource),
                     ) {
-                        Icon(
-                            imageVector = LastXWaveIcons.SkipPrevious,
+                        com.lastwave.app.ui.common.PrismTransportIcon(
+                            resId = com.lastwave.app.ui.common.PrismTransportIcons.skipPreviousRes,
                             contentDescription = "Previous",
                             tint = iconTint,
                             modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Action),
@@ -345,11 +345,10 @@ fun ExpressiveMiniPlayer(
                         modifier = Modifier.size(42.dp).expressivePressScale(playSource),
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
-                            Icon(
-                                imageVector = if (playbackState.isPlaying) LastXWaveIcons.Pause else LastXWaveIcons.Play,
-                                contentDescription = if (playbackState.isPlaying) "Pause" else "Play",
+                            com.lastwave.app.ui.common.PrismAnimatedPlayPauseIcon(
+                                isPlaying = playbackState.isPlaying,
                                 tint = onAccentColor,
-                                modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Nav),
+                                iconSize = com.lastwave.app.ui.common.ExpressiveIconSizes.Nav,
                             )
                         }
                     }
@@ -363,8 +362,8 @@ fun ExpressiveMiniPlayer(
                         interactionSource = nextSource,
                         modifier = Modifier.size(36.dp).expressivePressScale(nextSource),
                     ) {
-                        Icon(
-                            imageVector = LastXWaveIcons.SkipNext,
+                        com.lastwave.app.ui.common.PrismTransportIcon(
+                            resId = com.lastwave.app.ui.common.PrismTransportIcons.skipNextRes,
                             contentDescription = "Next",
                             tint = iconTint,
                             modifier = Modifier.size(com.lastwave.app.ui.common.ExpressiveIconSizes.Action),

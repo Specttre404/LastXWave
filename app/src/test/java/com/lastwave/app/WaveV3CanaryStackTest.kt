@@ -22,7 +22,7 @@ class WaveV3CanaryStackTest {
     @Test
     fun testGradleWrapperAndVersionsToml() {
         val wrapperText = findFile("gradle/wrapper/gradle-wrapper.properties").readText()
-        assertTrue("gradle-wrapper must target gradle-9.10.0-milestone-3", wrapperText.contains("gradle-9.10.0-milestone-3"))
+        assertTrue("gradle-wrapper must target verified Gradle 9.10 Release Nightly", wrapperText.contains("gradle-9.10.0-20261225021112+0000-bin.zip"))
 
         val tomlText = findFile("gradle/libs.versions.toml").readText()
         assertTrue("libs.versions.toml must pin agp = 9.7.0-alpha02", tomlText.contains("agp = \"9.7.0-alpha02\""))

@@ -96,6 +96,16 @@ fun LastWaveTheme(
         }
     }
 
+    val baseDensity = androidx.compose.ui.platform.LocalDensity.current
+    val (scaledDensityVal, scaledFontVal) = computeScaledDensity(
+        baseDensity = baseDensity.density,
+        baseFontScale = baseDensity.fontScale,
+        userScale = themeState.uiScaleFactor,
+    )
+    val calibratedDensity = remember(scaledDensityVal, scaledFontVal) {
+        androidx.compose.ui.unit.Density(density = scaledDensityVal, fontScale = scaledFontVal)
+    }
+
     val resolvedTypography = remember(themeState.useCustomFont, themeState.selectedFontFamily) {
         if (!themeState.useCustomFont) SystemTypography
         else buildAppTypography(themeState.selectedFontFamily)
@@ -110,6 +120,8 @@ fun LastWaveTheme(
             color = MaterialTheme.colorScheme.background,
         ) {
             CompositionLocalProvider(
+                androidx.compose.ui.platform.LocalDensity provides calibratedDensity,
+                LocalUiDensityScale provides themeState.uiScaleFactor.coerceIn(UiDensityPreset.MIN_SCALE, UiDensityPreset.MAX_SCALE),
                 com.lastwave.app.ui.theme.fusion.LocalLiquidGlass provides themeState.liquidGlass,
                 LocalIsDarkTheme provides isDark,
                 LocalPitchBlackOled provides (themeState.pitchBlackMonochrome && isDark),

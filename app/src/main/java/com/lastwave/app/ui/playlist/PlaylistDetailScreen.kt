@@ -1,6 +1,7 @@
 package com.lastwave.app.ui.playlist
 
 import android.content.Intent
+import kotlinx.coroutines.launch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -211,6 +212,47 @@ fun PlaylistDetailScreen(
     var isReorderLocked by remember { mutableStateOf(true) }
     var multiSelectMode by remember { mutableStateOf(false) }
     var selectedTrackIndices by remember(playlistId) { mutableStateOf(emptySet<Int>()) }
+    var showUniversalExportDialog by remember { mutableStateOf(false) }
+    val exportScope = androidx.compose.runtime.rememberCoroutineScope()
+    val exportTracks = remember(playlist.tracks) {
+        playlist.tracks.map { tr ->
+            com.lastwave.app.data.local.ExportableTrack(
+                title = tr.name,
+                artist = tr.artist,
+                album = tr.album.orEmpty(),
+                durationSec = 0,
+                sourceUri = tr.url,
+            )
+        }
+    }
+    val safeCrateBase = remember(playlist.title) {
+        playlist.title.replace(Regex("[^a-zA-Z0-9._ -]"), "_").trim().ifBlank { "LastXWave_Crate" }
+    }
+    fun writeSafExport(uri: android.net.Uri?, payload: String) {
+        if (uri == null) return
+        exportScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(payload.toByteArray(Charsets.UTF_8))
+                }
+            }
+        }
+    }
+    val m3u8ExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("audio/x-mpegurl"),
+    ) { uri ->
+        writeSafExport(uri, com.lastwave.app.data.local.UniversalPlaylistExporter.exportToM3u8(playlist.title, exportTracks))
+    }
+    val xspfExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/xspf+xml"),
+    ) { uri ->
+        writeSafExport(uri, com.lastwave.app.data.local.UniversalPlaylistExporter.exportToXspf(playlist.title, exportTracks))
+    }
+    val csvExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        writeSafExport(uri, com.lastwave.app.data.local.UniversalPlaylistExporter.exportToCsv(exportTracks))
+    }
 
     val displayTracks = remember(playlist.tracks, currentSort, sortAscending) {
         when (currentSort) {
@@ -941,6 +983,14 @@ fun PlaylistDetailScreen(
                                     overflowMenuOpen = false
                                 },
                             )
+                            DropdownMenuItem(
+                                text = { Text("Drop Crate File (.m3u8 / .xspf / .csv)") },
+                                leadingIcon = { Icon(Icons.Filled.BookmarkAdd, contentDescription = null) },
+                                onClick = {
+                                    showUniversalExportDialog = true
+                                    overflowMenuOpen = false
+                                },
+                            )
                             if (!playlist.isYouTubeOnly && playlist.mode != LIKED_SONGS_MODE) {
                                 val isSyncedToYt = syncedPlaylistIds == null || playlistId in (syncedPlaylistIds ?: emptySet())
                                 DropdownMenuItem(
@@ -1219,6 +1269,46 @@ fun PlaylistDetailScreen(
             onSaveM3u = { viewModel.exportSave(id, ExportFormat.M3U) },
             onShareCsv = { viewModel.exportShare(id, ExportFormat.CSV) },
             onShareM3u = { viewModel.exportShare(id, ExportFormat.M3U) },
+        )
+    }
+
+    if (showUniversalExportDialog) {
+        AlertDialog(
+            onDismissRequest = { showUniversalExportDialog = false },
+            title = { Text("Drop Crate File (.m3u8 / .xspf / .csv)") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Pick a universal deck format to stash locally via Android SAF:",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(
+                        onClick = {
+                            showUniversalExportDialog = false
+                            m3u8ExportLauncher.launch("$safeCrateBase.m3u8")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Extended M3U8 (.m3u8)") }
+                    TextButton(
+                        onClick = {
+                            showUniversalExportDialog = false
+                            xspfExportLauncher.launch("$safeCrateBase.xspf")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("XML Shareable Playlist (.xspf)") }
+                    TextButton(
+                        onClick = {
+                            showUniversalExportDialog = false
+                            csvExportLauncher.launch("$safeCrateBase.csv")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("RFC 4180 Spreadsheet (.csv)") }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showUniversalExportDialog = false }) { Text("Bail") }
+            },
         )
     }
 

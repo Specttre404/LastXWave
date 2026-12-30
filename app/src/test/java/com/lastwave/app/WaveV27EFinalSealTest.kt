@@ -22,8 +22,8 @@ class WaveV27EFinalSealTest {
     @Test
     fun testVersion27AndPlatformPins() {
         val gradle = projectFile("app/build.gradle.kts").readText()
-        assertTrue(gradle.contains("versionCode = 27"))
-        assertTrue(gradle.contains("versionName = \"2.7\""))
+        assertTrue(gradle.contains("versionCode = 28"))
+        assertTrue(gradle.contains("versionName = \"2.8\""))
         assertTrue(gradle.contains("minSdk = 35"))
     }
 
@@ -52,7 +52,7 @@ class WaveV27EFinalSealTest {
 
         val html = docsBytes.toString(Charsets.UTF_8)
         assertTrue(html.startsWith("<!DOCTYPE html>"))
-        listOf("v2.7", "Android 15", "Android 18", "Canary", "SHA-256", "Feature Matrix", "Changelog", "Vishal Kaithoju").forEach { token ->
+        listOf("v2.8", "Android 15", "Android 18", "Canary", "SHA-256", "Feature Matrix", "Changelog", "Vishal Kaithoju").forEach { token ->
             assertTrue("Website missing required token: $token", html.contains(token))
         }
         val hdrRegex = Regex("""\bHDR\b""")
@@ -84,9 +84,9 @@ class WaveV27EFinalSealTest {
             assertFalse("$rel contains forbidden Generative AI", text.contains("Generative AI"))
             assertFalse("$rel contains standalone HDR", hdrRegex.containsMatchIn(text))
         }
-        assertTrue(projectFile("README.md").readText().contains("v2.7"))
-        assertTrue(projectFile("SECURITY.md").readText().contains("v2.7.x"))
-        assertEquals(true, projectFile("src/main/java/com/lastwave/app/ui/common/ChangelogSheet.kt").readText().contains("CURRENT_VERSION_TAG = \"2.7\""))
+        assertTrue(projectFile("README.md").readText().contains("v2.8"))
+        assertTrue(projectFile("SECURITY.md").readText().contains("v2.8.x"))
+        assertEquals(true, projectFile("src/main/java/com/lastwave/app/ui/common/ChangelogSheet.kt").readText().contains("CURRENT_VERSION_TAG = \"2.8\""))
 
         val musicPlayer = projectFile("src/main/java/com/lastwave/app/playback/MusicPlayer.kt").readText()
         assertTrue(musicPlayer.contains("SponsorBlockCategory.filterEnabledSegments"))

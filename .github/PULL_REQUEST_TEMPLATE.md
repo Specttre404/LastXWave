@@ -1,24 +1,22 @@
-## Vibe-Check Summary
+## Rig Summary
 
-Skip the fluff — drop a crisp rundown of what this PR cooks up:
+Skip the corporate filler — drop what this PR ships for **LastXWave `v2.8` (Antigravity)**:
 
-- Related Issue: Fixes # (issue number)
-- Surface / Component touched: 
+- Related Issue: Fixes #
+- Subsystem touched:
 
-## Type of Change
+## Lane
 
-- [ ] 🐛 Bug fix (squashes a glitch without breaking existing bops)
-- [ ] ✨ New feature (adds clean, gatekeep-free functionality)
-- [ ] 🎨 Glass-drip / M3 Expressive UI polish
-- [ ] ⚡ C++20 DSP / Audio engine speed-up
-- [ ] 📝 AlgoSpeak docs / Repo asset update
+- [ ] Bug / crash squash
+- [ ] C++20 lock-free DSP / Audio rig
+- [ ] Updated Harmonious Prism / M3 Expressive UI
+- [ ] Offline crate / Vault security / Blocker
+- [ ] AlgoSpeak docs / Website / SVG receipts
 
-## Verification Checklist
+## Verification Gates
 
-Confirm every gate passes before sending it:
-
-- [ ] `./gradlew app:compileReleaseKotlin` builds clean with 0 errors.
-- [ ] `./gradlew app:testDebugUnitTest` passes 100% of unit & guardrail tests.
-- [ ] Verified zero dead code, zero unused imports, and zero placeholder stubs.
-- [ ] Honored `LocalReduceTransparency`, `LocalHighContrast`, and `LocalReducedMotion`.
-- [ ] Confirmed zero snoops, un-alived trackers, zero paid APIs, and `:app`-only single-APK scope.
+- [ ] `./gradlew app:checkReleaseAarMetadata` exits `0` (`minSdk = 35`, Android 15–18 & Canary)
+- [ ] `./gradlew app:externalNativeBuildDebug` exits `0` with `0` project C++ warnings
+- [ ] `./gradlew app:compileReleaseKotlin` exits `0` with `0` errors
+- [ ] `./gradlew app:testDebugUnitTest --rerun-tasks` passes 100% (`0` skipped)
+- [ ] Zero trackers, zero cloud AI SDKs, zero mixed-ColorSpace gradients (`safe*Gradient`), 100% AlgoSpeak-only UI strings

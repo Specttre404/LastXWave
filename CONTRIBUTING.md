@@ -1,53 +1,41 @@
 # Contributing to LastXWave
 
-Welcome aboard! Skip the fluff — we love PRs, glitch reports, DSP tweaks, and fresh vibe ideas for **LastXWave**.
+Keep PRs tight, algo-proof, and honest — built with **Antigravity** on **Canary / Nightly / Dev** Android toolchains.
 
 ---
 
-## House Rules & Code Standards
+## Non-Negotiable Rules
 
-Every PR must keep LastXWave **algo-proof, touch-grass offline, and zero-snoop**:
-
-1. **Zero Snoops & Touch-Grass Offline:** Un-alived trackers, zero analytics, zero paid APIs, and zero mandatory cloud logins.
-2. **Android-Only Single APK (`:app`):** Zero `:tv` or `:wear` bloat. Everything compiles cleanly under R8 Full Mode (`arm64-v8a`, `minSdk = 35`, `compileSdk = 37.2`, Android 15 through Android 18 & Canary, Java 21).
-3. **9-OS Glass-Drip & Accessibility:**
-   - Stick to **Material 3 Expressive + Selective Liquid Glass**.
-   - Never blur text or icons directly.
-   - Always honor `LocalReduceTransparency`, `LocalHighContrast`, and `LocalReducedMotion`.
-   - Use `heightIn(min = ...)` so font scaling never clips.
-4. **No-Cap Audio Telemetry:** Zero fake badges or placebo DSP knobs.
+1. **Zero Snoops, Touch-Grass Offline:** Un-alived trackers, zero analytics, zero cloud AI SDKs, zero mandatory logins.
+2. **Single `:app` APK (`arm64-v8a`):** Android 15 through Android 18 & Android Canary (`minSdk = 35`, `compileSdk = 37.2`, `targetSdk = 37`, Java 21, `16 KB` ELF `0x4000`).
+3. **100% AlgoSpeak-Only Voice:** Every new label, chip, toast, dialog, and empty state must speak crisp, readable AlgoSpeak — zero corporate filler, zero Standard English toggle.
+4. **Updated Harmonious Prism & Graphics Safety:**
+   - Use `safeLinearGradient` / `safeVerticalGradient` / `safeRadialGradient` and `.toClampedSrgb()` from `SafeColorSpaceGradients.kt` (never mix `ExtendedSrgb` and `Srgb` stops).
+   - Offscreen PNG exports must force `allowHardware(false)` and software `ARGB_8888`.
+   - Sheets with text fields require `.imePadding()` and `.navigationBarsPadding()`.
+   - Preserve opaque `.background(` screen floors so Nav 3 transitions never ghost.
+   - Honor `LocalReduceTransparency`, `LocalHighContrast`, and `LocalReducedMotion`.
+5. **No-Cap Audio Engineering:** C++20 audio callbacks stay lock-free with zero heap allocations and 0 compiler warnings.
 
 ---
 
-## Dev Rig Setup
+## Dev Rig
 
-- **Android Studio** (Canary / 2026.3+)
-- **JDK 21**
-- **Android NDK** `31.0.16996043`
-- **CMake** `4.1.2`
+- **Android Studio** Canary / 2026.3+
+- **JDK** `21` · **Gradle** `9.10.0-milestone-3` · **AGP** `9.7.0-alpha02`
+- **NDK** `31.0.16996043` · **CMake** `4.1.2`
 
-### Verification Gates
+### Required Verification Gates (No Local APK Needed for PR Checks)
 
 ```bash
-# 1. Native C++20 + libFLAC build
+./gradlew app:checkReleaseAarMetadata
 ./gradlew app:externalNativeBuildDebug
-
-# 2. Release Kotlin compile
 ./gradlew app:compileReleaseKotlin
-
-# 3. Full unit & guardrail suite
 ./gradlew app:testDebugUnitTest --rerun-tasks
 ```
 
 ---
 
-## Commit Style
+## Commit Format
 
-Keep commits crisp with **Conventional Commits**:
-
-- `feat(audio): ...` — New DSP or acoustic upgrades
-- `feat(ui): ...` — Glass-drip / M3 Expressive polish
-- `fix(player): ...` — Squashed playback or UI glitches
-- `refactor(settings): ...` — Cleaner plumbing
-- `docs(repo): ...` — AlgoSpeak docs & repo assets
-- `test(playback): ...` — Guardrail & unit test locks
+Use Conventional Commits: `feat(audio):`, `feat(ui):`, `fix(player):`, `refactor(settings):`, `docs(repo):`, `test(guardrails):`.

@@ -1409,7 +1409,9 @@ private fun FullPlayer(
 
                 val configuration = LocalConfiguration.current
                 val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-                val isSplitScreen = isLandscape
+                val isSplitScreen = isLandscape ||
+                    com.lastwave.app.ui.common.AdaptiveLayoutSpec.shouldUseTwoPanePlayer(configuration.screenWidthDp)
+                var splitRightPane by rememberSaveable { mutableIntStateOf(0) }
 
                 if (isSplitScreen && !lyricsFullscreen) {
                     Row(
@@ -1417,7 +1419,7 @@ private fun FullPlayer(
                         horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
                         Column(
-                            modifier = Modifier.weight(0.45f).fillMaxHeight(),
+                            modifier = Modifier.weight(0.48f).fillMaxHeight(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.SpaceBetween,
                         ) {
@@ -1479,30 +1481,54 @@ private fun FullPlayer(
                             )
                         }
                         Column(
-                            modifier = Modifier.weight(0.55f).fillMaxHeight(),
+                            modifier = Modifier.weight(0.52f).fillMaxHeight(),
                         ) {
-                            LyricsPanel(
-                                state = state,
-                                player = player,
-                                lyricsState = lyricsState,
-                                progressState = progressState,
-                                lyricsAnimation = lyricsAnimation,
-                                wavySeekbarEnabled = wavySeekbarEnabled,
-                                showTranslation = showLyricsTranslation,
-                                showPhonetic = showLyricsPhonetic,
-                                savedSyncOffsetsJson = settings.lyricsSyncOffsetsJson,
-                                lyricsFontSizeScale = settings.lyricsFontSizeScale,
-                                lyricsFontWeight = settings.lyricsFontWeight,
-                                lyricsAlignment = settings.lyricsAlignment,
-                                lyricsBlurInactiveLines = settings.lyricsBlurInactiveLines,
-                                onSaveSyncOffset = viewModel::saveLyricSyncOffset,
-                                onUpdateLyricsStyle = viewModel::updateLyricsStyle,
-                                onOverrideLyrics = viewModel::applyCustomLyrics,
-                                onToggleTranslation = onToggleTranslation,
-                                onTogglePhonetic = onTogglePhonetic,
-                                onRetry = onRetryLyrics,
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                FilterChip(
+                                    selected = splitRightPane == 0,
+                                    onClick = { splitRightPane = 0 },
+                                    label = { Text("Lyrics") },
+                                )
+                                FilterChip(
+                                    selected = splitRightPane == 1,
+                                    onClick = { splitRightPane = 1 },
+                                    label = { Text("Queue") },
+                                )
+                            }
+                            if (splitRightPane == 1) {
+                                QueuePanel(
+                                    state,
+                                    player,
+                                    Modifier.fillMaxSize().padding(horizontal = 4.dp),
+                                    onSaveQueueAsCrate = { title -> viewModel.saveQueueAsCrate(state.queue, title) },
+                                )
+                            } else {
+                                LyricsPanel(
+                                    state = state,
+                                    player = player,
+                                    lyricsState = lyricsState,
+                                    progressState = progressState,
+                                    lyricsAnimation = lyricsAnimation,
+                                    wavySeekbarEnabled = wavySeekbarEnabled,
+                                    showTranslation = showLyricsTranslation,
+                                    showPhonetic = showLyricsPhonetic,
+                                    savedSyncOffsetsJson = settings.lyricsSyncOffsetsJson,
+                                    lyricsFontSizeScale = settings.lyricsFontSizeScale,
+                                    lyricsFontWeight = settings.lyricsFontWeight,
+                                    lyricsAlignment = settings.lyricsAlignment,
+                                    lyricsBlurInactiveLines = settings.lyricsBlurInactiveLines,
+                                    onSaveSyncOffset = viewModel::saveLyricSyncOffset,
+                                    onUpdateLyricsStyle = viewModel::updateLyricsStyle,
+                                    onOverrideLyrics = viewModel::applyCustomLyrics,
+                                    onToggleTranslation = onToggleTranslation,
+                                    onTogglePhonetic = onTogglePhonetic,
+                                    onRetry = onRetryLyrics,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
                         }
                     }
                 } else {

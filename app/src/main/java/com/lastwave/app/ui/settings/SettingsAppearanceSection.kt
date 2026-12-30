@@ -642,7 +642,7 @@ internal fun AudiophileThemePaletteCard(
  * Tuned for a muted, Material You / Monet feel rather than raw HSV
  * vibrance: saturation is capped well below 100% even for the "accent"
  * shade (Monet's HCT-derived tonal palettes rarely reach full chroma —
- * that's what read as neon here), and the value range is narrower so
+ * that's what read as oversaturated here), and the value range is narrower so
  * "dark" and "light" stay closer to the preset's own character instead of
  * swinging to near-black/near-white extremes.
  */
@@ -651,7 +651,7 @@ internal fun accentShades(hex: String): List<Color> {
     val hsv = FloatArray(3)
     android.graphics.Color.colorToHSV(argb, hsv)
     val (h, s, v) = hsv
-    val mutedBase = s * 0.72f // the single biggest lever for "less neon"
+    val mutedBase = s * 0.72f // the single biggest lever for "less oversaturated"
 
     fun shade(saturation: Float, value: Float): Color {
         val arr = floatArrayOf(h, saturation.coerceIn(0f, 0.82f), value.coerceIn(0.2f, 0.92f))

@@ -1,33 +1,33 @@
-name: Feature Request
-description: Pitch a fresh bops upgrade or DSP tweak for LastXWave
-title: "[Feature]: "
+name: Feature Pitch
+description: Pitch a fresh bops rig upgrade, DSP module, or Prism optics tweak
+title: "[Pitch]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Appreciate you pitching ideas to keep LastXWave gatekeep-free and algo-proof.
+        Keep pitches gatekeep-free, touch-grass offline, zero-snoop, and fluent in AlgoSpeak.
   - type: textarea
     id: problem
     attributes:
       label: What's Missing?
-      description: What glitch or gap kills the vibe right now?
+      description: Which gap kills the vibe right now?
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
       label: What Should We Cook?
-      description: Describe how this feature should look, sound, and flow in-app.
+      description: Describe the signal path, UI control, or offline workflow.
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternatives Checked
-      description: Any existing tweaks or workarounds you tried first?
+      label: Workarounds Checked
+      description: Anything already in the rig you tried first?
   - type: textarea
     id: additional_context
     attributes:
-      label: Extra Context
-      description: Mockups, screenshots, or open-source references.
+      label: Extra Receipts
+      description: References, measurements, open-source specs, or sketches.

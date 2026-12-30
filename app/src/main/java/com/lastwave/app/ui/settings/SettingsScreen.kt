@@ -254,7 +254,7 @@ enum class SystemSubTab { API_SYSTEM, DIAGNOSTICS }
 internal data class AccentPreset(val name: String, val hex: String)
 internal val ACCENT_PRESETS = listOf(
     AccentPreset("Electric Cyan", "#00E5FF"),
-    AccentPreset("Neon Amethyst", "#9D4EDD"),
+    AccentPreset("Prism Amethyst", "#9D4EDD"),
     AccentPreset("Amber Tube", "#FFB703"),
     AccentPreset("Obsidian Gold", "#D4AF37"),
     AccentPreset("Emerald Hifi", "#06D6A0"),

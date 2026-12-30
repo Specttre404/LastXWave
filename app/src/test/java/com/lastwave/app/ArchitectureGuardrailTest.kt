@@ -327,7 +327,7 @@ class ArchitectureGuardrailTest {
         assertFalse("README.md must not contain broken &amp;logo= in badge URLs", readmeText.contains("&amp;logo="))
         assertFalse("README.md must not contain broken logo=opengl slug", readmeText.contains("logo=opengl"))
         assertFalse("README.md must not contain broken logo=arm slug", readmeText.contains("logo=arm"))
-        assertTrue("README.md must mention Gemini 4 Neon", readmeText.contains("Gemini 4 Neon"))
+        assertTrue("README.md must mention Antigravity", readmeText.contains("Antigravity"))
         assertTrue("README.md must link omniforge-8bf.pages.dev", readmeText.contains("omniforge-8bf.pages.dev"))
         assertTrue("README.md must reference hero-dark.svg", readmeText.contains("hero-dark.svg"))
         assertTrue("README.md must reference hero-light.svg", readmeText.contains("hero-light.svg"))
@@ -341,7 +341,7 @@ class ArchitectureGuardrailTest {
         assertTrue("README.md comparison must cover Anti-AI Protection", readmeText.contains("Anti-AI Protection"))
         assertTrue("README.md comparison must cover Power Tweaks", readmeText.contains("Power Tweaks"))
         assertTrue("README.md must contain How to Install section", readmeText.contains("## 📲 How to Install"))
-        assertTrue("README.md must specify LastWave-v2.7-universal.apk", readmeText.contains("LastWave-v2.7-universal.apk"))
+        assertTrue("README.md must specify LastWave-v2.8-universal.apk", readmeText.contains("LastWave-v2.8-universal.apk"))
         assertTrue("README.md must mention Package installer", readmeText.contains("Package installer"))
 
         val heroDarkText = findFile(".github/assets/hero-dark.svg").readText()
@@ -381,14 +381,14 @@ class ArchitectureGuardrailTest {
         assertFalse("AndroidManifest.xml must contain ZERO REQUEST_INSTALL_PACKAGES", manifestText.contains("REQUEST_INSTALL_PACKAGES"))
 
         val appBuildText = findFile("app/build.gradle.kts").readText()
-        assertTrue("app/build.gradle.kts must set versionCode = 27", appBuildText.contains("versionCode = 27"))
-        assertTrue("app/build.gradle.kts must set versionName = \"2.7\"", appBuildText.contains("versionName = \"2.7\""))
+        assertTrue("app/build.gradle.kts must set versionCode = 28", appBuildText.contains("versionCode = 28"))
+        assertTrue("app/build.gradle.kts must set versionName = \"2.8\"", appBuildText.contains("versionName = \"2.8\""))
 
         val heroDarkText = findFile(".github/assets/hero-dark.svg").readText()
-        assertTrue("hero-dark.svg must display v2.7", heroDarkText.contains("v2.7"))
+        assertTrue("hero-dark.svg must display v2.8", heroDarkText.contains("v2.8"))
 
         val heroLightText = findFile(".github/assets/hero-light.svg").readText()
-        assertTrue("hero-light.svg must display v2.7", heroLightText.contains("v2.7"))
+        assertTrue("hero-light.svg must display v2.8", heroLightText.contains("v2.8"))
 
         val schemaFile = findFile("schemas/com.lastwave.app.data.local.db.AppDatabase/14.json")
         assertTrue("Exported Room schema 14.json must exist", schemaFile.exists())

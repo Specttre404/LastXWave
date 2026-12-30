@@ -1,42 +1,42 @@
-name: Bug Report
-description: Flag a glitch or busted vibe in LastXWave
-title: "[Bug]: "
+name: Glitch Report
+description: Flag a busted vibe, crash, or audio hitch in LastXWave v2.8
+title: "[Glitch]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Quick vibe-check: search open issues first so we don't duplicate reports.
+        Built with Antigravity · Canary / Nightly / Dev track. Check open issues first so we skip dupes.
   - type: input
     id: version
     attributes:
-      label: App Version
-      description: Exact LastXWave version you're spinning (e.g. 2.7).
-      placeholder: "2.7"
+      label: Build Version
+      description: Exact LastXWave version you're spinning (e.g. 2.8).
+      placeholder: "2.8"
     validations:
       required: true
   - type: input
     id: android_version
     attributes:
-      label: Android Version & Device
-      description: Phone maker, model, and Android OS build (Android 15–18 & Canary).
-      placeholder: "Pixel 9 Pro, Android 16"
+      label: Android OS & Hardware
+      description: Model + OS build (Android 15–18 & Android Canary, arm64-v8a).
+      placeholder: "Pixel 9 Pro · Android 16 / Canary"
     validations:
       required: true
   - type: textarea
     id: description
     attributes:
-      label: What Broke?
-      description: Skip the fluff — explain what glitched during your bops.
+      label: What Glitched?
+      description: Zero fluff — explain what broke during your bops or DSP tweak.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Steps to Repro
-      description: Numbered steps so we can trigger the exact same glitch.
+      label: Repro Steps
+      description: Numbered steps to hit the exact same glitch.
       placeholder: |
-        1. Jump to '...'
+        1. Open '...'
         2. Tap '...'
         3. Watch it break '...'
     validations:
@@ -51,6 +51,6 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Scrubbed Logs or Screenshots
-      description: Attach logcat output (zero secrets) or screenshots.
+      label: Scrubbed Logcat / Stacktrace
+      description: Drop redacted logs or screenshots (zero secrets, zero tokens).
       render: shell

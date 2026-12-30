@@ -632,6 +632,18 @@ internal fun PlayerAudioControlsSheet(
                     },
                     valueRange = -6f..6f,
                 )
+                val pitchSteps = remember { (-12..12).map { it * 0.5f } }
+                val nearestPitchIdx = pitchSteps.indices.minByOrNull { kotlin.math.abs(pitchSteps[it] - pitchSemitones) } ?: 12
+                com.lastwave.app.ui.common.PrismWheelPicker(
+                    items = pitchSteps,
+                    selectedIndex = nearestPitchIdx,
+                    labelOf = { st -> if (st > 0f) "+${"%.1f".format(st)} st" else "${"%.1f".format(st)} st" },
+                    onSelectedIndexChange = { idx ->
+                        val next = pitchSteps[idx]
+                        pitchSemitones = next
+                        player.setDecoupledSpeedAndPitch(speed, next)
+                    },
+                )
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

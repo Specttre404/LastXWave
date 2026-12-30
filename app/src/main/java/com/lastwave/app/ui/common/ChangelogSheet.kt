@@ -42,11 +42,22 @@ data class ChangelogCategory(
 
 object ChangelogRegistry {
 
-    const val CURRENT_VERSION_TAG = "2.7"
+    const val CURRENT_VERSION_TAG = "2.8"
 
-    fun cleanDisplayVersion(rawVersion: String): String = rawVersion.trim().removePrefix("v").removePrefix("V").substringBefore("-").substringBefore("+").trim().ifBlank { "2.7" }
+    fun cleanDisplayVersion(rawVersion: String): String = rawVersion.trim().removePrefix("v").removePrefix("V").substringBefore("-").substringBefore("+").trim().ifBlank { "2.8" }
 
     val UPGRADES_SINCE_V1_7_0 = listOf(
+        ChangelogCategory(
+            title = "v2.8 — Antigravity × Updated Harmonious Prism, Pro Audio & Sovereign Seal",
+            highlights = listOf(
+                "Canary / Nightly / Dev Rig (Android 15–18 & Android Canary, minSdk 35, compileSdk 37.2, targetSdk 37, NDK 31, AGP 9.7.0-alpha02, Kotlin 2.5.20-Beta1, M3 1.6.0-alpha03, Media3 1.12.0-rc02, Room 3.1.0-rc01, Haze 2.3.0, OkHttp 5.5.1, Oboe 1.11.2, libFLAC 1.5.0, TagLib 2.3.2, 16 KB ELF).",
+                "100% AlgoSpeak-Only Native Voice & full Antigravity rebrand across app, docs, SVGs & offline showcase.",
+                "V2.8A Startup & ColorSpace Rescue: repaired launcher aliases, R8 Full Mode JNI/@Serializable keeps, Room 3 self-heal, SafeColorSpaceGradients eliminating frame-1 mixed-ColorSpace crashes, unified DoH/Proxy + OkHttp 5.5.1 cache/redaction, libsoxr IR resampling, lock-free double-buffer convolver & automated AlgoSpeak lint.",
+                "V2.8B Pro-Audio C++20 Rig: 16-band lock-free Parametric EQ + AutoEQ .txt importer, dual-path Balance/Mono/Channel-Swap/Phase-Invert, Vinyl Varispeed Lock, 2 AM Night Rig compressor, Tube Warmth + Sub-Bass Harmonics, Honest Bit-Perfect Signal-Path Rig, Crossfade Curves + Album Gapless Guard, Micro-Fade & Per-Track Start/End Trim.",
+                "V2.8C Updated Harmonious Prism, Drop Cards & System Stage: repaired Clarity, Chroma Intensity, Glass Tint Balance, Translucent Styles & Specular Reflections, outward Light↔Dark Venom Symbiote (props Vishal Kaithoju), 4-Icon Drip, empty Start Feed rescue, fixed software ARGB_8888 Lyric Card (9:16/1:1/4:5 + waveform strip), Exclusive Personalized Track Drop Card Studio, 1-tap System Output Switcher, 3 QS Tiles, 4 Dynamic Shortcuts, Media-Button Remapper, Mix Pins, Infinite Radio + Reboot Queue Persistence, LRCLIB Top-5 Swapper, Dual-LRC & Edge-to-Edge OLED Stage Visualizer.",
+                "V2.8D Offline Power & Adaptive Rig: Smart Dynamic Rule Crates, local .cue FLAC parser, keyless Hi-Res Cover Art + TagLib 2.3.2 editor, universal .m3u8/.xspf/.csv SAF export, Library Hygiene Cleaner, Download Queue Policy (Wi-Fi/battery/Sovereign gate + 1..4 concurrency + reorder), Offline Pulse Recap Heatmap card, AES-256-GCM .lxw encrypted backup vault, Sovereign Offline Kill-Switch, Font Family switcher, Foldable Two-Pane Player (widthDp >= 720) & live PrismWheelPicker controls (Sleep Cut, Pitch, Pre-Delay).",
+            ),
+        ),
         ChangelogCategory(
             title = "v2.7 — Foundation, Pro Audio Studio, Offline Power & Vault Security",
             highlights = listOf(
@@ -142,7 +153,7 @@ object ChangelogRegistry {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangelogSheet(
-    versionName: String = "2.7",
+    versionName: String = "2.8",
     onDismiss: () -> Unit,
 ) {
     val isPitchBlack = com.lastwave.app.ui.theme.LocalPitchBlackOled.current

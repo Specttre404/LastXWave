@@ -461,11 +461,11 @@ internal fun LazyListScope.settingsAboutAndHealthItem(
 }
 
 internal fun appVersionName(context: android.content.Context): String = try {
-    context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.7"
+    context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.8"
 } catch (error: Exception) {
-    "2.7"
+    "2.8"
 } catch (error: LinkageError) {
-    "2.7"
+    "2.8"
 }
 
 @Composable
@@ -518,27 +518,33 @@ private fun AboutCard(versionName: String) {
                     )
                     val cleanVersion = com.lastwave.app.ui.common.ChangelogRegistry.cleanDisplayVersion(versionName)
                     Text(
-                        text = "Version $cleanVersion",
+                        text = "Version $cleanVersion · Antigravity Build",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        text = "Gatekeep-Free · Touch-Grass Offline Sound Rig",
+                        text = "Canary / Nightly / Dev Rig · 100% AlgoSpeak-Only",
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = "No-cap lossless bops built exclusively for Android 15 through Android 18 & Android Canary (API 35–38+, arm64-v8a). Zero snoops, un-alived trackers, algo-proof feeds, and your secrets stay locked inside a local Tink AEAD-256 vault.",
+                        text = "Built unapologetically on Android 15 through Android 18 & Android Canary (minSdk 35, compileSdk 37.2, targetSdk 37, arm64-v8a, 16 KB ELF aligned). Gatekeep-free, touch-grass offline, algo-proof rig with un-alived trackers, zero snoops, zero cloud AI SDKs, zero slop — every switch, crate & toast runs fluent AlgoSpeak.",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = "True Bit-Exact Audio Telemetry · Pure vibe-check: live C++20 Oboe 31-band DSP & partitioned FFT reverb, static libFLAC 1.5.0 lossless ringtones, Haze 2.3.0 squircle glass-drip, 12-bit extended luminance, outward Symbiote stealth morph, native BiometricPrompt vault lock, Incognito Ghost mode, DoH/proxy rig, 6-category SponsorBlock fluff-skipping & Slop Quarantine — zero fluff, zero slop.",
+                        text = "Updated Harmonious Prism × Antigravity Optics: repaired Clarity, Chroma Intensity, Glass Tint Balance, Translucent Styles & Specular Reflections, frame-1 SafeColorSpaceGradients, 4-Icon Drip, outward Light↔Dark Venom Symbiote stealth morph, Exclusive Personalized Drop Cards & Edge-to-Edge OLED Stage Visualizer.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        text = "True Bit-Exact Audio Telemetry · No-cap vibe-check cooked in C++20 lock-free 16-band PEQ + AutoEQ .txt, partitioned FFT convolution + libsoxr IR resampling, 2 AM Night Rig, Tube Warmth + Sub-Bass Harmonics, Vinyl Varispeed Lock, static libFLAC 1.5.0, AES-256-GCM .lxw Vault, Ghost mode & Sovereign Offline Kill-Switch — main-character bops, zero fluff.",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -546,7 +552,7 @@ private fun AboutCard(versionName: String) {
 
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Canary Rig & Stack",
+                        text = "Canary / Nightly / Dev Rig Receipts",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
@@ -554,9 +560,10 @@ private fun AboutCard(versionName: String) {
 
                     val techChips = listOf(
                         "Android 15–18 & Canary", "AGP 9.7.0-alpha02", "Gradle 9.10-M3",
-                        "Kotlin 2.5.20-Beta1", "Compose 2026.12", "AGSL GPU", "Haze 2.3.0",
-                        "libFLAC 1.5.0", "Media3 1.12-rc02", "Room3 3.1-rc01",
-                        "Ktor 3.6.3", "C++20 Oboe", "16 KB Aligned",
+                        "Kotlin 2.5.20-Beta1", "Compose 2026.12.01", "M3 1.6.0-alpha03",
+                        "AGSL GPU", "Haze 2.3.0", "Media3 1.12.0-rc02", "Room3 3.1-rc01",
+                        "Ktor 3.6.3", "OkHttp 5.5.1", "Oboe 1.11.2", "libFLAC 1.5.0",
+                        "TagLib 2.3.2", "NDK 31", "16 KB ELF",
                     )
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
@@ -580,7 +587,7 @@ private fun AboutCard(versionName: String) {
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "Props to Vishal Kaithoju (Symbiote, MIT) for the liquid theme morph origin that inspired our outward obsidian/silver burst.",
+                        text = "Props to Vishal Kaithoju (Symbiote, MIT) for the outward Light↔Dark Venom Symbiote transition origin.",
                         style = MaterialTheme.typography.labelSmall,
                         color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -600,7 +607,7 @@ private fun AboutCard(versionName: String) {
             }
             Spacer(Modifier.height(8.dp))
             Text(
-                "Cooked by Ishan · Main-character sound, zero snoops",
+                "Maintained by Ishan · Built with Antigravity · Zero snoops",
                 style = MaterialTheme.typography.bodySmall,
                 color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

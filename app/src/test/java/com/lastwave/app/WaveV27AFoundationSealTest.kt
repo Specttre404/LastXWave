@@ -101,6 +101,6 @@ class WaveV27AFoundationSealTest {
 
         val aboutText = findFile("src/main/java/com/lastwave/app/ui/settings/SettingsAboutSection.kt").readText()
         assertFalse("SettingsAboutSection appVersionName fallback must not be stale 1.2.1", aboutText.contains("\"1.2.1\""))
-        assertTrue("SettingsAboutSection appVersionName fallback must be 2.7", aboutText.contains("\"2.7\""))
+        assertTrue("SettingsAboutSection appVersionName fallback must be 2.8", aboutText.contains("\"2.8\""))
     }
 }

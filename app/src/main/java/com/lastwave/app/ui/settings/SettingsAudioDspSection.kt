@@ -855,6 +855,19 @@ internal fun ConvolutionIrCard(
                 },
                 valueRange = 0f..100f,
             )
+            val preDelaySteps = remember { (0..100 step 5).toList() }
+            val nearestPreDelayIdx = preDelaySteps.indices.minByOrNull { kotlin.math.abs(preDelaySteps[it] - localPreDelayMs.toInt()) } ?: 3
+            com.lastwave.app.ui.common.PrismWheelPicker(
+                items = preDelaySteps,
+                selectedIndex = nearestPreDelayIdx,
+                labelOf = { "$it ms" },
+                onSelectedIndexChange = { idx ->
+                    val nextMs = preDelaySteps[idx].toFloat()
+                    localPreDelayMs = nextMs
+                    onPreDelayChange?.invoke(nextMs)
+                    player.setConvolutionParams(nextMs, tailTrim, stereoWidth, lowCutHz, highCutHz)
+                },
+            )
 
             Text("Stereo Widening: ${"%.1f".format(stereoWidth)}x", style = MaterialTheme.typography.labelSmall)
             Slider(

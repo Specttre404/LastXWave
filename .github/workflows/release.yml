@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Git Tag (e.g., v2.7)'
+        description: 'Git Tag (e.g., v2.8)'
         required: true
-        default: 'v2.7'
+        default: 'v2.8'
       release_name:
-        description: 'Release Title (e.g., LastXWave — VERSION- V2.7)'
+        description: 'Release Title (e.g., LastXWave — VERSION- V2.8)'
         required: true
-        default: 'LastXWave — VERSION- V2.7'
+        default: 'LastXWave — VERSION- V2.8'
       release_notes:
         description: 'Changelog / Release Notes'
         required: false

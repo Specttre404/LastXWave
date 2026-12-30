@@ -137,13 +137,44 @@ internal fun SleepTimerModalSheet(
                     },
                 )
             }
+            val wheelMinutes = remember { listOf(5, 10, 15, 20, 30, 45, 60, 90, 120) }
+            var wheelMinuteIdx by remember { mutableStateOf(4) }
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        "Sleep Cut Wheel",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
+                    )
+                    com.lastwave.app.ui.common.PrismWheelPicker(
+                        items = wheelMinutes,
+                        selectedIndex = wheelMinuteIdx,
+                        labelOf = { "$it min" },
+                        onSelectedIndexChange = { wheelMinuteIdx = it },
+                    )
+                    androidx.compose.material3.Button(
+                        onClick = {
+                            player.setSleepTimerMinutes(wheelMinutes[wheelMinuteIdx])
+                            onDismiss()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = CircleShape,
+                    ) {
+                        Text("Lock In ${wheelMinutes[wheelMinuteIdx]} min", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
             val options = listOf(
                 "Off" to { player.clearSleepTimer() },
-                "10 Minutes" to { player.setSleepTimerMinutes(10) },
-                "15 Minutes" to { player.setSleepTimerMinutes(15) },
-                "30 Minutes" to { player.setSleepTimerMinutes(30) },
-                "45 Minutes" to { player.setSleepTimerMinutes(45) },
-                "60 Minutes" to { player.setSleepTimerMinutes(60) },
                 "End of Current Bop" to { player.setSleepTimerAfterCurrentTrack() },
             )
             options.forEach { (label, action) ->

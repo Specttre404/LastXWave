@@ -6,10 +6,12 @@ import android.app.PendingIntent
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.MediaScannerConnection
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -56,7 +58,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import com.lastwave.app.network.SovereignOfflineSwitch
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.ConnectionPool
@@ -190,9 +196,64 @@ class TrackDownloadManager @Inject constructor(
     private val activeUris = ConcurrentHashMap<String, Uri>()
     private val activeFiles = ConcurrentHashMap<String, File>()
     private val reconnectGenerations = ConcurrentHashMap<String, AtomicLong>()
+    private val concurrencySemaphore = Semaphore(4)
+    private val slotMutex = Mutex()
+    private val activeTransferCount = MutableStateFlow(0)
+    private val _queuedOrder = MutableStateFlow<List<String>>(emptyList())
+    val queuedOrder: StateFlow<List<String>> = _queuedOrder.asStateFlow()
 
     private val _downloads = MutableStateFlow<Map<String, DownloadProgress>>(emptyMap())
     val downloads: StateFlow<Map<String, DownloadProgress>> = _downloads.asStateFlow()
+
+    fun moveQueueItem(fromIndex: Int, toIndex: Int) {
+        _queuedOrder.update { current ->
+            DownloadQueuePolicy.moveQueueItem(current, fromIndex, toIndex)
+        }
+    }
+
+    private fun isCurrentlyWifi(): Boolean = runCatching {
+        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return@runCatching true
+        val network = manager.activeNetwork ?: return@runCatching false
+        val capabilities = manager.getNetworkCapabilities(network) ?: return@runCatching false
+        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+    }.getOrDefault(false)
+
+    private fun readBatteryState(): Pair<Int, Boolean> = runCatching {
+        val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            ?: return@runCatching 100 to false
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+        val pct = if (level >= 0 && scale > 0) (level * 100) / scale else 100
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+        pct to charging
+    }.getOrDefault(100 to false)
+
+    private suspend fun acquireTransferSlot(maxConcurrent: Int) {
+        val clamped = maxConcurrent.coerceIn(1, 4)
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val acquired = slotMutex.withLock {
+                if (activeTransferCount.value < clamped) {
+                    concurrencySemaphore.acquire()
+                    activeTransferCount.value += 1
+                    true
+                } else {
+                    false
+                }
+            }
+            if (acquired) return
+            activeTransferCount.first { it < clamped }
+        }
+    }
+
+    private fun releaseTransferSlot() {
+        activeTransferCount.update { (it - 1).coerceAtLeast(0) }
+        concurrencySemaphore.release()
+    }
 
     init {
         createNotificationChannel()
@@ -367,8 +428,35 @@ class TrackDownloadManager @Inject constructor(
         val key = makeDownloadKey(title, artist)
         if (!activeKeys.add(key)) return
         reconnectGenerations[key] = AtomicLong()
+        _queuedOrder.update { if (key in it) it else it + key }
 
         val job = applicationScope.launch(Dispatchers.IO) {
+            var slotAcquired = false
+            val gateMisc = runCatchingCancellable { settingsPreferences.settings.first() }.getOrDefault(MiscSettings())
+            val (batteryPct, isCharging) = readBatteryState()
+            val gateVerdict = DownloadQueuePolicy.canStartDownloadNow(
+                wifiOnly = gateMisc.wifiOnlyDownloads || gateMisc.downloadWifiOnly,
+                isWifi = isCurrentlyWifi(),
+                pauseLowBattery = gateMisc.pauseDownloadsLowBattery,
+                batteryPct = batteryPct,
+                isCharging = isCharging,
+                isSovereignOffline = SovereignOfflineSwitch.isOfflineLocked(),
+            )
+            if (!gateVerdict.allowed) {
+                updateProgress(
+                    DownloadProgress(
+                        key = key,
+                        title = title,
+                        artist = artist,
+                        isWaitingForConnection = true,
+                        error = gateVerdict.algoReason,
+                    ),
+                )
+                activeKeys.remove(key)
+                reconnectGenerations.remove(key)
+                _queuedOrder.update { it - key }
+                return@launch
+            }
             // Already downloaded? Skip re-downloading entirely rather than
             // re-fetching the file and inserting a duplicate DB row or (1).flac file.
             val existing = runCatching {
@@ -417,6 +505,8 @@ class TrackDownloadManager @Inject constructor(
             var tempDownloadFile: File? = null
 
             try {
+                acquireTransferSlot(gateMisc.maxConcurrentDownloads)
+                slotAcquired = true
 
                 // Resolve missing metadata & cover art proactively
                 var resolvedArtworkUrl = artworkUrl?.takeIf { ArtworkNormalizer.isRealImage(it) }
@@ -986,11 +1076,13 @@ class TrackDownloadManager @Inject constructor(
                 )
                 showErrorNotification(notifId, key, title, artist, error.localizedMessage ?: "Failed")
             } finally {
+                if (slotAcquired) releaseTransferSlot()
                 activeKeys.remove(key)
                 activeJobs.remove(key)
                 activeUris.remove(key)
                 activeFiles.remove(key)
                 reconnectGenerations.remove(key)
+                _queuedOrder.update { it - key }
                 tempDownloadFile?.let { runCatching { if (it.exists()) it.delete() } }
             }
 

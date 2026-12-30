@@ -4,7 +4,7 @@ package com.lastwave.app.data.naming
  * Faithful port of app.js's playlist naming system (v4): every generated or
  * saved playlist gets a unique, premium-feeling 1-3 word name assembled from
  * large adjective/noun word banks (colors, weather, light, mood, space,
- * nature, mythology, time) — e.g. "Velvet Horizon", "Neon Mirage",
+ * nature, mythology, time) — e.g. "Velvet Horizon", "Prism Mirage",
  * "Arctic Dreams". Never appends numbers; if a composed name collides with
  * an existing title, another is composed from the same banks until unique.
  *
@@ -27,7 +27,7 @@ object PlaylistNamer {
         "Fractured", "Wandering", "Distant", "Hollow", "Tender", "Bold", "Gentle", "Dreamy",
         // space / time
         "Midnight", "Lunar", "Solar", "Arctic", "Celestial", "Nocturnal", "Endless", "Ancient",
-        "Eternal", "Timeless", "Drifting", "Hidden", "Velvet", "Neon", "Glass", "Forgotten",
+        "Eternal", "Timeless", "Drifting", "Hidden", "Velvet", "Prism", "Glass", "Forgotten",
     )
 
     private val NOUNS = listOf(

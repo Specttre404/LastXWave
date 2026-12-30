@@ -490,6 +490,12 @@ data class MiscSettings(
     val keepAlbumTracksGapless: Boolean = true,
     val microFadeMs: Int = 80,
     val trackTrimMapJson: String = "",
+    val mediaButtonDoubleTapAction: String = "skip_next",
+    val mediaButtonTripleTapAction: String = "heart_bop",
+    val trackBookmarksJson: String = "",
+    val autoQueueInfiniteRadio: Boolean = true,
+    val radioDiscoveryBias: String = "comfort",
+    val showDualLanguageLyrics: Boolean = false,
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -776,6 +782,12 @@ class SettingsPreferences @Inject constructor(
                 keepAlbumTracksGapless = p.readSafely(Keys.KEEP_ALBUM_TRACKS_GAPLESS) ?: true,
                 microFadeMs = (p.readSafely(Keys.MICRO_FADE_MS) ?: 80).let { if (it in setOf(0, 80, 200, 400)) it else 80 },
                 trackTrimMapJson = p.readSafely(Keys.TRACK_TRIM_MAP_JSON).orEmpty(),
+                mediaButtonDoubleTapAction = com.lastwave.app.playback.MediaButtonAction.fromId(p.readSafely(Keys.MEDIA_BUTTON_DOUBLE_TAP)).id,
+                mediaButtonTripleTapAction = com.lastwave.app.playback.MediaButtonAction.fromId(p.readSafely(Keys.MEDIA_BUTTON_TRIPLE_TAP)).id,
+                trackBookmarksJson = p.readSafely(Keys.TRACK_BOOKMARKS_JSON).orEmpty(),
+                autoQueueInfiniteRadio = p.readSafely(Keys.AUTO_QUEUE_INFINITE_RADIO) ?: true,
+                radioDiscoveryBias = com.lastwave.app.playback.RadioDiscoveryBias.fromId(p.readSafely(Keys.RADIO_DISCOVERY_BIAS)).id,
+                showDualLanguageLyrics = p.readSafely(Keys.SHOW_DUAL_LANGUAGE_LYRICS) ?: false,
             )
         }
 
@@ -1736,6 +1748,30 @@ class SettingsPreferences @Inject constructor(
             val updated = com.lastwave.app.data.audio.TrackTrimStore.putWithLruCap(current, trackKey, range)
             prefs[Keys.TRACK_TRIM_MAP_JSON] = com.lastwave.app.data.audio.TrackTrimStore.encodeTrimMap(updated)
         }
+    }
+
+    suspend fun setMediaButtonDoubleTapAction(actionId: String) {
+        dataStore.edit { it[Keys.MEDIA_BUTTON_DOUBLE_TAP] = com.lastwave.app.playback.MediaButtonAction.fromId(actionId).id }
+    }
+
+    suspend fun setMediaButtonTripleTapAction(actionId: String) {
+        dataStore.edit { it[Keys.MEDIA_BUTTON_TRIPLE_TAP] = com.lastwave.app.playback.MediaButtonAction.fromId(actionId).id }
+    }
+
+    suspend fun setTrackBookmarksJson(json: String) {
+        dataStore.edit { it[Keys.TRACK_BOOKMARKS_JSON] = json }
+    }
+
+    suspend fun setAutoQueueInfiniteRadio(enabled: Boolean) {
+        dataStore.edit { it[Keys.AUTO_QUEUE_INFINITE_RADIO] = enabled }
+    }
+
+    suspend fun setRadioDiscoveryBias(biasId: String) {
+        dataStore.edit { it[Keys.RADIO_DISCOVERY_BIAS] = com.lastwave.app.playback.RadioDiscoveryBias.fromId(biasId).id }
+    }
+
+    suspend fun setShowDualLanguageLyrics(enabled: Boolean) {
+        dataStore.edit { it[Keys.SHOW_DUAL_LANGUAGE_LYRICS] = enabled }
     }
 
     private companion object {

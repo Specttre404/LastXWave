@@ -142,6 +142,7 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
     private var shakeDetector: ShakeDetector? = null
     private var artworkUrl: String? = null
     private var artworkBitmap: Bitmap? = null
+    private val headsetTapCounter = com.lastwave.app.playback.MediaButtonTapCounter()
     private var notificationSignature = ""
     private var systemStateSignature = ""
     private var legacyBroadcastSignature = ""
@@ -219,6 +220,37 @@ class MusicPlaybackService : MediaBrowserServiceCompat() {
                             scope = com.lastwave.app.security.VaultLockScope.APP_LAUNCH,
                             enabledScopes = setOf(com.lastwave.app.security.VaultLockScope.APP_LAUNCH),
                         )
+                    }
+    override fun onMediaButtonEvent(mediaButtonIntent: Intent?): Boolean {
+                        val keyEvent = mediaButtonIntent?.let {
+                            androidx.core.content.IntentCompat.getParcelableExtra(it, Intent.EXTRA_KEY_EVENT, android.view.KeyEvent::class.java)
+                        }
+                        if (keyEvent != null && keyEvent.action == android.view.KeyEvent.ACTION_DOWN && keyEvent.repeatCount == 0 &&
+                            (keyEvent.keyCode == android.view.KeyEvent.KEYCODE_HEADSETHOOK || keyEvent.keyCode == android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+                        ) {
+                            val tapCount = headsetTapCounter.registerTap(android.os.SystemClock.elapsedRealtime())
+                            if (tapCount >= 2) {
+                                val actionId = if (tapCount == 2) currentMiscSettings.mediaButtonDoubleTapAction else currentMiscSettings.mediaButtonTripleTapAction
+                                val action = com.lastwave.app.playback.MediaButtonAction.fromId(actionId)
+                                when (action) {
+                                    com.lastwave.app.playback.MediaButtonAction.SKIP_NEXT -> musicPlayer.next()
+                                    com.lastwave.app.playback.MediaButtonAction.SPIN_BACK -> musicPlayer.previous()
+                                    com.lastwave.app.playback.MediaButtonAction.JUMP_FORWARD_15S -> {
+                                        val nextPos = (musicPlayer.state.value.positionMs + 15_000L).coerceAtLeast(0L)
+                                        musicPlayer.seekTo(nextPos)
+                                    }
+                                    com.lastwave.app.playback.MediaButtonAction.HEART_BOP -> onCustomAction(ACTION_CUSTOM_LIKE, null)
+                                    com.lastwave.app.playback.MediaButtonAction.DROP_BOOKMARK -> musicPlayer.dropQuickBookmark()
+                                    com.lastwave.app.playback.MediaButtonAction.FLIP_GHOST -> {
+                                        val next = !com.lastwave.app.security.GhostSessionPolicy.isGhostModeActive.value
+                                        com.lastwave.app.security.GhostSessionPolicy.setActive(next)
+                                    }
+                                }
+                                if (tapCount >= 3) headsetTapCounter.reset()
+                                return true
+                            }
+                        }
+                        return super.onMediaButtonEvent(mediaButtonIntent)
                     }
                     override fun onPlay() {
                         if (isVaultBlocked()) return

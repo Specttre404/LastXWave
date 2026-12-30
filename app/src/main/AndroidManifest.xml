@@ -320,6 +320,36 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
+        <service
+            android:name=".service.tiles.QuickSpinTileService"
+            android:exported="true"
+            android:label="Quick Spin"
+            android:icon="@drawable/ic_launcher_monochrome"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".service.tiles.GhostModeTileService"
+            android:exported="true"
+            android:label="Ghost Mode"
+            android:icon="@drawable/ic_favorite_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".service.tiles.SleepTimerTileService"
+            android:exported="true"
+            android:label="Sleep Cut"
+            android:icon="@drawable/ic_speed_tile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
 
     </application>

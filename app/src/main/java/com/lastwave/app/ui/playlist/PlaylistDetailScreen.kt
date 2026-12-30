@@ -1116,7 +1116,7 @@ fun PlaylistDetailScreen(
                             },
                         ) { Text("Use automatic") }
                     }
-                    TextButton(onClick = { coverEditorOpen = false }) { Text("Done") }
+                    TextButton(onClick = { coverEditorOpen = false }) { Text("Lock In") }
                 }
             },
         )

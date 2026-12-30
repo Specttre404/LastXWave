@@ -582,7 +582,7 @@ fun PlaylistScreen(
                                 },
                             ) { Text("Use automatic") }
                         }
-                        TextButton(onClick = { coverEditorPlaylistId = null }) { Text("Done") }
+                        TextButton(onClick = { coverEditorPlaylistId = null }) { Text("Lock In") }
                     }
                 },
             )
@@ -1031,7 +1031,7 @@ internal fun ExportBottomSheet(
                 TextButton(
                     onClick = { if (selected == ExportFormat.CSV) onShareCsv() else onShareM3u() },
                     modifier = Modifier.weight(1f),
-                ) { Text("Share") }
+                ) { Text("Drop") }
             }
         }
     }

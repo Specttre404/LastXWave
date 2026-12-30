@@ -48,4 +48,24 @@ object LibraryOrganizationHelpers {
     fun decodeOrderList(raw: String?): List<String> =
         if (raw.isNullOrBlank()) emptyList()
         else raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+
+    /**
+     * Resolves a guaranteed non-empty, complete Feed shelf order.
+     * Drops stale/unknown IDs, deduplicates, and appends any missing defaults so
+     * a corrupt or partial `homeSectionOrder` can NEVER blank out the Start Page Feed.
+     */
+    fun resolveEffectiveFeedSectionOrder(
+        savedOrder: List<String>,
+        defaultOrder: List<String>,
+    ): List<String> {
+        if (defaultOrder.isEmpty()) return emptyList()
+        val allowed = defaultOrder.toSet()
+        val validSaved = savedOrder
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && it in allowed }
+            .distinct()
+        if (validSaved.isEmpty()) return defaultOrder.distinct()
+        val missing = defaultOrder.filterNot { it in validSaved }
+        return validSaved + missing
+    }
 }

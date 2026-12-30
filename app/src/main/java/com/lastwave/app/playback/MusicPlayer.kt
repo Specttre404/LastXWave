@@ -358,6 +358,7 @@ class MusicPlayer @Inject constructor(
     @Volatile internal var keepAlbumTracksGapless = true
     @Volatile internal var microFadeMs = 80
     @Volatile internal var cachedTrimMap: Map<String, com.lastwave.app.data.audio.TrackTrimRange> = emptyMap()
+    @Volatile internal var cachedBookmarksMap: Map<String, List<com.lastwave.app.data.audio.TrackBookmark>> = emptyMap()
     internal var microFadeJob: Job? = null
     private var lastTrimAppliedKey = ""
     @Volatile
@@ -2567,11 +2568,12 @@ class MusicPlayer @Inject constructor(
     }
 
     fun inspectSignalPath(): SignalPathInspectionReport = buildLiveSignalPathInspection()
-
-    fun saveTrackTrim(track: PlayableTrack, startMs: Long, endMs: Long, durationMs: Long) {
-        saveTrackTrimRangeImpl(track, startMs, endMs, durationMs)
-    }
-
+    fun getBookmarksFor(track: PlayableTrack?): List<com.lastwave.app.data.audio.TrackBookmark> = bookmarksFor(track)
+    fun addBookmark(track: PlayableTrack, positionMs: Long, label: String) = addBookmarkImpl(track, positionMs, label)
+    fun removeBookmark(track: PlayableTrack, bookmarkId: String) = removeBookmarkImpl(track, bookmarkId)
+    fun dropQuickBookmark() = dropQuickBookmarkImpl()
+    fun restoreQueueAfterReboot() = restoreQueueSnapshotIfAvailable()
+    fun saveTrackTrim(track: PlayableTrack, startMs: Long, endMs: Long, durationMs: Long) = saveTrackTrimRangeImpl(track, startMs, endMs, durationMs)
     fun getTrackTrim(track: PlayableTrack?): com.lastwave.app.data.audio.TrackTrimRange? = trimRangeFor(track)
     /**
      * Stops playback and tears down the service.
@@ -2794,6 +2796,7 @@ class MusicPlayer @Inject constructor(
             error = if (player.isPlaying) null else previous.error,
         )
         persistPlaybackSession()
+        saveQueueSnapshotAtomicAsync()
         updateSignalPath()
     }
 
@@ -2841,5 +2844,3 @@ class MusicPlayer @Inject constructor(
         val SLEEP_TIMER_MINUTES = intArrayOf(0, 15, 30, 60)
     }
 }
-
-

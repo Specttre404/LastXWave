@@ -43,13 +43,32 @@ fun LastWaveTheme(
     }
     val activeColorScheme = if (isDark) themeState.darkColorScheme else themeState.lightColorScheme
     val displayOptics = LocalDisplayOptics.current
-    val boostedColorScheme = remember(activeColorScheme, displayOptics.supportsWideColor, themeState.pitchBlackMonochrome) {
-        if (displayOptics.supportsWideColor && !themeState.pitchBlackMonochrome) {
+    val safeAccentIntensity = themeState.accentIntensity.coerceIn(0.55f, 1.45f)
+    val boostedColorScheme = remember(
+        activeColorScheme,
+        displayOptics.supportsWideColor,
+        themeState.pitchBlackMonochrome,
+        safeAccentIntensity,
+    ) {
+        if (!themeState.pitchBlackMonochrome) {
             val srgbSpace = androidx.compose.ui.graphics.colorspace.ColorSpaces.Srgb
-            val p = DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.primary, true).convert(srgbSpace)
-            val s = DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.secondary, true).convert(srgbSpace)
-            val t = DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.tertiary, true).convert(srgbSpace)
-            activeColorScheme.copy(primary = p, secondary = s, tertiary = t)
+            val wideFactor = if (displayOptics.supportsWideColor) 1.0f else 0.94f
+            val effectiveVibrance = (safeAccentIntensity * wideFactor).coerceIn(0.55f, 1.65f)
+            val p = com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath
+                .boostVividChroma(DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.primary, displayOptics.supportsWideColor).convert(srgbSpace), effectiveVibrance)
+            val s = com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath
+                .boostVividChroma(DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.secondary, displayOptics.supportsWideColor).convert(srgbSpace), effectiveVibrance)
+            val t = com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath
+                .boostVividChroma(DisplayCapabilities.boostAccentForWideGamut(activeColorScheme.tertiary, displayOptics.supportsWideColor).convert(srgbSpace), effectiveVibrance)
+            val pc = com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath
+                .boostVividChroma(activeColorScheme.primaryContainer.convert(srgbSpace), (0.65f + safeAccentIntensity * 0.35f).coerceIn(0.55f, 1.40f))
+            activeColorScheme.copy(
+                primary = p,
+                secondary = s,
+                tertiary = t,
+                primaryContainer = pc,
+                surfaceTint = p,
+            )
         } else {
             activeColorScheme
         }
@@ -94,6 +113,7 @@ fun LastWaveTheme(
                 LocalHighContrast provides themeState.highContrastEnabled,
                 LocalReducedMotion provides isReducedMotion,
                 com.lastwave.app.ui.theme.fusion.LocalGlassClarity provides themeState.glassClarity,
+                com.lastwave.app.ui.theme.fusion.LocalAccentIntensity provides safeAccentIntensity,
                 com.lastwave.app.ui.theme.fusion.LocalTranslucentMaterialStyle provides themeState.translucentMaterialStyle,
                 com.lastwave.app.ui.theme.fusion.LocalGlassTintBalance provides themeState.glassTintBalance,
                 com.lastwave.app.ui.theme.fusion.LocalGlassPerformanceMode provides themeState.glassPerformanceMode,

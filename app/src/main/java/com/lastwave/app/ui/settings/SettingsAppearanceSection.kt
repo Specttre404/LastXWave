@@ -391,40 +391,45 @@ internal fun PrismOpticsCustomizationCard(
                 com.lastwave.app.ui.theme.AppIconStyle.entries.forEach { iconStyle ->
                     val selected = activeIcon == iconStyle
                     val bgPreview = when (iconStyle) {
-                        com.lastwave.app.ui.theme.AppIconStyle.PRISM_DEFAULT -> Brush.linearGradient(listOf(Color(0xFF14103B), Color(0xFF4C1D95), Color(0xFF0369A1)))
-                        com.lastwave.app.ui.theme.AppIconStyle.STEALTH_MONOCHROME -> Brush.linearGradient(listOf(Color(0xFF050507), Color(0xFF16161B)))
-                        com.lastwave.app.ui.theme.AppIconStyle.CYBER_CYAN -> Brush.linearGradient(listOf(Color(0xFF02131F), Color(0xFF00B4D8)))
-                        com.lastwave.app.ui.theme.AppIconStyle.OBSIDIAN_VENOM -> Brush.linearGradient(listOf(Color(0xFF040508), Color(0xFF334155)))
+                        com.lastwave.app.ui.theme.AppIconStyle.PRISM_DEFAULT -> com.lastwave.app.ui.theme.fusion.safeLinearGradient(listOf(Color(0xFF14103B), Color(0xFF4C1D95), Color(0xFF0369A1)))
+                        com.lastwave.app.ui.theme.AppIconStyle.STEALTH_MONOCHROME -> com.lastwave.app.ui.theme.fusion.safeLinearGradient(listOf(Color(0xFF020204), Color(0xFF18181B)))
+                        com.lastwave.app.ui.theme.AppIconStyle.CYBER_CYAN -> com.lastwave.app.ui.theme.fusion.safeLinearGradient(listOf(Color(0xFF010D1A), Color(0xFF042A44), Color(0xFF00B4D8)))
+                        com.lastwave.app.ui.theme.AppIconStyle.OBSIDIAN_VENOM -> com.lastwave.app.ui.theme.fusion.safeLinearGradient(listOf(Color(0xFF030408), Color(0xFF29354A), Color(0xFF05070C)))
+                    }
+                    val ringBrush = when {
+                        selected -> com.lastwave.app.ui.theme.fusion.safeLinearGradient(listOf(MaterialTheme.colorScheme.primary, Color.White.copy(alpha = 0.85f), MaterialTheme.colorScheme.tertiary))
+                        else -> com.lastwave.app.ui.theme.fusion.safeLinearGradient(listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.06f)))
                     }
                     val fgTint = when (iconStyle) {
-                        com.lastwave.app.ui.theme.AppIconStyle.CYBER_CYAN -> Color(0xFF00E5FF)
-                        com.lastwave.app.ui.theme.AppIconStyle.OBSIDIAN_VENOM -> Color(0xFFDCE4F0)
+                        com.lastwave.app.ui.theme.AppIconStyle.CYBER_CYAN -> Color(0xFF00F0FF)
+                        com.lastwave.app.ui.theme.AppIconStyle.OBSIDIAN_VENOM -> Color(0xFFE2E8F0)
                         else -> Color.White
                     }
                     Surface(
                         onClick = {
                             com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
                             viewModel.setAppIconStyle(context, iconStyle)
-                            android.widget.Toast.makeText(context, "Icon queued: ${iconStyle.algoLabel}", android.widget.Toast.LENGTH_SHORT).show()
+                            android.widget.Toast.makeText(context, "Crest equipped: ${iconStyle.algoLabel}", android.widget.Toast.LENGTH_SHORT).show()
                         },
-                        shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(16.dp),
-                        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.16f)),
-                        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else Color.Transparent,
+                        shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(18.dp),
+                        border = BorderStroke(if (selected) 2.dp else 1.dp, ringBrush),
+                        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.32f) else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.32f),
                         modifier = Modifier.weight(1f),
                     ) {
                         Column(
-                            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(11.dp))
-                                    .background(bgPreview),
+                                    .size(44.dp)
+                                    .clip(com.lastwave.app.ui.theme.fusion.prismCornerShape(13.dp, com.lastwave.app.ui.theme.fusion.PrismCornerScale.PLUSH))
+                                    .background(bgPreview)
+                                    .border(1.dp, Color.White.copy(alpha = if (selected) 0.55f else 0.22f), com.lastwave.app.ui.theme.fusion.prismCornerShape(13.dp, com.lastwave.app.ui.theme.fusion.PrismCornerScale.PLUSH)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(Icons.Filled.GraphicEq, contentDescription = iconStyle.algoLabel, tint = fgTint, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Filled.GraphicEq, contentDescription = iconStyle.algoLabel, tint = fgTint, modifier = Modifier.size(22.dp))
                             }
                             Text(
                                 text = iconStyle.algoLabel,
@@ -433,6 +438,19 @@ internal fun PrismOpticsCustomizationCard(
                                 maxLines = 1,
                                 textAlign = TextAlign.Center,
                             )
+                            if (selected) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primary,
+                                ) {
+                                    Text(
+                                        text = "Equipped",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, fontWeight = FontWeight.ExtraBold),
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
+                                    )
+                                }
+                            }
                         }
                     }
                 }

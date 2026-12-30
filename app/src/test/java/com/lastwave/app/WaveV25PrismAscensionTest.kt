@@ -90,7 +90,7 @@ class WaveV25PrismAscensionTest {
         assertTrue("SettingsPreferences must persist bassHapticsEnabled", prefs.contains("bassHapticsEnabled"))
         assertTrue("SettingsPreferences must persist bassHapticsIntensity", prefs.contains("bassHapticsIntensity"))
 
-        val playerHost = (findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText()) +
+        val playerHost = (findFile("src/main/java/com/lastwave/app/ui/player/PlayerHost.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerControlsAndDock.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/player/FullPlayerTopAndArtworkStage.kt").readText() + findFile("src/main/java/com/lastwave/app/ui/common/TrackShareCardSheet.kt").readText()) +
             findFile("src/main/java/com/lastwave/app/ui/player/PlayerAudioControlsSheet.kt").let { if (it.exists()) it.readText() else "" }
         assertTrue("PlayerHost must expose Auto Speed presets", playerHost.contains("Auto Speed"))
         assertTrue("PlayerHost must expose OST / Pitch tuning", playerHost.contains("OST") && playerHost.contains("432 Hz"))

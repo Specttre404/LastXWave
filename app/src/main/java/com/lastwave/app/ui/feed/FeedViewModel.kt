@@ -83,12 +83,15 @@ class FeedViewModel @Inject constructor(
             ytAuth.awaitLoadedConnection()
             combine(ytAuth.connection, sessionPreferences.session) { connection, session ->
                 connection to session.username
-            }.distinctUntilChanged().collect { (connection, _) ->
+            }.distinctUntilChanged().collect { (connection, username) ->
                 feedJob?.cancel()
+                val warmCached = repository.getCachedFeed()
                 _uiState.value = FeedUiState(
-                    feedData = FeedData(
+                    isLoading = warmCached == null,
+                    feedData = (warmCached ?: FeedData()).copy(
                         isYtConnected = connection.isConnected,
                         ytAccountName = connection.accountName.takeIf { connection.isConnected },
+                        userName = username.takeIf(String::isNotBlank),
                     ),
                 )
                 loadFeed()
@@ -122,6 +125,19 @@ class FeedViewModel @Inject constructor(
 
     fun playMix(mix: FeedMix) = playTrack(mix.seed, mix.title)
 
+    fun scanDeviceVaultIntoFeed() {
+        viewModelScope.launch {
+            val conn = ytAuth.connection.value
+            val username = sessionPreferences.session.value.username.takeIf(String::isNotBlank)
+            val fallback = repository.buildOfflineFallbackFeed(
+                isYtConnected = conn.isConnected,
+                ytAccountName = conn.accountName.takeIf { conn.isConnected },
+                username = username,
+            )
+            _uiState.update { it.copy(isLoading = false, isRefreshing = false, feedData = fallback, error = null) }
+        }
+    }
+
     private fun fetchFeed(refreshing: Boolean) {
         feedJob?.cancel()
         feedJob = viewModelScope.launch {
@@ -154,8 +170,20 @@ class FeedViewModel @Inject constructor(
                 throw cancellation
             } catch (_: Exception) {
                 ensureActive()
+                val conn = ytAuth.connection.value
+                val username = sessionPreferences.session.value.username.takeIf(String::isNotBlank)
+                val fallback = repository.buildOfflineFallbackFeed(
+                    isYtConnected = conn.isConnected,
+                    ytAccountName = conn.accountName.takeIf { conn.isConnected },
+                    username = username,
+                )
                 _uiState.update {
-                    it.copy(isLoading = false, isRefreshing = false, error = "Couldn't update your feed. Please try again.")
+                    it.copy(
+                        isLoading = false,
+                        isRefreshing = false,
+                        feedData = fallback,
+                        error = "Signal hiccup — showing local/cached spins.",
+                    )
                 }
             }
         }

@@ -780,7 +780,7 @@ internal fun ConvolutionIrCard(
                 }
                 if (onClearIr != null && activePresetId != "off") {
                     TextButton(onClick = onClearIr) {
-                        Text("Reset", fontWeight = FontWeight.Bold)
+                        Text("Zero Out", fontWeight = FontWeight.Bold)
                     }
                 }
             }

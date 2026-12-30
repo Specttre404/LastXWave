@@ -123,7 +123,7 @@ fun MultiSelectActionBar(
                     ExpressiveHaptics.tick(view)
                     onClear()
                 }) {
-                    Text("Done")
+                    Text("Lock In")
                 }
             }
         }

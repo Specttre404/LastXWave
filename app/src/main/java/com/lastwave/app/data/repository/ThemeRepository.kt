@@ -63,6 +63,7 @@ data class ThemeUiState(
     val codecPillStyle: com.lastwave.app.ui.theme.fusion.CodecPillStyle = com.lastwave.app.ui.theme.fusion.CodecPillStyle.FULL,
     val hideMiniPlayerOnScrollDown: Boolean = false,
     val customAccentColorArgb: Long = 0L,
+    val accentIntensity: Float = 1.0f,
 )
 
 @Singleton
@@ -281,6 +282,7 @@ class ThemeRepository @Inject constructor(
             codecPillStyle = com.lastwave.app.ui.theme.fusion.CodecPillStyle.fromId(misc.codecPillStyle),
             hideMiniPlayerOnScrollDown = misc.hideMiniPlayerOnScrollDown,
             customAccentColorArgb = misc.customAccentColorArgb,
+            accentIntensity = misc.accentIntensity,
         )
     }.stateIn(
         applicationScope,

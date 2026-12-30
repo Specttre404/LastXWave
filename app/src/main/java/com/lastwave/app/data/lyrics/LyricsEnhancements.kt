@@ -118,4 +118,54 @@ object LyricsEnhancements {
         }
         return next
     }
+
+    data class DualLanguageLyricLine(
+        val timestampMs: Long,
+        val primaryText: String,
+        val secondaryText: String? = null,
+    )
+
+    private val lrcLineRegex = Regex("""^\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?](.*)$""")
+
+    /**
+     * Parses synced `.lrc` content and pairs consecutive lines whose timestamps
+     * are within [maxDeltaMs] (default `40 ms`) into primary + secondary dual-language cues.
+     */
+    fun parseDualLanguageLrc(lrcText: String?, maxDeltaMs: Long = 40L): List<DualLanguageLyricLine> {
+        if (lrcText.isNullOrBlank()) return emptyList()
+        val rawEntries = mutableListOf<Pair<Long, String>>()
+        lrcText.lines().forEach { line ->
+            val match = lrcLineRegex.matchEntire(line.trim()) ?: return@forEach
+            val min = match.groupValues[1].toLongOrNull() ?: return@forEach
+            val sec = match.groupValues[2].toLongOrNull() ?: return@forEach
+            val fracRaw = match.groupValues[3]
+            val fracMs = when (fracRaw.length) {
+                0 -> 0L
+                1 -> (fracRaw.toLongOrNull() ?: 0L) * 100L
+                2 -> (fracRaw.toLongOrNull() ?: 0L) * 10L
+                else -> fracRaw.take(3).toLongOrNull() ?: 0L
+            }
+            val text = match.groupValues[4].trim()
+            if (text.isNotEmpty()) {
+                val ts = min * 60_000L + sec * 1_000L + fracMs
+                rawEntries.add(ts to text)
+            }
+        }
+        if (rawEntries.isEmpty()) return emptyList()
+        val sorted = rawEntries.sortedBy { it.first }
+        val paired = mutableListOf<DualLanguageLyricLine>()
+        var i = 0
+        while (i < sorted.size) {
+            val (ts, text) = sorted[i]
+            val next = sorted.getOrNull(i + 1)
+            if (next != null && kotlin.math.abs(next.first - ts) <= maxDeltaMs && next.second != text) {
+                paired.add(DualLanguageLyricLine(timestampMs = ts, primaryText = text, secondaryText = next.second))
+                i += 2
+            } else {
+                paired.add(DualLanguageLyricLine(timestampMs = ts, primaryText = text, secondaryText = null))
+                i += 1
+            }
+        }
+        return paired
+    }
 }

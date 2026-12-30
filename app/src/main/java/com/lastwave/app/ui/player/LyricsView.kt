@@ -610,12 +610,40 @@ fun LyricsPanel(
 
         if (showStyleSheet) {
             LyricsStyleBottomSheet(
+                songTitle = track.title,
+                artistName = track.artist,
+                durationSec = (state.durationMs / 1000.0).coerceAtLeast(0.0),
                 sizeScale = lyricsFontSizeScale,
                 weightName = lyricsFontWeight,
                 alignmentName = lyricsAlignment,
                 blurInactive = lyricsBlurInactiveLines,
                 syncOffsetMs = manualSyncOffsetMs,
                 onUpdate = onUpdateLyricsStyle,
+                onApplyLrclibCandidate = { cand ->
+                    val raw = cand.syncedLyrics ?: cand.plainLyrics.orEmpty()
+                    val dual = LyricsEnhancements.parseDualLanguageLrc(raw)
+                    val mapped = if (dual.isNotEmpty()) {
+                        dual.map { d ->
+                            LyricLine(
+                                timeMs = d.timestampMs,
+                                text = d.primaryText,
+                                transliteration = d.secondaryText,
+                            )
+                        }
+                    } else {
+                        raw.lines().filter { it.isNotBlank() }.map { line ->
+                            LyricLine(timeMs = 0L, text = line.trim())
+                        }
+                    }
+                    onOverrideLyrics(
+                        LyricsUiState.Success(
+                            lines = mapped,
+                            plainLyrics = cand.plainLyrics,
+                            isSynced = cand.isSynced,
+                            source = "LRCLIB Swap",
+                        ),
+                    )
+                },
                 onNudgeOffset = { delta ->
                     val next = (manualSyncOffsetMs + delta).coerceIn(LyricsEnhancements.MIN_OFFSET_MS, LyricsEnhancements.MAX_OFFSET_MS)
                     manualSyncOffsetMs = next
@@ -1759,12 +1787,16 @@ private fun InstrumentalBreakDots(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LyricsStyleBottomSheet(
+    songTitle: String,
+    artistName: String,
+    durationSec: Double,
     sizeScale: Float,
     weightName: String,
     alignmentName: String,
     blurInactive: Boolean,
     syncOffsetMs: Long,
     onUpdate: (Float, String, String, Boolean) -> Unit,
+    onApplyLrclibCandidate: (com.lastwave.app.data.lyrics.LrclibCandidate) -> Unit,
     onNudgeOffset: (Long) -> Unit,
     onResetOffset: () -> Unit,
     onDismiss: () -> Unit,
@@ -1837,6 +1869,64 @@ private fun LyricsStyleBottomSheet(
                 OutlinedButton(onClick = { onNudgeOffset(-100L) }, modifier = Modifier.weight(1f)) { Text("-100ms") }
                 OutlinedButton(onClick = onResetOffset, modifier = Modifier.weight(1f)) { Text("0ms") }
                 OutlinedButton(onClick = { onNudgeOffset(100L) }, modifier = Modifier.weight(1f)) { Text("+100ms") }
+            }
+            var showLrclibSwapper by remember { mutableStateOf(false) }
+            val swapperContext = androidx.compose.ui.platform.LocalContext.current
+            val swapperScope = androidx.compose.runtime.rememberCoroutineScope()
+            var swapCandidates by remember { mutableStateOf<List<com.lastwave.app.data.lyrics.LrclibCandidate>>(emptyList()) }
+            var swapLoading by remember { mutableStateOf(false) }
+            OutlinedButton(
+                onClick = {
+                    showLrclibSwapper = !showLrclibSwapper
+                    if (showLrclibSwapper && swapCandidates.isEmpty()) {
+                        swapLoading = true
+                        swapperScope.launch {
+                            val client = okhttp3.OkHttpClient.Builder()
+                                .dns(com.lastwave.app.network.PrivacyDnsAndProxy.dynamicDns)
+                                .proxySelector(com.lastwave.app.network.PrivacyDnsAndProxy.dynamicProxySelector)
+                                .build()
+                            swapCandidates = com.lastwave.app.data.lyrics.LrclibMatchSwapper.searchTopCandidates(
+                                okHttpClient = client,
+                                title = songTitle,
+                                artist = artistName,
+                                targetDurationSec = durationSec,
+                            )
+                            swapLoading = false
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(if (showLrclibSwapper) "Hide LRCLIB Swapper" else "Swap LRCLIB Match")
+            }
+            if (showLrclibSwapper) {
+                if (swapLoading) {
+                    Text("Hunting top 5 sync matches...", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else if (swapCandidates.isEmpty()) {
+                    Text("No alternate LRCLIB matches ready — pull a track or tweak offset above.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    swapCandidates.forEach { cand ->
+                        Surface(
+                            onClick = {
+                                onApplyLrclibCandidate(cand)
+                                android.widget.Toast.makeText(swapperContext, "Pinned: ${cand.trackName}", android.widget.Toast.LENGTH_SHORT).show()
+                                showLrclibSwapper = false
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text("${cand.trackName} — ${cand.artistName}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                                Text(
+                                    "${if (cand.isSynced) "Synced" else "Plain"} · ${cand.duration.toInt()}s${cand.albumName?.let { " · $it" }.orEmpty()}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                    }
+                }
             }
             Spacer(Modifier.height(12.dp))
         }

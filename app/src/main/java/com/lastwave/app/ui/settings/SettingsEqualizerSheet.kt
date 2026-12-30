@@ -569,7 +569,7 @@ internal fun EqualizerSheet(
                     ) {
                         Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("Reset", style = MaterialTheme.typography.labelMedium)
+                        Text("Zero Out", style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }

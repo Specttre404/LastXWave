@@ -39,6 +39,96 @@ internal fun MusicPlayer.syncProAudioSettingsToEngine(settings: MiscSettings) {
     keepAlbumTracksGapless = settings.keepAlbumTracksGapless
     microFadeMs = settings.microFadeMs
     cachedTrimMap = TrackTrimStore.decodeTrimMap(settings.trackTrimMapJson)
+    cachedBookmarksMap = com.lastwave.app.data.audio.TrackBookmarkStore.decodeAll(settings.trackBookmarksJson)
+}
+
+internal fun MusicPlayer.bookmarksFor(track: PlayableTrack?): List<com.lastwave.app.data.audio.TrackBookmark> {
+    val key = trackTrimKey(track) ?: return emptyList()
+    return cachedBookmarksMap[key].orEmpty()
+}
+
+internal fun MusicPlayer.addBookmarkImpl(track: PlayableTrack, positionMs: Long, label: String) {
+    val key = trackTrimKey(track) ?: return
+    val current = cachedBookmarksMap[key].orEmpty()
+    val nextList = com.lastwave.app.data.audio.TrackBookmarkStore.addBookmark(current, positionMs, label)
+    val nextMap = com.lastwave.app.data.audio.TrackBookmarkStore.putTrackBookmarks(cachedBookmarksMap, key, nextList)
+    cachedBookmarksMap = nextMap
+    applicationScope.launch {
+        settingsPreferences.setTrackBookmarksJson(com.lastwave.app.data.audio.TrackBookmarkStore.encodeAll(nextMap))
+    }
+}
+
+internal fun MusicPlayer.removeBookmarkImpl(track: PlayableTrack, bookmarkId: String) {
+    val key = trackTrimKey(track) ?: return
+    val current = cachedBookmarksMap[key].orEmpty()
+    val nextList = com.lastwave.app.data.audio.TrackBookmarkStore.removeBookmark(current, bookmarkId)
+    val nextMap = com.lastwave.app.data.audio.TrackBookmarkStore.putTrackBookmarks(cachedBookmarksMap, key, nextList)
+    cachedBookmarksMap = nextMap
+    applicationScope.launch {
+        settingsPreferences.setTrackBookmarksJson(com.lastwave.app.data.audio.TrackBookmarkStore.encodeAll(nextMap))
+    }
+}
+
+internal fun MusicPlayer.dropQuickBookmarkImpl() {
+    val active = _state.value.current ?: return
+    val pos = _state.value.positionMs.coerceAtLeast(0L)
+    addBookmarkImpl(active, pos, "Pin @ ${com.lastwave.app.data.audio.TrackBookmarkStore.formatBookmarkTime(pos)}")
+}
+
+internal fun MusicPlayer.saveQueueSnapshotAtomicAsync() {
+    val st = _state.value
+    if (st.queue.isEmpty()) return
+    val snapshot = QueuePersistenceSnapshot(
+        tracks = st.queue.take(QueuePersistenceStore.MAX_SAVED_TRACKS).map { t ->
+            PersistedQueueTrack(
+                title = t.title,
+                artist = t.artist,
+                album = t.album,
+                artworkUrl = t.artworkUrl,
+                videoId = t.videoId,
+                playbackUrl = t.playbackUrl,
+            )
+        },
+        activeIndex = st.currentIndex.coerceAtLeast(0),
+        positionMs = st.positionMs.coerceAtLeast(0L),
+        loopStartMs = _abLoopState.value.pointAMs,
+        loopEndMs = _abLoopState.value.pointBMs,
+        savedAtMs = System.currentTimeMillis(),
+    )
+    applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        QueuePersistenceStore.saveToFileAtomic(QueuePersistenceStore.snapshotFile(appContext), snapshot)
+    }
+}
+
+internal fun MusicPlayer.restoreQueueSnapshotIfAvailable() {
+    if (_state.value.queue.isNotEmpty()) return
+    applicationScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        val snapshot = QueuePersistenceStore.loadFromFile(QueuePersistenceStore.snapshotFile(appContext)) ?: return@launch
+        val restored = snapshot.tracks.map { t ->
+            PlayableTrack(
+                title = t.title,
+                artist = t.artist,
+                album = t.album,
+                artworkUrl = t.artworkUrl,
+                videoId = t.videoId,
+                playbackUrl = t.playbackUrl,
+            )
+        }
+        if (restored.isEmpty()) return@launch
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
+            if (_state.value.queue.isEmpty()) {
+                _state.update {
+                    it.copy(
+                        queue = restored,
+                        currentIndex = snapshot.activeIndex.coerceIn(0, restored.lastIndex),
+                        current = restored.getOrNull(snapshot.activeIndex.coerceIn(0, restored.lastIndex)),
+                        positionMs = snapshot.positionMs.coerceAtLeast(0L),
+                        isPlaying = false, // Restore silently without blasting audio after reboot
+                    )
+                }
+            }
+        }
+    }
 }
 
 internal fun MusicPlayer.trackTrimKey(track: PlayableTrack?): String? {

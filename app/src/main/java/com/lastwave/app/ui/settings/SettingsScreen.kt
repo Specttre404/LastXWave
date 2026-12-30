@@ -1052,6 +1052,21 @@ fun SettingsScreen(
             }
 
             item {
+                SystemAndRadioDeckCard(
+                    doubleTapAction = com.lastwave.app.playback.MediaButtonAction.fromId(misc.mediaButtonDoubleTapAction),
+                    tripleTapAction = com.lastwave.app.playback.MediaButtonAction.fromId(misc.mediaButtonTripleTapAction),
+                    autoQueueInfiniteRadio = misc.autoQueueInfiniteRadio,
+                    radioDiscoveryBias = com.lastwave.app.playback.RadioDiscoveryBias.fromId(misc.radioDiscoveryBias),
+                    showDualLanguageLyrics = misc.showDualLanguageLyrics,
+                    onSelectDoubleTap = viewModel::setMediaButtonDoubleTapAction,
+                    onSelectTripleTap = viewModel::setMediaButtonTripleTapAction,
+                    onToggleInfiniteRadio = viewModel::setAutoQueueInfiniteRadio,
+                    onSelectRadioBias = viewModel::setRadioDiscoveryBias,
+                    onToggleDualLanguageLyrics = viewModel::setShowDualLanguageLyrics,
+                )
+            }
+
+            item {
                 val inspectorPlayer = com.lastwave.app.ui.player.LocalMusicPlayer.current
                 var showSettingsSignalSheet by remember { mutableStateOf(false) }
                 if (showSettingsSignalSheet) {

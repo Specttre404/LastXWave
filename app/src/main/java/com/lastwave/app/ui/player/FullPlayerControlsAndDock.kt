@@ -841,40 +841,141 @@ internal fun PlayerUtilityControls(
             },
         )
 
-        // 11. Share Track (tracker-scrubbed)
+        // 11. Drop Custom Track Card (Exclusive LastXWave Share Card Studio)
+        var showShareCardSheet by remember { mutableStateOf(false) }
+        var showMixBookmarksSheet by remember { mutableStateOf(false) }
+        var showStageVisualizer by remember { mutableStateOf(false) }
+
         FilterChip(
             selected = false,
             onClick = {
                 com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
-                val activeTrack = state.current
-                if (activeTrack != null) {
-                    val shareText = buildString {
-                        append("${activeTrack.title} — ${activeTrack.artist}")
-                        if (!activeTrack.videoId.isNullOrBlank()) {
-                            val cleanLink = com.lastwave.app.util.PrivacyAndAdShield.stripTrackingParams("https://music.youtube.com/watch?v=${activeTrack.videoId}")
-                            append("\n$cleanLink")
-                        }
-                    }
-                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                        putExtra(Intent.EXTRA_TEXT, shareText)
-                        type = "text/plain"
-                    }
-                    context.startActivity(Intent.createChooser(sendIntent, "Share Track"))
-                }
+                if (state.current != null) showShareCardSheet = true
             },
             colors = chipColors,
             border = chipBorder,
             label = {
                 if (iconOnly) {
-                    Icon(Icons.Rounded.Share, contentDescription = "Share", tint = Color.White, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Share, contentDescription = "Drop Card", tint = Color.White, modifier = Modifier.size(16.dp))
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(Icons.Rounded.Share, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-                        Text("Share", style = MaterialTheme.typography.labelSmall)
+                        Text("Drop Card", style = MaterialTheme.typography.labelSmall)
                     }
                 }
             },
         )
+
+        // 12. 1-Tap System Media Output Switcher
+        val activeOutputLabel = remember(state.current) {
+            com.lastwave.app.playback.SystemMediaOutputSwitcher.getCurrentOutputLabel(context)
+        }
+        FilterChip(
+            selected = false,
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                com.lastwave.app.playback.SystemMediaOutputSwitcher.launchOutputDialog(context)
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Rounded.SurroundSound, contentDescription = activeOutputLabel, tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Rounded.SurroundSound, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text(activeOutputLabel, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                    }
+                }
+            },
+        )
+
+        // 13. Mix Pins & Drop Marks
+        FilterChip(
+            selected = false,
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                if (state.current != null) showMixBookmarksSheet = true
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.Add, contentDescription = "Mix Pins", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Filled.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("Mix Pins", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            },
+        )
+
+        // 14. OLED Stage / Desk Visualizer Mode
+        FilterChip(
+            selected = false,
+            onClick = {
+                com.lastwave.app.ui.common.ExpressiveHaptics.tick(view)
+                showStageVisualizer = true
+            },
+            colors = chipColors,
+            border = chipBorder,
+            label = {
+                if (iconOnly) {
+                    Icon(Icons.Filled.GraphicEq, contentDescription = "OLED Stage", tint = Color.White, modifier = Modifier.size(16.dp))
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                        Text("OLED Stage", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            },
+        )
+
+        if (showShareCardSheet) {
+            state.current?.let { activeTrack ->
+                com.lastwave.app.ui.common.TrackShareCardSheet(
+                    track = com.lastwave.app.ui.common.ShareCardTarget(
+                        title = activeTrack.title,
+                        artist = activeTrack.artist,
+                        album = activeTrack.album,
+                        artworkUrl = activeTrack.artworkUrl,
+                        videoId = activeTrack.videoId,
+                        codecBadge = state.audioCodec?.takeIf { it.isNotBlank() },
+                    ),
+                    onDismiss = { showShareCardSheet = false },
+                )
+            }
+        }
+
+        if (showMixBookmarksSheet) {
+            state.current?.let { activeTrack ->
+                MixBookmarksSheet(
+                    trackTitle = activeTrack.title,
+                    currentPositionMs = state.positionMs,
+                    bookmarks = player.getBookmarksFor(activeTrack),
+                    onAddBookmark = { posMs, label -> player.addBookmark(activeTrack, posMs, label) },
+                    onJumpToBookmark = { posMs -> player.seekTo(posMs) },
+                    onRemoveBookmark = { id -> player.removeBookmark(activeTrack, id) },
+                    onDismiss = { showMixBookmarksSheet = false },
+                )
+            }
+        }
+
+        if (showStageVisualizer) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = { showStageVisualizer = false },
+                properties = androidx.compose.ui.window.DialogProperties(
+                    usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false,
+                ),
+            ) {
+                StageVisualizerScreen(
+                    player = player,
+                    onDismiss = { showStageVisualizer = false },
+                )
+            }
+        }
 
         state.sponsorSkipNotice?.let { notice ->
             Surface(
@@ -947,13 +1048,13 @@ internal fun PlayerUtilityControls(
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                             OutlinedButton(onClick = { pitchSemitones = 0f; player.setPlaybackPitch(0f) }, modifier = Modifier.weight(1f)) {
-                                Text("Reset")
+                                Text("Zero Out")
                             }
                         }
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showPitchDialog = false }) { Text("Done") }
+                    TextButton(onClick = { showPitchDialog = false }) { Text("Locked In") }
                 },
             )
         }

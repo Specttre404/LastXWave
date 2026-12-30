@@ -105,13 +105,19 @@ fun liquidGlassContainerColor(
     val clarity = LocalGlassClarity.current.coerceIn(0f, 1f)
     val tintBalance = LocalGlassTintBalance.current.coerceIn(0f, 1f)
     val translucentAlpha = if (isDark) {
-        (0.46f - clarity * 0.18f).coerceIn(0.28f, 0.46f)
+        (0.56f - clarity * 0.28f).coerceIn(0.24f, 0.56f)
     } else {
-        (0.68f - clarity * 0.20f).coerceIn(0.48f, 0.68f)
+        (0.76f - clarity * 0.28f).coerceIn(0.44f, 0.76f)
     }
 
     val targetTint = if (isDark) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
-    val blendedColor = androidx.compose.ui.graphics.lerp(color, targetTint, (tintBalance * 0.42f).coerceIn(0f, 0.45f))
+    val neutralColor = if (isDark) Color(0xFF0E131D) else Color(0xFFF3F6FB)
+    val baseSurface = androidx.compose.ui.graphics.lerp(neutralColor, color, 0.35f)
+    val blendedColor = androidx.compose.ui.graphics.lerp(
+        baseSurface,
+        targetTint,
+        (tintBalance * if (isDark) 0.58f else 0.48f).coerceIn(0f, 0.62f),
+    )
 
     return when {
         isPitchBlack -> Color.Black
@@ -131,41 +137,81 @@ private fun rememberDynamicHazeGlassStyle(
     clarity: Float,
     tintBalance: Float,
     isDark: Boolean,
+    materialStyle: TranslucentMaterialStyle = LocalTranslucentMaterialStyle.current,
+    reflectionsEnabled: Boolean = LocalPrismReflectionsEnabled.current,
+    accentIntensity: Float = LocalAccentIntensity.current,
     perfMode: GlassPerformanceMode = LocalGlassPerformanceMode.current,
 ): GlassStyle {
     val safeClarity = clarity.coerceIn(0f, 1f)
     val safeTint = tintBalance.coerceIn(0f, 1f)
-    // Higher clarity = lighter crisp frost (~10dp); lower clarity = deep refractive frost (~28dp)
+    val safeIntensity = accentIntensity.coerceIn(0.55f, 1.45f)
+    val opticsProfile = materialStyle.opticsProfile(safeClarity, safeTint)
+    val styleBlurFactor = when (materialStyle) {
+        TranslucentMaterialStyle.REALISTIC -> 0.88f
+        TranslucentMaterialStyle.NATURAL -> 1.0f
+        TranslucentMaterialStyle.SOFT -> 1.24f
+    }
+    // Wide optical span: 0f = heavy frosted velvet (28dp), 1f = crystal optical lens (6dp)
     val dynamicBlurDp = (
-        (28f - safeClarity * 18f).coerceIn(10f, 28f) *
-            (preset.blur / 12f).coerceIn(0.85f, 1.35f) *
+        (28f - safeClarity * 22f).coerceIn(6f, 28f) *
+            styleBlurFactor *
+            (preset.blur / 12f).coerceIn(0.85f, 1.25f) *
             perfMode.blurScale
         ).coerceIn(4f, 34f)
-    val primaryAccent = MaterialTheme.colorScheme.primary
-    val baseTint = if (isDark) Color(0xFF0C1220) else Color(0xFFF4F7FC)
-    val tintedGlass = androidx.compose.ui.graphics.lerp(baseTint, primaryAccent, (0.06f + safeTint * 0.24f).coerceIn(0f, 0.34f))
+    val vividPrimary = HarmoniousPrismMath.boostVividChroma(MaterialTheme.colorScheme.primary, safeIntensity)
+    val baseTint = if (isDark) Color(0xFF0A0F1A) else Color(0xFFF5F8FD)
+    val accentBlendWeight = (safeTint * if (isDark) 0.58f else 0.48f).coerceIn(0f, 0.62f)
+    val tintedGlass = androidx.compose.ui.graphics.lerp(baseTint, vividPrimary, accentBlendWeight)
     val glassAlpha = if (isDark) {
-        (0.42f - safeClarity * 0.14f).coerceIn(0.28f, 0.46f)
+        (0.52f - safeClarity * 0.28f + (opticsProfile.tintAlpha * 0.14f)).coerceIn(0.20f, 0.58f)
     } else {
-        (0.64f - safeClarity * 0.16f).coerceIn(0.48f, 0.68f)
+        (0.72f - safeClarity * 0.28f + (opticsProfile.tintAlpha * 0.12f)).coerceIn(0.40f, 0.78f)
     }
     val continuousShape = shape as? ContinuousRoundedCornerShape
     val roundedShape = shape as? RoundedCornerShape
-    val chromaStrength = (if (safeClarity < 0.45f) 0.42f else 0.20f) * perfMode.chromaticStrengthScale
-    val rimIntensity = when (perfMode) {
-        GlassPerformanceMode.ULTRA_QUALITY -> if (isDark) 0.92f else 1.0f
-        GlassPerformanceMode.BALANCED -> if (isDark) 0.68f else 0.80f
-        GlassPerformanceMode.BATTERY_SAVER -> 0.28f
+    val chromaStrength = if (reflectionsEnabled) {
+        opticsProfile.refractionStrength * (0.45f + (1f - safeClarity) * 0.35f) * perfMode.chromaticStrengthScale
+    } else {
+        0f
+    }
+    val rimIntensity = if (reflectionsEnabled) {
+        val perfScale = when (perfMode) {
+            GlassPerformanceMode.ULTRA_QUALITY -> 1.15f
+            GlassPerformanceMode.BALANCED -> 0.92f
+            GlassPerformanceMode.BATTERY_SAVER -> 0.35f
+        }
+        (opticsProfile.rimSpecularAlpha * 1.45f * perfScale).coerceIn(0.18f, 1.0f)
+    } else {
+        0f
+    }
+    val specularLevel = if (reflectionsEnabled) {
+        (if (isDark) 0.88f else 0.98f) * (0.65f + safeClarity * 0.35f)
+    } else {
+        0f
     }
     val outlineColor = if (isDark) {
-        Color.White.copy(alpha = 0.22f)
+        Color.White.copy(alpha = if (reflectionsEnabled) 0.28f else 0.14f)
     } else {
-        Color.Black.copy(alpha = 0.12f)
+        Color.Black.copy(alpha = if (reflectionsEnabled) 0.14f else 0.08f)
     }
     val safeHazeTint = tintedGlass.copy(alpha = glassAlpha).toClampedSrgb()
-    val safeHazeBg = tintedGlass.copy(alpha = glassAlpha * 0.72f).toClampedSrgb()
+    val safeHazeBg = tintedGlass.copy(alpha = glassAlpha * 0.68f).toClampedSrgb()
     val safeOutlineColor = outlineColor.toClampedSrgb()
-    return remember(dynamicBlurDp, safeHazeTint, safeHazeBg, isDark, continuousShape, roundedShape, safeClarity, safeTint, chromaStrength, rimIntensity, safeOutlineColor) {
+    return remember(
+        dynamicBlurDp,
+        safeHazeTint,
+        safeHazeBg,
+        isDark,
+        continuousShape,
+        roundedShape,
+        safeClarity,
+        safeTint,
+        chromaStrength,
+        rimIntensity,
+        specularLevel,
+        safeOutlineColor,
+        reflectionsEnabled,
+    ) {
         GlassStyle.regular.then {
             when {
                 continuousShape != null -> shape(continuousShape)
@@ -179,10 +225,12 @@ private fun rememberDynamicHazeGlassStyle(
             tint(safeHazeTint)
             backgroundColor(safeHazeBg)
             chromaticAberrationStrength(chromaStrength)
-            specularIntensity(if (isDark) 0.86f else 0.96f)
-            chromaMultiplier(1.20f + safeTint * 0.20f)
-            rimHighlight(intensity = rimIntensity, width = 1.25.dp, sides = 0.65f)
-            edgeOutline(color = safeOutlineColor, width = 0.75.dp, topAndBottomStrength = 1.0f)
+            specularIntensity(specularLevel)
+            chromaMultiplier(1.05f + safeTint * 0.45f)
+            if (reflectionsEnabled && rimIntensity > 0f) {
+                rimHighlight(intensity = rimIntensity, width = 1.4.dp, sides = 0.72f)
+            }
+            edgeOutline(color = safeOutlineColor, width = 0.85.dp, topAndBottomStrength = 1.0f)
         }
     }
 }
@@ -297,18 +345,33 @@ fun Modifier.canvasLiquidGlassChrome(
         if (reflectionsEnabled) {
             val diagonalReflection = safeLinearGradient(
                 colors = listOf(
-                    highlightColor.copy(alpha = if (isDark) 0.10f else 0.18f),
+                    highlightColor.copy(alpha = if (isDark) 0.24f else 0.38f),
+                    prismSheen.copy(alpha = if (isDark) 0.12f else 0.18f),
                     Color.Transparent,
-                    prismSheen.copy(alpha = if (isDark) 0.06f else 0.09f),
+                    highlightColor.copy(alpha = if (isDark) 0.08f else 0.16f),
                     Color.Transparent,
                 ),
                 start = Offset(0f, 0f),
-                end = Offset(size.width * 0.85f, size.height),
+                end = Offset(size.width * 0.90f, size.height),
             )
             drawOutline(outline = outline, brush = diagonalReflection)
+            val topSpecularEdge = safeLinearGradient(
+                colors = listOf(
+                    highlightColor.copy(alpha = if (isDark) 0.62f else 0.90f),
+                    prismSheen.copy(alpha = if (isDark) 0.34f else 0.42f),
+                    Color.Transparent,
+                ),
+                start = Offset(0f, 0f),
+                end = Offset(size.width * 0.65f, size.height * 0.45f),
+            )
+            drawOutline(outline = outline, brush = topSpecularEdge, style = Stroke(width = 1.4.dp.toPx()))
         }
         val borderBrush = safeLinearGradient(
-            colors = listOf(highlightColor, prismSheen, Color.Transparent, shadowColor),
+            colors = if (reflectionsEnabled) {
+                listOf(highlightColor, prismSheen, Color.Transparent, shadowColor)
+            } else {
+                listOf(rawHighlight.copy(alpha = if (isDark) 0.16f else 0.32f), shadowColor.copy(alpha = 0.18f))
+            },
             start = Offset(0f, 0f),
             end = Offset(size.width, size.height),
         )

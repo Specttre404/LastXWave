@@ -213,4 +213,10 @@ internal object SettingsPreferencesKeys {
     val KEEP_ALBUM_TRACKS_GAPLESS = booleanPreferencesKey("lw_keep_album_tracks_gapless")
     val MICRO_FADE_MS = intPreferencesKey("lw_micro_fade_ms")
     val TRACK_TRIM_MAP_JSON = stringPreferencesKey("lw_track_trim_map_json")
+    val MEDIA_BUTTON_DOUBLE_TAP = stringPreferencesKey("lw_media_button_double_tap")
+    val MEDIA_BUTTON_TRIPLE_TAP = stringPreferencesKey("lw_media_button_triple_tap")
+    val TRACK_BOOKMARKS_JSON = stringPreferencesKey("lw_track_bookmarks_json")
+    val AUTO_QUEUE_INFINITE_RADIO = booleanPreferencesKey("lw_auto_queue_infinite_radio")
+    val RADIO_DISCOVERY_BIAS = stringPreferencesKey("lw_radio_discovery_bias")
+    val SHOW_DUAL_LANGUAGE_LYRICS = booleanPreferencesKey("lw_show_dual_language_lyrics")
 }

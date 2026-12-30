@@ -101,7 +101,13 @@
 -keep class com.lastwave.app.data.audio.PeqBand { *; }
 -keep class com.lastwave.app.data.audio.PeqProfile { *; }
 -keep class com.lastwave.app.data.audio.TrackTrimRange { *; }
+-keep class com.lastwave.app.data.audio.TrackBookmark { *; }
 -keep class com.lastwave.app.playback.CrossfadeCurve { *; }
+-keep class com.lastwave.app.playback.MediaButtonAction { *; }
+-keep class com.lastwave.app.playback.RadioDiscoveryBias { *; }
+-keep class com.lastwave.app.playback.PersistedQueueTrack { *; }
+-keep class com.lastwave.app.playback.QueuePersistenceSnapshot { *; }
+-keep class com.lastwave.app.data.lyrics.LrclibCandidate { *; }
 -keep class com.lastwave.app.MainActivity*Alias { *; }
 -keepclassmembers class * implements kotlinx.serialization.KSerializer {
     public static ** INSTANCE;

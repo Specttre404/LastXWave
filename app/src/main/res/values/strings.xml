@@ -6,10 +6,10 @@
     <!-- Bottom navigation -->
     <string name="nav_feed">Feed</string>
     <string name="nav_discover" tools:ignore="MissingTranslation">Discover</string>
-    <string name="nav_search" tools:ignore="MissingTranslation">Search</string>
+    <string name="nav_search" tools:ignore="MissingTranslation">Hunt Bops</string>
     <string name="nav_playlists">Crates</string>
     <string name="nav_downloads">Offline Bops</string>
-    <string name="nav_settings" tools:ignore="MissingTranslation">Settings</string>
+    <string name="nav_settings" tools:ignore="MissingTranslation">Rig Control</string>
     <string name="nav_stats">Pulse</string>
     <string name="nav_create_playlist">Cook / Build Crate</string>
     <string name="update_available">Fresh Drop Ready</string>
@@ -18,7 +18,7 @@
     <string name="update_ready_to_install">LastXWave v%1$s is cooked and ready to install</string>
 
     <!-- Settings -->
-    <string name="settings">Settings</string>
+    <string name="settings">Rig Control</string>
     <string name="settings_section_language">Language</string>
     <string name="settings_language_title">App Language</string>
     <string name="settings_language_subtitle">%1$s</string>

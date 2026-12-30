@@ -607,7 +607,7 @@ internal fun YouTubeLibraryVisibilitySheet(
 
             Spacer(Modifier.height(16.dp))
             Button(onClick = onDismiss, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                Text("Done", fontWeight = FontWeight.Bold)
+                Text("Lock In", fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -765,7 +765,7 @@ internal fun SyncPlaylistsSheet(
                 shape = CircleShape,
                 modifier = Modifier.fillMaxWidth().height(48.dp),
             ) {
-                Text("Done", fontWeight = FontWeight.Bold)
+                Text("Lock In", fontWeight = FontWeight.Bold)
             }
         }
     }

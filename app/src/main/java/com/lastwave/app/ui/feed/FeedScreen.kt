@@ -402,11 +402,12 @@ fun FeedScreen(
             } else if (!hasFeedContent) {
                 FeedEmptyState(
                     message = if (state.error != null) {
-                        "Couldn't pull fresh bops right now — hit retry or dig through Search."
+                        "Remote signal dropped — bounce back, scan your Device Vault, or hunt fresh bops."
                     } else {
-                        "Search for a favorite bop or scout fresh sonic drops — your vibe starts here."
+                        "Fresh rig ready. Scan your Device Vault, retry the signal, or hunt bops to spark your rotation."
                     },
                     onRetry = viewModel::loadFeed,
+                    onScanVault = viewModel::scanDeviceVaultIntoFeed,
                     onOpenSearch = onOpenSearch,
                 )
             } else {
@@ -427,6 +428,14 @@ fun FeedScreen(
                     }.distinctBy { it.name.trim().lowercase() }
                 }
 
+                val orderedHomeSections = remember(misc.homeSectionOrder) {
+                    val defaultIds = HomeSection.entries.map { it.id }
+                    val byId = HomeSection.entries.associateBy { it.id }
+                    com.lastwave.app.data.local.LibraryOrganizationHelpers
+                        .resolveEffectiveFeedSectionOrder(misc.homeSectionOrder, defaultIds)
+                        .mapNotNull { byId[it] }
+                }
+
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().safeHorizontalContentPadding(),
                     contentPadding = PaddingValues(
@@ -435,15 +444,6 @@ fun FeedScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    val orderedHomeSections = run {
-                        val saved = misc.homeSectionOrder
-                        if (saved.isEmpty()) HomeSection.entries
-                        else {
-                            val byId = HomeSection.entries.associateBy { it.id }
-                            val mapped = saved.mapNotNull { byId[it] }
-                            mapped + HomeSection.entries.filter { it !in mapped }
-                        }
-                    }
                     val shelfMap = LinkedHashMap<HomeSection, LazyListScope.() -> Unit>()
                     shelfMap[HomeSection.HERO] = {
                     if (isSectionVisible(HomeSection.HERO) && activeFilter == FeedCategoryFilter.ALL) {
@@ -2139,6 +2139,7 @@ private fun FeedSectionHeader(
 private fun FeedEmptyState(
     message: String,
     onRetry: () -> Unit,
+    onScanVault: () -> Unit,
     onOpenSearch: () -> Unit,
 ) {
     Column(
@@ -2147,78 +2148,96 @@ private fun FeedEmptyState(
             .safeHorizontalContentPadding()
             .verticalScroll(rememberScrollState())
             .padding(bottom = FloatingNavDefaults.contentBottomPadding())
-            .padding(horizontal = 32.dp, vertical = 48.dp),
+            .padding(horizontal = 24.dp, vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Surface(
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f),
-            modifier = Modifier.size(72.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .liquidGlassChrome(RoundedCornerShape(28.dp), LocalLiquidGlass.current),
         ) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = Icons.Filled.MusicNote,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Text(
-            text = "Scout your next obsession",
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
-        Spacer(Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(
-                onClick = onOpenSearch,
-                shape = CircleShape,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                ),
-                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text("Dig for bops", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-            }
-            LiquidGlassSurface(
-                glassModifier = Modifier.liquidGlassChrome(CircleShape, LocalLiquidGlass.current),
-                onClick = onRetry,
-                shape = CircleShape,
-                color = liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.7f)),
-                modifier = Modifier,
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                    modifier = Modifier.size(68.dp),
                 ) {
-                    Icon(
-                        Icons.Filled.Refresh,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        "Spin again",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.GraphicEq,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
+                Text(
+                    text = "Scout your next obsession",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                ) {
+                    Button(
+                        onClick = onOpenSearch,
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                    ) {
+                        Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Hunt Bops", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    }
+                    Surface(
+                        onClick = onRetry,
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Filled.Refresh, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Retry Signal", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                }
+                Surface(
+                    onClick = onScanVault,
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(Icons.Filled.Album, contentDescription = null, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Scan Device Vault", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
                 }
             }
         }

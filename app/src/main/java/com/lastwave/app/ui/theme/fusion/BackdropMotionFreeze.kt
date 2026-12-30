@@ -1,6 +1,7 @@
 package com.lastwave.app.ui.theme.fusion
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,15 @@ fun rememberBackdropScrollFreezeConnection(
     val scope = rememberCoroutineScope()
     var releaseJob by remember { mutableStateOf<Job?>(null) }
 
+    // Safety watchdog: guarantees live Haze refraction can NEVER remain stuck frozen
+    // even if a scroll coroutine is cancelled mid-gesture.
+    LaunchedEffect(freezeState.isFrozen) {
+        if (freezeState.isFrozen) {
+            delay(450L)
+            freezeState.isFrozen = false
+        }
+    }
+
     return remember(freezeState, scope) {
         object : NestedScrollConnection {
             private fun triggerFreeze() {
@@ -49,6 +59,15 @@ fun rememberBackdropScrollFreezeConnection(
 
             override suspend fun onPreFling(available: Velocity): Velocity {
                 triggerFreeze()
+                return Velocity.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                releaseJob?.cancel()
+                releaseJob = scope.launch {
+                    delay(80L)
+                    freezeState.isFrozen = false
+                }
                 return Velocity.Zero
             }
         }

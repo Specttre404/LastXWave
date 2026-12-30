@@ -514,6 +514,7 @@ internal fun MusicPlayer.startRadioQueue(seed: PlayableTrack) {
 }
 
 internal fun MusicPlayer.extendRadioQueueIfNeeded(currentIndex: Int) {
+    if (!cachedMiscSettings.autoQueueInfiniteRadio) return
     if (radioQueueLoadJob?.isActive == true) return
     val currentCount = player.mediaItemCount
     if (currentIndex < 0 || (currentCount - currentIndex - 1 > RADIO_QUEUE_REFILL_THRESHOLD && !radioQueueActive)) return
@@ -585,6 +586,25 @@ internal fun MusicPlayer.extendRadioQueueIfNeeded(currentIndex: Int) {
                         videoId = yt.videoId,
                     )
                 }
+            }.let { list ->
+                val bias = RadioDiscoveryBias.fromId(cachedMiscSettings.radioDiscoveryBias)
+                val byId = list.associateBy { it.videoId ?: it.queueKey() }
+                val ranked = rankRadioCandidates(
+                    candidates = list.mapIndexed { idx, track ->
+                        val fam = if (idx < list.size / 2) 0.75f else 0.25f
+                        val freshScore = (idx.toFloat() / list.size.coerceAtLeast(1)).coerceIn(0f, 1f)
+                        RadioCandidate(
+                            id = track.videoId ?: track.queueKey(),
+                            title = track.title,
+                            artist = track.artist,
+                            familiarityScore = fam,
+                            freshnessScore = freshScore,
+                            baseAffinity = (1f - idx * 0.03f).coerceIn(0.1f, 1f),
+                        )
+                    },
+                    bias = bias,
+                )
+                ranked.mapNotNull { byId[it.id] }
             }
 
             if (fresh.isEmpty()) return@launch

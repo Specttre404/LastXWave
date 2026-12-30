@@ -185,6 +185,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         }
         runCatching { lastFmAuthCallback.capture(intent) }
             .onFailure { android.util.Log.e(STARTUP_TAG, "Auth callback ignored during startup", it) }
+        handleShortcutAction(intent)
         handlePlaybackIntent(intent)
         handleNavigationIntent(intent)
         val _ = runCatching {
@@ -522,6 +523,35 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         }
     }
 
+    private fun handleShortcutAction(intent: Intent?) {
+        when (intent?.action) {
+            com.lastwave.app.util.AppShortcutRoute.DEVICE_VAULT.action -> {
+                val _ = runCatching { appRouteNavigator.get().navigateTo(Screen.Downloads.route) }
+            }
+            com.lastwave.app.util.AppShortcutRoute.HUNT_BOPS.action -> {
+                val _ = runCatching { appRouteNavigator.get().navigateTo(Screen.Search.route) }
+            }
+            com.lastwave.app.util.AppShortcutRoute.GHOST_MODE.action -> {
+                val next = !com.lastwave.app.security.GhostSessionPolicy.isGhostModeActive.value
+                com.lastwave.app.security.GhostSessionPolicy.setActive(next)
+                lifecycleScope.launch { settingsPreferences.setIncognitoMode(next) }
+                android.widget.Toast.makeText(
+                    this,
+                    if (next) "Ghost Mode Locked — Zero Logs" else "Ghost Mode Off — Logging Resumed",
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+            }
+            com.lastwave.app.util.AppShortcutRoute.SPIN_LAST_BOP.action,
+            "com.lastwave.app.ACTION_QUICK_SPIN",
+            -> {
+                val _ = runCatching {
+                    val playIntent = Intent(this, com.lastwave.app.playback.MusicPlaybackService::class.java)
+                    androidx.core.content.ContextCompat.startForegroundService(this, playIntent)
+                }
+            }
+        }
+    }
+
     private fun handleNavigationIntent(intent: Intent?) {
         if (intent == null) return
         val isDownloadsTarget = intent.action == com.lastwave.app.data.download.TrackDownloadManager.ACTION_VIEW_DOWNLOADS ||
@@ -538,6 +568,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             com.lastwave.app.util.QuickLaunchTriggers.launchRecognition.value = true
         }
         val _ = runCatching { lastFmAuthCallback.capture(intent) }
+        handleShortcutAction(intent)
         handlePlaybackIntent(intent)
         handleNavigationIntent(intent)
     }

@@ -96,6 +96,7 @@ class PrismTouchController {
 val LocalPrismTouchController = staticCompositionLocalOf<PrismTouchController?> { null }
 val LocalPrismReflectionsEnabled = compositionLocalOf { true }
 val LocalPrismBokehDensity = compositionLocalOf { 0.75f }
+val LocalAccentIntensity = compositionLocalOf { 1.0f }
 
 /**
  * Adds a subtle colored ambient artwork glow beneath featured album covers and hero
@@ -336,9 +337,10 @@ fun HarmoniousPrismAppAmbientLayer(
     val secondary = MaterialTheme.colorScheme.secondary
     val tertiary = MaterialTheme.colorScheme.tertiary
 
-    val vividPrimary = remember(primary) { HarmoniousPrismMath.boostVividChroma(primary, 1.28f) }
-    val vividSecondary = remember(secondary) { HarmoniousPrismMath.boostVividChroma(secondary, 1.25f) }
-    val vividTertiary = remember(tertiary) { HarmoniousPrismMath.boostVividChroma(tertiary, 1.22f) }
+    val accentIntensity = LocalAccentIntensity.current.coerceIn(0.55f, 1.45f)
+    val vividPrimary = remember(primary, accentIntensity) { HarmoniousPrismMath.boostVividChroma(primary, (1.28f * accentIntensity).coerceIn(0.6f, 1.85f)) }
+    val vividSecondary = remember(secondary, accentIntensity) { HarmoniousPrismMath.boostVividChroma(secondary, (1.25f * accentIntensity).coerceIn(0.6f, 1.85f)) }
+    val vividTertiary = remember(tertiary, accentIntensity) { HarmoniousPrismMath.boostVividChroma(tertiary, (1.22f * accentIntensity).coerceIn(0.6f, 1.85f)) }
     val orbColors = remember(vividPrimary, vividSecondary, vividTertiary) {
         arrayOf(vividPrimary, vividSecondary, vividTertiary)
     }
@@ -456,9 +458,10 @@ fun HarmoniousPrismBackdrop(
     val activeController = globalTouchController ?: localTouchController
     val touchRev = activeController.revision
 
-    val vividPrimary = remember(primaryColor) { HarmoniousPrismMath.boostVividChroma(primaryColor, 1.32f) }
-    val vividSecondary = remember(secondaryColor) { HarmoniousPrismMath.boostVividChroma(secondaryColor, 1.28f) }
-    val vividTertiary = remember(tertiaryColor) { HarmoniousPrismMath.boostVividChroma(tertiaryColor, 1.25f) }
+    val accentIntensity = LocalAccentIntensity.current.coerceIn(0.55f, 1.45f)
+    val vividPrimary = remember(primaryColor, accentIntensity) { HarmoniousPrismMath.boostVividChroma(primaryColor, (1.32f * accentIntensity).coerceIn(0.6f, 1.9f)) }
+    val vividSecondary = remember(secondaryColor, accentIntensity) { HarmoniousPrismMath.boostVividChroma(secondaryColor, (1.28f * accentIntensity).coerceIn(0.6f, 1.9f)) }
+    val vividTertiary = remember(tertiaryColor, accentIntensity) { HarmoniousPrismMath.boostVividChroma(tertiaryColor, (1.25f * accentIntensity).coerceIn(0.6f, 1.9f)) }
     val orbColors = remember(vividPrimary, vividSecondary, vividTertiary) {
         arrayOf(vividPrimary, vividSecondary, vividTertiary)
     }

@@ -48,6 +48,7 @@ import com.lastwave.app.ui.theme.fusion.ExpressiveConnectedButtonGroup
 import com.lastwave.app.ui.theme.fusion.ExpressiveTonalCard
 import com.lastwave.app.ui.theme.fusion.FusionIconBadge
 import com.lastwave.app.ui.theme.fusion.LiquidGlassEngine.liquidGlassSurface
+import com.lastwave.app.ui.theme.fusion.liquidGlassChrome
 
 @Composable
 fun CleanSectionHeader(
@@ -179,13 +180,13 @@ fun LiquidGlassOpticsCard(
                 val secondaryAccent = MaterialTheme.colorScheme.secondary
                 val tertiaryAccent = MaterialTheme.colorScheme.tertiary
                 val bgBrush = when {
-                    isPitchBlack -> Brush.linearGradient(listOf(Color.Black, Color.Black))
-                    reduceTransparency -> Brush.linearGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.surfaceContainerHighest))
-                    else -> Brush.linearGradient(
+                    isPitchBlack -> com.lastwave.app.ui.theme.fusion.safeLinearGradient(listOf(Color.Black, Color.Black))
+                    reduceTransparency -> com.lastwave.app.ui.theme.fusion.safeLinearGradient(listOf(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.surfaceContainerHighest))
+                    else -> com.lastwave.app.ui.theme.fusion.safeLinearGradient(
                         listOf(
-                            primaryAccent.copy(alpha = if (isDark) 0.45f else 0.28f),
-                            secondaryAccent.copy(alpha = if (isDark) 0.35f else 0.20f),
-                            tertiaryAccent.copy(alpha = if (isDark) 0.45f else 0.28f),
+                            com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath.boostVividChroma(primaryAccent, sliderIntensity).copy(alpha = if (isDark) 0.56f else 0.34f),
+                            com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath.boostVividChroma(secondaryAccent, sliderIntensity).copy(alpha = if (isDark) 0.44f else 0.26f),
+                            com.lastwave.app.ui.theme.fusion.HarmoniousPrismMath.boostVividChroma(tertiaryAccent, sliderIntensity).copy(alpha = if (isDark) 0.54f else 0.34f),
                         ),
                     )
                 }
@@ -228,6 +229,9 @@ fun LiquidGlassOpticsCard(
                     androidx.compose.runtime.CompositionLocalProvider(
                         com.lastwave.app.ui.theme.fusion.LocalGlassClarity provides sliderClarity,
                         com.lastwave.app.ui.theme.fusion.LocalGlassTintBalance provides sliderTintBalance,
+                        com.lastwave.app.ui.theme.fusion.LocalAccentIntensity provides sliderIntensity,
+                        com.lastwave.app.ui.theme.fusion.LocalTranslucentMaterialStyle provides translucentMaterialStyle,
+                        com.lastwave.app.ui.theme.fusion.LocalPrismReflectionsEnabled provides prismReflectionsEnabled,
                     ) {
                         Box(
                             modifier = Modifier
@@ -235,25 +239,26 @@ fun LiquidGlassOpticsCard(
                                 .height(44.dp)
                                 .border(
                                     width = if (highContrast) 1.5.dp else 1.dp,
-                                    color = Color.White.copy(alpha = (opticsProfile.rimSpecularAlpha * sliderIntensity).coerceIn(0.15f, 1.0f)),
+                                    color = Color.White.copy(alpha = if (prismReflectionsEnabled) (opticsProfile.rimSpecularAlpha * sliderIntensity).coerceIn(0.18f, 1.0f) else 0.14f),
                                     shape = RoundedCornerShape(18.dp),
                                 )
                                 .hazeGlassSurface(
                                     hazeState = hazeState,
                                     shape = RoundedCornerShape(18.dp),
                                 )
-                                .liquidGlassSurface(
+                                .liquidGlassChrome(
                                     shape = RoundedCornerShape(18.dp),
-                                    clarity = sliderClarity,
-                                    tint = previewTint.copy(alpha = opticsProfile.tintAlpha),
+                                    enabled = true,
+                                    preset = com.lastwave.app.ui.theme.fusion.LiquidGlassPreset.Card,
+                                    backdrop = hazeState,
                                 )
                                 .padding(horizontal = 14.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             val clarityLabel = if (!reduceTransparency) {
-                                "${translucentMaterialStyle.title} · ${(sliderClarity * 100).toInt()}% Clarity"
+                                "${translucentMaterialStyle.title} · ${(sliderClarity * 100).toInt()}% Lens"
                             } else {
-                                "Opaque M3 Surfaces Active"
+                                "Solid M3 Deck Active"
                             }
                             Text(
                                 clarityLabel,
@@ -271,7 +276,7 @@ fun LiquidGlassOpticsCard(
             // 120Hz Lag-Free Slider
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = if (reduceTransparency) "Clarity: Opaque M3 Mode Active" else "Clarity: ${(sliderClarity * 100).toInt()}% (${if (sliderClarity < 0.35f) "Refractive Lens" else "Frosted Glass"})",
+                    text = if (reduceTransparency) "Lens Clarity: Solid M3 Active" else "Lens Clarity: ${(sliderClarity * 100).toInt()}% (${when { sliderClarity < 0.35f -> "Heavy Velvet Frost"; sliderClarity >= 0.65f -> "Crystal Optical Lens"; else -> "Balanced Prism Frost" }})",
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 )
                 Slider(
@@ -316,7 +321,7 @@ fun LiquidGlassOpticsCard(
             // Glass Tint Balance Slider (iOS 27.4 Ultra-Clear <-> Tinted)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Glass Tint Balance: ${(sliderTintBalance * 100).toInt()}% (${if (sliderTintBalance < 0.3f) "Ultra-Clear" else if (sliderTintBalance > 0.7f) "Tinted Mesh" else "Balanced Tint"})",
+                    text = "Glass Tint Balance: ${(sliderTintBalance * 100).toInt()}% (${if (sliderTintBalance < 0.3f) "Neutral Smoked/Ice" else if (sliderTintBalance > 0.7f) "Deep Prism Tint" else "Balanced Adaptive"})",
                     style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                 )
                 Slider(
@@ -383,10 +388,10 @@ fun LiquidGlassOpticsCard(
             }
 
             // 3-Tier Comfort Engineering Preset Chips
-            val comfortList = listOf(
-                "Opaque" to reduceTransparency,
-                "Transparent" to (!reduceTransparency && sliderClarity < 0.55f),
-                "Glass" to (!reduceTransparency && sliderClarity >= 0.55f),
+                val comfortList = listOf(
+                "Solid" to reduceTransparency,
+                "Velvet" to (!reduceTransparency && sliderClarity < 0.55f),
+                "Crystal" to (!reduceTransparency && sliderClarity >= 0.55f),
             )
             ExpressiveConnectedButtonGroup(
                 items = comfortList,
@@ -395,13 +400,13 @@ fun LiquidGlassOpticsCard(
                         0 -> onToggleReduceTransparency(true)
                         1 -> {
                             onToggleReduceTransparency(false)
-                            sliderClarity = 0.35f
-                            onCommitClarity(0.35f)
+                            sliderClarity = 0.25f
+                            onCommitClarity(0.25f)
                         }
                         2 -> {
                             onToggleReduceTransparency(false)
-                            sliderClarity = 0.72f
-                            onCommitClarity(0.72f)
+                            sliderClarity = 0.85f
+                            onCommitClarity(0.85f)
                         }
                     }
                 },

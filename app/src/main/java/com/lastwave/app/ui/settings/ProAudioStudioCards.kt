@@ -13,15 +13,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -242,7 +247,7 @@ fun SignalPathInspectorSheet(
             SignalHopCard("2 • DSP Rig", report.dspHop)
             SignalHopCard("3 • Hardware Output", report.outputHop)
             Spacer(Modifier.height(8.dp))
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Done") }
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Lock In") }
         }
     }
 }
@@ -257,6 +262,87 @@ private fun SignalHopCard(label: String, detail: String) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             Text(detail, style = TabularNumericStyle, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+fun SystemAndRadioDeckCard(
+    doubleTapAction: com.lastwave.app.playback.MediaButtonAction,
+    tripleTapAction: com.lastwave.app.playback.MediaButtonAction,
+    autoQueueInfiniteRadio: Boolean,
+    radioDiscoveryBias: com.lastwave.app.playback.RadioDiscoveryBias,
+    showDualLanguageLyrics: Boolean,
+    onSelectDoubleTap: (com.lastwave.app.playback.MediaButtonAction) -> Unit,
+    onSelectTripleTap: (com.lastwave.app.playback.MediaButtonAction) -> Unit,
+    onToggleInfiniteRadio: (Boolean) -> Unit,
+    onSelectRadioBias: (com.lastwave.app.playback.RadioDiscoveryBias) -> Unit,
+    onToggleDualLanguageLyrics: (Boolean) -> Unit,
+) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Button Remap, Infinite Radio & Dual-LRC", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text("Headset multi-tap hooks, auto-queue bias & bilingual lyrics", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            Text("Double-Tap BT / Wired Button", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                com.lastwave.app.playback.MediaButtonAction.entries.forEach { act ->
+                    FilterChip(
+                        selected = doubleTapAction == act,
+                        onClick = { onSelectDoubleTap(act) },
+                        label = { Text(act.algoLabel, style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
+            }
+
+            Text("Triple-Tap BT / Wired Button", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                com.lastwave.app.playback.MediaButtonAction.entries.forEach { act ->
+                    FilterChip(
+                        selected = tripleTapAction == act,
+                        onClick = { onSelectTripleTap(act) },
+                        label = { Text(act.algoLabel, style = MaterialTheme.typography.labelSmall) },
+                    )
+                }
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Auto-Queue Infinite Radio", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("Keeps the deck spinning when the tail empties", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = autoQueueInfiniteRadio, onCheckedChange = onToggleInfiniteRadio)
+            }
+
+            if (autoQueueInfiniteRadio) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    com.lastwave.app.playback.RadioDiscoveryBias.entries.forEach { bias ->
+                        FilterChip(
+                            selected = radioDiscoveryBias == bias,
+                            onClick = { onSelectRadioBias(bias) },
+                            label = { Text(bias.algoLabel, style = MaterialTheme.typography.labelSmall) },
+                        )
+                    }
+                }
+            }
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Dual-Language Synced .LRC", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("Pairs stacked cue lines within 40ms cleanly", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(checked = showDualLanguageLyrics, onCheckedChange = onToggleDualLanguageLyrics)
+            }
         }
     }
 }

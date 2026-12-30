@@ -382,6 +382,8 @@ fun TrackContextMenuSheet(
     var showDetailsSheet by remember { mutableStateOf(false) }
     var showEqualizerSheet by remember { mutableStateOf(false) }
     var showLyricCardSheet by remember { mutableStateOf(false) }
+    var showShareCardSheet by remember { mutableStateOf(false) }
+    var showMixBookmarksSheet by remember { mutableStateOf(false) }
     var showPlaybackSpeedDialog by remember { mutableStateOf(false) }
     var showStatsForNerdsDialog by remember { mutableStateOf(false) }
     var showTimerDialog by remember { mutableStateOf(false) }
@@ -566,6 +568,37 @@ fun TrackContextMenuSheet(
     if (showEqualizerSheet) {
         EqualizerSheet(
             onDismiss = { showEqualizerSheet = false },
+        )
+    }
+
+    if (showShareCardSheet && target is TrackMenuTarget.Track) {
+        val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
+        val playerState by musicPlayer.state.collectAsStateWithLifecycle()
+        val codecBadge = playerState.audioCodec?.takeIf { it.isNotBlank() }
+        com.lastwave.app.ui.common.TrackShareCardSheet(
+            track = com.lastwave.app.ui.common.ShareCardTarget(
+                title = target.name,
+                artist = target.artist,
+                album = playable.album,
+                artworkUrl = playable.artworkUrl,
+                videoId = playable.videoId,
+                codecBadge = codecBadge,
+            ),
+            onDismiss = { showShareCardSheet = false },
+        )
+    }
+
+    if (showMixBookmarksSheet && target is TrackMenuTarget.Track) {
+        val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
+        val playerState by musicPlayer.state.collectAsStateWithLifecycle()
+        com.lastwave.app.ui.player.MixBookmarksSheet(
+            trackTitle = target.name,
+            currentPositionMs = playerState.positionMs,
+            bookmarks = musicPlayer.getBookmarksFor(playable),
+            onAddBookmark = { posMs, label -> musicPlayer.addBookmark(playable, posMs, label) },
+            onJumpToBookmark = { posMs -> musicPlayer.seekTo(posMs) },
+            onRemoveBookmark = { id -> musicPlayer.removeBookmark(playable, id) },
+            onDismiss = { showMixBookmarksSheet = false },
         )
     }
 
@@ -844,6 +877,7 @@ fun TrackContextMenuSheet(
                     add { pos -> MenuActionRow(Icons.Filled.LibraryMusic, "Artist Lore & Versions", position = pos) { showVersionsSheet = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.EditNote, "Studio Tag & Metadata Editor", position = pos) { showTagEditorSheet = true } }
                     add { pos -> MenuActionRow(Icons.Filled.ContentCut, "Trim Intro / Outro", position = pos) { showTrimSheet = true } }
+                    add { pos -> MenuActionRow(Icons.Rounded.QueryStats, "Mix Pins & Drop Marks", position = pos) { showMixBookmarksSheet = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.Transform, "Lossless Audio Transcoder", position = pos) { showTranscodeDialog = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.QueryStats, "Live Signal Telemetry", position = pos) { showStatsForNerdsDialog = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.Info, "Acoustic Specifications", position = pos) { showDetailsSheet = true } }
@@ -856,28 +890,18 @@ fun TrackContextMenuSheet(
                 // 4. SHARE & EXTERNAL
                 val shareRows = buildList<@Composable (GroupPosition) -> Unit> {
                     add { pos ->
-                        MenuActionRow(Icons.Rounded.Share, "Share Track", position = pos) {
-                            val cleanLink = if (!playable.videoId.isNullOrBlank()) {
-                                com.lastwave.app.util.PrivacyAndAdShield.stripTrackingParams("https://music.youtube.com/watch?v=${playable.videoId}")
-                            } else ""
-                            val shareText = "${t.name} — ${t.artist}" + if (cleanLink.isNotBlank()) "\n$cleanLink" else ""
-                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                putExtra(Intent.EXTRA_TEXT, shareText)
-                                type = "text/plain"
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }
-                            context.startActivity(Intent.createChooser(sendIntent, "Share Track").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                            onDismiss()
+                        MenuActionRow(Icons.Rounded.Share, "Drop Custom Track Card", position = pos) {
+                            showShareCardSheet = true
                         }
                     }
-                    add { pos -> MenuActionRow(Icons.Filled.FormatQuote, "Share Lyric Card", position = pos) { showLyricCardSheet = true } }
+                    add { pos -> MenuActionRow(Icons.Filled.FormatQuote, "Drop Lyric Card", position = pos) { showLyricCardSheet = true } }
                     if (capabilities.showCopyActions) {
-                        add { pos -> MenuActionRow(Icons.Filled.ContentCopy, "Copy Song", position = pos) { clipboard.setText(AnnotatedString("${t.name} \u2014 ${t.artist}")); onDismiss() } }
+                        add { pos -> MenuActionRow(Icons.Filled.ContentCopy, "Copy Spin", position = pos) { clipboard.setText(AnnotatedString("${t.name} \u2014 ${t.artist}")); onDismiss() } }
                     }
                     val targetUrl = com.lastwave.app.util.PrivacyAndAdShield.stripTrackingParams(
                         if (!playable.videoId.isNullOrBlank()) "https://music.youtube.com/watch?v=${playable.videoId}" else "https://musicbrainz.org/search?type=recording&query=${java.net.URLEncoder.encode("${t.artist} ${t.name}", "UTF-8")}",
                     )
-                    val targetLabel = if (!playable.videoId.isNullOrBlank()) "Open in YouTube Music" else "Open in MusicBrainz"
+                    val targetLabel = if (!playable.videoId.isNullOrBlank()) "Pop in YT Music" else "Peep in MusicBrainz"
                     add { pos -> MenuActionRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.OpenInNew, targetLabel, position = pos) { openUrl(context, targetUrl); onDismiss() } }
                 }
                 if (shareRows.isNotEmpty()) {
@@ -887,7 +911,7 @@ fun TrackContextMenuSheet(
             } else if (target is TrackMenuTarget.Artist) {
                 val rows = buildList<@Composable (GroupPosition) -> Unit> {
                     add { pos ->
-                        MenuActionRow(Icons.Filled.Person, "View Artist Page", position = pos) {
+                        MenuActionRow(Icons.Filled.Person, "Peep Artist Deck", position = pos) {
                             artistAlbumViewModel.openArtist(target.name)
                             onDismiss()
                         }
@@ -1520,7 +1544,7 @@ private fun StatsForNerdsDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Close")
+                Text("Bail")
             }
         },
     )
@@ -1735,7 +1759,7 @@ private fun PlaybackSpeedDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Done")
+                Text("Lock In")
             }
         },
     )

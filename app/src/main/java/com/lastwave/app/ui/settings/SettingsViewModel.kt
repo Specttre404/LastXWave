@@ -1969,4 +1969,29 @@ class SettingsViewModel @Inject constructor(
     fun setMicroFadeMs(ms: Int) = launchSettingsAction("update micro-fade") {
         settingsPreferences.setMicroFadeMs(ms)
     }
+
+    fun setMediaButtonDoubleTapAction(action: com.lastwave.app.playback.MediaButtonAction) =
+        launchSettingsAction("update double-tap media button") {
+            settingsPreferences.setMediaButtonDoubleTapAction(action.id)
+        }
+
+    fun setMediaButtonTripleTapAction(action: com.lastwave.app.playback.MediaButtonAction) =
+        launchSettingsAction("update triple-tap media button") {
+            settingsPreferences.setMediaButtonTripleTapAction(action.id)
+        }
+
+    fun setAutoQueueInfiniteRadio(enabled: Boolean) =
+        launchSettingsAction("update infinite radio auto-queue") {
+            settingsPreferences.setAutoQueueInfiniteRadio(enabled)
+        }
+
+    fun setRadioDiscoveryBias(bias: com.lastwave.app.playback.RadioDiscoveryBias) =
+        launchSettingsAction("update radio discovery bias") {
+            settingsPreferences.setRadioDiscoveryBias(bias.id)
+        }
+
+    fun setShowDualLanguageLyrics(enabled: Boolean) =
+        launchSettingsAction("update dual-language lyrics") {
+            settingsPreferences.setShowDualLanguageLyrics(enabled)
+        }
 }

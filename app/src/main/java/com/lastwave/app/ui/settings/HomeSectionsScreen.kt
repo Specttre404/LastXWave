@@ -104,15 +104,10 @@ class HomeSectionsViewModel @Inject constructor(
 
     val orderedSections: StateFlow<List<HomeSection>> = settingsPreferences.settings
         .map { misc ->
-            val savedOrder = misc.homeSectionOrder
-            if (savedOrder.isEmpty()) {
-                HomeSection.entries
-            } else {
-                val byId = HomeSection.entries.associateBy { it.id }
-                val mapped = savedOrder.mapNotNull { byId[it] }
-                val missing = HomeSection.entries.filter { it !in mapped }
-                mapped + missing
-            }
+            val defaultIds = HomeSection.entries.map { it.id }
+            val byId = HomeSection.entries.associateBy { it.id }
+            LibraryOrganizationHelpers.resolveEffectiveFeedSectionOrder(misc.homeSectionOrder, defaultIds)
+                .mapNotNull { byId[it] }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeSection.entries)
 
@@ -170,12 +165,12 @@ fun HomeSectionsScreen(
                 onBack = onBack,
                 actions = {
                     TextButton(onClick = viewModel::resetOrder) {
-                        Text("Reset Order")
+                        Text("Zero Stack")
                     }
                     TextButton(onClick = viewModel::showAll, enabled = hidden.isNotEmpty()) {
                         Icon(Icons.Filled.RestartAlt, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text(stringResource(com.lastwave.app.R.string.home_sections_show_all))
+                        Text("Unhide All")
                     }
                 },
             )

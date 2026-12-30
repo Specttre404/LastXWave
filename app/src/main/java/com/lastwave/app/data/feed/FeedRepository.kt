@@ -90,17 +90,76 @@ data class FeedData(
 
 @Singleton
 class FeedRepository @Inject constructor(
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val innerTube: InnerTubeMusicApi,
     private val homeRepository: HomeRepository,
     private val tasteProfileProvider: TasteProfileProvider,
     private val ytAuth: YtMusicAuthManager,
     private val playlistRepository: PlaylistRepository,
+    private val downloadedTrackDao: com.lastwave.app.data.local.db.DownloadedTrackDao,
     private val aiMusicShield: com.lastwave.app.data.filter.AiMusicShield,
 ) {
     private var cachedFeed: FeedData? = null
     private var cachedKey: String? = null
 
     fun getCachedFeed(): FeedData? = cachedFeed
+
+    suspend fun loadLocalFallbackTracks(): List<YouTubeMusicTrack> = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val fromRoom = runCatchingCancellable {
+            val liked = playlistRepository.getLikedSongs()?.tracks.orEmpty()
+            val saved = playlistRepository.getAll().flatMap { it.tracks }
+            (liked + saved).filter { it.name.isNotBlank() && it.artist.isNotBlank() }
+                .distinctBy { it.key }
+                .map { YouTubeMusicTrack(it.youtubeVideoIdOrNull().orEmpty(), it.name, it.artist, it.album, it.artworkUrl) }
+        }.getOrDefault(emptyList())
+
+        val fromDownloads = runCatchingCancellable {
+            downloadedTrackDao.getAllList()
+                .filter { it.title.isNotBlank() && it.artist.isNotBlank() }
+                .map { YouTubeMusicTrack("", it.title, it.artist, it.album, it.artworkUrl) }
+        }.getOrDefault(emptyList())
+
+        val hasMediaPerm = context.checkSelfPermission(android.Manifest.permission.READ_MEDIA_AUDIO) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        val fromVault = if (hasMediaPerm) {
+            runCatchingCancellable {
+                com.lastwave.app.data.local.LocalMediaScanner.scanDeviceAudio(context)
+                    .take(30)
+                    .map { YouTubeMusicTrack("", it.title, it.artist, it.album, null) }
+            }.getOrDefault(emptyList())
+        } else emptyList()
+
+        (fromRoom + fromDownloads + fromVault)
+            .distinctBy { it.title.trim().lowercase() to it.artist.trim().lowercase() }
+            .take(30)
+    }
+
+    suspend fun buildOfflineFallbackFeed(
+        isYtConnected: Boolean,
+        ytAccountName: String?,
+        username: String?,
+    ): FeedData {
+        val cached = cachedFeed
+        if (cached != null && (cached.quickPicks.isNotEmpty() || cached.mixes.isNotEmpty() || cached.topArtists.isNotEmpty())) {
+            return cached.copy(
+                isYtConnected = isYtConnected,
+                ytAccountName = ytAccountName,
+                userName = username,
+            )
+        }
+        val localTracks = loadLocalFallbackTracks()
+        return FeedData(
+            isYtConnected = isYtConnected,
+            ytAccountName = ytAccountName,
+            userName = username,
+            hasPersonalContent = localTracks.isNotEmpty(),
+            quickPicks = localTracks.take(15),
+            heavyRotation = localTracks.take(15).map {
+                GeneratedTrack(it.title, it.artist, it.artworkUrl, url = "", album = it.album)
+            },
+            lastUpdatedMillis = System.currentTimeMillis(),
+        )
+    }
 
     suspend fun loadFeed(
         username: String?,
@@ -169,9 +228,12 @@ class FeedRepository @Inject constructor(
         val ytTaste = ytTasteDef.await()
 
         val localLibrary = localLibraryDef.await()
+        val offlineFallbackTracks = if (localLibrary.isEmpty() && homeSongs.isEmpty() && ytTaste?.feedTracks.isNullOrEmpty()) {
+            loadLocalFallbackTracks()
+        } else emptyList()
         val localQuickPicks = localLibrary.map {
             YouTubeMusicTrack(it.youtubeVideoIdOrNull().orEmpty(), it.name, it.artist, it.album, it.artworkUrl)
-        }
+        }.ifEmpty { offlineFallbackTracks }
 
         // Connected: personal mixes + taste signals + related artists lead.
         // Guest/disconnected: local-first — liked + saved Room tracks plus
@@ -642,17 +704,21 @@ class FeedRepository @Inject constructor(
         val hasPersonalContent = tasteProfile?.hasPersonalSignals == true ||
             ytRecentSongs.isNotEmpty() || ytLikedSongs.isNotEmpty() || recentTracks.isNotEmpty()
 
+        val finalQuickPicks = quickPicks
+            .filterNot { aiMusicShield.isAiTrack(it.title, it.artist, it.album) }
+            .ifEmpty { cachedFeed?.quickPicks.orEmpty() }
+            .ifEmpty { loadLocalFallbackTracks().take(15) }
         val result = FeedData(
             isYtConnected = isYtConnected,
             ytAccountName = connection.accountName.takeIf { isYtConnected },
             userName = username?.takeIf { it.isNotBlank() },
             hasYtRecommendations = ytTaste?.feedTracks?.isNotEmpty() == true,
             hasYtMixes = false,
-            hasPersonalContent = hasPersonalContent,
+            hasPersonalContent = hasPersonalContent || finalQuickPicks.isNotEmpty(),
             tasteTags = tasteTags,
             ytSuggestedPlaylists = homePlaylists.filter { it.id != "LM" }.take(12),
             spotlight = spotlight?.takeUnless { aiMusicShield.isAiArtist(it.artistName, channelId = it.browseId?.takeIf { id -> id.startsWith("UC") }) },
-            quickPicks = quickPicks.filterNot { aiMusicShield.isAiTrack(it.title, it.artist, it.album) },
+            quickPicks = finalQuickPicks,
             newReleases = newReleases,
             mixes = mixes,
             jumpBackIn = jumpBackIn,
@@ -667,8 +733,10 @@ class FeedRepository @Inject constructor(
             lastUpdatedMillis = System.currentTimeMillis(),
         )
         ensureActive()
-        cachedFeed = result
-        cachedKey = cacheKey
+        if (result.quickPicks.isNotEmpty() || result.mixes.isNotEmpty() || result.topArtists.isNotEmpty()) {
+            cachedFeed = result
+            cachedKey = cacheKey
+        }
         result
     }
 

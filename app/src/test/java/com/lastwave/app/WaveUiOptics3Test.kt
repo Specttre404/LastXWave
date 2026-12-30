@@ -37,7 +37,8 @@ class WaveUiOptics3Test {
 
     @Test
     fun testTrackContextMenuSheet_FourGroupSectionsAndSanitizedSharing() {
-        val menuText = findFile("src/main/java/com/lastwave/app/ui/common/TrackContextMenuSheet.kt").readText()
+        val menuText = findFile("src/main/java/com/lastwave/app/ui/common/TrackContextMenuSheet.kt").readText() +
+            findFile("src/main/java/com/lastwave/app/ui/common/TrackShareCardSheet.kt").readText()
         assertTrue("TrackContextMenuSheet must render PLAYBACK & QUEUE", menuText.contains("PLAYBACK & QUEUE"))
         assertTrue("TrackContextMenuSheet must render LIBRARY & COLLECTION", menuText.contains("LIBRARY & COLLECTION"))
         assertTrue("TrackContextMenuSheet must render EXPLORE & DETAILS", menuText.contains("EXPLORE & DETAILS"))

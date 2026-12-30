@@ -219,7 +219,7 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("Something went wrong", style = MaterialTheme.typography.titleMedium)
                             Text(state.error.orEmpty(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton(onClick = viewModel::loadInitial) { Text("Retry") }
+                            TextButton(onClick = viewModel::loadInitial) { Text("Run Again") }
                         }
                     }
                     state.tracks.isEmpty() -> Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {

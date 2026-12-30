@@ -440,6 +440,12 @@ internal fun EqualizerSheet(
     onCopyEqCode: () -> Unit = {},
     onExportProfile: () -> Unit = {},
     onImportProfile: () -> Unit = {},
+    peqEnabled: Boolean = false,
+    peqProfile: com.lastwave.app.data.audio.PeqProfile = com.lastwave.app.data.audio.PeqProfile(bands = com.lastwave.app.data.audio.ParametricEqParser.defaultStudioBands()),
+    onTogglePeqEnabled: (Boolean) -> Unit = {},
+    onUpdatePeqProfile: (com.lastwave.app.data.audio.PeqProfile) -> Unit = {},
+    onImportAutoEqTxt: (Uri) -> Unit = {},
+    onResetPeq: () -> Unit = {},
 ) {
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
@@ -575,6 +581,22 @@ internal fun EqualizerSheet(
                 pollMeters = eqPlayer::getAudioMeters,
                 compact = false,
             )
+
+            var isPeqMode by remember { mutableStateOf(false) }
+            EqModeSwitcher(
+                isPeqMode = isPeqMode,
+                onSelectPeqMode = { isPeqMode = it },
+            )
+            if (isPeqMode) {
+                ParametricEqStudioPanel(
+                    peqEnabled = peqEnabled,
+                    profile = peqProfile,
+                    onToggleEnabled = onTogglePeqEnabled,
+                    onUpdateProfile = onUpdatePeqProfile,
+                    onImportAutoEqTxt = onImportAutoEqTxt,
+                    onReset = onResetPeq,
+                )
+            } else {
 
             if (isBitPerfectEnabled) {
                 Surface(
@@ -939,6 +961,7 @@ internal fun EqualizerSheet(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
             )
+            }
         }
     }
 }

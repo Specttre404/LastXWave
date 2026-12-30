@@ -852,6 +852,18 @@ internal fun QuickPlayerEqualizerSheet(
                     )
                 }
             }
+            Spacer(Modifier.height(4.dp))
+            var showSignalPath by remember { mutableStateOf(false) }
+            if (showSignalPath) {
+                com.lastwave.app.ui.settings.SignalPathInspectorSheet(
+                    report = player.inspectSignalPath(),
+                    onDismiss = { showSignalPath = false },
+                )
+            }
+            OutlinedButton(
+                onClick = { showSignalPath = true },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Inspect Signal Path Rig") }
         }
     }
 }

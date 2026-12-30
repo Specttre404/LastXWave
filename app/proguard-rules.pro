@@ -97,6 +97,11 @@
 -keep class com.lastwave.app.ui.theme.fusion.CodecPillStyle { *; }
 -keep class com.lastwave.app.ui.common.TrackSwipeAction { *; }
 -keep class com.lastwave.app.ui.player.LyricsEnhancements { *; }
+-keep class com.lastwave.app.data.audio.PeqFilterType { *; }
+-keep class com.lastwave.app.data.audio.PeqBand { *; }
+-keep class com.lastwave.app.data.audio.PeqProfile { *; }
+-keep class com.lastwave.app.data.audio.TrackTrimRange { *; }
+-keep class com.lastwave.app.playback.CrossfadeCurve { *; }
 -keep class com.lastwave.app.MainActivity*Alias { *; }
 -keepclassmembers class * implements kotlinx.serialization.KSerializer {
     public static ** INSTANCE;

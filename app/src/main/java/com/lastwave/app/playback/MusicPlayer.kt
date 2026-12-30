@@ -353,6 +353,13 @@ class MusicPlayer @Inject constructor(
     private var crossfadeEnabled = false
     @Volatile
     private var crossfadeDurationMs = 5_000L
+    @Volatile internal var vinylVarispeedLock = false
+    @Volatile internal var crossfadeCurve = CrossfadeCurve.EQUAL_POWER
+    @Volatile internal var keepAlbumTracksGapless = true
+    @Volatile internal var microFadeMs = 80
+    @Volatile internal var cachedTrimMap: Map<String, com.lastwave.app.data.audio.TrackTrimRange> = emptyMap()
+    internal var microFadeJob: Job? = null
+    private var lastTrimAppliedKey = ""
     @Volatile
     private var skipSilenceEnabled = false
     @Volatile
@@ -1318,6 +1325,19 @@ class MusicPlayer @Inject constructor(
                                 _abLoopState.value = AbLoopState()
                             }
                         }
+                        if (currentTrack != null && curTrackKey != lastTrimAppliedKey) {
+                            lastTrimAppliedKey = curTrackKey
+                            val trim = trimRangeFor(currentTrack)
+                            if (trim != null && trim.startMs > 0L && pos < trim.startMs) {
+                                player.seekTo(trim.startMs)
+                            }
+                        }
+                        if (currentTrack != null && player.isPlaying) {
+                            val trim = trimRangeFor(currentTrack)
+                            if (trim != null && trim.endMs > 0L && pos >= trim.endMs) {
+                                next()
+                            }
+                        }
                         if (AbLoopController.shouldWrapToA(pos, _abLoopState.value)) {
                             _abLoopState.value.pointAMs?.let { aMs -> player.seekTo(aMs) }
                         }
@@ -1466,8 +1486,9 @@ class MusicPlayer @Inject constructor(
                         onMain { setRepeatMode(permMode) }
                     }
                 }
-                crossfadeEnabled = settings.crossfadeEnabled
-                crossfadeDurationMs = settings.crossfadeSeconds.coerceIn(1, 12) * 1000L
+                crossfadeEnabled = settings.crossfadeEnabled && settings.crossfadeDurationSec > 0
+                crossfadeDurationMs = settings.crossfadeDurationSec.coerceIn(0, 12) * 1000L
+                syncProAudioSettingsToEngine(settings)
                 skipSilenceEnabled = settings.skipSilenceEnabled
                 sponsorBlockEnabled = settings.sponsorBlockEnabled
                 skipMusicVideoIntros = settings.skipMusicVideoIntros
@@ -1906,6 +1927,7 @@ class MusicPlayer @Inject constructor(
             player.prepare()
         }
         player.play()
+        applyVolumeRampAsync(0f, 1f, microFadeMs)
         outgoingPlayer?.play()
     }
 
@@ -1913,8 +1935,14 @@ class MusicPlayer @Inject constructor(
         cancelPendingPlaybackResolution()
         onMain {
             if (playerDelegate.isInitialized()) {
-                player.pause()
-                outgoingPlayer?.pause()
+                val curVol = player.volume
+                applyVolumeRampAsync(curVol, 0f, microFadeMs) {
+                    if (playerDelegate.isInitialized()) {
+                        player.pause()
+                        outgoingPlayer?.pause()
+                        player.volume = 1f
+                    }
+                }
             }
             _state.update { it.copy(isPlaying = false, isBuffering = false) }
         }
@@ -1986,6 +2014,7 @@ class MusicPlayer @Inject constructor(
         lastSkippedSegmentStartMs = -1L
         val target = positionMs.coerceAtLeast(0)
         player.seekTo(target)
+        applyVolumeRampAsync(0.15f, 1f, microFadeMs)
         _state.update { it.copy(positionMs = target) }
     }
 
@@ -2015,9 +2044,9 @@ class MusicPlayer @Inject constructor(
             if (progress >= 1f || outgoing.playbackState == Player.STATE_ENDED || outgoing.playerError != null) {
                 cancelCrossfade()
             } else {
-                val angle = progress * (Math.PI / 2.0)
-                player.volume = kotlin.math.sin(angle).toFloat()
-                outgoing.volume = kotlin.math.cos(angle).toFloat()
+                val (outGain, inGain) = CrossfadeCurveMath.computeCrossfadeGains(progress, crossfadeCurve)
+                player.volume = inGain
+                outgoing.volume = outGain
                 outgoing.playWhenReady = player.isPlaying
             }
             return false
@@ -2025,10 +2054,18 @@ class MusicPlayer @Inject constructor(
         if (!player.isPlaying || durationMs <= 0L || player.repeatMode == Player.REPEAT_MODE_ONE) return false
         val nextIndex = player.nextMediaItemIndex
         if (nextIndex == C.INDEX_UNSET || nextIndex == player.currentMediaItemIndex) return false
+        val nextItem = player.getMediaItemAt(nextIndex)
+        if (CrossfadeCurveMath.shouldSuppressCrossfadeForGaplessAlbum(
+                currentTrack = _state.value.current,
+                nextTrack = nextItem.toPlayableTrack(),
+                guardEnabled = keepAlbumTracksGapless,
+            )
+        ) {
+            return false
+        }
         val fadeMs = minOf((crossfadeDurationMs * player.playbackParameters.speed).toLong(), durationMs / 3)
         val remainingMs = (durationMs - positionMs).coerceAtLeast(0L)
         if (!PlaybackRecoveryGuard.shouldTriggerEarlyTransition(positionMs, durationMs, fadeMs)) return false
-        val nextItem = player.getMediaItemAt(nextIndex)
         if (nextItem.localConfiguration?.uri?.scheme == "lastwave") return false
         val stream = nextItem.localConfiguration?.customCacheKey?.let(preparedStreams::get)
         if (stream?.isExpired() == true) return false
@@ -2528,6 +2565,14 @@ class MusicPlayer @Inject constructor(
     fun saveLyricSyncOffset(trackId: String, offsetMs: Long) {
         applicationScope.launch { settingsPreferences.saveLyricSyncOffsetForTrack(trackId, offsetMs) }
     }
+
+    fun inspectSignalPath(): SignalPathInspectionReport = buildLiveSignalPathInspection()
+
+    fun saveTrackTrim(track: PlayableTrack, startMs: Long, endMs: Long, durationMs: Long) {
+        saveTrackTrimRangeImpl(track, startMs, endMs, durationMs)
+    }
+
+    fun getTrackTrim(track: PlayableTrack?): com.lastwave.app.data.audio.TrackTrimRange? = trimRangeFor(track)
     /**
      * Stops playback and tears down the service.
      *

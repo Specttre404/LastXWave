@@ -1010,6 +1010,65 @@ fun SettingsScreen(
             }
 
             item {
+                StereoChannelRigCard(
+                    balance = misc.stereoBalance,
+                    monoDownmix = misc.monoDownmix,
+                    channelSwap = misc.channelSwap,
+                    phaseInvert = misc.phaseInvert,
+                    onUpdate = { bal, mono, swap, inv ->
+                        viewModel.setStereoChannelControls(bal, mono, swap, inv)
+                    },
+                )
+            }
+
+            item {
+                AnalogDynamicsRigCard(
+                    nightEnabled = misc.nightCompressorEnabled,
+                    nightStrength = misc.nightCompressorStrength,
+                    tubeWarmth = misc.tubeWarmthAmount,
+                    subBassHarmonics = misc.subBassHarmonicsAmount,
+                    onUpdate = { nightOn, nightStr, tube, sub ->
+                        viewModel.setAnalogDynamics(nightOn, nightStr, tube, sub)
+                    },
+                )
+            }
+
+            item {
+                val dspPlayer = com.lastwave.app.ui.player.LocalMusicPlayer.current
+                val dspState by dspPlayer.state.collectAsStateWithLifecycle()
+                VarispeedAndCrossfadeCard(
+                    vinylVarispeedLock = misc.vinylVarispeedLock,
+                    currentSpeed = dspState.speed,
+                    crossfadeSec = misc.crossfadeDurationSec,
+                    crossfadeCurve = com.lastwave.app.playback.CrossfadeCurve.fromId(misc.crossfadeCurve),
+                    keepAlbumGapless = misc.keepAlbumTracksGapless,
+                    microFadeMs = misc.microFadeMs,
+                    onToggleVarispeed = viewModel::setVinylVarispeedLock,
+                    onCrossfadeSecChange = viewModel::setCrossfadeDurationSec,
+                    onCrossfadeCurveChange = viewModel::setCrossfadeCurve,
+                    onToggleAlbumGapless = viewModel::setKeepAlbumTracksGapless,
+                    onMicroFadeMsChange = viewModel::setMicroFadeMs,
+                )
+            }
+
+            item {
+                val inspectorPlayer = com.lastwave.app.ui.player.LocalMusicPlayer.current
+                var showSettingsSignalSheet by remember { mutableStateOf(false) }
+                if (showSettingsSignalSheet) {
+                    SignalPathInspectorSheet(
+                        report = inspectorPlayer.inspectSignalPath(),
+                        onDismiss = { showSettingsSignalSheet = false },
+                    )
+                }
+                OutlinedButton(
+                    onClick = { showSettingsSignalSheet = true },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Inspect Live Signal Path Rig")
+                }
+            }
+
+            item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_audio), domain = com.lastwave.app.ui.theme.fusion.ExpressiveDomain.AUDIO)
                     val qualitySubtitle = when {
@@ -1461,6 +1520,12 @@ fun SettingsScreen(
             },
             onExportProfile = { exportEqLauncher.launch("lastwavex_eq_${eq.presetName.lowercase().replace(' ', '_')}.json") },
             onImportProfile = { importEqLauncher.launch(arrayOf("application/json", "*/*")) },
+            peqEnabled = misc.peqEnabled,
+            peqProfile = remember(misc.peqProfileJson) { com.lastwave.app.data.audio.ParametricEqParser.decodeProfile(misc.peqProfileJson) },
+            onTogglePeqEnabled = viewModel::setPeqEnabled,
+            onUpdatePeqProfile = { viewModel.savePeqProfile(it, autoEnable = true) },
+            onImportAutoEqTxt = viewModel::importAutoEqTxt,
+            onResetPeq = viewModel::resetPeqProfile,
         )
     }
 

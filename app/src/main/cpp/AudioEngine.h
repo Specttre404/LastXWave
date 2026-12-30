@@ -94,6 +94,33 @@ public:
         mediaDsp_.setMonoDownmix(enabled);
         oboeDsp_.setMonoDownmix(enabled);
     }
+    void setParametricEq(
+        bool enabled,
+        float preampDb,
+        const int* types,
+        const float* freqs,
+        const float* gains,
+        const float* qs,
+        std::size_t count) noexcept {
+        mediaDsp_.setParametricEq(enabled, preampDb, types, freqs, gains, qs, count);
+        oboeDsp_.setParametricEq(enabled, preampDb, types, freqs, gains, qs, count);
+    }
+    void setStereoChannelControls(
+        float balance,
+        bool monoDownmix,
+        bool channelSwap,
+        bool phaseInvert) noexcept {
+        mediaDsp_.setStereoChannelControls(balance, monoDownmix, channelSwap, phaseInvert);
+        oboeDsp_.setStereoChannelControls(balance, monoDownmix, channelSwap, phaseInvert);
+    }
+    void setAnalogDynamics(
+        bool nightEnabled,
+        float nightStrength,
+        float tubeWarmth,
+        float subBassHarmonics) noexcept {
+        mediaDsp_.setAnalogDynamics(nightEnabled, nightStrength, tubeWarmth, subBassHarmonics);
+        oboeDsp_.setAnalogDynamics(nightEnabled, nightStrength, tubeWarmth, subBassHarmonics);
+    }
     void setHearingGuardLimitDb(float limitDb) noexcept {
         mediaDsp_.setHearingGuardLimitDb(limitDb);
         oboeDsp_.setHearingGuardLimitDb(limitDb);

@@ -108,7 +108,8 @@ internal fun MusicPlayer.setPlaybackSpeedImpl(speed: Float) = onMain {
     val targetSpeed = speed.coerceIn(0.5f, 2.0f)
     cancelCrossfade()
     if (playerDelegate.isInitialized()) {
-        player.setPlaybackSpeed(targetSpeed)
+        val curPitch = player.playbackParameters.pitch
+        applyVarispeedPlaybackParams(targetSpeed, curPitch)
     }
     _state.update { it.copy(speed = targetSpeed) }
     persistPlaybackSession()
@@ -339,16 +340,14 @@ internal fun MusicPlayer.setConvolutionParamsImpl(
 
 internal fun MusicPlayer.setDecoupledSpeedAndPitchImpl(speed: Float, pitchSemitones: Float) = onMain {
     val pitchFactor = Math.pow(2.0, (pitchSemitones.coerceIn(-12f, 12f) / 12.0)).toFloat()
-    if (playerDelegate.isInitialized()) {
-        player.playbackParameters = androidx.media3.common.PlaybackParameters(speed.coerceIn(0.5f, 2.0f), pitchFactor)
-    }
+    applyVarispeedPlaybackParams(speed, pitchFactor)
     }
 
 internal fun MusicPlayer.setPlaybackPitchImpl(semitones: Float) = onMain {
     val factor = Math.pow(2.0, (semitones.coerceIn(-12f, 12f) / 12.0)).toFloat()
     if (playerDelegate.isInitialized()) {
         val currentSpeed = player.playbackParameters.speed
-        player.playbackParameters = androidx.media3.common.PlaybackParameters(currentSpeed, factor)
+        applyVarispeedPlaybackParams(currentSpeed, factor)
     }
     }
 

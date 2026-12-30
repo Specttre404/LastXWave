@@ -474,6 +474,56 @@ void DspProcessor::setMonoDownmix(bool enabled) noexcept {
     monoDownmixEnabled_.store(enabled, std::memory_order_release);
 }
 
+void DspProcessor::setStereoChannelControls(
+    float balance,
+    bool monoDownmix,
+    bool channelSwap,
+    bool phaseInvert) noexcept {
+    stereoBalance_.store(std::clamp(balance, -1.0f, 1.0f), std::memory_order_release);
+    monoDownmixEnabled_.store(monoDownmix, std::memory_order_release);
+    channelSwapEnabled_.store(channelSwap, std::memory_order_release);
+    phaseInvertEnabled_.store(phaseInvert, std::memory_order_release);
+}
+
+void DspProcessor::setParametricEq(
+    bool enabled,
+    float preampDb,
+    const int* types,
+    const float* freqs,
+    const float* gains,
+    const float* qs,
+    std::size_t count) noexcept {
+    const int nextIdx = activePeqSpecIdx_.load(std::memory_order_relaxed) ^ 1;
+    PeqSpec& spec = peqSpecs_[static_cast<std::size_t>(nextIdx)];
+    const float clampedPreamp = std::clamp(preampDb, -18.0f, 12.0f);
+    spec.enabled = enabled;
+    spec.preampGain = std::pow(10.0f, clampedPreamp / 20.0f);
+    const std::size_t safeCount = (types != nullptr && freqs != nullptr && gains != nullptr && qs != nullptr)
+        ? std::min(count, kMaxPeqBands)
+        : 0U;
+    spec.count = safeCount;
+    for (std::size_t i = 0; i < safeCount; ++i) {
+        spec.types[i] = std::clamp(types[i], 0, 3);
+        spec.freqs[i] = std::clamp(freqs[i], 20.0f, 20000.0f);
+        spec.gains[i] = std::clamp(gains[i], -18.0f, 18.0f);
+        spec.qs[i] = std::clamp(qs[i], 0.1f, 18.0f);
+    }
+    activePeqSpecIdx_.store(nextIdx, std::memory_order_release);
+    peqEnabledAtomic_.store(enabled && safeCount > 0U, std::memory_order_release);
+    peqRevision_.fetch_add(1U, std::memory_order_release);
+}
+
+void DspProcessor::setAnalogDynamics(
+    bool nightEnabled,
+    float nightStrength,
+    float tubeWarmth,
+    float subBassHarmonics) noexcept {
+    nightCompressorEnabled_.store(nightEnabled, std::memory_order_release);
+    nightCompressorStrength_.store(std::clamp(nightStrength, 0.0f, 1.0f), std::memory_order_release);
+    tubeWarmthAmount_.store(std::clamp(tubeWarmth, 0.0f, 1.0f), std::memory_order_release);
+    subBassHarmonicsAmount_.store(std::clamp(subBassHarmonics, 0.0f, 1.0f), std::memory_order_release);
+}
+
 void DspProcessor::setHearingGuardLimitDb(float limitDb) noexcept {
     hearingGuardLimitDb_.store(limitDb, std::memory_order_release);
 }
@@ -549,6 +599,46 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
         currentPreampGain_ = std::pow(10.0f, preampDb / 20.0f);
     }
 
+    const std::uint32_t currentPeqRev = peqRevision_.load(std::memory_order_acquire);
+    if (currentPeqRev != observedPeqRevision_) {
+        observedPeqRevision_ = currentPeqRev;
+        const int slotIdx = activePeqSpecIdx_.load(std::memory_order_acquire);
+        const PeqSpec& spec = peqSpecs_[static_cast<std::size_t>(slotIdx)];
+        rtPeqEnabled_ = spec.enabled;
+        rtPeqPreamp_ = spec.preampGain;
+        rtPeqCount_ = std::min(spec.count, kMaxPeqBands);
+        for (std::size_t i = 0; i < rtPeqCount_; ++i) {
+            const double freq = static_cast<double>(spec.freqs[i]);
+            const double gain = static_cast<double>(spec.gains[i]);
+            const double q = static_cast<double>(spec.qs[i]);
+            switch (spec.types[i]) {
+                case 1:
+                    rtPeqBands_[i] = Biquad::lowShelf(sampleRate_, freq, q, gain);
+                    break;
+                case 2:
+                    rtPeqBands_[i] = Biquad::highShelf(sampleRate_, freq, std::clamp(q, 0.1, 1.0), gain);
+                    break;
+                case 3:
+                    rtPeqBands_[i] = Biquad::bandPass(sampleRate_, freq, q);
+                    break;
+                default:
+                    rtPeqBands_[i] = Biquad::peaking(sampleRate_, freq, q, gain);
+                    break;
+            }
+        }
+    }
+
+    const bool nightEnabled = nightCompressorEnabled_.load(std::memory_order_acquire);
+    const float nightStrength = nightCompressorStrength_.load(std::memory_order_acquire);
+    const float tubeWarmth = tubeWarmthAmount_.load(std::memory_order_acquire);
+    const float subBassAmount = subBassHarmonicsAmount_.load(std::memory_order_acquire);
+    const bool channelSwap = channelSwapEnabled_.load(std::memory_order_acquire);
+    const bool phaseInvert = phaseInvertEnabled_.load(std::memory_order_acquire);
+    const double nightAttackCoeff = 1.0 - std::exp(-1.0 / (sampleRate_ * 0.010));
+    const double nightReleaseCoeff = 1.0 - std::exp(-1.0 / (sampleRate_ * 0.180));
+    const float subLpCoeff = static_cast<float>(1.0 - std::exp(-2.0 * kPi * 95.0 / sampleRate_));
+    const float subHpR = static_cast<float>(std::exp(-2.0 * kPi * 80.0 / sampleRate_));
+
     for (std::int32_t frame = 0; frame < frameCount; ++frame) {
         if (currentWet_ != target) {
             currentWet_ += currentWet_ < target ? rampPerFrame_ : -rampPerFrame_;
@@ -619,6 +709,16 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             }
         }
 
+        // True 16-band Parametric EQ cascade (lock-free double-buffered RBJ biquads)
+        if (rtPeqEnabled_ && rtPeqCount_ > 0U) {
+            equalizedLeft *= rtPeqPreamp_;
+            equalizedRight *= rtPeqPreamp_;
+            for (std::size_t band = 0; band < rtPeqCount_; ++band) {
+                equalizedLeft = rtPeqBands_[band].tick(equalizedLeft, 0);
+                if (channelCount == 2) equalizedRight = rtPeqBands_[band].tick(equalizedRight, 1);
+            }
+        }
+
         float outputLeft = equalizedLeft;
         float outputRight = equalizedRight;
 
@@ -657,6 +757,59 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             outputRight -= center;
         }
 
+        // Sub-Bass Psychoacoustic Harmonics (< 95 Hz LP -> 2nd/3rd harmonics -> > 80 Hz HP)
+        if (subBassAmount > 0.001f) {
+            subLpL_ += subLpCoeff * (outputLeft - subLpL_);
+            subLpR_ += subLpCoeff * (outputRight - subLpR_);
+            const float harmL = (subLpL_ * subLpL_ * 1.4f) + (std::abs(subLpL_) * subLpL_ * 0.4f);
+            const float harmR = (subLpR_ * subLpR_ * 1.4f) + (std::abs(subLpR_) * subLpR_ * 0.4f);
+            const float hpL = harmL - subHpXPrevL_ + subHpR * subHpYPrevL_;
+            const float hpR = harmR - subHpXPrevR_ + subHpR * subHpYPrevR_;
+            subHpXPrevL_ = harmL;
+            subHpYPrevL_ = std::isfinite(hpL) ? hpL : 0.0f;
+            subHpXPrevR_ = harmR;
+            subHpYPrevR_ = std::isfinite(hpR) ? hpR : 0.0f;
+            outputLeft += subHpYPrevL_ * subBassAmount * 0.55f;
+            outputRight += subHpYPrevR_ * subBassAmount * 0.55f;
+        }
+
+        // Tube Warmth (even-order asymmetric triode saturation, level-matched blend)
+        if (tubeWarmth > 0.001f) {
+            const float drive = 1.0f + tubeWarmth * 2.2f;
+            const float bias = 0.16f * tubeWarmth;
+            const float normBias = std::tanh(drive * bias);
+            const float normScale = 1.0f / std::max(0.25f, std::tanh(drive));
+            const float satL = (std::tanh(drive * (outputLeft + bias)) - normBias) * normScale;
+            const float satR = (std::tanh(drive * (outputRight + bias)) - normBias) * normScale;
+            outputLeft = outputLeft * (1.0f - tubeWarmth * 0.65f) + satL * (tubeWarmth * 0.65f);
+            outputRight = outputRight * (1.0f - tubeWarmth * 0.65f) + satR * (tubeWarmth * 0.65f);
+        }
+
+        // 2 AM Night Rig (Soft-Knee RMS Dynamic Range Compressor)
+        if (nightEnabled) {
+            const double instSq = 0.5 * (static_cast<double>(outputLeft) * outputLeft +
+                static_cast<double>(outputRight) * outputRight);
+            const double coeff = instSq > nightEnvSq_ ? nightAttackCoeff : nightReleaseCoeff;
+            nightEnvSq_ += coeff * (instSq - nightEnvSq_);
+            const double rms = std::sqrt(std::max(nightEnvSq_, 1.0e-12));
+            const double levelDb = 20.0 * std::log10(rms);
+            const double thresholdDb = -18.0 - 14.0 * static_cast<double>(nightStrength); // -18..-32 dBFS
+            const double ratio = 2.5 + 3.5 * static_cast<double>(nightStrength);         // 2.5:1..6:1
+            const double kneeDb = 6.0;
+            const double overDb = levelDb - thresholdDb;
+            double gainReductionDb = 0.0;
+            if (2.0 * overDb > -kneeDb && 2.0 * overDb < kneeDb) {
+                const double x = overDb + kneeDb * 0.5;
+                gainReductionDb = ((1.0 / ratio) - 1.0) * (x * x) / (2.0 * kneeDb);
+            } else if (2.0 * overDb >= kneeDb) {
+                gainReductionDb = (1.0 / ratio - 1.0) * overDb;
+            }
+            const double makeupDb = std::clamp(2.5 + 5.5 * static_cast<double>(nightStrength), 0.0, 8.0);
+            const float dynGain = static_cast<float>(std::pow(10.0, (gainReductionDb + makeupDb) / 20.0));
+            outputLeft *= dynGain;
+            outputRight *= dynGain;
+        }
+
         // 3-Band MBC Night Mode Dynamics
         if (mbcPreset != 0) {
             float ratio = 2.0f;
@@ -674,7 +827,7 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             }
         }
 
-        // Stereo Balance
+        // Stereo Balance (attenuated-opposite-side pan so center = 0 dB & hard pan never clips)
         float balance = stereoBalance_.load(std::memory_order_acquire);
         if (balance != 0.0f) {
             if (balance < 0.0f) {
@@ -689,6 +842,17 @@ void DspProcessor::process(float* samples, std::int32_t frameCount, std::int32_t
             float mono = (outputLeft + outputRight) * 0.5f;
             outputLeft = mono;
             outputRight = mono;
+        }
+
+        // Channel Swap (L <-> R)
+        if (channelSwap && channelCount == 2) {
+            std::swap(outputLeft, outputRight);
+        }
+
+        // Phase Polarity Invert (Ø)
+        if (phaseInvert) {
+            outputLeft = -outputLeft;
+            outputRight = -outputRight;
         }
 
         // Hearing Guard Ceiling
@@ -829,6 +993,52 @@ DspProcessor::Biquad DspProcessor::Biquad::highShelf(
         ((amplitude - 1.0) - (amplitude + 1.0) * cosine) / a0;
     filter.a2 =
         ((amplitude + 1.0) - (amplitude - 1.0) * cosine - beta) / a0;
+    return filter;
+}
+
+DspProcessor::Biquad DspProcessor::Biquad::lowShelf(
+    double sampleRate,
+    double frequency,
+    double q,
+    double gainDb) noexcept {
+    Biquad filter;
+    const double omega = 2.0 * kPi * safeFrequency(sampleRate, frequency) / sampleRate;
+    const double cosine = std::cos(omega);
+    const double sine = std::sin(omega);
+    const double amplitude = std::pow(10.0, gainDb / 40.0);
+    const double safeSlope = std::clamp(q, 0.1, 1.0);
+    const double alpha = (sine * 0.5) * std::sqrt(
+        (amplitude + 1.0 / amplitude) * (1.0 / safeSlope - 1.0) + 2.0);
+    const double beta = 2.0 * std::sqrt(amplitude) * alpha;
+    const double a0 =
+        (amplitude + 1.0) + (amplitude - 1.0) * cosine + beta;
+    filter.b0 = amplitude *
+        ((amplitude + 1.0) - (amplitude - 1.0) * cosine + beta) / a0;
+    filter.b1 = 2.0 * amplitude *
+        ((amplitude - 1.0) - (amplitude + 1.0) * cosine) / a0;
+    filter.b2 = amplitude *
+        ((amplitude + 1.0) - (amplitude - 1.0) * cosine - beta) / a0;
+    filter.a1 = -2.0 *
+        ((amplitude - 1.0) + (amplitude + 1.0) * cosine) / a0;
+    filter.a2 =
+        ((amplitude + 1.0) + (amplitude - 1.0) * cosine - beta) / a0;
+    return filter;
+}
+
+DspProcessor::Biquad DspProcessor::Biquad::bandPass(
+    double sampleRate,
+    double frequency,
+    double q) noexcept {
+    Biquad filter;
+    const double omega = 2.0 * kPi * safeFrequency(sampleRate, frequency) / sampleRate;
+    const double cosine = std::cos(omega);
+    const double alpha = std::sin(omega) / (2.0 * std::max(q, 0.05));
+    const double a0 = 1.0 + alpha;
+    filter.b0 = alpha / a0;
+    filter.b1 = 0.0;
+    filter.b2 = -alpha / a0;
+    filter.a1 = (-2.0 * cosine) / a0;
+    filter.a2 = (1.0 - alpha) / a0;
     return filter;
 }
 

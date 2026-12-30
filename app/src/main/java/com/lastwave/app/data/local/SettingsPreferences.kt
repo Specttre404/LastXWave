@@ -476,6 +476,20 @@ data class MiscSettings(
     val proxyPort: Int = 0,
     val sponsorBlockEnabledCategories: Set<String> = com.lastwave.app.data.sponsorblock.SponsorBlockCategory.DEFAULT_ENABLED_IDS,
     val sponsorBlockTimeSavedMs: Long = 0L,
+    val peqEnabled: Boolean = false,
+    val peqProfileJson: String = "",
+    val channelSwap: Boolean = false,
+    val phaseInvert: Boolean = false,
+    val vinylVarispeedLock: Boolean = false,
+    val nightCompressorEnabled: Boolean = false,
+    val nightCompressorStrength: Float = 0.5f,
+    val tubeWarmthAmount: Float = 0f,
+    val subBassHarmonicsAmount: Float = 0f,
+    val crossfadeDurationSec: Int = 5,
+    val crossfadeCurve: String = "equal_power",
+    val keepAlbumTracksGapless: Boolean = true,
+    val microFadeMs: Int = 80,
+    val trackTrimMapJson: String = "",
 ) {
     val cellularQuality: Int get() = cellularStreamingQuality
     val wifiQuality: Int get() = wifiStreamingQuality
@@ -748,6 +762,20 @@ class SettingsPreferences @Inject constructor(
                 sponsorBlockEnabledCategories = p.readSafely(Keys.SPONSOR_BLOCK_ENABLED_CATEGORIES)
                     ?: com.lastwave.app.data.sponsorblock.SponsorBlockCategory.DEFAULT_ENABLED_IDS,
                 sponsorBlockTimeSavedMs = (p.readSafely(Keys.SPONSOR_BLOCK_TIME_SAVED_MS) ?: 0L).coerceAtLeast(0L),
+                peqEnabled = p.readSafely(Keys.PEQ_ENABLED) ?: false,
+                peqProfileJson = p.readSafely(Keys.PEQ_PROFILE_JSON).orEmpty(),
+                channelSwap = p.readSafely(Keys.CHANNEL_SWAP) ?: false,
+                phaseInvert = p.readSafely(Keys.PHASE_INVERT) ?: false,
+                vinylVarispeedLock = p.readSafely(Keys.VINYL_VARISPEED_LOCK) ?: false,
+                nightCompressorEnabled = p.readSafely(Keys.NIGHT_COMPRESSOR_ENABLED) ?: false,
+                nightCompressorStrength = (p.readSafely(Keys.NIGHT_COMPRESSOR_STRENGTH) ?: 0.5f).coerceIn(0f, 1f),
+                tubeWarmthAmount = (p.readSafely(Keys.TUBE_WARMTH_AMOUNT) ?: 0f).coerceIn(0f, 1f),
+                subBassHarmonicsAmount = (p.readSafely(Keys.SUB_BASS_HARMONICS_AMOUNT) ?: 0f).coerceIn(0f, 1f),
+                crossfadeDurationSec = (p.readSafely(Keys.CROSSFADE_DURATION_SEC) ?: 5).coerceIn(0, 12),
+                crossfadeCurve = p.readSafely(Keys.CROSSFADE_CURVE) ?: "equal_power",
+                keepAlbumTracksGapless = p.readSafely(Keys.KEEP_ALBUM_TRACKS_GAPLESS) ?: true,
+                microFadeMs = (p.readSafely(Keys.MICRO_FADE_MS) ?: 80).let { if (it in setOf(0, 80, 200, 400)) it else 80 },
+                trackTrimMapJson = p.readSafely(Keys.TRACK_TRIM_MAP_JSON).orEmpty(),
             )
         }
 
@@ -1647,6 +1675,67 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun resetSponsorBlockTimeSaved() {
         dataStore.edit { it[Keys.SPONSOR_BLOCK_TIME_SAVED_MS] = 0L }
+    }
+
+    suspend fun setPeqEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.PEQ_ENABLED] = enabled }
+    }
+
+    suspend fun setPeqProfileJson(json: String) {
+        dataStore.edit { it[Keys.PEQ_PROFILE_JSON] = json }
+    }
+
+    suspend fun setChannelSwap(enabled: Boolean) {
+        dataStore.edit { it[Keys.CHANNEL_SWAP] = enabled }
+    }
+
+    suspend fun setPhaseInvert(enabled: Boolean) {
+        dataStore.edit { it[Keys.PHASE_INVERT] = enabled }
+    }
+
+    suspend fun setVinylVarispeedLock(enabled: Boolean) {
+        dataStore.edit { it[Keys.VINYL_VARISPEED_LOCK] = enabled }
+    }
+
+    suspend fun setNightCompressorEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.NIGHT_COMPRESSOR_ENABLED] = enabled }
+    }
+
+    suspend fun setNightCompressorStrength(strength: Float) {
+        dataStore.edit { it[Keys.NIGHT_COMPRESSOR_STRENGTH] = strength.coerceIn(0f, 1f) }
+    }
+
+    suspend fun setTubeWarmthAmount(amount: Float) {
+        dataStore.edit { it[Keys.TUBE_WARMTH_AMOUNT] = amount.coerceIn(0f, 1f) }
+    }
+
+    suspend fun setSubBassHarmonicsAmount(amount: Float) {
+        dataStore.edit { it[Keys.SUB_BASS_HARMONICS_AMOUNT] = amount.coerceIn(0f, 1f) }
+    }
+
+    suspend fun setCrossfadeDurationSec(sec: Int) {
+        dataStore.edit { it[Keys.CROSSFADE_DURATION_SEC] = sec.coerceIn(0, 12) }
+    }
+
+    suspend fun setCrossfadeCurve(curveId: String) {
+        dataStore.edit { it[Keys.CROSSFADE_CURVE] = com.lastwave.app.playback.CrossfadeCurve.fromId(curveId).id }
+    }
+
+    suspend fun setKeepAlbumTracksGapless(enabled: Boolean) {
+        dataStore.edit { it[Keys.KEEP_ALBUM_TRACKS_GAPLESS] = enabled }
+    }
+
+    suspend fun setMicroFadeMs(ms: Int) {
+        val safe = if (ms in setOf(0, 80, 200, 400)) ms else 80
+        dataStore.edit { it[Keys.MICRO_FADE_MS] = safe }
+    }
+
+    suspend fun saveTrackTrimRange(trackKey: String, range: com.lastwave.app.data.audio.TrackTrimRange) {
+        dataStore.edit { prefs ->
+            val current = com.lastwave.app.data.audio.TrackTrimStore.decodeTrimMap(prefs[Keys.TRACK_TRIM_MAP_JSON])
+            val updated = com.lastwave.app.data.audio.TrackTrimStore.putWithLruCap(current, trackKey, range)
+            prefs[Keys.TRACK_TRIM_MAP_JSON] = com.lastwave.app.data.audio.TrackTrimStore.encodeTrimMap(updated)
+        }
     }
 
     private companion object {

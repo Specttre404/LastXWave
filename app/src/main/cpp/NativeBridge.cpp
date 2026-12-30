@@ -720,3 +720,86 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetVolumeBoostDb(
         engine->setVolumeBoostDb(boostDb);
     }
 }
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetParametricEq(
+    JNIEnv* env,
+    jobject,
+    jlong handle,
+    jboolean enabled,
+    jfloat preampDb,
+    jintArray typesArray,
+    jfloatArray freqsArray,
+    jfloatArray gainsArray,
+    jfloatArray qsArray) {
+    auto* engine = fromHandle(handle);
+    if (engine == nullptr) return;
+    if (typesArray == nullptr || freqsArray == nullptr || gainsArray == nullptr || qsArray == nullptr) {
+        engine->setParametricEq(false, preampDb, nullptr, nullptr, nullptr, nullptr, 0U);
+        return;
+    }
+    const jsize n = std::min({
+        env->GetArrayLength(typesArray),
+        env->GetArrayLength(freqsArray),
+        env->GetArrayLength(gainsArray),
+        env->GetArrayLength(qsArray),
+    });
+    if (n <= 0) {
+        engine->setParametricEq(false, preampDb, nullptr, nullptr, nullptr, nullptr, 0U);
+        return;
+    }
+    jint* types = env->GetIntArrayElements(typesArray, nullptr);
+    jfloat* freqs = env->GetFloatArrayElements(freqsArray, nullptr);
+    jfloat* gains = env->GetFloatArrayElements(gainsArray, nullptr);
+    jfloat* qs = env->GetFloatArrayElements(qsArray, nullptr);
+    if (types != nullptr && freqs != nullptr && gains != nullptr && qs != nullptr) {
+        engine->setParametricEq(
+            enabled == JNI_TRUE,
+            preampDb,
+            types,
+            freqs,
+            gains,
+            qs,
+            static_cast<std::size_t>(n));
+    }
+    if (types != nullptr) env->ReleaseIntArrayElements(typesArray, types, JNI_ABORT);
+    if (freqs != nullptr) env->ReleaseFloatArrayElements(freqsArray, freqs, JNI_ABORT);
+    if (gains != nullptr) env->ReleaseFloatArrayElements(gainsArray, gains, JNI_ABORT);
+    if (qs != nullptr) env->ReleaseFloatArrayElements(qsArray, qs, JNI_ABORT);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetStereoChannelControls(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jfloat balance,
+    jboolean monoDownmix,
+    jboolean channelSwap,
+    jboolean phaseInvert) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setStereoChannelControls(
+            balance,
+            monoDownmix == JNI_TRUE,
+            channelSwap == JNI_TRUE,
+            phaseInvert == JNI_TRUE);
+    }
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetAnalogDynamics(
+    JNIEnv*,
+    jobject,
+    jlong handle,
+    jboolean nightEnabled,
+    jfloat nightStrength,
+    jfloat tubeWarmth,
+    jfloat subBassHarmonics) {
+    if (auto* engine = fromHandle(handle); engine != nullptr) {
+        engine->setAnalogDynamics(
+            nightEnabled == JNI_TRUE,
+            nightStrength,
+            tubeWarmth,
+            subBassHarmonics);
+    }
+}

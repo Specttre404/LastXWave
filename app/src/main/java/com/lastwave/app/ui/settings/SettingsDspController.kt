@@ -85,4 +85,32 @@ object SettingsDspController {
         nativeAudioEngine.clearImpulseResponse()
         return "Convolution IR bypassed — dry signal clean"
     }
+
+    data class AutoEqImportResult(
+        val profile: com.lastwave.app.data.audio.PeqProfile?,
+        val statusMessage: String,
+    )
+
+    suspend fun importAutoEqTxt(
+        context: Context,
+        uri: Uri,
+        nativeAudioEngine: NativeAudioEngine,
+    ): AutoEqImportResult = withContext(Dispatchers.IO) {
+        val rawText = runCatching {
+            context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        }.getOrNull()
+        if (rawText.isNullOrBlank()) {
+            return@withContext AutoEqImportResult(null, "Ghost file — couldn't read that AutoEQ .txt")
+        }
+        val fileName = uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.')?.ifBlank { "AutoEQ Curve" } ?: "AutoEQ Curve"
+        val profile = com.lastwave.app.data.audio.ParametricEqParser.parseAutoEqTxt(rawText, fileName)
+        if (profile.bands.isEmpty()) {
+            return@withContext AutoEqImportResult(null, "Zero valid Filter lines spotted in that .txt")
+        }
+        nativeAudioEngine.setParametricEq(true, profile.preampDb, profile.bands)
+        AutoEqImportResult(
+            profile = profile,
+            statusMessage = "AutoEQ locked • ${profile.bands.size} PEQ bands • Preamp ${"%.1f".format(profile.preampDb)} dB",
+        )
+    }
 }

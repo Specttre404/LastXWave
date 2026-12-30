@@ -341,6 +341,44 @@ class NativeAudioEngine @Inject constructor(
         withHandle(Unit) { nativeSetVolumeBoostDb(it, boostDb.coerceIn(0f, 12f)) }
     }
 
+    fun setParametricEq(
+        enabled: Boolean,
+        preampDb: Float,
+        bands: List<com.lastwave.app.data.audio.PeqBand>,
+    ) {
+        val safeBands = bands.filter { it.enabled }.take(com.lastwave.app.data.audio.ParametricEqParser.MAX_BANDS).map { it.sanitized() }
+        val n = safeBands.size
+        val types = IntArray(n) { safeBands[it].type.nativeId }
+        val freqs = FloatArray(n) { safeBands[it].freqHz }
+        val gains = FloatArray(n) { safeBands[it].gainDb }
+        val qs = FloatArray(n) { safeBands[it].qFactor }
+        val safePreamp = if (preampDb.isFinite()) preampDb.coerceIn(-18f, 12f) else 0f
+        withHandle(Unit) { nativeSetParametricEq(it, enabled && n > 0, safePreamp, types, freqs, gains, qs) }
+    }
+
+    fun setStereoChannelControls(
+        balance: Float,
+        monoDownmix: Boolean,
+        channelSwap: Boolean,
+        phaseInvert: Boolean,
+    ) {
+        val safeBal = if (balance.isFinite()) balance.coerceIn(-1f, 1f) else 0f
+        NativePcmAudioProcessor.updateStereoChannelControls(safeBal, monoDownmix, channelSwap, phaseInvert)
+        withHandle(Unit) { nativeSetStereoChannelControls(it, safeBal, monoDownmix, channelSwap, phaseInvert) }
+    }
+
+    fun setAnalogDynamics(
+        nightEnabled: Boolean,
+        nightStrength: Float,
+        tubeWarmth: Float,
+        subBassHarmonics: Float,
+    ) {
+        val safeNight = if (nightStrength.isFinite()) nightStrength.coerceIn(0f, 1f) else 0.5f
+        val safeTube = if (tubeWarmth.isFinite()) tubeWarmth.coerceIn(0f, 1f) else 0f
+        val safeSub = if (subBassHarmonics.isFinite()) subBassHarmonics.coerceIn(0f, 1f) else 0f
+        withHandle(Unit) { nativeSetAnalogDynamics(it, nightEnabled, safeNight, safeTube, safeSub) }
+    }
+
     /** Drains libsoxr's delayed sinc tail at end-of-stream. */
     fun flushResampler() {
         withHandle(Unit) { nativeFlushResampler(it) }
@@ -461,6 +499,29 @@ class NativeAudioEngine @Inject constructor(
     private external fun nativeSetConvolutionWetMix(handle: Long, wetMix: Float)
     private external fun nativeSetConvolutionParams(handle: Long, wetMix: Float, preDelayMs: Float)
     private external fun nativeSetVolumeBoostDb(handle: Long, boostDb: Float)
+    private external fun nativeSetParametricEq(
+        handle: Long,
+        enabled: Boolean,
+        preampDb: Float,
+        types: IntArray,
+        freqs: FloatArray,
+        gains: FloatArray,
+        qs: FloatArray,
+    )
+    private external fun nativeSetStereoChannelControls(
+        handle: Long,
+        balance: Float,
+        monoDownmix: Boolean,
+        channelSwap: Boolean,
+        phaseInvert: Boolean,
+    )
+    private external fun nativeSetAnalogDynamics(
+        handle: Long,
+        nightEnabled: Boolean,
+        nightStrength: Float,
+        tubeWarmth: Float,
+        subBassHarmonics: Float,
+    )
     private external fun nativeConfigureMediaProcessor(
         handle: Long,
         inputSampleRate: Int,

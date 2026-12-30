@@ -1349,7 +1349,15 @@ private fun FullPlayer(
                             supportsHdr = displayOptics.supportsHdr,
                         )
                     }
+                    var showSignalInspector by remember { mutableStateOf(false) }
+                    if (showSignalInspector) {
+                        com.lastwave.app.ui.settings.SignalPathInspectorSheet(
+                            report = player.inspectSignalPath(),
+                            onDismiss = { showSignalInspector = false },
+                        )
+                    }
                     Surface(
+                        onClick = { showSignalInspector = true },
                         shape = com.lastwave.app.ui.theme.fusion.rememberPrismCornerShape(20.dp),
                         color = if (pitchBlackMonochrome) Color.Black else Color(0x33101727),
                         border = BorderStroke(

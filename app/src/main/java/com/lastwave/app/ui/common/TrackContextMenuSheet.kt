@@ -443,6 +443,25 @@ fun TrackContextMenuSheet(
         return
     }
 
+    var showTrimSheet by remember { mutableStateOf(false) }
+    if (showTrimSheet && target is TrackMenuTarget.Track) {
+        val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
+        val pState by musicPlayer.state.collectAsStateWithLifecycle()
+        val existingTrim = remember(playable) { musicPlayer.getTrackTrim(playable) ?: com.lastwave.app.data.audio.TrackTrimRange() }
+        com.lastwave.app.ui.settings.TrackTrimSheet(
+            trackTitle = playable.title,
+            durationMs = pState.durationMs,
+            currentPositionMs = pState.positionMs,
+            initialTrim = existingTrim,
+            onLockTrim = { trimmed ->
+                musicPlayer.saveTrackTrim(playable, trimmed.startMs, trimmed.endMs, pState.durationMs)
+                android.widget.Toast.makeText(context, "Intro/outro trim locked", android.widget.Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { showTrimSheet = false },
+        )
+        return
+    }
+
     var showBlacklistDialog by remember { mutableStateOf(false) }
     if (showBlacklistDialog && target is TrackMenuTarget.Track) {
         val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
@@ -824,6 +843,7 @@ fun TrackContextMenuSheet(
                     add { pos -> MenuActionRow(Icons.Filled.Grain, "Song DNA & Liner-Note Graph", position = pos) { showSongDnaSheet = true } }
                     add { pos -> MenuActionRow(Icons.Filled.LibraryMusic, "Artist Lore & Versions", position = pos) { showVersionsSheet = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.EditNote, "Studio Tag & Metadata Editor", position = pos) { showTagEditorSheet = true } }
+                    add { pos -> MenuActionRow(Icons.Filled.ContentCut, "Trim Intro / Outro", position = pos) { showTrimSheet = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.Transform, "Lossless Audio Transcoder", position = pos) { showTranscodeDialog = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.QueryStats, "Live Signal Telemetry", position = pos) { showStatsForNerdsDialog = true } }
                     add { pos -> MenuActionRow(Icons.Rounded.Info, "Acoustic Specifications", position = pos) { showDetailsSheet = true } }

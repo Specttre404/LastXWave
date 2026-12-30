@@ -49,6 +49,24 @@ public:
     void setConvolutionWetMix(float wetMix) noexcept;
     void setConvolutionParams(float wetMix, float preDelayMs) noexcept;
     void setVolumeBoostDb(float boostDb) noexcept;
+    void setParametricEq(
+        bool enabled,
+        float preampDb,
+        const int* types,
+        const float* freqs,
+        const float* gains,
+        const float* qs,
+        std::size_t count) noexcept;
+    void setStereoChannelControls(
+        float balance,
+        bool monoDownmix,
+        bool channelSwap,
+        bool phaseInvert) noexcept;
+    void setAnalogDynamics(
+        bool nightEnabled,
+        float nightStrength,
+        float tubeWarmth,
+        float subBassHarmonics) noexcept;
     void getAudioMeters(float& peakL, float& peakR, float& lufs, float& correlation) const noexcept;
 
     void process(
@@ -69,12 +87,18 @@ public:
             targetEqualizerEnabled_.load(std::memory_order_acquire) ||
             activeEqualizerBands_ != 0U ||
             activeCorrectionBands_ != 0U ||
+            peqEnabledAtomic_.load(std::memory_order_acquire) ||
             targetCrossfeedEnabled_.load(std::memory_order_acquire) ||
             targetSpatialEnabled_.load(std::memory_order_acquire) ||
             targetBitcrusherEnabled_.load(std::memory_order_acquire) ||
             vocalRemoverEnabled_.load(std::memory_order_acquire) ||
             mbcPreset_.load(std::memory_order_acquire) != 0 ||
             monoDownmixEnabled_.load(std::memory_order_acquire) ||
+            channelSwapEnabled_.load(std::memory_order_acquire) ||
+            phaseInvertEnabled_.load(std::memory_order_acquire) ||
+            nightCompressorEnabled_.load(std::memory_order_acquire) ||
+            tubeWarmthAmount_.load(std::memory_order_acquire) > 0.001f ||
+            subBassHarmonicsAmount_.load(std::memory_order_acquire) > 0.001f ||
             std::abs(stereoBalance_.load(std::memory_order_acquire)) > 0.001f ||
             std::abs(liveprogGainDb_.load(std::memory_order_acquire)) > 0.01f ||
             volumeBoostDb_.load(std::memory_order_acquire) > 0.01f ||
@@ -103,6 +127,15 @@ private:
             double frequency,
             double slope,
             double gainDb) noexcept;
+        static Biquad lowShelf(
+            double sampleRate,
+            double frequency,
+            double q,
+            double gainDb) noexcept;
+        static Biquad bandPass(
+            double sampleRate,
+            double frequency,
+            double q) noexcept;
         void setPeaking(
             double sampleRate,
             double frequency,
@@ -345,6 +378,42 @@ private:
         std::unique_ptr<std::array<std::array<float, kFftSize>, kMaxPartitions>> fdlReR_{};
         std::unique_ptr<std::array<std::array<float, kFftSize>, kMaxPartitions>> fdlImR_{};
     } convolver_{};
+
+    static constexpr std::size_t kMaxPeqBands = 16;
+    struct PeqSpec {
+        bool enabled{false};
+        float preampGain{1.0f};
+        std::size_t count{0};
+        std::array<int, kMaxPeqBands> types{};
+        std::array<float, kMaxPeqBands> freqs{};
+        std::array<float, kMaxPeqBands> gains{};
+        std::array<float, kMaxPeqBands> qs{};
+    };
+    std::array<PeqSpec, 2> peqSpecs_{};
+    std::atomic<int> activePeqSpecIdx_{0};
+    std::atomic<bool> peqEnabledAtomic_{false};
+    std::atomic<std::uint32_t> peqRevision_{0};
+    std::uint32_t observedPeqRevision_{0};
+    bool rtPeqEnabled_{false};
+    float rtPeqPreamp_{1.0f};
+    std::size_t rtPeqCount_{0};
+    std::array<Biquad, kMaxPeqBands> rtPeqBands_{};
+
+    std::atomic<bool> channelSwapEnabled_{false};
+    std::atomic<bool> phaseInvertEnabled_{false};
+    std::atomic<bool> nightCompressorEnabled_{false};
+    std::atomic<float> nightCompressorStrength_{0.5f};
+    std::atomic<float> tubeWarmthAmount_{0.0f};
+    std::atomic<float> subBassHarmonicsAmount_{0.0f};
+
+    // Audio-thread-only analog dynamics state (zero RT locks/allocs)
+    double nightEnvSq_{0.0};
+    float subLpL_{0.0f};
+    float subLpR_{0.0f};
+    float subHpXPrevL_{0.0f};
+    float subHpYPrevL_{0.0f};
+    float subHpXPrevR_{0.0f};
+    float subHpYPrevR_{0.0f};
 
     std::atomic<std::uint32_t> targetEqualizerRevision_{0};
     std::array<std::atomic<float>, kEqualizerBandCount> targetEqGainsDb_{};

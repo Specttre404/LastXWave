@@ -1882,4 +1882,91 @@ class SettingsViewModel @Inject constructor(
             _apiTestStatus.value = result.getOrElse { it.message ?: "Connection failed" }
         }
     }
+
+    fun setPeqEnabled(enabled: Boolean) = launchSettingsAction("toggle parametric EQ") {
+        settingsPreferences.setPeqEnabled(enabled)
+        syncPeqToNative(enabled, com.lastwave.app.data.audio.ParametricEqParser.decodeProfile(misc.value.peqProfileJson))
+    }
+
+    fun savePeqProfile(profile: com.lastwave.app.data.audio.PeqProfile, autoEnable: Boolean = true) =
+        launchSettingsAction("save parametric EQ curve") {
+            val encoded = com.lastwave.app.data.audio.ParametricEqParser.encodeProfile(profile)
+            settingsPreferences.setPeqProfileJson(encoded)
+            if (autoEnable) settingsPreferences.setPeqEnabled(true)
+            syncPeqToNative(autoEnable || misc.value.peqEnabled, profile)
+        }
+
+    fun resetPeqProfile() = launchSettingsAction("reset parametric EQ") {
+        val flat = com.lastwave.app.data.audio.PeqProfile(
+            name = "Flat Studio",
+            preampDb = 0f,
+            bands = com.lastwave.app.data.audio.ParametricEqParser.defaultStudioBands(),
+        )
+        settingsPreferences.setPeqProfileJson(com.lastwave.app.data.audio.ParametricEqParser.encodeProfile(flat))
+        settingsPreferences.setPeqEnabled(false)
+        syncPeqToNative(false, flat)
+    }
+
+    fun importAutoEqTxt(uri: android.net.Uri) {
+        viewModelScope.launch {
+            val res = SettingsDspController.importAutoEqTxt(context, uri, audioEngine.get())
+            if (res.profile != null) {
+                settingsPreferences.setPeqProfileJson(com.lastwave.app.data.audio.ParametricEqParser.encodeProfile(res.profile))
+                settingsPreferences.setPeqEnabled(true)
+            }
+            showToast(res.statusMessage)
+        }
+    }
+
+    private fun syncPeqToNative(enabled: Boolean, profile: com.lastwave.app.data.audio.PeqProfile) {
+        val _ = runCatching<Unit> {
+            audioEngine.get().setParametricEq(enabled, profile.preampDb, profile.bands)
+        }
+    }
+
+    fun setStereoChannelControls(
+        balance: Float = misc.value.stereoBalance,
+        monoDownmix: Boolean = misc.value.monoDownmix,
+        channelSwap: Boolean = misc.value.channelSwap,
+        phaseInvert: Boolean = misc.value.phaseInvert,
+    ) = launchSettingsAction("update stereo rig") {
+        settingsPreferences.setStereoBalance(balance)
+        settingsPreferences.setMonoDownmix(monoDownmix)
+        settingsPreferences.setChannelSwap(channelSwap)
+        settingsPreferences.setPhaseInvert(phaseInvert)
+        audioEngine.get().setStereoChannelControls(balance, monoDownmix, channelSwap, phaseInvert)
+    }
+
+    fun setVinylVarispeedLock(enabled: Boolean) = launchSettingsAction("toggle vinyl varispeed lock") {
+        settingsPreferences.setVinylVarispeedLock(enabled)
+    }
+
+    fun setAnalogDynamics(
+        nightEnabled: Boolean = misc.value.nightCompressorEnabled,
+        nightStrength: Float = misc.value.nightCompressorStrength,
+        tubeWarmth: Float = misc.value.tubeWarmthAmount,
+        subBassHarmonics: Float = misc.value.subBassHarmonicsAmount,
+    ) = launchSettingsAction("update analog dynamics rig") {
+        settingsPreferences.setNightCompressorEnabled(nightEnabled)
+        settingsPreferences.setNightCompressorStrength(nightStrength)
+        settingsPreferences.setTubeWarmthAmount(tubeWarmth)
+        settingsPreferences.setSubBassHarmonicsAmount(subBassHarmonics)
+        audioEngine.get().setAnalogDynamics(nightEnabled, nightStrength, tubeWarmth, subBassHarmonics)
+    }
+
+    fun setCrossfadeDurationSec(sec: Int) = launchSettingsAction("update crossfade duration") {
+        settingsPreferences.setCrossfadeDurationSec(sec)
+    }
+
+    fun setCrossfadeCurve(curve: com.lastwave.app.playback.CrossfadeCurve) = launchSettingsAction("update crossfade curve") {
+        settingsPreferences.setCrossfadeCurve(curve.id)
+    }
+
+    fun setKeepAlbumTracksGapless(enabled: Boolean) = launchSettingsAction("toggle album gapless guard") {
+        settingsPreferences.setKeepAlbumTracksGapless(enabled)
+    }
+
+    fun setMicroFadeMs(ms: Int) = launchSettingsAction("update micro-fade") {
+        settingsPreferences.setMicroFadeMs(ms)
+    }
 }

@@ -215,7 +215,47 @@ class NativePcmAudioProcessor(
         }
         output.position(processedFrames * outputAudioFormat.bytesPerFrame)
         output.flip()
+        applyStereoMirrorIfNeeded(output, processedFrames, outputAudioFormat.channelCount)
         updateLiveMetersFromFloatPcm(output, processedFrames, outputAudioFormat.channelCount)
+    }
+
+    private fun applyStereoMirrorIfNeeded(
+        outputBuffer: ByteBuffer,
+        frameCount: Int,
+        channels: Int,
+    ) {
+        if (frameCount <= 0 || channels !in 1..2) return
+        val bal = mirrorBalance
+        val mono = mirrorMono
+        val swap = mirrorChannelSwap
+        val inv = mirrorPhaseInvert
+        if (bal == 0f && !mono && !swap && !inv) return
+        val gainL = if (bal > 0f) 1f - bal else 1f
+        val gainR = if (bal < 0f) 1f + bal else 1f
+        for (frame in 0 until frameCount) {
+            val base = frame * channels * Float.SIZE_BYTES
+            if (base + channels * Float.SIZE_BYTES > outputBuffer.limit()) break
+            var l = outputBuffer.getFloat(base)
+            var r = if (channels == 2) outputBuffer.getFloat(base + Float.SIZE_BYTES) else l
+            l *= gainL
+            r *= gainR
+            if (mono && channels == 2) {
+                val m = (l + r) * 0.5f
+                l = m
+                r = m
+            }
+            if (swap && channels == 2) {
+                val tmp = l
+                l = r
+                r = tmp
+            }
+            if (inv) {
+                l = -l
+                r = -r
+            }
+            outputBuffer.putFloat(base, l)
+            if (channels == 2) outputBuffer.putFloat(base + Float.SIZE_BYTES, r)
+        }
     }
 
     private fun updateLiveMetersFromFloatPcm(
@@ -319,6 +359,23 @@ class NativePcmAudioProcessor(
             meterLufsBits.set(lufs.toBits())
             meterCorrBits.set(corr.toBits())
             meterUpdatedNanos.set(System.nanoTime())
+        }
+
+        @Volatile private var mirrorBalance: Float = 0f
+        @Volatile private var mirrorMono: Boolean = false
+        @Volatile private var mirrorChannelSwap: Boolean = false
+        @Volatile private var mirrorPhaseInvert: Boolean = false
+
+        fun updateStereoChannelControls(
+            balance: Float,
+            monoDownmix: Boolean,
+            channelSwap: Boolean,
+            phaseInvert: Boolean,
+        ) {
+            mirrorBalance = balance.coerceIn(-1f, 1f)
+            mirrorMono = monoDownmix
+            mirrorChannelSwap = channelSwap
+            mirrorPhaseInvert = phaseInvert
         }
 
         fun copyFreshMeters(out: FloatArray, maxAgeNanos: Long = 250_000_000L): Boolean {

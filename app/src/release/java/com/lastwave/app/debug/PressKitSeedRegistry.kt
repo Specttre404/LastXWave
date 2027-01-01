@@ -1,11 +1,11 @@
-package com.lastwave.app.debug
+package com.specttre404.lastxwave.debug
 
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
-import com.lastwave.app.data.local.SettingsPreferences
-import com.lastwave.app.data.local.ThemeMode
-import com.lastwave.app.ui.theme.SymbioteToggleController
+import com.specttre404.lastxwave.data.local.SettingsPreferences
+import com.specttre404.lastxwave.data.local.ThemeMode
+import com.specttre404.lastxwave.ui.theme.SymbioteToggleController
 
 /**
  * Release-build no-op implementation: 0 bytes of demo fixtures, cover art,

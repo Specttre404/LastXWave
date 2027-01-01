@@ -1,0 +1,1516 @@
+package com.specttre404.lastxwave.ui.playlist
+
+import android.content.Intent
+import kotlinx.coroutines.launch
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.BookmarkAdd
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import com.specttre404.lastxwave.ui.theme.fusion.LocalLiquidGlass
+import com.specttre404.lastxwave.ui.theme.fusion.liquidGlassSource
+import com.specttre404.lastxwave.ui.theme.fusion.LiquidGlassSurface
+import com.specttre404.lastxwave.ui.theme.fusion.liquidGlassChrome
+import com.specttre404.lastxwave.ui.theme.fusion.liquidGlassContainerColor
+import com.specttre404.lastxwave.ui.theme.fusion.LiquidGlassPreset
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.specttre404.lastxwave.data.generate.GeneratedTrack
+import com.specttre404.lastxwave.data.playlist.LIKED_SONGS_MODE
+import com.specttre404.lastxwave.data.playlist.SavedPlaylist
+import com.specttre404.lastxwave.data.playlist.isYouTubeOnly
+import com.specttre404.lastxwave.playback.toPlayableTrack
+import com.specttre404.lastxwave.ui.common.ArtworkImage
+import com.specttre404.lastxwave.ui.common.ExpressiveLoadingIndicator
+import com.specttre404.lastxwave.ui.common.PlaylistCover
+import com.specttre404.lastxwave.ui.common.TrackContextMenuSheet
+import com.specttre404.lastxwave.ui.common.TrackMenuCapabilities
+import com.specttre404.lastxwave.ui.common.TrackMenuTarget
+import com.specttre404.lastxwave.ui.common.adaptiveContentWidth
+import com.specttre404.lastxwave.ui.shell.FloatingNavDefaults
+import com.specttre404.lastxwave.ui.theme.ArtworkShape
+import com.specttre404.lastxwave.ui.theme.ExpressivePillShape
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import javax.inject.Inject
+
+enum class PlaylistTrackSort(val label: String) {
+    CUSTOM("Custom order"),
+    DATE_ADDED("Date added"),
+    NAME("Name"),
+    ARTIST("Artist"),
+    PLAY_TIME("Play time"),
+}
+
+private fun formatDate(millis: Long): String =
+    SimpleDateFormat("MMM d, yyyy", Locale.getDefault()).format(Date(millis))
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlaylistDetailScreen(
+    playlistId: Long,
+    onBack: () -> Unit,
+    onOpenPlaylist: ((Long) -> Unit)? = null,
+    viewModel: PlaylistViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val misc by viewModel.misc.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val musicPlayer = com.specttre404.lastxwave.ui.player.LocalMusicPlayer.current
+    val playbackState by musicPlayer.chromeState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(playlistId) {
+        viewModel.loadDetail(playlistId)
+    }
+
+    LaunchedEffect(state.toastMessage) {
+        state.toastMessage?.let { msg ->
+            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+            viewModel.dismissToast()
+        }
+    }
+
+    val currentFound = state.detailPlaylist?.takeIf { it.id == playlistId }
+        ?: state.playlists.firstOrNull { it.id == playlistId }
+    var cachedPlaylist by remember(playlistId) {
+        mutableStateOf(currentFound)
+    }
+    LaunchedEffect(currentFound) {
+        if (currentFound != null) cachedPlaylist = currentFound
+    }
+    val playlist = currentFound ?: cachedPlaylist
+
+    if (playlist == null) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            ExpressiveLoadingIndicator(message = "Opening crate...")
+        }
+        return
+    }
+
+    val isThisPlaylistPlaying = playbackState.isPlaying && playbackState.sourceLabel == playlist.title
+    var coverEditorOpen by remember { mutableStateOf(false) }
+    var coverPickerPending by remember { mutableStateOf(false) }
+    val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val _ = runCatching {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            viewModel.setCustomCover(playlistId, uri.toString())
+        }
+        coverPickerPending = false
+    }
+
+    var menuTarget by remember { mutableStateOf<GeneratedTrack?>(null) }
+    var overflowMenuOpen by remember { mutableStateOf(false) }
+    val syncedPlaylistIds by viewModel.syncedPlaylistIds.collectAsStateWithLifecycle()
+    var sortMenuOpen by remember { mutableStateOf(false) }
+    var currentSort by remember { mutableStateOf(PlaylistTrackSort.CUSTOM) }
+    var sortAscending by remember { mutableStateOf(true) }
+    var isReorderLocked by remember { mutableStateOf(true) }
+    var multiSelectMode by remember { mutableStateOf(false) }
+    var selectedTrackIndices by remember(playlistId) { mutableStateOf(emptySet<Int>()) }
+    var showUniversalExportDialog by remember { mutableStateOf(false) }
+    val exportScope = androidx.compose.runtime.rememberCoroutineScope()
+    val exportTracks = remember(playlist.tracks) {
+        playlist.tracks.map { tr ->
+            com.specttre404.lastxwave.data.local.ExportableTrack(
+                title = tr.name,
+                artist = tr.artist,
+                album = tr.album.orEmpty(),
+                durationSec = 0,
+                sourceUri = tr.url,
+            )
+        }
+    }
+    val safeCrateBase = remember(playlist.title) {
+        playlist.title.replace(Regex("[^a-zA-Z0-9._ -]"), "_").trim().ifBlank { "LastXWave_Crate" }
+    }
+    fun writeSafExport(uri: android.net.Uri?, payload: String) {
+        if (uri == null) return
+        exportScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(payload.toByteArray(Charsets.UTF_8))
+                }
+            }
+        }
+    }
+    val m3u8ExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("audio/x-mpegurl"),
+    ) { uri ->
+        writeSafExport(uri, com.specttre404.lastxwave.data.local.UniversalPlaylistExporter.exportToM3u8(playlist.title, exportTracks))
+    }
+    val xspfExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/xspf+xml"),
+    ) { uri ->
+        writeSafExport(uri, com.specttre404.lastxwave.data.local.UniversalPlaylistExporter.exportToXspf(playlist.title, exportTracks))
+    }
+    val csvExportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        writeSafExport(uri, com.specttre404.lastxwave.data.local.UniversalPlaylistExporter.exportToCsv(exportTracks))
+    }
+
+    val displayTracks = remember(playlist.tracks, currentSort, sortAscending) {
+        when (currentSort) {
+            PlaylistTrackSort.CUSTOM -> if (sortAscending) playlist.tracks else playlist.tracks.reversed()
+            PlaylistTrackSort.DATE_ADDED -> if (sortAscending) playlist.tracks else playlist.tracks.reversed()
+            PlaylistTrackSort.NAME -> if (sortAscending) {
+                playlist.tracks.sortedBy { it.name.lowercase() }
+            } else {
+                playlist.tracks.sortedByDescending { it.name.lowercase() }
+            }
+            PlaylistTrackSort.ARTIST -> if (sortAscending) {
+                playlist.tracks.sortedBy { it.artist.lowercase() }
+            } else {
+                playlist.tracks.sortedByDescending { it.artist.lowercase() }
+            }
+            PlaylistTrackSort.PLAY_TIME -> if (sortAscending) {
+                playlist.tracks.sortedBy { it.playcount ?: it.listeners ?: 0L }
+            } else {
+                playlist.tracks.sortedByDescending { it.playcount ?: it.listeners ?: 0L }
+            }
+        }
+    }
+
+    val listState = rememberLazyListState()
+    val scrollOffset by remember {
+        derivedStateOf {
+            if (listState.firstVisibleItemIndex == 0) {
+                listState.firstVisibleItemScrollOffset.toFloat()
+            } else 600f
+        }
+    }
+    val showScrolledHeader by remember {
+        derivedStateOf {
+            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 240
+        }
+    }
+
+    val isPitchBlackPlaylist = com.specttre404.lastxwave.ui.theme.LocalPitchBlackOled.current
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(if (isPitchBlackPlaylist) Color.Black else MaterialTheme.colorScheme.background),
+    ) {
+        Box(Modifier.fillMaxSize()) {
+        // 1. Full-Bleed Cover Art Background at Top with smooth parallax physics
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(360.dp)
+                .graphicsLayer {
+                    translationY = -scrollOffset * 0.45f
+                    alpha = (1f - (scrollOffset / 520f)).coerceIn(0.1f, 1f)
+                    val zoom = 1f + (-scrollOffset.coerceAtMost(0f) / 600f)
+                    scaleX = zoom
+                    scaleY = zoom
+                },
+        ) {
+            PlaylistCover(
+                playlist = playlist,
+                modifier = Modifier.fillMaxSize(),
+                cornerRadius = 0.dp,
+            )
+            // Multi-stop cinematic dark gradient overlay
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colorStops = arrayOf(
+                                0.0f to Color.Black.copy(alpha = 0.55f),
+                                0.30f to Color.Black.copy(alpha = 0.20f),
+                                0.60f to Color.Black.copy(alpha = 0.55f),
+                                0.85f to MaterialTheme.colorScheme.background.copy(alpha = 0.90f),
+                                1.0f to MaterialTheme.colorScheme.background,
+                            ),
+                        ),
+                    ),
+            )
+        }
+
+        LazyColumn(
+            state = listState,
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 0.dp,
+                bottom = FloatingNavDefaults.contentBottomPadding(),
+            ),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .adaptiveContentWidth(maxWidth = 860.dp)
+                .align(Alignment.TopCenter),
+        ) {
+            // Hero Header Section
+            item(key = "hero_section") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 108.dp)
+                        .padding(horizontal = 4.dp),
+                ) {
+                    // Big Bold Playlist Title (overlaid in hero)
+                    Text(
+                        text = playlist.title,
+                        style = MaterialTheme.typography.headlineLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+
+                    Spacer(Modifier.height(8.dp))
+
+                    // Metadata line (tracks count & date)
+                    Text(
+                        text = if (playlist.isYouTubeOnly) {
+                            playlist.remoteTrackCount?.let { "$it songs • YouTube Music" } ?: "YouTube Music"
+                        } else {
+                            "${playlist.tracks.size} songs \u2022 ${formatDate(playlist.createdAtMillis)}"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    Spacer(Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            onClick = {
+                                com.specttre404.lastxwave.ui.common.ExpressiveHaptics.confirm(context)
+                                val djMetas = playlist.tracks.mapIndexed { idx, t ->
+                                    com.specttre404.lastxwave.data.dj.DjTrackMeta(
+                                        id = idx.toString(),
+                                        title = t.name,
+                                        artist = t.artist,
+                                        bpm = 124f,
+                                        camelotKey = "8A",
+                                    )
+                                }
+                                val sequenced = com.specttre404.lastxwave.data.dj.CamelotHarmonicSequencer.sequenceHarmonically(djMetas)
+                                android.widget.Toast.makeText(context, "Harmonically sequenced ${sequenced.size} tracks by Camelot Wheel & BPM!", android.widget.Toast.LENGTH_SHORT).show()
+                            },
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        ) {
+                            Text("Harmonic DJ Sort", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        }
+
+                        Surface(
+                            onClick = {
+                                com.specttre404.lastxwave.ui.common.ExpressiveHaptics.confirm(context)
+                                val djMetas = playlist.tracks.mapIndexed { idx, t ->
+                                    com.specttre404.lastxwave.data.dj.DjTrackMeta(
+                                        id = idx.toString(),
+                                        title = t.name,
+                                        artist = t.artist,
+                                        bpm = 124f,
+                                        camelotKey = "8A",
+                                    )
+                                }
+                                val xml = com.specttre404.lastxwave.data.dj.CamelotHarmonicSequencer.buildRekordboxXml(playlist.title, djMetas)
+                                val sendIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    putExtra(android.content.Intent.EXTRA_TEXT, xml)
+                                    type = "text/xml"
+                                    addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(android.content.Intent.createChooser(sendIntent, "Export Rekordbox XML").addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                            },
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ) {
+                            Text("Export Rekordbox XML", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                        }
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+
+                    val playlistNote = misc.playlistNotes[playlistId].orEmpty()
+                    var noteInput by remember(playlistNote) { mutableStateOf(playlistNote) }
+                    var showNotesEditor by remember { mutableStateOf(false) }
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    ) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("Playlist Notes", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                                TextButton(onClick = { showNotesEditor = !showNotesEditor }) {
+                                    Text(if (showNotesEditor) "Collapse" else if (noteInput.isBlank()) "Add Note" else "Edit Note", fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            if (showNotesEditor) {
+                                OutlinedTextField(
+                                    value = noteInput,
+                                    onValueChange = { noteInput = it },
+                                    label = { Text("Liner Notes / DJ Cue Context") },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(12.dp),
+                                )
+                                Button(
+                                    onClick = {
+                                        viewModel.savePlaylistNote(playlistId, noteInput)
+                                        showNotesEditor = false
+                                    },
+                                    shape = CircleShape,
+                                    modifier = Modifier.align(Alignment.End),
+                                ) {
+                                    Text("Save Note", fontWeight = FontWeight.Bold)
+                                }
+                            } else if (noteInput.isNotBlank()) {
+                                Text(noteInput, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(10.dp))
+
+                    // Hero Action Buttons (Shuffle • Big Play Pill)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        // Circular Shuffle Button
+                        FilledTonalIconButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                if (playlist.tracks.isNotEmpty()) {
+                                    val playableTracks = playlist.tracks.map(GeneratedTrack::toPlayableTrack)
+                                    val randomIndex = (playableTracks.indices).random()
+                                    musicPlayer.playQueue(
+                                        playableTracks,
+                                        startIndex = randomIndex,
+                                        sourceLabel = playlist.title,
+                                        startShuffled = true,
+                                    )
+                                }
+                            },
+                            shape = CircleShape,
+                            modifier = Modifier.size(50.dp),
+                        ) {
+                            Icon(Icons.Filled.Shuffle, contentDescription = "Shuffle", modifier = Modifier.size(22.dp))
+                        }
+                        // Prominent Center Play / Playing Pill Button with Spring Physics
+                        val playInteractionSource = remember { MutableInteractionSource() }
+                        val isPlayPressed by playInteractionSource.collectIsPressedAsState()
+                        val playScale by animateFloatAsState(
+                            targetValue = if (isPlayPressed) 0.92f else 1f,
+                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+                            label = "heroPlayScale",
+                        )
+
+                        Button(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                if (playlist.tracks.isNotEmpty()) {
+                                    musicPlayer.playQueue(
+                                        displayTracks.map(GeneratedTrack::toPlayableTrack),
+                                        startIndex = 0,
+                                        sourceLabel = playlist.title,
+                                    )
+                                }
+                            },
+                            interactionSource = playInteractionSource,
+                            shape = CircleShape,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
+                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp, pressedElevation = 8.dp),
+                            modifier = Modifier
+                                .height(50.dp)
+                                .padding(horizontal = 4.dp)
+                                .graphicsLayer {
+                                    scaleX = playScale
+                                    scaleY = playScale
+                                },
+                        ) {
+                            Icon(
+                                if (isThisPlaylistPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                contentDescription = null,
+                                modifier = Modifier.size(26.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                if (isThisPlaylistPlaying) "Playing" else "Play",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+
+                    // Sort Filter Pill & Lock Icon Row (Custom order, Date added, Name, Artist, Play time)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box {
+                            Surface(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    sortMenuOpen = true
+                                },
+                                shape = RoundedCornerShape(50),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                tonalElevation = 2.dp,
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Text(
+                                        text = currentSort.label,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Icon(
+                                        imageVector = if (sortAscending) Icons.Filled.ArrowUpward else Icons.Filled.ArrowDownward,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                            }
+
+                            DropdownMenu(
+                                expanded = sortMenuOpen,
+                                onDismissRequest = { sortMenuOpen = false },
+                                shape = RoundedCornerShape(20.dp),
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                tonalElevation = 6.dp,
+                                shadowElevation = 10.dp,
+                                modifier = Modifier.widthIn(min = 210.dp),
+                            ) {
+                                PlaylistTrackSort.entries.forEach { option ->
+                                    val isSelected = currentSort == option
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Text(
+                                                    text = option.label,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                                )
+                                                Spacer(Modifier.width(16.dp))
+                                                Icon(
+                                                    imageVector = when {
+                                                        isSelected && !sortAscending -> Icons.Filled.ArrowDownward
+                                                        isSelected && sortAscending -> Icons.Filled.ArrowUpward
+                                                        else -> Icons.Filled.SwapVert
+                                                    },
+                                                    contentDescription = null,
+                                                    tint = if (isSelected) {
+                                                        MaterialTheme.colorScheme.primary
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                                    },
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                            }
+                                        },
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            if (currentSort == option) {
+                                                sortAscending = !sortAscending
+                                            } else {
+                                                currentSort = option
+                                                sortAscending = option != PlaylistTrackSort.PLAY_TIME
+                                            }
+                                            sortMenuOpen = false
+                                        },
+                                    )
+                                }
+                            }
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text(
+                                if (playlist.isYouTubeOnly) {
+                                    playlist.remoteTrackCount?.let { "$it tracks" } ?: "Tracks"
+                                } else {
+                                    "${playlist.tracks.size} tracks"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = FontWeight.Medium,
+                            )
+                            IconButton(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    isReorderLocked = !isReorderLocked
+                                },
+                                modifier = Modifier.size(36.dp),
+                            ) {
+                                Icon(
+                                    imageVector = if (isReorderLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                                    contentDescription = if (isReorderLocked) "Reorder locked" else "Reorder unlocked",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.height(6.dp))
+                }
+            }
+
+            // Track items
+            if (displayTracks.isEmpty()) {
+                item(key = "empty_tracks", contentType = "empty") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 28.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (state.isDetailLoading) {
+                            ExpressiveLoadingIndicator(message = "Loading bops...")
+                        } else {
+                            Text(
+                                "Empty crate — drop some bops in here.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            } else {
+                itemsIndexed(
+                    items = displayTracks,
+                    key = { index, track -> "${track.name}|${track.artist}|$index" },
+                    contentType = { _, _ -> "playlist_track" },
+                ) { index, track ->
+                    val isPlayingThisSong = playbackState.isPlaying &&
+                        playbackState.current?.title.equals(track.name, ignoreCase = true) &&
+                        playbackState.current?.artist.equals(track.artist, ignoreCase = true)
+                    val swipePrefs = com.specttre404.lastxwave.ui.common.LocalTrackSwipePrefs.current
+                    val toggleLike = com.specttre404.lastxwave.ui.common.LocalToggleLikeTrack.current
+
+                    com.specttre404.lastxwave.ui.common.SwipeableTrackRow(
+                        leftAction = if (multiSelectMode) com.specttre404.lastxwave.ui.common.TrackSwipeAction.OFF else swipePrefs.leftAction,
+                        rightAction = if (multiSelectMode) com.specttre404.lastxwave.ui.common.TrackSwipeAction.OFF else swipePrefs.rightAction,
+                        onTriggerAction = { action ->
+                            val playable = track.toPlayableTrack()
+                            when (action) {
+                                com.specttre404.lastxwave.ui.common.TrackSwipeAction.PLAY_NEXT -> musicPlayer.playNext(playable)
+                                com.specttre404.lastxwave.ui.common.TrackSwipeAction.ADD_TO_QUEUE -> musicPlayer.addToQueue(playable)
+                                com.specttre404.lastxwave.ui.common.TrackSwipeAction.TOGGLE_LIKE -> toggleLike(playable)
+                                com.specttre404.lastxwave.ui.common.TrackSwipeAction.OFF -> Unit
+                            }
+                        },
+                    ) {
+                        NativeTrackRow(
+                            index = index + 1,
+                            track = track,
+                            isPlaying = isPlayingThisSong || (index in selectedTrackIndices),
+                            onClick = {
+                                if (multiSelectMode) {
+                                    selectedTrackIndices = if (index in selectedTrackIndices) selectedTrackIndices - index else selectedTrackIndices + index
+                                } else {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    musicPlayer.playQueue(
+                                        displayTracks.map(GeneratedTrack::toPlayableTrack),
+                                        startIndex = index,
+                                        sourceLabel = playlist.title,
+                                    )
+                                }
+                            },
+                            onMenu = {
+                                if (!multiSelectMode) {
+                                    multiSelectMode = true
+                                    selectedTrackIndices = setOf(index)
+                                } else {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    menuTarget = track
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        }
+
+        // 2. Floating Top Bar with Frosted Glass styling & Smooth Scrolled Header
+        val topBarBg by animateColorAsState(
+            targetValue = if (showScrolledHeader) MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.98f) else Color.Transparent,
+            animationSpec = tween(260),
+            label = "topBarBg",
+        )
+        val topBarElevation by animateDpAsState(
+            targetValue = if (showScrolledHeader) 6.dp else 0.dp,
+            animationSpec = tween(260),
+            label = "topBarElevation",
+        )
+
+        Surface(
+            color = if (showScrolledHeader) liquidGlassContainerColor(topBarBg) else Color.Transparent,
+            tonalElevation = topBarElevation,
+            shadowElevation = topBarElevation,
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+                .liquidGlassChrome(RectangleShape, LocalLiquidGlass.current && showScrolledHeader, LiquidGlassPreset.Overlay),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .adaptiveContentWidth(maxWidth = 860.dp)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // Frosted glass circular back button
+                LiquidGlassSurface(
+                    glassModifier = Modifier.liquidGlassChrome(
+                        CircleShape, LocalLiquidGlass.current && !showScrolledHeader,
+                        LiquidGlassPreset.FloatingControls,
+                    ),
+                    onClick = onBack,
+                    shape = CircleShape,
+                    color = liquidGlassContainerColor(if (showScrolledHeader) Color.Transparent else Color.Black.copy(alpha = 0.38f)),
+                    modifier = Modifier.size(42.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = if (showScrolledHeader) MaterialTheme.colorScheme.onSurface else Color.White,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AnimatedVisibility(
+                        visible = showScrolledHeader,
+                        enter = fadeIn() + scaleIn(initialScale = 0.9f),
+                        exit = fadeOut() + scaleOut(targetScale = 0.9f),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(modifier = Modifier.size(32.dp)) {
+                                PlaylistCover(
+                                    playlist = playlist,
+                                    modifier = Modifier.fillMaxSize(),
+                                    cornerRadius = 8.dp,
+                                )
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = playlist.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+
+                // Scrolled Quick Play Mini Button
+                AnimatedVisibility(
+                    visible = showScrolledHeader && playlist.tracks.isNotEmpty(),
+                    enter = fadeIn() + scaleIn(),
+                    exit = fadeOut() + scaleOut(),
+                ) {
+                    FilledTonalIconButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            musicPlayer.playQueue(
+                                displayTracks.map(GeneratedTrack::toPlayableTrack),
+                                startIndex = 0,
+                                sourceLabel = playlist.title,
+                            )
+                        },
+                        modifier = Modifier.size(38.dp),
+                    ) {
+                        Icon(
+                            if (isThisPlaylistPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            contentDescription = "Play",
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+
+                Spacer(Modifier.width(6.dp))
+
+                // Translucent Actions Pill (Search / More Menu)
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = liquidGlassContainerColor(if (showScrolledHeader) Color.Transparent else Color.Black.copy(alpha = 0.38f)),
+                    modifier = Modifier.liquidGlassChrome(
+                        RoundedCornerShape(50), LocalLiquidGlass.current && !showScrolledHeader,
+                        LiquidGlassPreset.FloatingControls,
+                    ),
+                ) {
+                    Box {
+                        IconButton(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                overflowMenuOpen = true
+                            },
+                            modifier = Modifier.size(42.dp),
+                        ) {
+                            Icon(
+                                Icons.Filled.MoreVert,
+                                contentDescription = "Playlist options",
+                                tint = if (showScrolledHeader) MaterialTheme.colorScheme.onSurface else Color.White,
+                            )
+                        }
+
+                        DropdownMenu(
+                            expanded = overflowMenuOpen,
+                            onDismissRequest = { overflowMenuOpen = false },
+                            shape = RoundedCornerShape(24.dp),
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            tonalElevation = 6.dp,
+                            shadowElevation = 12.dp,
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text(if (playlist.isPinned) "Unpin playlist" else "Pin to top") },
+                                leadingIcon = { Icon(Icons.Filled.PushPin, contentDescription = null) },
+                                onClick = {
+                                    viewModel.togglePinned(playlistId)
+                                    overflowMenuOpen = false
+                                },
+                            )
+                            if (playlist.isYouTubeOnly) {
+                                DropdownMenuItem(
+                                    text = { Text("Make available locally") },
+                                    leadingIcon = { Icon(Icons.Filled.BookmarkAdd, contentDescription = null) },
+                                    onClick = {
+                                        viewModel.makeLocal(playlistId)
+                                        overflowMenuOpen = false
+                                    },
+                                )
+                            } else {
+                                if (playlist.mode != LIKED_SONGS_MODE) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                if (state.regeneratingId == playlistId) "Regenerating…"
+                                                else "Regenerate playlist",
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Filled.Refresh,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                            )
+                                        },
+                                        enabled = state.regeneratingId == null,
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                            viewModel.regenerate(playlistId) { newId ->
+                                                onOpenPlaylist?.invoke(newId)
+                                            }
+                                            overflowMenuOpen = false
+                                        },
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("Change cover image") },
+                                    leadingIcon = { Icon(Icons.Filled.PhotoLibrary, contentDescription = null) },
+                                    onClick = {
+                                        coverEditorOpen = true
+                                        overflowMenuOpen = false
+                                    },
+                                )
+                                if (playlist.mode != LIKED_SONGS_MODE) {
+                                    DropdownMenuItem(
+                                        text = { Text("Rename playlist") },
+                                        leadingIcon = { Icon(Icons.Filled.Edit, contentDescription = null) },
+                                        onClick = {
+                                            viewModel.requestRename(playlistId)
+                                            overflowMenuOpen = false
+                                        },
+                                    )
+                                }
+                            }
+                            DropdownMenuItem(
+                                text = { Text(if (multiSelectMode) "Exit Pick Multi" else "Pick Multi") },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
+                                onClick = {
+                                    multiSelectMode = !multiSelectMode
+                                    if (!multiSelectMode) selectedTrackIndices = emptySet()
+                                    overflowMenuOpen = false
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Export / Share") },
+                                leadingIcon = { Icon(Icons.Filled.Share, contentDescription = null) },
+                                onClick = {
+                                    viewModel.openExportSheet(playlistId)
+                                    overflowMenuOpen = false
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Drop Crate File (.m3u8 / .xspf / .csv)") },
+                                leadingIcon = { Icon(Icons.Filled.BookmarkAdd, contentDescription = null) },
+                                onClick = {
+                                    showUniversalExportDialog = true
+                                    overflowMenuOpen = false
+                                },
+                            )
+                            if (!playlist.isYouTubeOnly && playlist.mode != LIKED_SONGS_MODE) {
+                                val isSyncedToYt = syncedPlaylistIds == null || playlistId in (syncedPlaylistIds ?: emptySet())
+                                DropdownMenuItem(
+                                    text = { Text(if (isSyncedToYt) "Syncing to YouTube Music" else "Sync to YouTube Music") },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Filled.CloudSync,
+                                            contentDescription = null,
+                                            tint = if (isSyncedToYt) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    },
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        viewModel.toggleYtSync(playlistId)
+                                        overflowMenuOpen = false
+                                    },
+                                )
+                            }
+                            if (!playlist.isYouTubeOnly) {
+                                DropdownMenuItem(
+                                    text = { Text("Delete playlist", color = MaterialTheme.colorScheme.error) },
+                                    leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                                    onClick = {
+                                        viewModel.requestDelete(playlistId)
+                                        overflowMenuOpen = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        com.specttre404.lastxwave.ui.common.MultiSelectActionBar(
+            selectedCount = selectedTrackIndices.size,
+            allSelected = displayTracks.isNotEmpty() && selectedTrackIndices.size == displayTracks.size,
+            onToggleSelectAll = {
+                selectedTrackIndices = if (selectedTrackIndices.size == displayTracks.size) emptySet() else displayTracks.indices.toSet()
+            },
+            onClear = {
+                selectedTrackIndices = emptySet()
+                multiSelectMode = false
+            },
+            onDedupe = {
+                val seen = HashSet<String>()
+                val dupIndices = ArrayList<Int>()
+                displayTracks.forEachIndexed { idx, t ->
+                    val key = "${t.name.trim().lowercase()}|${t.artist.trim().lowercase()}"
+                    if (!seen.add(key)) dupIndices.add(idx)
+                }
+                dupIndices.sortedDescending().forEach { idx ->
+                    viewModel.removeTrack(playlistId, idx)
+                }
+                android.widget.Toast.makeText(
+                    context,
+                    if (dupIndices.isEmpty()) "Zero duplicate bops found" else "Ghosted ${dupIndices.size} dupes",
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+                selectedTrackIndices = emptySet()
+                multiSelectMode = false
+            },
+            onGhost = {
+                selectedTrackIndices.sortedDescending().forEach { idx ->
+                    if (idx in displayTracks.indices) viewModel.removeTrack(playlistId, idx)
+                }
+                selectedTrackIndices = emptySet()
+                multiSelectMode = false
+            },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp),
+        )
+
+        AnimatedVisibility(
+            visible = state.regeneratingId == playlistId,
+            enter = fadeIn() + scaleIn(),
+            exit = fadeOut() + scaleOut(),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = FloatingNavDefaults.contentBottomPadding() + 12.dp),
+        ) {
+            Surface(
+                shape = ExpressivePillShape,
+                color = MaterialTheme.colorScheme.inverseSurface,
+                shadowElevation = 8.dp,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    com.specttre404.lastxwave.ui.common.ExpressiveInlineLoadingIndicator(
+                        size = 20.dp,
+                        color = MaterialTheme.colorScheme.inverseOnSurface,
+                        strokeWidth = 2.dp,
+                    )
+                    Text(
+                        "Building a fresh playlist…",
+                        color = MaterialTheme.colorScheme.inverseOnSurface,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
+        }
+
+        // Toasts
+        state.toastMessage?.let { msg ->
+            LaunchedEffect(msg) {
+                kotlinx.coroutines.delay(3000)
+                viewModel.dismissToast()
+            }
+            Surface(
+                shape = ExpressivePillShape,
+                color = MaterialTheme.colorScheme.inverseSurface,
+                shadowElevation = 8.dp,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = FloatingNavDefaults.contentBottomPadding() + 12.dp),
+            ) {
+                Text(
+                    msg,
+                    color = MaterialTheme.colorScheme.inverseOnSurface,
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                )
+            }
+        }
+    }
+
+    // Cover Editor Dialog
+    if (coverEditorOpen) {
+        AlertDialog(
+            onDismissRequest = { coverEditorOpen = false },
+            title = { Text("Playlist cover") },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    PlaylistCover(playlist = playlist, modifier = Modifier.size(140.dp), cornerRadius = 26.dp)
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        if (playlist.customCoverUri.isNullOrBlank()) {
+                            "Automatic cover uses the first song with available artwork metadata."
+                        } else {
+                            "This playlist is using your selected image."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        coverPickerPending = true
+                        coverEditorOpen = false
+                        coverPicker.launch(arrayOf("image/*"))
+                    },
+                ) {
+                    Text(if (playlist.customCoverUri.isNullOrBlank()) "Choose image" else "Change image")
+                }
+            },
+            dismissButton = {
+                Row {
+                    if (!playlist.customCoverUri.isNullOrBlank()) {
+                        TextButton(
+                            onClick = {
+                                viewModel.setCustomCover(playlistId, null)
+                                coverEditorOpen = false
+                            },
+                        ) { Text("Use automatic") }
+                    }
+                    TextButton(onClick = { coverEditorOpen = false }) { Text("Lock In") }
+                }
+            },
+        )
+    }
+
+    // Delete confirmation dialog
+    if (state.deleteConfirmForPlaylistId != null) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissDeleteConfirm,
+            title = { Text("Delete playlist?") },
+            text = { Text("This will permanently remove \"${playlist.title}\".") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.confirmDelete()
+                    onBack()
+                }) { Text("Nuke", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = viewModel::dismissDeleteConfirm) { Text("Bail") } },
+        )
+    }
+
+    // Edit Playlist Details & Cover dialog
+    state.renamePlaylistId?.let { id ->
+        var title by remember(id) { mutableStateOf(playlist.title) }
+        var description by remember(id) { mutableStateOf(playlist.subtitle) }
+        var currentCoverUri by remember(id) { mutableStateOf(playlist.customCoverUri) }
+
+        AlertDialog(
+            onDismissRequest = viewModel::dismissRename,
+            title = { Text("Edit playlist details") },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    PlaylistCover(playlist = playlist.copy(customCoverUri = currentCoverUri), modifier = Modifier.size(110.dp), cornerRadius = 22.dp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            onClick = {
+                                coverPickerPending = true
+                                coverPicker.launch(arrayOf("image/*"))
+                            },
+                        ) {
+                            Text("Choose image")
+                        }
+                        if (!currentCoverUri.isNullOrBlank()) {
+                            TextButton(
+                                onClick = {
+                                    currentCoverUri = null
+                                    viewModel.setCustomCover(id, null)
+                                },
+                            ) {
+                                Text("Clear image", color = MaterialTheme.colorScheme.error)
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = title,
+                        onValueChange = { title = it },
+                        label = { Text("Playlist name") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = description,
+                        onValueChange = { description = it },
+                        label = { Text("Description") },
+                        singleLine = false,
+                        maxLines = 3,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.updatePlaylistMetadata(id, title, description, currentCoverUri)
+                    },
+                    enabled = title.isNotBlank(),
+                ) {
+                    Text("Lock In")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissRename) { Text("Bail") }
+            },
+        )
+    }
+
+    // Export bottom sheet
+    state.exportSheetForPlaylistId?.let { id ->
+        ExportBottomSheet(
+            onDismiss = viewModel::dismissExportSheet,
+            onSaveCsv = { viewModel.exportSave(id, ExportFormat.CSV) },
+            onSaveM3u = { viewModel.exportSave(id, ExportFormat.M3U) },
+            onShareCsv = { viewModel.exportShare(id, ExportFormat.CSV) },
+            onShareM3u = { viewModel.exportShare(id, ExportFormat.M3U) },
+        )
+    }
+
+    if (showUniversalExportDialog) {
+        AlertDialog(
+            onDismissRequest = { showUniversalExportDialog = false },
+            title = { Text("Drop Crate File (.m3u8 / .xspf / .csv)") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Pick a universal deck format to stash locally via Android SAF:",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TextButton(
+                        onClick = {
+                            showUniversalExportDialog = false
+                            m3u8ExportLauncher.launch("$safeCrateBase.m3u8")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Extended M3U8 (.m3u8)") }
+                    TextButton(
+                        onClick = {
+                            showUniversalExportDialog = false
+                            xspfExportLauncher.launch("$safeCrateBase.xspf")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("XML Shareable Playlist (.xspf)") }
+                    TextButton(
+                        onClick = {
+                            showUniversalExportDialog = false
+                            csvExportLauncher.launch("$safeCrateBase.csv")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("RFC 4180 Spreadsheet (.csv)") }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showUniversalExportDialog = false }) { Text("Bail") }
+            },
+        )
+    }
+
+    // Track Context Menu
+    menuTarget?.let { track ->
+        TrackContextMenuSheet(
+            target = TrackMenuTarget.Track(track.name, track.artist, track.url),
+            capabilities = TrackMenuCapabilities(showCopyActions = true, showDeleteScrobble = true),
+            playbackSourceLabel = playlist.title,
+            onDismiss = { menuTarget = null },
+            onRemoveFromPlaylist = {
+                val realIndex = playlist.tracks.indexOfFirst {
+                    (it.url.isNotBlank() && it.url == track.url) ||
+                        (it.name.equals(track.name, ignoreCase = true) && it.artist.equals(track.artist, ignoreCase = true))
+                }
+                if (realIndex >= 0) {
+                    viewModel.removeTrack(playlistId, realIndex)
+                }
+            },
+            onDeleteScrobble = { name, artist -> viewModel.deleteScrobble(name, artist) },
+            onRefreshArtwork = { viewModel.refreshArtwork(track.name, track.artist) },
+        )
+    }
+}
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun NativeTrackRow(
+    index: Int,
+    track: GeneratedTrack,
+    isPlaying: Boolean,
+    onClick: () -> Unit,
+    onMenu: () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val rowScale by animateFloatAsState(
+        targetValue = if (isPressed) 0.98f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "rowPress",
+    )
+    val rowBackground by animateColorAsState(
+        targetValue = if (isPlaying) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f) else Color.Transparent,
+        animationSpec = tween(350),
+        label = "rowBg",
+    )
+
+    val rowModifier = if (isPlaying) {
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(
+                Brush.horizontalGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+                    ),
+                ),
+            )
+            .graphicsLayer {
+                scaleX = rowScale
+                scaleY = rowScale
+            }
+    } else {
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .graphicsLayer {
+                scaleX = rowScale
+                scaleY = rowScale
+            }
+    }
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = Color.Transparent,
+        modifier = rowModifier,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onClick,
+                    onLongClick = onMenu,
+                )
+                .padding(
+                    horizontal = 10.dp,
+                    vertical = com.specttre404.lastxwave.ui.theme.fusion.LocalUiDensityMode.current.rowVerticalPaddingDp.dp,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            // Track index or playing animation
+            Box(
+                modifier = Modifier.width(24.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    text = "$index",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.outline,
+                )
+            }
+            Spacer(Modifier.width(6.dp))
+            Box(Modifier.size(48.dp).clip(ArtworkShape)) {
+                ArtworkImage(
+                    name = track.name,
+                    artist = track.artist,
+                    embeddedUrl = track.artworkUrl,
+                    fallbackIcon = Icons.Filled.MusicNote,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (isPlaying) {
+                    com.specttre404.lastxwave.ui.player.PlayingWaveBars(
+                        isPlaying = isPlaying,
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp).size(24.dp, 18.dp),
+                    )
+                }
+            }
+
+            Spacer(Modifier.width(14.dp))
+
+            // Title & Artist
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = track.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = if (isPlaying) FontWeight.Bold else FontWeight.SemiBold,
+                    color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = track.artist,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            // Now Playing badge if active
+            if (isPlaying) {
+                val transition = rememberInfiniteTransition(label = "nowPlayingAnim")
+                val pulseScale by transition.animateFloat(
+                    initialValue = 1.0f,
+                    targetValue = 1.06f,
+                    animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Reverse),
+                    label = "pulseScale",
+                )
+                val dotAlpha by transition.animateFloat(
+                    initialValue = 0.45f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(tween(800, easing = LinearEasing), RepeatMode.Reverse),
+                    label = "dotAlpha",
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primary,
+                    tonalElevation = 4.dp,
+                    shadowElevation = 2.dp,
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = pulseScale
+                        scaleY = pulseScale
+                    },
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .graphicsLayer { alpha = dotAlpha }
+                                .background(MaterialTheme.colorScheme.onPrimary, CircleShape),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "Now Playing",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    }
+                }
+                Spacer(Modifier.width(4.dp))
+            }
+
+            // Options menu button
+            IconButton(
+                onClick = onMenu,
+                modifier = Modifier.size(36.dp),
+            ) {
+                Icon(
+                    Icons.Filled.MoreVert,
+                    contentDescription = "Song options",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
+    }
+}

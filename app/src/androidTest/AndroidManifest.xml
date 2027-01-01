@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <instrumentation
-        android:name="com.lastwave.app.PressKitCaptureTest"
-        android:targetPackage="com.specttre404.lastwavex"
+        android:name="com.specttre404.lastxwave.PressKitCaptureTest"
+        android:targetPackage="com.specttre404.lastxwave"
         android:label="LastXWave Press-Kit Harvester" />
 </manifest>

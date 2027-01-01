@@ -32,7 +32,7 @@ bool parseFormat(jint value, PcmFormat& format) noexcept {
 }  // namespace
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeCreate(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeCreate(
     JNIEnv*,
     jobject) {
     const auto pointer = reinterpret_cast<std::uintptr_t>(new (std::nothrow) AudioEngine());
@@ -40,7 +40,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeCreate(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeDestroy(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeDestroy(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -48,7 +48,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeDestroy(
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeStart(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeStart(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -65,7 +65,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeStart(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeStop(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeStop(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -73,7 +73,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeStop(
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeIsRunning(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeIsRunning(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -82,7 +82,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeIsRunning(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeFlushOutput(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeFlushOutput(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -90,7 +90,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeFlushOutput(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetPlaying(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetPlaying(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -101,7 +101,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetPlaying(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetOutputVolume(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetOutputVolume(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -112,7 +112,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetOutputVolume(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetStudioMasterClarity(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetStudioMasterClarity(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -123,7 +123,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetStudioMasterClarity(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetBitPerfect(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetBitPerfect(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -134,7 +134,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetBitPerfect(
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeIsBitPerfect(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeIsBitPerfect(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -143,7 +143,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeIsBitPerfect(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetSpatialAudio(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetSpatialAudio(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -158,7 +158,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetSpatialAudio(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetBitcrusher(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetBitcrusher(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -171,7 +171,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetBitcrusher(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetVocalRemover(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetVocalRemover(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -185,7 +185,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetVocalRemover(
 
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetEqualizer(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetEqualizer(
     JNIEnv* env,
     jobject,
     jlong handle,
@@ -205,7 +205,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetEqualizer(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetCrossfeed(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetCrossfeed(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -218,7 +218,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetCrossfeed(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetCrossfeedPreset(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetCrossfeedPreset(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -229,7 +229,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetCrossfeedPreset(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetEqualizerQ(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetEqualizerQ(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -240,7 +240,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetEqualizerQ(
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeConfigureMediaProcessor(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeConfigureMediaProcessor(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -261,7 +261,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeConfigureMediaProcessor(
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeProcessMediaPcm(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeProcessMediaPcm(
     JNIEnv* env,
     jobject,
     jlong handle,
@@ -324,7 +324,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeProcessMediaPcm(
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeFlushMediaProcessor(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeFlushMediaProcessor(
     JNIEnv* env,
     jobject,
     jlong handle,
@@ -364,7 +364,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeFlushMediaProcessor(
 
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeResetMediaProcessor(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeResetMediaProcessor(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -374,7 +374,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeResetMediaProcessor(
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeWritePcm(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeWritePcm(
     JNIEnv* env,
     jobject,
     jlong handle,
@@ -420,7 +420,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeWritePcm(
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeWriteProcessedPcm(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeWriteProcessedPcm(
     JNIEnv* env,
     jobject,
     jlong handle,
@@ -462,7 +462,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeWriteProcessedPcm(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeFlushResampler(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeFlushResampler(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -470,7 +470,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeFlushResampler(
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeOutputSampleRate(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeOutputSampleRate(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -479,7 +479,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeOutputSampleRate(
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeBufferedFrames(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeBufferedFrames(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -488,7 +488,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeBufferedFrames(
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeUnderrunCount(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeUnderrunCount(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -497,7 +497,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeUnderrunCount(
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeRenderedFrames(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeRenderedFrames(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -506,7 +506,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeRenderedFrames(
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeRequestedSampleRate(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeRequestedSampleRate(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -515,7 +515,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeRequestedSampleRate(
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeStreamOpenCount(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeStreamOpenCount(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -524,7 +524,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeStreamOpenCount(
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeStreamRestartCount(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeStreamRestartCount(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -533,7 +533,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeStreamRestartCount(
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeRateAdaptationCount(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeRateAdaptationCount(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -542,7 +542,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeRateAdaptationCount(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeGetAudioMeters(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeGetAudioMeters(
     JNIEnv* env,
     jobject,
     jlong handle,
@@ -558,7 +558,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeGetAudioMeters(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetMbcPreset(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetMbcPreset(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -569,7 +569,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetMbcPreset(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetStereoBalance(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetStereoBalance(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -580,7 +580,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetStereoBalance(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetMonoDownmix(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetMonoDownmix(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -591,7 +591,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetMonoDownmix(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetHearingGuardLimitDb(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetHearingGuardLimitDb(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -602,7 +602,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetHearingGuardLimitDb(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetCorrectionEqBands(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetCorrectionEqBands(
     JNIEnv* env,
     jobject,
     jlong handle,
@@ -620,7 +620,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetCorrectionEqBands(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetLiveprogGainDb(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetLiveprogGainDb(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -631,7 +631,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetLiveprogGainDb(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetOffloadEnabled(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetOffloadEnabled(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -642,7 +642,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetOffloadEnabled(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetConvolutionImpulseResponse(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetConvolutionImpulseResponse(
     JNIEnv* env,
     jobject,
     jlong handle,
@@ -678,7 +678,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetConvolutionImpulseResp
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeClearConvolutionImpulseResponse(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeClearConvolutionImpulseResponse(
     JNIEnv*,
     jobject,
     jlong handle) {
@@ -688,7 +688,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeClearConvolutionImpulseRe
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetConvolutionWetMix(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetConvolutionWetMix(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -699,7 +699,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetConvolutionWetMix(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetConvolutionParams(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetConvolutionParams(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -711,7 +711,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetConvolutionParams(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetVolumeBoostDb(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetVolumeBoostDb(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -722,7 +722,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetVolumeBoostDb(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetParametricEq(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetParametricEq(
     JNIEnv* env,
     jobject,
     jlong handle,
@@ -769,7 +769,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetParametricEq(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetStereoChannelControls(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetStereoChannelControls(
     JNIEnv*,
     jobject,
     jlong handle,
@@ -787,7 +787,7 @@ Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetStereoChannelControls(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeSetAnalogDynamics(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeSetAnalogDynamics(
     JNIEnv*,
     jobject,
     jlong handle,

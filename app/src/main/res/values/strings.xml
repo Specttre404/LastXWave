@@ -51,11 +51,19 @@
     <string name="settings_modules_empty">Ghost town — zero modules loaded</string>
 
     <string name="settings_section_appearance">Main-Character Optics</string>
-    <string name="settings_theme_mode">Theme &amp; Symbiote Morph</string>
-    <string name="settings_theme_mode_sub">Flip between System, Light, and Dark with liquid Venom sweep</string>
+    <string name="settings_theme_mode">Surface Tone (5-State)</string>
+    <string name="settings_theme_mode_sub">System, Solar Schedule, Tinted Light, Tinted Charcoal, or Obsidian OLED</string>
     <string name="theme_mode_system">System</string>
-    <string name="theme_mode_light">Light</string>
-    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_mode_light">Tinted Light</string>
+    <string name="theme_mode_dark">Tinted Charcoal</string>
+    <string name="shortcut_spin_last" tools:ignore="MissingTranslation">Spin Last</string>
+    <string name="shortcut_spin_last_long" tools:ignore="MissingTranslation">Spin Last Bop</string>
+    <string name="shortcut_device_vault" tools:ignore="MissingTranslation">Vault</string>
+    <string name="shortcut_device_vault_long" tools:ignore="MissingTranslation">Open Device Vault</string>
+    <string name="shortcut_hunt_bops" tools:ignore="MissingTranslation">Hunt Bops</string>
+    <string name="shortcut_hunt_bops_long" tools:ignore="MissingTranslation">Hunt Bops</string>
+    <string name="shortcut_ghost_mode" tools:ignore="MissingTranslation">Ghost Mode</string>
+    <string name="shortcut_ghost_mode_long" tools:ignore="MissingTranslation">Flip Ghost Mode</string>
     <string name="settings_amoled">Stealth OLED Mode</string>
     <string name="settings_amoled_sub">Pure ink-black stealth floor (Dark vibe only)</string>
     <string name="settings_dynamic_color">Dynamic Wallpaper Tint</string>
@@ -85,7 +93,7 @@
     <string name="settings_bit_perfect">Bit-Perfect Mode (No-Cap Passthrough)</string>
     <string name="settings_bit_perfect_sub">Skip the fluff — bypass EQ &amp; DSP straight to the DAC</string>
     <string name="settings_crossfade">Crossfade</string>
-    <string name="settings_crossfade_sub">Glide seamlessly from one bop into the next</string>
+    <string name="settings_crossfade_sub">Crossfade cleanly from one bop into the next</string>
     <string name="settings_skip_silence">Skip Silence</string>
     <string name="settings_skip_silence_sub">Ghost dead-air gaps automatically</string>
     <string name="settings_loudness_normalization" tools:ignore="MissingTranslation">Loudness Leveler</string>

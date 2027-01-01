@@ -12,9 +12,21 @@ plugins {
 }
 
 android {
-    namespace = "com.lastwave.app"
+    namespace = "com.specttre404.lastxwave"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
+    }
+    run {
+        val props = Properties()
+        val lp = rootProject.file("local.properties")
+        if (lp.exists()) lp.inputStream().use { props.load(it) }
+        val sdkPath = props.getProperty("sdk.dir") ?: System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
+        if (sdkPath != null &&
+            !File(sdkPath, "build-tools/37.0.0/source.properties").exists() &&
+            File(sdkPath, "build-tools/38.0.0-rc2/source.properties").exists()
+        ) {
+            buildToolsVersion = "38.0.0-rc2"
+        }
     }
 
     val localProps = Properties().apply {
@@ -113,7 +125,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.specttre404.lastwavex"
+        applicationId = "com.specttre404.lastxwave"
         minSdk = 35
         targetSdk = 37
         versionCode = 28
@@ -188,6 +200,7 @@ android {
 
     buildTypes {
         release {
+            isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
             signingConfig = signingConfigs.findByName("release")?.takeIf { it.storeFile?.exists() == true }

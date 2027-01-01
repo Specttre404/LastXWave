@@ -1,13 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Mirrored Harmonious Prism previous bar + sculpted chevron arrow -->
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.85"
+        android:strokeLineCap="round"
+        android:pathData="M5.8,6.2L5.8,17.8" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M5.8,5.3 C6.52,5.3 7.1,5.88 7.1,6.6 L7.1,17.4 C7.1,18.12 6.52,18.7 5.8,18.7 C5.08,18.7 4.5,18.12 4.5,17.4 L4.5,6.6 C4.5,5.88 5.08,5.3 5.8,5.3 Z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M19.5,7.3 C19.5,5.78 17.82,4.86 16.54,5.67 L9.12,10.36 C7.92,11.12 7.92,12.88 9.12,13.64 L16.54,18.33 C17.82,19.14 19.5,18.22 19.5,16.70 Z" />
+        android:pathData="M19,7.3C19,5.8 17.3,4.9 16,5.7L8.9,10.5C7.75,11.28 7.75,12.72 8.9,13.5L16,18.3C17.3,19.1 19,18.2 19,16.7Z" />
 </vector>

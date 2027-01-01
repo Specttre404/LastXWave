@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="spin_last_bop"
+        android:enabled="true"
+        android:icon="@drawable/ic_prism_play"
+        android:shortcutShortLabel="@string/shortcut_spin_last"
+        android:shortcutLongLabel="@string/shortcut_spin_last_long">
+        <intent
+            android:action="com.specttre404.lastxwave.SHORTCUT_SPIN_LAST"
+            android:targetPackage="com.specttre404.lastxwave"
+            android:targetClass="com.specttre404.lastxwave.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="device_vault"
+        android:enabled="true"
+        android:icon="@drawable/ic_prism_eq"
+        android:shortcutShortLabel="@string/shortcut_device_vault"
+        android:shortcutLongLabel="@string/shortcut_device_vault_long">
+        <intent
+            android:action="com.specttre404.lastxwave.SHORTCUT_DEVICE_VAULT"
+            android:targetPackage="com.specttre404.lastxwave"
+            android:targetClass="com.specttre404.lastxwave.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="hunt_bops"
+        android:enabled="true"
+        android:icon="@drawable/ic_prism_queue"
+        android:shortcutShortLabel="@string/shortcut_hunt_bops"
+        android:shortcutLongLabel="@string/shortcut_hunt_bops_long">
+        <intent
+            android:action="com.specttre404.lastxwave.SHORTCUT_HUNT_BOPS"
+            android:targetPackage="com.specttre404.lastxwave"
+            android:targetClass="com.specttre404.lastxwave.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="ghost_mode"
+        android:enabled="true"
+        android:icon="@drawable/ic_prism_heart_filled"
+        android:shortcutShortLabel="@string/shortcut_ghost_mode"
+        android:shortcutLongLabel="@string/shortcut_ghost_mode_long">
+        <intent
+            android:action="com.specttre404.lastxwave.SHORTCUT_GHOST_MODE"
+            android:targetPackage="com.specttre404.lastxwave"
+            android:targetClass="com.specttre404.lastxwave.MainActivity" />
+    </shortcut>
+</shortcuts>

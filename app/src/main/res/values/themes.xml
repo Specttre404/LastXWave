@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base theme while Compose hosts the UI: no action bar, transparent bars. -->
+    <!-- Base light theme while Compose hosts the UI: no action bar, transparent bars. -->
     <style name="Theme.LastWave" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/splash_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="q">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="q">true</item>
         <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
         <item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
@@ -15,18 +16,18 @@
     <style name="ThemeOverlay.LastWave.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="q">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="q">true</item>
         <item name="android:enforceNavigationBarContrast" tools:targetApi="q">false</item>
         <item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
 
-    <!-- Splash theme: matches the app's dark void #0A0E17 background with a safe-zone 288dp icon -->
-    <style name="Theme.LastWave.Splash" parent="Theme.LastWave">
-        <item name="android:windowSplashScreenBackground" tools:targetApi="s">#0A0E17</item>
+    <!-- Starting splash theme synced to light system surface (zero dark-flash on light launch) -->
+    <style name="Theme.LastXWave.Starting" parent="Theme.SplashScreen">
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_background</item>
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_splash_icon</item>
-        <item name="postSplashScreenTheme">@style/Theme.LastWave</item>
-        <item name="windowSplashScreenBackground">#0A0E17</item>
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.LastWave</item>
     </style>
 </resources>

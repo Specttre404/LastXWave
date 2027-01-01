@@ -48,6 +48,9 @@
 
 </div>
 
+> [!NOTE]
+> **Package Identity Migration (`com.specttre404.lastxwave`):** LastXWave now ships under the clean package ID `com.specttre404.lastxwave`. Export playlists / EQ JSON (or an encrypted `.lxw` vault) before upgrading over older package builds, since Android treats the new package ID as a fresh install.
+
 > [!IMPORTANT]
 > **About LastXWave `v2.8` — Built with Antigravity (Not Another Music Wrapper)**  
 > LastXWave is a gatekeep-free, touch-grass offline-first sound rig engineered purely for **Android 15 through Android 18 & Android Canary (`minSdk = 35`, `arm64-v8a`, `16 KB` ELF `0x4000`)**. Zero trackers, un-alived snoops, zero cloud AI SDKs, zero plain-English toggle — every switch, meter, crate, and toast speaks fluent **AlgoSpeak**. Powered by lock-free **C++20 `Oboe 1.11.2` DSP**, **16-band Parametric EQ + AutoEQ `.txt`**, **static `libFLAC 1.5.0`**, **re-engineered 9-OS Harmonious Prism optics (`22/20/14/11/9/8/6/5/5 = 100%`)**, custom Harmonious Prism transport icons across all 5 playback surfaces, all 6 repaired Lyrics motion modes, reworked 5-stop UI Density Scale, **AES-256-GCM `.lxw` vault backups**, and a **Sovereign Offline Kill-Switch**. Verified by **376 / 376** passing unit & architectural guardrail tests (`0` skipped).
@@ -88,13 +91,13 @@
 
 ## 3-Era Signal Log (`LastWaveX` → `Ananta Dhvani` → `LastXWave`)
 
-- **01 // `LastWaveX` *(Day-Zero Rig)*:** Dropped out of pure static at mainstream spin apps piling on snoops, ad-slop, and paywall gates while treating local vaults and scrobble logs like dead weight. Original package ID `com.specttre404.lastwavex` still runs under the hood today. Hanging `X` on the tail read like a modded fork or side-loaded reskin rather than a ground-up native client.
+- **01 // `LastWaveX` *(Day-Zero Rig)*:** Dropped out of pure static at mainstream spin apps piling on snoops, ad-slop, and paywall gates while treating local vaults and scrobble logs like dead weight. Original package ID `com.specttre404.lastxwave` still runs under the hood today. Hanging `X` on the tail read like a modded fork or side-loaded reskin rather than a ground-up native client.
 - **02 // `Ananta Dhvani` *(अनन्त ध्वनि — The Ethos Lock)*:** Sanskrit (*Ananta* = no ceiling, no walls; *Dhvani* = raw acoustic resonance). Cut the cord from throwaway app-store naming after commercial feeds crushed bops into low-bit background noise wrapped in snoop telemetry. Welded in the permanent rules still running the rig: stashed offline vaults over rented streams, honest bit-perfect signal over fake loudness tricks, zero snoops, zero ad-slop, zero cloud-AI bloat.
 - **03 // `LastXWave` *(Post-Hiatus Hard Reset)*:** Born after stepping off the keyboard for a break and returning to find legacy patches cooked — Android 15–18 locked in `16 KB` ELF alignment, Canary/Nightly/Dev toolchains sprinted ahead, and stock `AudioEffect` wrappers hit a hard wall. Kept the *Ananta Dhvani* rules welded in while rebuilding the full stack from bare metal: lock-free C++20 DSP (`Oboe`, `libsoxr`, 16-band PEQ), 9-OS Updated Harmonious Prism optics (`22/20/14/11/9/8/6/5/5 = 100%`), **Antigravity**, and **100% AlgoSpeak** on every screen.
 
 ### Why `LastWaveX` Flipped to `LastXWave` *(Straight Receipts)*
 
-1. **Ghosting the modded-fork suffix:** Tail `X` (`LastWaveX`) sat in the same mental bin as "TubeX"/"AppPlus"; sliding `X` dead-center (`LastXWave`) locked a standalone identity while keeping the `com.specttre404.lastwavex` bloodline visible.
+1. **Ghosting the modded-fork suffix:** Tail `X` (`LastWaveX`) sat in the same mental bin as "TubeX"/"AppPlus"; sliding `X` dead-center (`LastXWave`) locked a standalone identity while keeping the `com.specttre404.lastxwave` bloodline visible.
 2. **Matching the post-break energy:** *Ananta Dhvani* nailed the ethos, while the rebuilt rig came back heavier and louder on systems craft (Canary/Nightly/Dev, 16-band C++20 PEQ, 9-OS refractive glass, 100% AlgoSpeak).
 3. **Clean cut after the hiatus:** Tagging a `minSdk 35` / C++20 / R8 Full Mode bare-metal rewrite as **LastXWave** calls out the generational reset upfront instead of burying a fresh engine under an old tag.
 

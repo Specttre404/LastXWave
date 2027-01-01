@@ -22,7 +22,7 @@ std::string jstringToUtf8(JNIEnv* env, jstring jstr) {
 }  // namespace
 
 extern "C" JNIEXPORT jlongArray JNICALL
-Java_com_lastwave_app_data_metadata_TagLibNativeBridge_nativeReadAudioProperties(
+Java_com_specttre404_lastxwave_data_metadata_TagLibNativeBridge_nativeReadAudioProperties(
     JNIEnv* env,
     jobject,
     jstring jfilePath) {
@@ -50,7 +50,7 @@ Java_com_lastwave_app_data_metadata_TagLibNativeBridge_nativeReadAudioProperties
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_lastwave_app_data_metadata_TagLibNativeBridge_nativeWriteMetadataAndLyrics(
+Java_com_specttre404_lastxwave_data_metadata_TagLibNativeBridge_nativeWriteMetadataAndLyrics(
     JNIEnv* env,
     jobject,
     jstring jfilePath,

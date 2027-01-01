@@ -83,9 +83,9 @@ jobs:
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 
             # 1) Capture 5 universal GPU-rendered store frames
-            adb shell am instrument -w -e mode shots com.specttre404.lastwavex.test/com.lastwave.app.PressKitCaptureTest
+            adb shell am instrument -w -e mode shots com.specttre404.lastxwave.test/com.specttre404.lastxwave.PressKitCaptureTest
             for i in 1 2 3 4 5; do
-              adb exec-out run-as com.specttre404.lastwavex cat "files/presskit/${i}.png" > "fastlane/metadata/android/en-US/images/phoneScreenshots/${i}.png"
+              adb exec-out run-as com.specttre404.lastxwave cat "files/presskit/${i}.png" > "fastlane/metadata/android/en-US/images/phoneScreenshots/${i}.png"
             done
 
             # 2) Record outward Venom Symbiote Dark <-> Light Crystal transition loop
@@ -93,7 +93,7 @@ jobs:
             adb shell "screenrecord --bit-rate 16000000 --time-limit 8 /sdcard/Download/venom_raw.mp4" &
             REC_PID=$!
             sleep 0.6
-            adb shell am instrument -w -e mode venom com.specttre404.lastwavex.test/com.lastwave.app.PressKitCaptureTest
+            adb shell am instrument -w -e mode venom com.specttre404.lastxwave.test/com.specttre404.lastxwave.PressKitCaptureTest
             adb shell pkill -INT screenrecord || true
             wait "$REC_PID" || true
             sleep 0.8

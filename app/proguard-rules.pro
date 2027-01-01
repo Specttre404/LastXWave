@@ -2,7 +2,7 @@
 -keepclasseswithmembernames class * {
     native <methods>;
 }
--keep class com.lastwave.app.playback.NativeAudioEngine { *; }
+-keep class com.specttre404.lastxwave.playback.NativeAudioEngine { *; }
 
 # 2. JSON & Data Serialization Models
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
@@ -72,51 +72,56 @@
 }
 
 # 6. Quick Settings TileService
--keep class com.lastwave.app.service.SongRecognitionTileService { *; }
--keep class com.lastwave.app.service.tiles.** { *; }
+-keep class com.specttre404.lastxwave.service.SongRecognitionTileService { *; }
+-keep class com.specttre404.lastxwave.service.tiles.** { *; }
 
 # 7. Wave V2.8A R8 Full Mode JNI, Alias & Serializable Keeps
--keep class com.lastwave.app.data.ringtone.** { *; }
--keep class com.lastwave.app.data.metadata.** { *; }
--keep class com.lastwave.app.playback.NativeAudioEngine { *; }
--keep class com.lastwave.app.playback.AudioOutputType { *; }
--keep class com.lastwave.app.playback.AudioFocusMode { *; }
--keep class com.lastwave.app.playback.OutputAudioProfile { *; }
--keep class com.lastwave.app.playback.ReplayGainMode { *; }
--keep class com.lastwave.app.util.BlockedDomainEntry { *; }
--keep class com.lastwave.app.data.filter.QuarantinedTrackEntry { *; }
--keep class com.lastwave.app.network.DohProvider { *; }
--keep class com.lastwave.app.network.ProxyType { *; }
--keep class com.lastwave.app.network.PrivacyNetworkConfig { *; }
--keep class com.lastwave.app.data.sponsorblock.SponsorBlockCategory { *; }
--keep class com.lastwave.app.ui.theme.AppIconStyle { *; }
--keep class com.lastwave.app.ui.theme.fusion.GlassPerformanceMode { *; }
--keep class com.lastwave.app.ui.theme.fusion.PrismCornerScale { *; }
--keep class com.lastwave.app.ui.theme.fusion.UiDensityMode { *; }
--keep class com.lastwave.app.ui.theme.fusion.SymbioteSpeedStyle { *; }
--keep class com.lastwave.app.ui.theme.fusion.CodecPillStyle { *; }
--keep class com.lastwave.app.ui.common.TrackSwipeAction { *; }
--keep class com.lastwave.app.ui.player.LyricsEnhancements { *; }
--keep class com.lastwave.app.data.audio.PeqFilterType { *; }
--keep class com.lastwave.app.data.audio.PeqBand { *; }
--keep class com.lastwave.app.data.audio.PeqProfile { *; }
--keep class com.lastwave.app.data.audio.TrackTrimRange { *; }
--keep class com.lastwave.app.data.audio.TrackBookmark { *; }
--keep class com.lastwave.app.playback.CrossfadeCurve { *; }
--keep class com.lastwave.app.playback.MediaButtonAction { *; }
--keep class com.lastwave.app.playback.RadioDiscoveryBias { *; }
--keep class com.lastwave.app.playback.PersistedQueueTrack { *; }
--keep class com.lastwave.app.playback.QueuePersistenceSnapshot { *; }
--keep class com.lastwave.app.data.lyrics.LrclibCandidate { *; }
--keep class com.lastwave.app.data.local.SmartCratePreset { *; }
--keep class com.lastwave.app.data.local.SmartCrateRule { *; }
--keep class com.lastwave.app.data.local.CueTrackEntry { *; }
--keep class com.lastwave.app.data.metadata.CoverArtCandidate { *; }
--keep class com.lastwave.app.data.stats.PlayEventSample { *; }
--keep class com.lastwave.app.data.stats.RecapRankItem { *; }
--keep class com.lastwave.app.data.stats.PulseRecapSnapshot { *; }
--keep class com.lastwave.app.ui.theme.AppFontFamily { *; }
--keep class com.lastwave.app.MainActivity*Alias { *; }
+-keep class com.specttre404.lastxwave.data.ringtone.** { *; }
+-keep class com.specttre404.lastxwave.data.metadata.** { *; }
+-keep class com.specttre404.lastxwave.playback.NativeAudioEngine { *; }
+-keep class com.specttre404.lastxwave.playback.AudioOutputType { *; }
+-keep class com.specttre404.lastxwave.playback.AudioFocusMode { *; }
+-keep class com.specttre404.lastxwave.playback.OutputAudioProfile { *; }
+-keep class com.specttre404.lastxwave.playback.ReplayGainMode { *; }
+-keep class com.specttre404.lastxwave.util.BlockedDomainEntry { *; }
+-keep class com.specttre404.lastxwave.data.filter.QuarantinedTrackEntry { *; }
+-keep class com.specttre404.lastxwave.network.DohProvider { *; }
+-keep class com.specttre404.lastxwave.network.ProxyType { *; }
+-keep class com.specttre404.lastxwave.network.PrivacyNetworkConfig { *; }
+-keep class com.specttre404.lastxwave.data.sponsorblock.SponsorBlockCategory { *; }
+-keep class com.specttre404.lastxwave.ui.theme.AppIconStyle { *; }
+-keep class com.specttre404.lastxwave.ui.theme.fusion.PrismSurfaceTone { *; }
+-keep class com.specttre404.lastxwave.ui.theme.fusion.EyeComfortMode { *; }
+-keep class com.specttre404.lastxwave.ui.theme.fusion.PrismSeedMode { *; }
+-keep class com.specttre404.lastxwave.ui.theme.fusion.PrismMaterialPreset { *; }
+-keep class com.specttre404.lastxwave.ui.player.PrismSeekbarStyle { *; }
+-keep class com.specttre404.lastxwave.ui.theme.fusion.GlassPerformanceMode { *; }
+-keep class com.specttre404.lastxwave.ui.theme.fusion.PrismCornerScale { *; }
+-keep class com.specttre404.lastxwave.ui.theme.fusion.UiDensityMode { *; }
+-keep class com.specttre404.lastxwave.ui.theme.fusion.SymbioteSpeedStyle { *; }
+-keep class com.specttre404.lastxwave.ui.theme.fusion.CodecPillStyle { *; }
+-keep class com.specttre404.lastxwave.ui.common.TrackSwipeAction { *; }
+-keep class com.specttre404.lastxwave.ui.player.LyricsEnhancements { *; }
+-keep class com.specttre404.lastxwave.data.audio.PeqFilterType { *; }
+-keep class com.specttre404.lastxwave.data.audio.PeqBand { *; }
+-keep class com.specttre404.lastxwave.data.audio.PeqProfile { *; }
+-keep class com.specttre404.lastxwave.data.audio.TrackTrimRange { *; }
+-keep class com.specttre404.lastxwave.data.audio.TrackBookmark { *; }
+-keep class com.specttre404.lastxwave.playback.CrossfadeCurve { *; }
+-keep class com.specttre404.lastxwave.playback.MediaButtonAction { *; }
+-keep class com.specttre404.lastxwave.playback.RadioDiscoveryBias { *; }
+-keep class com.specttre404.lastxwave.playback.PersistedQueueTrack { *; }
+-keep class com.specttre404.lastxwave.playback.QueuePersistenceSnapshot { *; }
+-keep class com.specttre404.lastxwave.data.lyrics.LrclibCandidate { *; }
+-keep class com.specttre404.lastxwave.data.local.SmartCratePreset { *; }
+-keep class com.specttre404.lastxwave.data.local.SmartCrateRule { *; }
+-keep class com.specttre404.lastxwave.data.local.CueTrackEntry { *; }
+-keep class com.specttre404.lastxwave.data.metadata.CoverArtCandidate { *; }
+-keep class com.specttre404.lastxwave.data.stats.PlayEventSample { *; }
+-keep class com.specttre404.lastxwave.data.stats.RecapRankItem { *; }
+-keep class com.specttre404.lastxwave.data.stats.PulseRecapSnapshot { *; }
+-keep class com.specttre404.lastxwave.ui.theme.AppFontFamily { *; }
+-keep class com.specttre404.lastxwave.MainActivity*Alias { *; }
 -keepclassmembers class * implements kotlinx.serialization.KSerializer {
     public static ** INSTANCE;
 }

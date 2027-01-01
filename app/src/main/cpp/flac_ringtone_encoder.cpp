@@ -6,7 +6,7 @@
 #include <vector>
 
 extern "C" JNIEXPORT jbyteArray JNICALL
-Java_com_lastwave_app_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
+Java_com_specttre404_lastxwave_playback_NativeAudioEngine_nativeEncodePcm16ToFlac(
     JNIEnv *env,
     jobject /* thactual */,
     jshortArray pcmSamples,

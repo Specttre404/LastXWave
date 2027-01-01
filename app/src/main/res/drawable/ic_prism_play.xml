@@ -1,14 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Optically centered (+1.25dp right weight) Harmonious Prism play bevel -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M7.6,7.40 C7.6,5.67 9.48,4.61 10.96,5.50 L18.58,10.09 C20.02,10.96 20.02,13.06 18.58,13.93 L10.96,18.52 C9.48,19.41 7.6,18.35 7.6,16.62 Z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillAlpha="0.35"
-        android:pathData="M9.6,8.05 L15.95,12.0 L9.6,15.95 Z" />
+        android:pathData="M7.2,6.2C7.2,4.6 8.95,3.62 10.34,4.46L18.4,9.34C19.72,10.14 19.72,12.06 18.4,12.86L10.34,17.74C8.95,18.58 7.2,17.6 7.2,16Z" />
 </vector>

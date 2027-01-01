@@ -53,6 +53,35 @@
 > LastXWave is a gatekeep-free, touch-grass offline-first sound rig engineered purely for **Android 15 through Android 18 & Android Canary (`minSdk = 35`, `arm64-v8a`, `16 KB` ELF `0x4000`)**. Zero trackers, un-alived snoops, zero cloud AI SDKs, zero plain-English toggle — every switch, meter, crate, and toast speaks fluent **AlgoSpeak**. Powered by lock-free **C++20 `Oboe 1.11.2` DSP**, **16-band Parametric EQ + AutoEQ `.txt`**, **static `libFLAC 1.5.0`**, **re-engineered 9-OS Harmonious Prism optics (`22/20/14/11/9/8/6/5/5 = 100%`)**, custom Harmonious Prism transport icons across all 5 playback surfaces, all 6 repaired Lyrics motion modes, reworked 5-stop UI Density Scale, **AES-256-GCM `.lxw` vault backups**, and a **Sovereign Offline Kill-Switch**. Verified by **376 / 376** passing unit & architectural guardrail tests (`0` skipped).
 
 <!-- PRESSKIT_GALLERY_START -->
+---
+
+## Live Real-Silicon Captures & Venom Symbiote Morph
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="50%">
+        <img src="docs/assets/screenshots/feed-light-crystal.jpg" alt="LastXWave Light Crystal Feed and Haze 2.3.0 Glass Mini Player" width="270" />
+        <br />
+        <sub><b>Light Crystal Feed &amp; Glass Mini Player</b><br />Algo-proof picks · Fresh sonic drops · Haze 2.3.0 blur · custom <code>ic_prism_*</code> icons</sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="docs/assets/screenshots/player-oled-dsp.jpg" alt="LastXWave Stealth OLED Full Player and C++20 Direct Live DSP Telemetry" width="270" />
+        <br />
+        <sub><b>Stealth <code>#000000</code> OLED &amp; C++20 Live DSP</b><br /><code>C++20 DIRECT · OPUS · 143 kbps · Shield: 2</code> · live <code>-4.3 LUFS</code> L/R meters · <code>WavySeekBar</code></sub>
+      </td>
+    </tr>
+  </table>
+
+  <p>
+    <b>Outward Venom Symbiote Morph (Real Silicon · 8.2s):</b>
+    Light Crystal &harr; Stealth <code>#000000</code> OLED sweep inside <b>Rig Control &rarr; Appearance</b> (Haze <code>2.3.0</code>, <code>0.86&times;</code> UI Density Scale, 6 translucent tiers &middot; credit: <b>Vishal Kaithoju</b>, MIT).
+    <br />
+    <a href="https://specttre404.github.io/LastXWave/#live-captures"><b>Watch Auto-Looping Clip on Live Showcase &nearr;</b></a>
+    &nbsp;&middot;&nbsp;
+    <a href="https://github.com/Specttre404/LastXWave/raw/main/docs/assets/clips/venom-symbiote-transition.mp4"><b>Direct MP4 Clip (docs/assets/clips/venom-symbiote-transition.mp4)</b></a>
+  </p>
+</div>
 <!-- PRESSKIT_GALLERY_END -->
 
 ---

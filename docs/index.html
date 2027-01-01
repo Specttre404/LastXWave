@@ -325,7 +325,99 @@
       </div>
 
       <!-- PRESSKIT_GALLERY_START -->
-      <!-- PRESSKIT_GALLERY_END -->
+      <section id="live-captures" aria-label="Real-Silicon Rig Captures and Venom Symbiote Loop">
+        <style>
+          .cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+          .cap-card { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 18px; border: 1px solid var(--hairline-strong); background: color-mix(in srgb, var(--bg) 42%, transparent); }
+          .cap-frame { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--hairline-strong); background: #000; aspect-ratio: 9 / 19.5; display: flex; align-items: center; justify-content: center; }
+          .cap-frame img, .cap-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+          .cap-frame button.cap-zoom { position: absolute; inset: 0; border: 0; background: transparent; cursor: zoom-in; width: 100%; height: 100%; }
+          .cap-meta { display: flex; flex-direction: column; gap: 4px; }
+          .cap-tag { font-family: var(--mono); font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+          .cap-title { font-weight: 780; font-size: 0.94rem; }
+          .cap-desc { font-size: 0.79rem; color: var(--ink-muted); line-height: 1.46; }
+          .cap-dialog { margin: auto; padding: 12px; border-radius: 20px; border: 1px solid var(--hairline-strong); background: var(--bg-elevated); color: var(--ink); max-width: min(92vw, 460px); max-height: 92vh; }
+          .cap-dialog::backdrop { background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px); }
+          .cap-dialog img { width: 100%; max-height: 82vh; object-fit: contain; border-radius: 14px; display: block; }
+          .cap-dialog-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; font-family: var(--mono); font-size: 0.72rem; }
+          .cap-close { border: 1px solid var(--hairline-strong); background: transparent; color: inherit; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-family: var(--mono); font-size: 0.7rem; font-weight: 700; }
+          @media (max-width: 900px) { .cap-grid { grid-template-columns: 1fr; max-width: 390px; margin-inline: auto; } }
+        </style>
+        <div class="sec-head">
+          <div>
+            <span class="sec-index">LIVE SILICON // REAL HARDWARE CAPTURES</span>
+            <h2>Real Phone Captures &amp; Outward Venom Symbiote Loop.</h2>
+          </div>
+          <p class="sec-sub">Zero mockups &mdash; captured directly on real Android hardware running Haze <code>2.3.0</code>, lock-free C++20 DSP, and the outward Light&harr;Dark Venom Symbiote sweep (credit: <strong>Vishal Kaithoju</strong>, MIT).</p>
+        </div>
+        <div class="prism-panel pad-lg">
+          <div class="cap-grid">
+            <article class="cap-card">
+              <div class="cap-frame">
+                <video id="venomLoopVideo" autoplay loop muted playsinline controls preload="metadata" poster="assets/screenshots/player-oled-dsp.jpg" aria-label="Outward Venom Symbiote Light to Dark transition captured in Rig Control Appearance">
+                  <source src="assets/clips/venom-symbiote-transition.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <div class="cap-meta">
+                <span class="cap-tag">REAL SILICON &middot; 8.2S LOOP</span>
+                <div class="cap-title">Outward Venom Symbiote Morph</div>
+                <p class="cap-desc">Live Light Crystal &harr; Stealth <code>#000000</code> OLED sweep inside <strong>Rig Control &rarr; Appearance</strong> with Haze <code>2.3.0</code> frost, <code>0.86&times;</code> UI Density Scale, and 6 translucent tiers.</p>
+              </div>
+            </article>
+            <article class="cap-card">
+              <div class="cap-frame">
+                <img src="assets/screenshots/feed-light-crystal.jpg" alt="LastXWave Light Crystal Start Feed and translucent Mini Player" loading="lazy" />
+                <button type="button" class="cap-zoom" data-cap-src="assets/screenshots/feed-light-crystal.jpg" data-cap-title="Light Crystal Feed &amp; Glass Mini Player" aria-label="Expand Light Crystal Feed screenshot"></button>
+              </div>
+              <div class="cap-meta">
+                <span class="cap-tag">LIGHT CRYSTAL &middot; FEED + MINI PLAYER</span>
+                <div class="cap-title">Algo-Proof Feed &amp; Glass Dock</div>
+                <p class="cap-desc">Human-cooked picks, Fresh sonic drops, floating Haze <code>2.3.0</code> Mini Player with bespoke <code>ic_prism_*</code> controls, and concentric glass pill navigation.</p>
+              </div>
+            </article>
+            <article class="cap-card">
+              <div class="cap-frame">
+                <img src="assets/screenshots/player-oled-dsp.jpg" alt="LastXWave Stealth OLED Full Player with live C++20 Direct DSP telemetry and LUFS meters" loading="lazy" />
+                <button type="button" class="cap-zoom" data-cap-src="assets/screenshots/player-oled-dsp.jpg" data-cap-title="Stealth #000000 OLED Player &amp; C++20 DSP" aria-label="Expand Stealth OLED Full Player screenshot"></button>
+              </div>
+              <div class="cap-meta">
+                <span class="cap-tag">STEALTH OLED &middot; C++20 DIRECT DSP</span>
+                <div class="cap-title">Full Player &amp; Live LUFS Rig</div>
+                <p class="cap-desc"><code>C++20 DIRECT &middot; OPUS &middot; 143 kbps &middot; Shield: 2</code> capsule pill, real-time <code>-4.3 LUFS</code> stereo L/R meters, album-tinted <code>WavySeekBar</code>, <code>A-B</code> loop, and utility dock.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+        <dialog id="capLightbox" class="cap-dialog" aria-label="Expanded capture preview">
+          <div class="cap-dialog-bar">
+            <span id="capLightboxTitle">Capture</span>
+            <button type="button" class="cap-close" id="capLightboxClose">Esc / Close</button>
+          </div>
+          <img id="capLightboxImg" src="" alt="" />
+        </dialog>
+        <script>
+          (function () {
+            var v = document.getElementById("venomLoopVideo");
+            if (v && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { v.removeAttribute("autoplay"); v.pause(); }
+            var dlg = document.getElementById("capLightbox");
+            var img = document.getElementById("capLightboxImg");
+            var ttl = document.getElementById("capLightboxTitle");
+            var cls = document.getElementById("capLightboxClose");
+            document.querySelectorAll("[data-cap-src]").forEach(function (btn) {
+              btn.addEventListener("click", function () {
+                if (!dlg || !img) return;
+                img.src = btn.getAttribute("data-cap-src");
+                img.alt = btn.getAttribute("data-cap-title") || "LastXWave Capture";
+                if (ttl) ttl.textContent = btn.getAttribute("data-cap-title") || "LastXWave Capture";
+                dlg.showModal();
+              });
+            });
+            if (cls && dlg) cls.addEventListener("click", function () { dlg.close(); });
+            if (dlg) dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+          })();
+        </script>
+      </section>
+<!-- PRESSKIT_GALLERY_END -->
 
       <!-- 3-Era AlgoSpeak Signal Log -->
       <section id="lineage">

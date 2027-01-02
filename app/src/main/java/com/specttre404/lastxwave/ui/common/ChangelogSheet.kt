@@ -56,7 +56,7 @@ object ChangelogRegistry {
                 "100% AlgoSpeak-Only Native Voice & full Antigravity rebrand across app, docs, SVGs & offline showcase.",
                 "V2.8A Startup & ColorSpace Rescue: repaired launcher aliases, R8 Full Mode JNI/@Serializable keeps, Room 3 self-heal, SafeColorSpaceGradients eliminating frame-1 mixed-ColorSpace crashes, unified DoH/Proxy + OkHttp 5.5.1 cache/redaction, libsoxr IR resampling, lock-free double-buffer convolver & automated AlgoSpeak lint.",
                 "V2.8B Pro-Audio C++20 Rig: 16-band lock-free Parametric EQ + AutoEQ .txt importer, dual-path Balance/Mono/Channel-Swap/Phase-Invert, Vinyl Varispeed Lock, 2 AM Night Rig compressor, Tube Warmth + Sub-Bass Harmonics, Honest Bit-Perfect Signal-Path Rig, Crossfade Curves + Album Gapless Guard, Micro-Fade & Per-Track Start/End Trim.",
-                "V2.8C Updated Harmonious Prism, Drop Cards & System Stage: repaired Clarity, Chroma Intensity, Glass Tint Balance, Translucent Styles & Specular Reflections, outward Light↔Dark Venom Symbiote (props Vishal Kaithoju), 4-Icon Drip, empty Start Feed rescue, fixed software ARGB_8888 Lyric Card (9:16/1:1/4:5 + waveform strip), Exclusive Personalized Track Drop Card Studio, 1-tap System Output Switcher, 3 QS Tiles, 4 Dynamic Shortcuts, Media-Button Remapper, Mix Pins, Infinite Radio + Reboot Queue Persistence, LRCLIB Top-5 Swapper, Dual-LRC & Edge-to-Edge OLED Stage Visualizer.",
+                "V2.8C Updated Harmonious Prism, Drop Cards & System Stage: repaired Clarity, Chroma Intensity, Glass Tint Balance, Translucent Styles & Specular Reflections, 4-Icon Drip, empty Start Feed rescue, fixed software ARGB_8888 Lyric Card (9:16/1:1/4:5 + waveform strip), Exclusive Personalized Track Drop Card Studio, 1-tap System Output Switcher, 3 QS Tiles, 4 Dynamic Shortcuts, Media-Button Remapper, Mix Pins, Infinite Radio + Reboot Queue Persistence, LRCLIB Top-5 Swapper, Dual-LRC & Edge-to-Edge OLED Stage Visualizer.",
                 "V2.8D Offline Power & Adaptive Rig: Smart Dynamic Rule Crates, local .cue FLAC parser, keyless Hi-Res Cover Art + TagLib 2.3.2 editor, universal .m3u8/.xspf/.csv SAF export, Library Hygiene Cleaner, Download Queue Policy (Wi-Fi/battery/Sovereign gate + 1..4 concurrency + reorder), Offline Pulse Recap Heatmap card, AES-256-GCM .lxw encrypted backup vault, Sovereign Offline Kill-Switch, Font Family switcher, Foldable Two-Pane Player (widthDp >= 720) & live PrismWheelPicker controls (Sleep Cut, Pitch, Pre-Delay).",
             ),
         ),
@@ -71,17 +71,17 @@ object ChangelogRegistry {
             ),
         ),
         ChangelogCategory(
-            title = "v2.5 — Prism Ascension, Android 15–18 & Outward Symbiote",
+            title = "v2.5 — Prism Ascension & Android 15–18",
             highlights = listOf(
                 "Bumped natively to Android 15 through Android 18 & Android Canary (minSdk 35) — purged pre-API-33 RemoteViews, legacy storage permissions, unused ktor-client-cio, and desugaring bloat.",
-                "Rebuilt Dark -> Light Symbiote transition as a silky outward burst from your tap origin with clamped frame dt and zero-GC rewind() paths.",
+                "Streamlined Light/Dark theme switching into a clean 180ms GPU cross-fade honoring reduced motion.",
                 "Upgraded Harmonious Prism diagonal glass reflections, Explore Genres Light/Dark contrast, persistent Bass Haptics & Sleep Timer 10s fade-out, Auto Speed / OST / Lo-Fi / Slowed + Reverb sheet, SponsorBlock selfpromo skip pill, and tracker-scrubbed Share links.",
             ),
         ),
         ChangelogCategory(
-            title = "v2.4 — Symbiote 1:1, Plush Icons & Algo-Proof Polish",
+            title = "v2.4 — Unified Prism, Plush Icons & Algo-Proof Polish",
             highlights = listOf(
-                "Cooked exact flush-rim 1:1 Symbiote liquid theme morph on the existing Theme switcher with zero-GC draw caching.",
+                "Refined Harmonious Prism optical hierarchy and unified theme tokens with zero-GC draw caching.",
                 "Sculpted plush rounded Harmonious Prism transport icons synced across Full Player, MiniPlayer, Lyrics controls, Notification, and Lockscreen.",
                 "Fixed Android 12+ splash safe-zone icon, zero-overlap AETHER Constellations & multi-line Ink Path lyrics, ironclad non-Latin Romaji guard, libFLAC duration headers, 31-band looping HearPrint, and USB DAC key-release consumption.",
             ),

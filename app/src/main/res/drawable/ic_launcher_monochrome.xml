@@ -4,28 +4,22 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Left refracted X-Prism facet -->
+    <!-- Material You monochrome silhouette (zero "X", 5 clean paths) -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M29,31L46,54L29,77L38,77L51,58.8L46,52L38,31Z" />
-    <!-- Right refracted X-Prism facet -->
+        android:pathData="M31,45A4,4 0,0 1,35 49V59A4,4 0,0 1,31 63A4,4 0,0 1,27 59V49A4,4 0,0 1,31 45Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M61,31L48,49.2L53,56L61,77L70,77L53,54L70,31Z" />
-    <!-- Sonic pulse bridge -->
+        android:pathData="M43,31A4,4 0,0 1,47 35V73A4,4 0,0 1,43 77A4,4 0,0 1,39 73V35A4,4 0,0 1,43 31Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M46,49L56,54L46,59Z" />
-    <!-- Inner sonic wave arc -->
+        android:pathData="M55,27A4,4 0,0 1,59 31V77A4,4 0,0 1,55 81A4,4 0,0 1,51 77V31A4,4 0,0 1,55 27Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M67,39A4,4 0,0 1,71 43V65A4,4 0,0 1,67 69A4,4 0,0 1,63 65V43A4,4 0,0 1,67 39Z" />
     <path
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="3.6"
         android:strokeLineCap="round"
-        android:pathData="M73,41.5Q80.5,54 73,66.5" />
-    <!-- Outer sonic wave arc -->
-    <path
-        android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="3.2"
-        android:strokeLineCap="round"
-        android:pathData="M79,36.5Q88.5,54 79,71.5" />
+        android:pathData="M76,41Q83.5,54 76,67" />
 </vector>

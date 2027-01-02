@@ -25,8 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
 import com.specttre404.lastxwave.ui.common.ExpressiveHaptics
 import com.specttre404.lastxwave.ui.theme.LocalDisplayOptics
@@ -393,12 +391,10 @@ fun HarmoniousPrismAppAmbientLayer(
     val displayOptics = LocalDisplayOptics.current
     val supportsHdr = displayOptics.supportsHdr && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
     val touchController = LocalPrismTouchController.current
-    val effectiveDrawRipples = drawRipples &&
-        ripplesEnabled &&
-        !isFullPlayerExpanded &&
-        !isReducedMotion &&
-        perfMode != GlassPerformanceMode.BATTERY_SAVER
-    val touchRev = if (effectiveDrawRipples) (touchController?.revision ?: 0) else 0
+    // Screen-tap caustic interceptor permanently disabled so blank-space taps trigger
+    // zero flashes, zero haptic pulses, and zero root recomposition storms.
+    val effectiveDrawRipples = false
+    val touchRev = 0
 
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
@@ -529,11 +525,8 @@ fun HarmoniousPrismBackdrop(
     val globalTouchController = LocalPrismTouchController.current
     val localTouchController = remember { PrismTouchController() }
     val activeController = globalTouchController ?: localTouchController
-    val effectiveDrawRipples = interactiveTouch &&
-        ripplesEnabled &&
-        !isReducedMotion &&
-        perfMode != GlassPerformanceMode.BATTERY_SAVER
-    val touchRev = if (effectiveDrawRipples) activeController.revision else 0
+    val effectiveDrawRipples = false
+    val touchRev = 0
 
     val accentIntensity = LocalAccentIntensity.current.coerceIn(0.55f, 1.45f)
     val vividPrimary = remember(primaryColor, accentIntensity) { HarmoniousPrismMath.boostVividChroma(primaryColor, (1.32f * accentIntensity).coerceIn(0.6f, 1.9f)) }
@@ -589,29 +582,8 @@ fun HarmoniousPrismBackdrop(
 
     val baseBg = if (isDark) Color(0xFF070A12) else Color(0xFFF3F6FC)
 
-    // Non-consuming PointerEventPass.Initial fallback when no global touch controller is present
-    val touchModifier = if (effectiveDrawRipples && globalTouchController == null) {
-        Modifier.pointerInput(localTouchController, view, isBackdropFrozen) {
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    if (isBackdropFrozen) continue
-                    val change = event.changes.firstOrNull() ?: continue
-                    val nowNanos = System.nanoTime()
-                    if (change.pressed && !change.previousPressed) {
-                        localTouchController.recordTouch(change.position.x, change.position.y, nowNanos, 1.0f, isDrag = false)
-                        if (localTouchController.shouldFireHaptic(nowNanos / 1_000_000L)) {
-                            ExpressiveHaptics.prismPulse(view)
-                        }
-                    } else if (change.pressed && change.position != change.previousPosition) {
-                        localTouchController.recordTouch(change.position.x, change.position.y, nowNanos, 0.55f, isDrag = true)
-                    }
-                }
-            }
-        }
-    } else {
-        Modifier
-    }
+    // Passive backdrop only — zero global screen-tap interception or blank-space haptics.
+    val touchModifier = Modifier
 
     val fullBokehDensity = LocalPrismBokehDensity.current.coerceIn(0.2f, 1.0f)
     Canvas(

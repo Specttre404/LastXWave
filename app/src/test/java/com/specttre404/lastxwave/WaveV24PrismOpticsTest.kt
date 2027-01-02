@@ -58,12 +58,12 @@ class WaveV24PrismOpticsTest {
         assertTrue("HarmoniousPrismCanvas.kt must exist", prismFile.exists())
         val prismText = prismFile.readText()
 
-        assertTrue("HarmoniousPrismCanvas must be pointerInput interactive", prismText.contains("pointerInput("))
+        assertFalse("HarmoniousPrismCanvas must NOT attach PointerEventPass.Initial tap trap", prismText.contains("PointerEventPass.Initial"))
         assertTrue("HarmoniousPrismCanvas must drive 240Hz draw loop via withFrameNanos", prismText.contains("withFrameNanos"))
         assertTrue("HarmoniousPrismCanvas must integrate AGSL anti-banding dither", prismText.contains("RuntimeShader") || prismText.contains("AgslShaderEngine"))
         assertTrue("HarmoniousPrismCanvas must bypass cleanly on LocalPitchBlackOled", prismText.contains("LocalPitchBlackOled.current"))
         assertTrue("HarmoniousPrismCanvas must respect LocalReducedMotion and LocalBackdropFrozen", prismText.contains("LocalReducedMotion.current") && prismText.contains("LocalBackdropFrozen.current"))
-        assertTrue("HarmoniousPrismCanvas must trigger ExpressiveHaptics.prismPulse", prismText.contains("ExpressiveHaptics.prismPulse"))
+        assertFalse("HarmoniousPrismCanvas must NOT fire haptic pulse on blank screen tap", prismText.contains("ExpressiveHaptics.prismPulse"))
 
         // Runtime math verification: boostVividChroma clamps channels within [0f, 1f] and boosts muted chroma
         val muted = Color(0.45f, 0.50f, 0.56f, 1f)
@@ -93,7 +93,7 @@ class WaveV24PrismOpticsTest {
         assertTrue("HarmoniousPrismCanvas must define LocalPrismTouchController", prismText.contains("LocalPrismTouchController"))
         assertTrue("HarmoniousPrismCanvas must define HarmoniousPrismAppAmbientLayer", prismText.contains("fun HarmoniousPrismAppAmbientLayer("))
         val mainText = findFile("src/main/java/com/specttre404/lastxwave/MainActivity.kt").readText()
-        assertTrue("MainActivity must observe touches with PointerEventPass.Initial", mainText.contains("PointerEventPass.Initial"))
+        assertFalse("MainActivity must NOT attach root PointerEventPass.Initial tap trap", mainText.contains("PointerEventPass.Initial"))
         assertTrue("MainActivity must provide LocalPrismTouchController", mainText.contains("LocalPrismTouchController provides"))
 
         val shellText = findFile("src/main/java/com/specttre404/lastxwave/ui/shell/MainShell.kt").readText()
@@ -138,15 +138,13 @@ class WaveV24PrismOpticsTest {
         assertTrue("ExpressiveHaptics must expose prismPulse", hapticsText.contains("fun prismPulse("))
 
         val prismText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/fusion/HarmoniousPrismCanvas.kt").readText()
-        assertTrue("HarmoniousPrismCanvas must invoke ExpressiveHaptics.prismPulse", prismText.contains("ExpressiveHaptics.prismPulse("))
+        assertFalse("HarmoniousPrismCanvas must NOT fire global tap haptic pulse", prismText.contains("ExpressiveHaptics.prismPulse("))
     }
 
     @Test
-    fun testSymbioteNoOpBitmapLeakAndWindowLocationFix() {
-        val transitionText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must call getLocationInWindow for PixelCopy rect", transitionText.contains("getLocationInWindow"))
-        assertTrue("SymbioteThemeTransition must clear orphaned snapshot on no-op polarity tap", transitionText.contains("clearStaleSnapshotIfUnchanged") || transitionText.contains("capturedSnapshot = null"))
-        assertTrue("SymbioteThemeTransition must guard stale snapshot timeout when not animating", transitionText.contains("delay(400L)"))
+    fun testVenomPurgedFromThemePipeline() {
+        assertFalse("SymbioteThemeTransition.kt must be deleted", findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").exists())
+        assertTrue("PrismShaders.kt must exist", findFile("src/main/java/com/specttre404/lastxwave/ui/theme/fusion/PrismShaders.kt").exists())
     }
 
     @Test

@@ -52,7 +52,17 @@ class QuickSpinTileService : TileService() {
             action = "com.specttre404.lastxwave.ACTION_QUICK_SPIN"
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
-        runCatching { startActivityAndCollapse(intent) }
+        runCatching {
+            val pendingIntent = android.app.PendingIntent.getActivity(
+                this,
+                0,
+                intent,
+                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE,
+            )
+            startActivityAndCollapse(pendingIntent)
+        }.onFailure {
+            // Ignored when system rejects tile collapse launch.
+        }
     }
 }
 

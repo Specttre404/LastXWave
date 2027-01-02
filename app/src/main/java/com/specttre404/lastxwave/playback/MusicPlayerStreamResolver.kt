@@ -451,7 +451,7 @@ internal suspend fun MusicPlayer.resolveTrackAudioStream(
     allowLocalDownloads: Boolean = true,
 ): ResolvedStream = withContext(Dispatchers.IO) {
     // Prioritize locally downloaded file if already saved to storage — enables
-    // seamless offline playback across all screens and saves mobile data (Issue #31).
+    // gapless offline playback across all screens and saves mobile data (Issue #31).
     if (allowLocalDownloads) {
         resolveLocalDownloadedAudioStream(track)?.let { localStream ->
             return@withContext localStream

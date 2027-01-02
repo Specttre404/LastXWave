@@ -544,6 +544,7 @@ fun SettingsScreen(
                 if (page == 3 && systemSubTab == SystemSubTab.DIAGNOSTICS) {
                     DiagnosticsScreen(
                         player = playerViewModel.player,
+                        onOpenEqualizer = { showEqSheet = true },
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
                 } else {
@@ -583,70 +584,6 @@ fun SettingsScreen(
             }
 
             if (page == 2) {
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    com.specttre404.lastxwave.ui.theme.fusion.ExpressiveTonalCard(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            val enabled = theme.mode != AccentMode.DYNAMIC
-                            viewModel.setAccentMode(if (enabled) AccentMode.DYNAMIC else AccentMode.MANUAL)
-                        },
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                com.specttre404.lastxwave.ui.theme.fusion.Depth25DIconBadge(
-                                    icon = Icons.Filled.Palette,
-                                    domain = com.specttre404.lastxwave.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
-                                )
-                                Switch(
-                                    checked = theme.mode == AccentMode.DYNAMIC,
-                                    onCheckedChange = { enabled ->
-                                        viewModel.setAccentMode(if (enabled) AccentMode.DYNAMIC else AccentMode.MANUAL)
-                                    },
-                                )
-                            }
-                            Column {
-                                Text("Dynamic Color", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(if (theme.mode == AccentMode.DYNAMIC) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-
-                    com.specttre404.lastxwave.ui.theme.fusion.ExpressiveTonalCard(
-                        modifier = Modifier.weight(1f),
-                        onClick = { viewModel.setPitchBlackMonochrome(!misc.pitchBlackMonochrome) },
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                com.specttre404.lastxwave.ui.theme.fusion.Depth25DIconBadge(
-                                    icon = Icons.Filled.Nightlight,
-                                    domain = com.specttre404.lastxwave.ui.theme.fusion.ExpressiveDomain.APPEARANCE,
-                                )
-                                Switch(
-                                    checked = misc.pitchBlackMonochrome,
-                                    onCheckedChange = { viewModel.setPitchBlackMonochrome(it) },
-                                )
-                            }
-                            Column {
-                                Text("OLED Black", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(if (misc.pitchBlackMonochrome) "Pure #000" else "Off", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
-                }
-            }
-
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_appearance), domain = com.specttre404.lastxwave.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
@@ -927,6 +864,28 @@ fun SettingsScreen(
             }
 
             if (page == 1) {
+            item {
+                val pState by playerViewModel.player.state.collectAsStateWithLifecycle(
+                    initialValue = com.specttre404.lastxwave.playback.MusicPlayerState(),
+                )
+                val liveCodec = pState.audioCodec?.takeIf { it.isNotBlank() }
+                    ?: if (pState.isLossless) "FLAC" else "OPUS"
+                val liveRate = pState.samplingRateKHz?.let { "${"%.1f".format(it)} kHz" } ?: "48.0 kHz"
+                val liveBitrate = pState.bitrateKbps?.let { "$it kbps" } ?: "Idle"
+                SettingsActionCard(
+                    icon = Icons.Filled.HighQuality,
+                    iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                    iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    title = "Live DSP Telemetry",
+                    subtitle = "$liveCodec • $liveRate • $liveBitrate — open signal chain & A/B bypass",
+                    onClick = {
+                        systemSubTab = SystemSubTab.DIAGNOSTICS
+                        scope.launch { pagerState.animateScrollToPage(3) }
+                    },
+                    position = GroupPosition.SINGLE,
+                )
+            }
+
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel("Sound Engine & Equalizer", domain = com.specttre404.lastxwave.ui.theme.fusion.ExpressiveDomain.AUDIO)
@@ -1756,9 +1715,6 @@ private fun ThemeModeSelectorCard(
 ) {
     val shape = groupShape(position)
     val liquidGlass = LocalLiquidGlass.current
-    val symbioteController = com.specttre404.lastxwave.ui.theme.LocalSymbioteToggleController.current
-    var cardOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
-    var cardSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
 
     Card(
         shape = shape,
@@ -1767,10 +1723,6 @@ private fun ThemeModeSelectorCard(
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentHeight()
-            .onGloballyPositioned { coords ->
-                cardOffset = coords.positionInWindow()
-                cardSize = coords.size
-            }
             .liquidGlassChrome(shape, liquidGlass),
     ) {
         Column(
@@ -1823,19 +1775,8 @@ private fun ThemeModeSelectorCard(
                         3 -> ThemeMode.DARK
                         else -> ThemeMode.OBSIDIAN_OLED
                     }
-                    if (cardOffset != androidx.compose.ui.geometry.Offset.Unspecified && cardSize != androidx.compose.ui.unit.IntSize.Zero) {
-                        val origin = androidx.compose.ui.geometry.Offset(
-                            x = cardOffset.x + cardSize.width * ((idx + 0.5f) / 5f),
-                            y = cardOffset.y + cardSize.height * 0.72f,
-                        )
-                        if (symbioteController != null) {
-                            symbioteController.captureAndSetOrigin(view, origin) { onSelectThemeMode(mode) }
-                        } else {
-                            onSelectThemeMode(mode)
-                        }
-                    } else {
-                        onSelectThemeMode(mode)
-                    }
+                    com.specttre404.lastxwave.ui.common.ExpressiveHaptics.toggle(view)
+                    onSelectThemeMode(mode)
                 },
             )
         }

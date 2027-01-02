@@ -58,31 +58,29 @@
 <!-- PRESSKIT_GALLERY_START -->
 ---
 
-## Live Real-Silicon Captures & Venom Symbiote Morph
+## Live Real-Silicon Captures
 
 <div align="center">
   <table>
     <tr>
       <td align="center" width="50%">
-        <img src="docs/assets/screenshots/feed-light-crystal.jpg" alt="LastXWave Light Crystal Feed and Haze 2.3.0 Glass Mini Player" width="270" />
+        <img src="docs/assets/screenshots/feed-light-crystal.jpg" alt="LastXWave Light surface Feed and Haze 2.3.0 Glass Mini Player" width="270" />
         <br />
-        <sub><b>Light Crystal Feed &amp; Glass Mini Player</b><br />Algo-proof picks · Fresh sonic drops · Haze 2.3.0 blur · custom <code>ic_prism_*</code> icons</sub>
+        <sub><b>Tinted Light Feed &amp; Glass Mini Player</b><br />Algo-proof picks · Fresh sonic drops · Haze 2.3.0 blur · custom <code>ic_prism_*</code> icons</sub>
       </td>
       <td align="center" width="50%">
-        <img src="docs/assets/screenshots/player-oled-dsp.jpg" alt="LastXWave Stealth OLED Full Player and C++20 Direct Live DSP Telemetry" width="270" />
+        <img src="docs/assets/screenshots/player-oled-dsp.jpg" alt="LastXWave Obsidian OLED Full Player and C++20 Direct Live DSP Telemetry" width="270" />
         <br />
-        <sub><b>Stealth <code>#000000</code> OLED &amp; C++20 Live DSP</b><br /><code>C++20 DIRECT · OPUS · 143 kbps · Shield: 2</code> · live <code>-4.3 LUFS</code> L/R meters · <code>WavySeekBar</code></sub>
+        <sub><b>Obsidian <code>#000000</code> OLED &amp; C++20 Live DSP</b><br /><code>C++20 DIRECT · OPUS · 143 kbps · Shield: 2</code> · live telemetry &amp; 9-OS seekbars</sub>
       </td>
     </tr>
   </table>
 
   <p>
-    <b>Outward Venom Symbiote Morph (Real Silicon · 8.2s):</b>
-    Light Crystal &harr; Stealth <code>#000000</code> OLED sweep inside <b>Rig Control &rarr; Appearance</b> (Haze <code>2.3.0</code>, <code>0.86&times;</code> UI Density Scale, 6 translucent tiers &middot; credit: <b>Vishal Kaithoju</b>, MIT).
+    <b>Harmonious Prism 2027 Showcase:</b>
+    4-Hub Settings (General / Audio / Appearance / System), unified 5-state Surface Tone with 180ms cross-fade, non-X Acoustic Prism crest, and 1-to-1 App Icon Drip.
     <br />
-    <a href="https://specttre404.github.io/LastXWave/#live-captures"><b>Watch Auto-Looping Clip on Live Showcase &nearr;</b></a>
-    &nbsp;&middot;&nbsp;
-    <a href="https://github.com/Specttre404/LastXWave/raw/main/docs/assets/clips/venom-symbiote-transition.mp4"><b>Direct MP4 Clip (docs/assets/clips/venom-symbiote-transition.mp4)</b></a>
+    <a href="https://specttre404.github.io/LastXWave/"><b>Open Live Showcase &nearr;</b></a>
   </p>
 </div>
 <!-- PRESSKIT_GALLERY_END -->
@@ -123,7 +121,7 @@ Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary 
 
 ## `v2.8` Highlights, Tweaks, Options & Settings Flex
 
-- **Optics & Ergonomics Controls:** Clarity, Accent Chroma Intensity, Glass Tint Balance, 4 Translucent Tiers (*Crystal Realistic / Prism Natural / Velvet Soft / Lucent Hairline*), Specular Reflections, zero-alloc **Tap Caustic Ripples** toggle, 7 custom `ic_prism_*` icons across all 5 playback surfaces, 4-Icon Drip, outward Venom Symbiote (*Vishal Kaithoju*, MIT), Font Switcher, reworked **UI Density Scale (`0.86×–1.16×`)**, Stealth `#000000` OLED.
+- **Optics & Ergonomics Controls:** Clarity, Accent Chroma Intensity, Glass Tint Balance, 4 Translucent Tiers (*Realistic / Natural / Soft / Solid*), calibrated Specular Reflections, 18 custom `ic_prism_*` icons across all 5 playback surfaces, 1-to-1 matched 4-Icon Acoustic Drip, clean 180ms surface cross-fade, Font Switcher, **UI Density Scale (`0.86×–1.16×`)**, Obsidian `#000000` OLED.
 - **C++20 Pro-Audio DSP Tweaks:** 16-Band Parametric EQ + AutoEQ `.txt`, `libsoxr` WAV IR FFT Convolution + Pre-Delay wheel picker, **2 AM Night Rig**, **Tube Warmth + Sub-Bass Harmonics**, **Vinyl Varispeed Lock**, Balance / Mono / L-R Swap / Phase Invert, Honest Bit-Perfect Signal-Path Inspector, Crossfade Curves + Album Gapless Guard, Micro-Fade, Per-Track Start/End Trim.
 - **Lyrics, Drop Cards, Offline Vault & System Tweaks:** All 6 fixed Lyrics motion modes, LRCLIB Top-5 Swapper, Dual-LRC, Exclusive Personalized Track Drop Card Studio, Lyric Card Studio (`9:16`/`1:1`/`4:5`), OLED Stage Visualizer + burn-in pixel shift, Smart Dynamic Rule Crates, `.cue` FLAC parser, `TagLib 2.3.2` + Keyless Hi-Res Cover Art, `.m3u8`/`.xspf`/`.csv` export, Hygiene Cleaner, Download Queue (`1..4` concurrency + Wi-Fi/Cellular quality split + `< 15%` battery pause), 1-Tap Output Switcher, 3 QS Tiles, 4 Dynamic Shortcuts, Media-Button Remapper, Mix Bookmarks, Infinite Radio + Reboot Queue Persistence, Foldable Two-Pane Split, Offline Pulse Recap Heatmap, **AES-256-GCM `.lxw` Vault**, Android 15 `BiometricPrompt`, **Sovereign Offline Kill-Switch**, Pure-OkHttp DoH + HTTP/SOCKS5 Proxy, 6-Cat SponsorBlock, Ghosted Snoops & Slop Quarantine.
 
@@ -136,7 +134,7 @@ Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary 
 | **Platform, ABI & 16 KB ELF** | `API 26–29`, multi-ABI bloat, legacy `4 KB` pages | `minSdk 29`, `arm64-v8a` transition, early V2/V3 signing | **`minSdk = 35`** (Android 15–18 & Canary), pure **`arm64-v8a`**, **`16 KB` (`0x4000`) ELF**, `~21.3 MB` Single-DEX R8 Full Mode (`0` R8 warnings) |
 | **Canary / Nightly / Dev Toolchain** | Older stable LTS stack & legacy Retrofit/Glance | AGP `9.7.0-alpha01`, Gradle `9.10-M3`, Ktor `3.6.3`, Room `3.1-rc01` | Gradle **`9.10.0-20261225021112+0000`**, AGP **`9.7.0-alpha02`**, Kotlin **`2.5.20-Beta1`**, KSP **`2.3.16`**, M3 **`1.6.0-alpha03`**, Media3 **`1.12.0-rc02`**, Room 3 **`3.1.0-rc01`**, Coroutines **`1.12.0-rc01`**, Okio **`3.19.0`**, MediaRouter **`1.9.1`**, Haze **`2.3.0`** |
 | **C++20 Pro-Audio DSP** | Stock ExoPlayer + legacy Android `AudioEffect` | 15-band EQ, basic spatial/pitch & early Oboe link | Lock-free **Oboe `1.11.2`**, **16-Band PEQ + AutoEQ `.txt`**, `libsoxr` FFT Convolver + Pre-Delay, **2 AM Night Rig**, **Tube Warmth + Sub-Bass Harmonics**, **Vinyl Varispeed Lock**, Balance/Mono/Swap/Phase, Honest Signal-Path Inspector, Crossfade Curves, Micro-Fade & Per-Track Trim |
-| **9-OS Prism, Icons & Density** | Flat Material + stock 2014 triangle icons | Early Harmonic Glass & single density toggle | **Re-engineered 9-OS Harmonious Prism (`22/20/14/11/9/8/6/5/5 = 100%`)**, 4 Translucent Tiers, zero-alloc **Tap Caustic Ripples**, **7 `ic_prism_*` icons on 5 surfaces**, 4-Icon Drip, outward Venom Symbiote (*Vishal Kaithoju*), **UI Density Scale (`0.86×–1.16×`)** & Font Switcher |
+| **9-OS Prism, Icons & Density** | Flat Material + stock 2014 triangle icons | Early Harmonic Glass & single density toggle | **Unified Harmonious Prism 2027 (`45/30/25` Trio)**, 4 Translucent Tiers, calibrated Specular Reflections, **18 `ic_prism_*` icons on 5 surfaces**, 1-to-1 non-X Acoustic 4-Icon Drip, clean 180ms cross-fade, **UI Density Scale (`0.86×–1.16×`)** & Font Switcher |
 | **Lyrics, Drop Cards & Stage** | Static synced text & raw link share | 4 lyrics styles & basic card view | **All 6 repaired Lyrics motion modes**, LRCLIB Top-5 Swapper, Dual-LRC, software `ARGB_8888` Lyric Card (`9:16`/`1:1`/`4:5`), **Exclusive Drop Card Studio** & OLED Stage Visualizer (`45s` burn-in shift) |
 | **Offline Vault & Crates** | Basic folder listing & manual cache | Downloads tab + initial `TagLib 2.0.2` bridge | **Smart Dynamic Rule Crates**, **`.cue` FLAC parser**, **`TagLib 2.3.2` + Keyless Hi-Res Cover Art**, `.m3u8`/`.xspf`/`.csv` SAF export, Hygiene Cleaner, Download Queue (`1..4` slots, Wi-Fi/Cellular split, `< 15%` battery pause) & Offline Pulse Recap Heatmap |
 | **System Tiles & Foldable UX** | Single notification & phone-only UI | Basic MediaSession + initial glance/shortcut hooks | 1-Tap Output Switcher, **3 QS Tiles**, **4 Dynamic Shortcuts**, Media-Button Remapper, Mix Bookmarks, Infinite Radio + Reboot Queue Persistence, **Foldable Two-Pane Split (`>= 720dp`)** & Nav Rail |
@@ -230,7 +228,7 @@ Exact release asset produced by [`.github/workflows/release.yml`](.github/workfl
 Maintained by [**Ishan (@Specttre404)**](https://github.com/Specttre404) (X: [**@Ishan____404**](https://x.com/Ishan____404)) · Built with **Antigravity**.
 
 - **Upstream Foundation:** [**LastWave-Native** (`Clash-Projects/LastWave-Native`)](https://github.com/Clash-Projects/LastWave-Native)
-- **Outward Light↔Dark Venom Symbiote:** **Vishal Kaithoju (`vishalx0707/symbiote`, MIT)**
+- **Engineering & Architecture:** **Ishan (`@Specttre404`) · Antigravity**
 - **Open-Source Music Clients & References:** `BitChord`, `ArchiveTune`, `Metrolist`, `Vivi` / ViVi Music, `OuterTune` / `InnerTune`, `MeeTube`, `Cider`, `Nuvia`, `Morphe`, `southstar21`, `PatchLab`
 - **Core Stack:** `Google Oboe`, `AndroidX Media3`, `Jellyfin media3-ffmpeg-decoder`, `libsoxr`, `libFLAC`, `TagLib`, `utfcpp`, `AutoEq`, `NewPipeExtractor`, `LRCLIB`, `SyncLRC`, `SponsorBlock`, `Haze`, `quickjs-kt`, `Kotlin / Ktor`, `Coil 3`, `OkHttp / Okio`, `Google Tink`
 - **Security Policy:** [`SECURITY.md`](SECURITY.md) · **Contributing:** [`CONTRIBUTING.md`](CONTRIBUTING.md) · **License:** GPL-3.0

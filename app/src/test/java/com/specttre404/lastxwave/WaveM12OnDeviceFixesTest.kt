@@ -58,7 +58,7 @@ class WaveM12OnDeviceFixesTest {
         assertTrue("SettingsScreen.kt must exist", settingsFile.exists())
         val settingsText = (File("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsScreen.kt").readText() + File("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsAboutSection.kt").readText() + File("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsIntegrationsSection.kt").readText() + File("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsSystemDiagnosticsSection.kt").readText()) +
             File("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsAudioDspSection.kt").readText()
-        assertTrue("SettingsScreen must use OLED Black bento title", settingsText.contains("OLED Black"))
+        assertTrue("SettingsScreen must render single unified ThemeModeSelectorCard", settingsText.contains("ThemeModeSelectorCard("))
         assertTrue("SettingsScreen must compute effectivePitchBlack in CacheQuotaCard", settingsText.contains("effectivePitchBlack"))
 
         val searchFile = File("src/main/java/com/specttre404/lastxwave/ui/search/SearchScreen.kt")

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Narrowly scoped: these 5 Media3/DRM files already opt into UnstableApi via Kotlin @file:OptIn.
+         All other Android Lint errors remain strictly enforced. -->
+    <issue id="UnsafeOptInUsageError">
+        <ignore path="src/main/java/com/specttre404/lastxwave/playback/NativeProcessingAudioSink.kt" />
+        <ignore path="src/main/java/com/specttre404/lastxwave/playback/NativePcmAudioProcessor.kt" />
+        <ignore path="src/main/java/com/specttre404/lastxwave/playback/CapturingAudioSink.kt" />
+        <ignore path="src/main/java/com/specttre404/lastxwave/data/plugin/ModuleOfflineLicense.kt" />
+        <ignore path="src/main/java/com/specttre404/lastxwave/data/download/TrackDownloadManager.kt" />
+    </issue>
+</lint>

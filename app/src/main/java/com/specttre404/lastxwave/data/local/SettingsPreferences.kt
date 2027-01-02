@@ -383,7 +383,6 @@ data class MiscSettings(
     val lyricsBlurInactiveLines: Boolean = false,
     val glassPerformanceMode: String = "balanced",
     val appIconStyle: String = "prism_default",
-    val symbioteSpeedStyle: String = "cinematic",
     val customAccentColorArgb: Long = 0L,
     val uiDensityMode: String = "cozy",
     val prismCornerScale: String = "balanced",
@@ -682,7 +681,6 @@ class SettingsPreferences @Inject constructor(
                 lyricsBlurInactiveLines = p.readSafely(Keys.LYRICS_BLUR_INACTIVE_LINES) ?: false,
                 glassPerformanceMode = p.readSafely(Keys.GLASS_PERFORMANCE_MODE) ?: "balanced",
                 appIconStyle = p.readSafely(Keys.APP_ICON_STYLE) ?: "prism_default",
-                symbioteSpeedStyle = p.readSafely(Keys.SYMBIOTE_SPEED_STYLE) ?: "cinematic",
                 customAccentColorArgb = p.readSafely(Keys.CUSTOM_ACCENT_COLOR_ARGB) ?: 0L,
                 uiDensityMode = p.readSafely(Keys.UI_DENSITY_MODE) ?: "cozy",
                 prismCornerScale = p.readSafely(Keys.PRISM_CORNER_SCALE) ?: "balanced",
@@ -1497,10 +1495,6 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setAppIconStyle(iconId: String) {
         dataStore.edit { it[Keys.APP_ICON_STYLE] = com.specttre404.lastxwave.ui.theme.AppIconStyle.fromId(iconId).id }
-    }
-
-    suspend fun setSymbioteSpeedStyle(speedId: String) {
-        dataStore.edit { it[Keys.SYMBIOTE_SPEED_STYLE] = com.specttre404.lastxwave.ui.theme.fusion.SymbioteSpeedStyle.fromId(speedId).id }
     }
 
     suspend fun setCustomAccentColorArgb(argb: Long) {

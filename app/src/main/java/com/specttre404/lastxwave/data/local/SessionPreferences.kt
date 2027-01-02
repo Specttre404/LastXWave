@@ -140,7 +140,7 @@ class SessionPreferences @Inject constructor(
      *  auth.getMobileSession — the one signed call that needs a plaintext
      *  password, kept as a separate opt-in step from normal sign-in (see
      *  AuthRepository.obtainSessionKey) rather than required for everyone,
-     *  since it's only needed to unlock scrobbling and track.scrobble.delete. */
+     *  since it's only needed to enable scrobbling and track.scrobble.delete. */
     suspend fun setSessionKey(key: String) {
         dataStore.edit { it[Keys.SESSION_KEY] = key }
     }

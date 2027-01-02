@@ -49,10 +49,8 @@ class WaveV24PlaybackStabilityTest {
     }
 
     @Test
-    fun testSymbioteContextUnwrapAndUsbDacGainHook() {
-        val symbioteText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must unwrap baseContext to Activity", symbioteText.contains("baseContext"))
-        assertTrue("SymbioteThemeTransition must accept onCaptured callback", symbioteText.contains("onCaptured"))
+    fun testUsbDacGainHookAndZeroSymbiote() {
+        assertFalse("SymbioteThemeTransition.kt must be purged", findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").exists())
 
         val mainText = findFile("src/main/java/com/specttre404/lastxwave/MainActivity.kt").readText()
         assertTrue("MainActivity must wire UsbDacVolumeController.onDacGainChanged", mainText.contains("onDacGainChanged"))

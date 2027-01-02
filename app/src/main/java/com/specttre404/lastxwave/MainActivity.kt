@@ -30,10 +30,8 @@ import com.specttre404.lastxwave.ui.player.PlayerHost
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import com.specttre404.lastxwave.ui.theme.LastWaveTheme
-import com.specttre404.lastxwave.ui.theme.SymbioteThemeTransition
 import com.specttre404.lastxwave.ui.theme.ThemeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -266,17 +264,17 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             )
             androidx.compose.runtime.SideEffect {
                 isInitialStateReady = true
-                val _ = runCatching {
+                try {
                     androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
                         isAppearanceLightStatusBars = !isDarkTheme
                         isAppearanceLightNavigationBars = !isDarkTheme
                     }
+                } catch (_: Throwable) {
+                    // Window insets controller unavailable on transitional host.
                 }
             }
 
-            val symbioteController = androidx.compose.runtime.remember { com.specttre404.lastxwave.ui.theme.SymbioteToggleController() }
             val prismTouchController = androidx.compose.runtime.remember { com.specttre404.lastxwave.ui.theme.fusion.PrismTouchController() }
-            val rootView = androidx.compose.ui.platform.LocalView.current
             val backdropFreezeState = remember { com.specttre404.lastxwave.ui.theme.fusion.BackdropFreezeState() }
             val freezeConnection = com.specttre404.lastxwave.ui.theme.fusion.rememberBackdropScrollFreezeConnection(backdropFreezeState)
             var miniPlayerHiddenByScroll by remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -300,89 +298,51 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(
                 com.specttre404.lastxwave.ui.theme.LocalDisplayOptics provides displayOptics,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalPrismReflectionsEnabled provides prismReflectionsEnabled,
-                com.specttre404.lastxwave.ui.theme.fusion.LocalTouchCausticRipplesEnabled provides touchCausticRipplesEnabled,
+                com.specttre404.lastxwave.ui.theme.fusion.LocalTouchCausticRipplesEnabled provides false,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalPrismBokehDensity provides prismBokehDensity,
-                com.specttre404.lastxwave.ui.theme.fusion.LocalSymbioteSpeedStyle provides themeState.symbioteSpeedStyle,
-                com.specttre404.lastxwave.ui.theme.LocalSymbioteToggleController provides symbioteController,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalPrismTouchController provides prismTouchController,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalLiquidGlassBackdrop provides null,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalBackdropFreezeState provides backdropFreezeState,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalBackdropFrozen provides backdropFreezeState.isFrozen,
             ) {
-                SymbioteThemeTransition(isDark = isDarkTheme) {
-                    LastWaveTheme(themeState = themeState) {
-                        val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
-                        val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
-                        val isReducedMotion = com.specttre404.lastxwave.ui.theme.LocalReducedMotion.current
+                LastWaveTheme(themeState = themeState) {
+                    val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
+                    val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
+                    val isReducedMotion = com.specttre404.lastxwave.ui.theme.LocalReducedMotion.current
 
-                        val reveal = remember { androidx.compose.animation.core.Animatable(if (isReducedMotion) 1f else 0f) }
-                        androidx.compose.runtime.LaunchedEffect(isReducedMotion) {
-                            if (isReducedMotion) {
-                                reveal.snapTo(1f)
-                            } else {
-                                reveal.animateTo(1f, animationSpec = androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-                            }
+                    val reveal = remember { androidx.compose.animation.core.Animatable(if (isReducedMotion) 1f else 0f) }
+                    androidx.compose.runtime.LaunchedEffect(isReducedMotion) {
+                        if (isReducedMotion) {
+                            reveal.snapTo(1f)
+                        } else {
+                            reveal.animateTo(1f, animationSpec = androidx.compose.animation.core.tween(200, easing = androidx.compose.animation.core.FastOutSlowInEasing))
                         }
-                        val revealVal = reveal.value
-                        val ripplesActive = touchCausticRipplesEnabled &&
-                            !isReducedMotion &&
-                            !currentPitchBlackMonochrome &&
-                            themeState.glassPerformanceMode != com.specttre404.lastxwave.ui.theme.fusion.GlassPerformanceMode.BATTERY_SAVER
-                        androidx.compose.foundation.layout.Box(
-                            modifier = androidx.compose.ui.Modifier
-                                .fillMaxSize()
-                                .pointerInput(prismTouchController, rootView, ripplesActive, backdropFreezeState) {
-                                    awaitPointerEventScope {
-                                        while (true) {
-                                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                                            if (!ripplesActive || backdropFreezeState.isFrozen) continue
-                                            val change = event.changes.firstOrNull() ?: continue
-                                            val nowNanos = System.nanoTime()
-                                            if (change.pressed && !change.previousPressed) {
-                                                prismTouchController.recordTouch(
-                                                    x = change.position.x,
-                                                    y = change.position.y,
-                                                    nowNanos = nowNanos,
-                                                    intensity = 1.0f,
-                                                    isDrag = false,
-                                                )
-                                                if (prismTouchController.shouldFireHaptic(nowNanos / 1_000_000L)) {
-                                                    com.specttre404.lastxwave.ui.common.ExpressiveHaptics.prismPulse(rootView)
-                                                }
-                                            } else if (change.pressed && change.position != change.previousPosition) {
-                                                prismTouchController.recordTouch(
-                                                    x = change.position.x,
-                                                    y = change.position.y,
-                                                    nowNanos = nowNanos,
-                                                    intensity = 0.50f,
-                                                    isDrag = true,
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                                .nestedScroll(freezeConnection)
-                                .nestedScroll(miniHideScrollConnection)
-                                .graphicsLayer {
-                                    scaleX = if (isReducedMotion) 1f else 1.02f - 0.02f * revealVal
-                                    scaleY = if (isReducedMotion) 1f else 1.02f - 0.02f * revealVal
-                                    alpha = revealVal
-                                },
+                    }
+                    val revealVal = reveal.value
+                    androidx.compose.foundation.layout.Box(
+                        modifier = androidx.compose.ui.Modifier
+                            .fillMaxSize()
+                            .nestedScroll(freezeConnection)
+                            .nestedScroll(miniHideScrollConnection)
+                            .graphicsLayer {
+                                scaleX = if (isReducedMotion) 1f else 1.02f - 0.02f * revealVal
+                                scaleY = if (isReducedMotion) 1f else 1.02f - 0.02f * revealVal
+                                alpha = revealVal
+                            },
+                    ) {
+                        PlayerHost(
+                            hasBottomNavigation = hasBottomNavigation,
+                            hideMiniPlayerByScroll = miniPlayerHiddenByScroll && hideMiniOnScrollEnabled,
+                            onResetMiniPlayerScrollHide = { miniPlayerHiddenByScroll = false },
                         ) {
-                            PlayerHost(
-                                hasBottomNavigation = hasBottomNavigation,
-                                hideMiniPlayerByScroll = miniPlayerHiddenByScroll && hideMiniOnScrollEnabled,
-                                onResetMiniPlayerScrollHide = { miniPlayerHiddenByScroll = false },
-                            ) {
-                                LastWaveNavHost(backStack = backStack)
-                            }
-                            com.specttre404.lastxwave.ui.common.LaunchBrandAnimationOverlay()
-                            com.specttre404.lastxwave.debug.PressKitSeedBridge.OverlayHost(
-                                isDarkTheme = isDarkTheme,
-                                symbioteController = symbioteController,
-                                settingsPreferences = settingsPreferences,
-                                onSetThemeMode = { themeViewModel.setThemeMode(it) },
-                            )
+                            LastWaveNavHost(backStack = backStack)
+                        }
+                        com.specttre404.lastxwave.ui.common.LaunchBrandAnimationOverlay()
+                        com.specttre404.lastxwave.debug.PressKitSeedBridge.OverlayHost(
+                            isDarkTheme = isDarkTheme,
+                            settingsPreferences = settingsPreferences,
+                            onSetThemeMode = { themeViewModel.setThemeMode(it) },
+                        )
 
                             val canUseLock = remember(resumeTick) {
                                 runCatching {
@@ -472,7 +432,6 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     }
                 }
             }
-        }
     }
 
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean {

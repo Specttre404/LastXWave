@@ -61,7 +61,7 @@ class SegmentedDashBridge @Inject constructor(
         val drm = descriptor.drm ?: return null
         if (drm.licenseUrl.isBlank() && drm.keySetIdB64.isBlank()) return null
         if (drm.pssh.isBlank() && drm.keySetIdB64.isBlank()) return null
-        // Offline download: persisted keys unlock without network.
+        // Offline download: persisted keys decrypt without network.
         drm.keySetIdB64.takeIf { it.isNotBlank() }?.let { keys ->
             val builder = MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID)
                 .setKeySetId(android.util.Base64.decode(keys, android.util.Base64.DEFAULT))

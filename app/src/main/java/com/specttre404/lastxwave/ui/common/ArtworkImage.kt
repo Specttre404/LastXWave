@@ -74,7 +74,7 @@ fun ArtworkImage(
     // when its own URL resolves.
     val resolvedUrl by remember(key) {
         artworkViewModel.resolved.map { it[key] }.distinctUntilChanged()
-    }.collectAsStateWithLifecycle(initialValue = artworkViewModel.resolved.value[key])
+    }.collectAsStateWithLifecycle(initialValue = null)
     var resolvedFailed by remember(key, resolvedUrl) { mutableStateOf(false) }
     var refreshRequested by remember(key) { mutableStateOf(false) }
 

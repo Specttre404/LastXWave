@@ -60,8 +60,8 @@ class LastWaveApplication : Application(), SingletonImageLoader.Factory {
         // inside keeps it in sync with DataStore afterwards.
         val _ = runCatching { appLocaleManager.get().start() }
         val _ = runCatching { com.specttre404.lastxwave.playback.PlaybackDiagnostics.install(this) }
-        val _ = runCatching { com.specttre404.lastxwave.data.music.potoken.BotGuardTokenGenerator.initialize(this) }
         applicationScope.launch(Dispatchers.IO) {
+            val _ = runCatching { com.specttre404.lastxwave.data.music.potoken.BotGuardTokenGenerator.initialize(this@LastWaveApplication) }
             delay(2_500.milliseconds)
             // A process kill can bypass TrackDownloadManager's finally block
             // and strand a full lossless track in cache. Remove only old temp

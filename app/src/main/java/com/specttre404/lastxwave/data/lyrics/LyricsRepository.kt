@@ -276,37 +276,35 @@ class LyricsRepository @Inject constructor(
                         requests.remove(request)
                         if (result?.isWordSynced == true) return@coroutineScope result
                         if (result != null && lineFallback == null) {
-                            if (lineFallback == null) {
-                        val _ = runCatching {
-                            val mxText = musixmatchScraper.get().fetchLyrics(title, artist)
-                            if (!mxText.isNullOrBlank()) {
-                                val lines = parseLrc(mxText)
-                                if (lines.isNotEmpty()) {
-                                    val mxResult = LyricsResult.Success(
-                                        lines = lines,
-                                        isSynced = lines.any { it.timeMs > 0 },
-                                        isWordSynced = false,
-                                        plainLyrics = mxText,
-                                        source = "Musixmatch",
-                                    )
-                                    return@coroutineScope mxResult
-                                }
-                                if (mxText.contains("<tt")) {
-                                    val ttmlParsed = TtmlLyricsParser.parse(mxText)
-                                    if (ttmlParsed.lines.isNotEmpty()) {
-                                        return@coroutineScope LyricsResult.Success(
-                                            lines = ttmlParsed.lines,
-                                            isSynced = true,
+                            val _ = runCatching {
+                                val mxText = musixmatchScraper.get().fetchLyrics(title, artist)
+                                if (!mxText.isNullOrBlank()) {
+                                    val lines = parseLrc(mxText)
+                                    if (lines.isNotEmpty()) {
+                                        val mxResult = LyricsResult.Success(
+                                            lines = lines,
+                                            isSynced = lines.any { it.timeMs > 0 },
                                             isWordSynced = false,
-                                            plainLyrics = ttmlParsed.lines.joinToString("\n") { it.text },
-                                            source = "TTML Duet Lyrics",
+                                            plainLyrics = mxText,
+                                            source = "Musixmatch",
                                         )
+                                        return@coroutineScope mxResult
+                                    }
+                                    if (mxText.contains("<tt")) {
+                                        val ttmlParsed = TtmlLyricsParser.parse(mxText)
+                                        if (ttmlParsed.lines.isNotEmpty()) {
+                                            return@coroutineScope LyricsResult.Success(
+                                                lines = ttmlParsed.lines,
+                                                isSynced = true,
+                                                isWordSynced = false,
+                                                plainLyrics = ttmlParsed.lines.joinToString("\n") { it.text },
+                                                source = "TTML Duet Lyrics",
+                                            )
+                                        }
                                     }
                                 }
                             }
-                        }
-                    }
-                    lineFallback = result
+                            lineFallback = result
                             onPartialResult(result)
                         }
                     }

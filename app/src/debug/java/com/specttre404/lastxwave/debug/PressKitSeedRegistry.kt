@@ -65,7 +65,6 @@ import androidx.compose.ui.unit.sp
 import com.specttre404.lastxwave.R
 import com.specttre404.lastxwave.data.local.SettingsPreferences
 import com.specttre404.lastxwave.data.local.ThemeMode
-import com.specttre404.lastxwave.ui.theme.SymbioteToggleController
 import com.specttre404.lastxwave.ui.theme.TabularNumericStyle
 import com.specttre404.lastxwave.ui.theme.fusion.HarmoniousPrismBackdrop
 import com.specttre404.lastxwave.ui.theme.fusion.LocalLiquidGlass
@@ -95,8 +94,8 @@ private enum class PressKitScene(val key: String) {
 
 /**
  * Debug-only press-kit host rendering the 5 universal store scenes inside the
- * real `MainActivity` + `LastWaveTheme` + `SymbioteThemeTransition` + `Haze 2.3.0`
- * GPU pipeline. Triggered exclusively when `DEBUG_PRESSKIT_SEED == true`.
+ * real `MainActivity` + `LastWaveTheme` + `Haze 2.3.0` GPU pipeline.
+ * Triggered exclusively when `DEBUG_PRESSKIT_SEED == true`.
  */
 object PressKitSeedRegistry {
     private var activeScene by mutableStateOf(PressKitScene.OFF)
@@ -106,13 +105,13 @@ object PressKitSeedRegistry {
     fun onLaunchIntent(context: Context, intent: Intent?) {
         if (intent == null || !intent.getBooleanExtra(PressKitSeedBridge.EXTRA_SEED_ENABLED, false)) return
         val sceneRaw = intent.getStringExtra(PressKitSeedBridge.EXTRA_SCENE)
-        if (sceneRaw.equals("venom_to_light", ignoreCase = true)) {
+        if (sceneRaw.equals("flip_to_light", ignoreCase = true)) {
             requestedDark = false
             flipCounter++
             if (activeScene == PressKitScene.OFF) activeScene = PressKitScene.SHOT_1_FULL_PLAYER
             return
         }
-        if (sceneRaw.equals("venom_to_dark", ignoreCase = true)) {
+        if (sceneRaw.equals("flip_to_dark", ignoreCase = true)) {
             requestedDark = true
             flipCounter++
             if (activeScene == PressKitScene.OFF) activeScene = PressKitScene.SHOT_1_FULL_PLAYER
@@ -127,7 +126,6 @@ object PressKitSeedRegistry {
     @Composable
     fun OverlayHost(
         isDarkTheme: Boolean,
-        symbioteController: SymbioteToggleController,
         settingsPreferences: SettingsPreferences,
         onSetThemeMode: (ThemeMode) -> Unit,
     ) {
@@ -135,7 +133,6 @@ object PressKitSeedRegistry {
         if (scene == PressKitScene.OFF) return
 
         val context = LocalContext.current
-        val view = LocalView.current
         val bundle = remember(context) { PressKitDemoSeeder.buildSeedBundle(context) }
         val coverBitmap = remember(bundle) { bundle.coverBitmap.asImageBitmap() }
         val hazeState = remember { HazeState() }
@@ -148,10 +145,7 @@ object PressKitSeedRegistry {
             val targetDark = requestedDark ?: return@LaunchedEffect
             val targetMode = if (targetDark) ThemeMode.DARK else ThemeMode.LIGHT
             if (targetDark == isDarkTheme) return@LaunchedEffect
-            val origin = Offset(view.width * 0.5f, view.height * 0.52f)
-            symbioteController.captureAndSetOrigin(view, origin) {
-                onSetThemeMode(targetMode)
-            }
+            onSetThemeMode(targetMode)
         }
 
         val isLight = !isDarkTheme

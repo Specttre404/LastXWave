@@ -368,7 +368,8 @@ fun TrackDetailsSheet(
     ) {
         EdgeToEdgeDialogWindow()
         val currentSpecs = specs ?: TrackSpecs(title = title, artist = artist, album = album, artworkUrl = artworkUrl)
-        val numberFormatter = NumberFormat.getNumberInstance(Locale.getDefault())
+        val activeLocale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
+        val numberFormatter = NumberFormat.getNumberInstance(activeLocale)
 
         Column(
             modifier = Modifier

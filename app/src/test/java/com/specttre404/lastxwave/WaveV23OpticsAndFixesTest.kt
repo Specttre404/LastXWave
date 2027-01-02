@@ -46,12 +46,9 @@ class WaveV23OpticsAndFixesTest {
         assertFalse("SettingsRedesignComponents must contain ZERO Vivid HDR Pop string", settingsComponentsText.contains("Vivid HDR Pop"))
         assertTrue("SettingsRedesignComponents must use Vivid Wide-Gamut Pop", settingsComponentsText.contains("Vivid Wide-Gamut Pop"))
 
-        val symbioteText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must implement SymbioteThemeTransition", symbioteText.contains("SymbioteThemeTransition"))
-        assertTrue("SymbioteThemeTransition must use SymbioteField for 1:1 physics", symbioteText.contains("SymbioteField"))
-
-        val mainActivityText = findFile("src/main/java/com/specttre404/lastxwave/MainActivity.kt").readText()
-        assertTrue("MainActivity must wire SymbioteThemeTransition", mainActivityText.contains("SymbioteThemeTransition"))
+        val themeText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/Theme.kt").readText()
+        assertTrue("Theme.kt must cross-fade unified Harmonious Prism surface cleanly", themeText.contains("animateColorAsState"))
+        assertFalse("MainActivity must NOT wire purged SymbioteThemeTransition", findFile("src/main/java/com/specttre404/lastxwave/MainActivity.kt").readText().contains("SymbioteThemeTransition"))
 
         val constellationsText = findFile("src/main/java/com/specttre404/lastxwave/ui/player/ConstellationsLyricsView.kt").readText()
         assertTrue("ConstellationsLyricsView must use LocalPrismSurfacePalette", constellationsText.contains("LocalPrismSurfacePalette"))
@@ -77,7 +74,7 @@ class WaveV23OpticsAndFixesTest {
         assertTrue("MainActivity must set isInitialStateReady", mainText.contains("isInitialStateReady"))
         assertTrue("MainActivity must use setKeepOnScreenCondition", mainText.contains("setKeepOnScreenCondition"))
         assertTrue("MainActivity must disable Compose adaptive refresh rate re-voting", mainText.contains("isAdaptiveRefreshRateEnabled"))
-        assertTrue("MainActivity must provide LocalSymbioteToggleController", mainText.contains("LocalSymbioteToggleController"))
+        assertFalse("MainActivity must NOT provide purged LocalSymbioteToggleController", mainText.contains("LocalSymbioteToggleController"))
         assertFalse("MainActivity must not contain legacy ObjectAnimator splash exit animation", mainText.contains("ObjectAnimator.ofFloat(splashView"))
     }
 
@@ -104,17 +101,13 @@ class WaveV23OpticsAndFixesTest {
     }
 
     @Test
-    fun testSymbioteAgslAndSnapshotCapture() {
-        val symbioteText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must use CompositingStrategy.Offscreen", symbioteText.contains("CompositingStrategy.Offscreen"))
-        assertTrue("SymbioteThemeTransition must use PixelCopy", symbioteText.contains("PixelCopy"))
-        assertTrue("SymbioteThemeTransition must use ClipOp.Difference", symbioteText.contains("ClipOp.Difference"))
-        assertTrue("SymbioteThemeTransition must use SymbioteField", symbioteText.contains("SymbioteField"))
-        assertTrue("SymbioteThemeTransition must provide LocalSymbioteToggleController", symbioteText.contains("LocalSymbioteToggleController"))
-        assertFalse("SymbioteThemeTransition must NOT use RuntimeShader", symbioteText.contains("RuntimeShader"))
-
+    fun testSymbiotePurgedAndNoGlobalTapTrap() {
+        assertFalse("SymbioteThemeTransition.kt must be deleted", findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").exists())
+        assertFalse("SymbioteField.kt must be deleted", findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteField.kt").exists())
+        val mainText = findFile("src/main/java/com/specttre404/lastxwave/MainActivity.kt").readText()
+        assertFalse("MainActivity must NOT attach root PointerEventPass.Initial tap trap", mainText.contains("PointerEventPass.Initial"))
         val settingsText = findFile("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsScreen.kt").readText()
-        assertTrue("SettingsScreen must invoke LocalSymbioteToggleController", settingsText.contains("LocalSymbioteToggleController"))
+        assertFalse("SettingsScreen must NOT invoke purged LocalSymbioteToggleController", settingsText.contains("LocalSymbioteToggleController"))
     }
 
     @Test
@@ -138,11 +131,8 @@ class WaveV23OpticsAndFixesTest {
 
     @Test
     fun testWaveV23Seal6FinalLocks() {
-        val symbioteText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must use SymbioteField", symbioteText.contains("SymbioteField"))
-
         val settingsText = findFile("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsScreen.kt").readText()
-        assertTrue("SettingsScreen must compute 5-state tone segment tap origin", settingsText.contains("(idx + 0.5f) / 5f"))
+        assertTrue("SettingsScreen must render unified 5-state ThemeModeSelectorCard", settingsText.contains("ThemeModeSelectorCard("))
 
         val mainText = findFile("src/main/java/com/specttre404/lastxwave/MainActivity.kt").readText()
         assertTrue("MainActivity must use isInitialStateReady", mainText.contains("isInitialStateReady"))
@@ -170,9 +160,8 @@ class WaveV23OpticsAndFixesTest {
         assertTrue("app/build.gradle.kts must pin minSdk = 35 (native java.nio without desugaring)", gradleText.contains("minSdk = 35"))
         assertFalse("app/build.gradle.kts must NOT use legacy desugar_jdk_libs ohne nio", gradleText.contains("\"com.android.tools:desugar_jdk_libs:2.1.5\""))
 
-        val symbioteText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must use withFrameNanos", symbioteText.contains("withFrameNanos"))
-        assertTrue("SymbioteThemeTransition must check ANIMATOR_DURATION_SCALE", symbioteText.contains("ANIMATOR_DURATION_SCALE"))
+        val themeText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/Theme.kt").readText()
+        assertTrue("Theme.kt must check ANIMATOR_DURATION_SCALE", themeText.contains("ANIMATOR_DURATION_SCALE"))
 
         val lyricsText = findFile("src/main/java/com/specttre404/lastxwave/ui/player/LyricsView.kt").readText()
         assertTrue("LyricsView must guard CARD_POP active Romaji by isDarkTheme", lyricsText.contains("CARD_POP -> if (isDarkTheme) Color.White.copy(alpha = 0.82f)"))

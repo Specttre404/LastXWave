@@ -303,74 +303,71 @@ fun Modifier.canvasLiquidGlassChrome(
     isDark: Boolean = true,
     isBackdropFrozen: Boolean = false,
     accentColor: Color = Color(0xFF8B9DFF),
-    supportsHdr: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") supportsHdr: Boolean = false,
     reflectionsEnabled: Boolean = true,
+    isOled: Boolean = false,
 ): Modifier = drawWithCache {
+    val w = size.width
+    val h = size.height
+    val hasValidSize = w > 1f && h > 1f && w.isFinite() && h.isFinite()
+    val outline = if (hasValidSize) shape.createOutline(size, layoutDirection, this) else null
+    val clipPath = if (outline != null) {
+        androidx.compose.ui.graphics.Path().apply {
+            when (outline) {
+                is androidx.compose.ui.graphics.Outline.Rounded -> addRoundRect(outline.roundRect)
+                is androidx.compose.ui.graphics.Outline.Rectangle -> addRect(outline.rect)
+                is androidx.compose.ui.graphics.Outline.Generic -> addPath(outline.path)
+            }
+        }
+    } else null
+
+    val peakAlpha = PrismShaders.reflectionPeakAlpha(isDark = isDark, isOled = isOled)
+    val safeAccent = accentColor.toClampedSrgb()
+    val specularRimBrush = if (hasValidSize) {
+        PrismShaders.createSpecularRimBrush(size = size, isDark = isDark, isOled = isOled, accent = safeAccent)
+    } else null
+    val diagonalSheen = if (hasValidSize) {
+        safeLinearGradient(
+            colors = listOf(
+                Color.White.copy(alpha = peakAlpha * 0.65f),
+                safeAccent.copy(alpha = peakAlpha * 0.16f),
+                Color.Transparent,
+            ),
+            start = Offset.Zero,
+            end = Offset(w * 0.78f, h * 0.82f),
+        )
+    } else null
+    val topCatchlight = if (hasValidSize) {
+        safeVerticalGradient(
+            0f to Color.White.copy(alpha = if (isDark) (if (isOled) 0.22f else 0.18f) else 0.62f),
+            1f to Color.Transparent,
+            startY = 0f,
+            endY = maxOf(1f, minOf(h * 0.35f, 18.dp.toPx())),
+        )
+    } else null
+    val strokePx = 1.dp.toPx()
+
     onDrawWithContent {
         drawContent()
-        val rawHighlight = if (isDark) {
-            Color.White.copy(alpha = 0.24f)
-        } else {
-            Color.White.copy(alpha = 0.66f)
-        }
-        val highlightColor = HarmoniousPrismMath.extendedLuminanceColor(
-            base = rawHighlight,
-            headroomBoost = 1.40f,
-            supportsHdr = supportsHdr,
-        )
-        val prismSheen = HarmoniousPrismMath.extendedLuminanceColor(
-            base = accentColor.copy(alpha = if (isDark) 0.16f else 0.20f),
-            headroomBoost = 1.28f,
-            supportsHdr = supportsHdr,
-        )
-        val outline = shape.createOutline(size, layoutDirection, this)
+        if (!hasValidSize || outline == null) return@onDrawWithContent
         if (isBackdropFrozen) {
             drawOutline(
                 outline = outline,
-                color = rawHighlight,
-                style = Stroke(width = 1.dp.toPx()),
+                color = Color.White.copy(alpha = if (isDark) 0.14f else 0.36f),
+                style = Stroke(width = strokePx),
             )
             return@onDrawWithContent
         }
-        val shadowColor = if (isDark) {
-            Color.Black.copy(alpha = 0.36f)
-        } else {
-            accentColor.copy(alpha = 0.14f)
+        if (reflectionsEnabled && clipPath != null && diagonalSheen != null && topCatchlight != null) {
+            drawContext.canvas.save()
+            drawContext.canvas.clipPath(clipPath)
+            drawRect(brush = diagonalSheen)
+            drawRect(brush = topCatchlight)
+            drawContext.canvas.restore()
+            if (specularRimBrush != null) {
+                drawOutline(outline = outline, brush = specularRimBrush, style = Stroke(width = strokePx))
+            }
         }
-        if (reflectionsEnabled) {
-            val diagonalReflection = safeLinearGradient(
-                colors = listOf(
-                    highlightColor.copy(alpha = if (isDark) 0.24f else 0.38f),
-                    prismSheen.copy(alpha = if (isDark) 0.12f else 0.18f),
-                    Color.Transparent,
-                    highlightColor.copy(alpha = if (isDark) 0.08f else 0.16f),
-                    Color.Transparent,
-                ),
-                start = Offset(0f, 0f),
-                end = Offset(size.width * 0.90f, size.height),
-            )
-            drawOutline(outline = outline, brush = diagonalReflection)
-            val topSpecularEdge = safeLinearGradient(
-                colors = listOf(
-                    highlightColor.copy(alpha = if (isDark) 0.62f else 0.90f),
-                    prismSheen.copy(alpha = if (isDark) 0.34f else 0.42f),
-                    Color.Transparent,
-                ),
-                start = Offset(0f, 0f),
-                end = Offset(size.width * 0.65f, size.height * 0.45f),
-            )
-            drawOutline(outline = outline, brush = topSpecularEdge, style = Stroke(width = 1.4.dp.toPx()))
-        }
-        val borderBrush = safeLinearGradient(
-            colors = if (reflectionsEnabled) {
-                listOf(highlightColor, prismSheen, Color.Transparent, shadowColor)
-            } else {
-                listOf(rawHighlight.copy(alpha = if (isDark) 0.16f else 0.32f), shadowColor.copy(alpha = 0.18f))
-            },
-            start = Offset(0f, 0f),
-            end = Offset(size.width, size.height),
-        )
-        drawOutline(outline = outline, brush = borderBrush, style = Stroke(width = 1.dp.toPx()))
     }
 }
 

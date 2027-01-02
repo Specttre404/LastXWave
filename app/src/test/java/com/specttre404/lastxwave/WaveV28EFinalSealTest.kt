@@ -111,7 +111,7 @@ class WaveV28EFinalSealTest {
             "v2.8", "Antigravity", "Harmonious Prism", "AlgoSpeak",
             "Canary", "Nightly", "Dev",
             "Curated Android Daily Drivers", "Recommended by Ishan",
-            "Vishal Kaithoju", "Parametric EQ", "AES-256-GCM",
+            "Antigravity", "Parametric EQ", "AES-256-GCM",
             "Sovereign Offline", "16 KB", "SHA-256",
         )
         requiredInBoth.forEach { token ->

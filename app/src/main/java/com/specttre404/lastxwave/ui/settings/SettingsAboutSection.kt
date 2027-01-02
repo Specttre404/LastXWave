@@ -410,7 +410,7 @@ private fun AboutCard(versionName: String) {
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = "Ishan (@Specttre404) · Vishal Kaithoju (Symbiote, MIT) · Antigravity",
+                    text = "Ishan (@Specttre404) · Antigravity",
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                     color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,

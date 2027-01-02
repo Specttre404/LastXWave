@@ -77,7 +77,6 @@ class WaveV28F1RippleAboutLineageTest {
             "Ananta Dhvani",
             "LastWaveX",
             "LastXWave",
-            "Vishal Kaithoju",
             "Antigravity",
             "SignalLineageSheet",
             "PrismDnaSheet",
@@ -88,8 +87,8 @@ class WaveV28F1RippleAboutLineageTest {
         }
         val appearanceText = projectFile("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsAppearanceSection.kt").readText()
         assertTrue(
-            "SettingsAppearanceSection must expose touchCausticRipplesEnabled toggle",
-            appearanceText.contains("touchCausticRipplesEnabled"),
+            "SettingsAppearanceSection must expose Specular Reflections & Depth toggle",
+            appearanceText.contains("prismReflectionsEnabled"),
         )
     }
 

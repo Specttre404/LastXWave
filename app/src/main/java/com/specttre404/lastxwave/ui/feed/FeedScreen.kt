@@ -1276,7 +1276,7 @@ private fun FeedFooter(lastUpdatedMillis: Long) {
             textAlign = TextAlign.Center,
         )
         Text(
-            "Crafted with passion by Ishan",
+            "Engineered locally by Ishan",
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,

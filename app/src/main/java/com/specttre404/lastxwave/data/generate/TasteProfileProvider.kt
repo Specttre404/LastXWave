@@ -133,7 +133,7 @@ class TasteProfileProvider @Inject constructor(
         val hasPersonalSignals = hadLastFmTaste || ytMusicRecentRaw.isNotEmpty() ||
             ytMusicLikedRaw.isNotEmpty() || ytMusicFeedRaw.isNotEmpty()
 
-        // Seamless chart seeding fallback if user data is missing or user is a guest
+        // Direct chart seeding fallback if user data is missing or user is a guest
         if (!hasPersonalSignals) {
             coroutineScope {
                 val chartTracksDeferred = async(Dispatchers.IO) { call(mapOf("method" to "chart.gettoptracks", "limit" to "50")) }

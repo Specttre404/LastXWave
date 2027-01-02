@@ -62,13 +62,10 @@ class WaveV25PrismAscensionTest {
     }
 
     @Test
-    fun testSymbioteOutwardDarkToLightAndSmoothnessLock() {
-        val transition = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must reuse SymbioteFieldCache", transition.contains("SymbioteFieldCache"))
-        assertTrue("SymbioteThemeTransition must clamp frame dt", transition.contains("coerceAtMost("))
-        assertTrue("SymbioteThemeTransition must drive outward sweep 0f -> 1f for BOTH directions", transition.contains("val eased =") && transition.contains("sweepProgress"))
-        assertFalse("SymbioteThemeTransition must NOT allocate Path() per frame", transition.contains("val boundaryPath = Path()"))
-        assertTrue("SymbioteThemeTransition must punch out snapshot from tap origin via ClipOp.Difference", transition.contains("ClipOp.Difference"))
+    fun testSymbiotePurgedAndUnifiedCrossFadeLock() {
+        assertFalse("SymbioteThemeTransition.kt must be purged", findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").exists())
+        val themeText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/Theme.kt").readText()
+        assertTrue("Theme.kt must drive non-blocking 180ms crossfade", themeText.contains("animateColorAsState"))
     }
 
     @Test
@@ -128,7 +125,7 @@ class WaveV25PrismAscensionTest {
         assertTrue("AboutCard must exist in SettingsScreen/SettingsAboutSection", aboutStart >= 0)
         val aboutSlice = settingsText.substring(aboutStart, minOf(settingsText.length, aboutStart + 8000))
         assertTrue("AboutCard must contain >= 10 AlgoSpeak markers", countAlgoSpeakMarkers(aboutSlice) >= 10)
-        assertTrue("AboutCard must credit Vishal Kaithoju", aboutSlice.contains("Vishal Kaithoju"))
+        assertTrue("AboutCard must credit Antigravity", aboutSlice.contains("Antigravity"))
         assertTrue("AboutCard must mention Android 15 and Android 18", aboutSlice.contains("Android 15") && aboutSlice.contains("Android 18"))
         assertFalse("AboutCard must contain ZERO AIGC", aboutSlice.contains("AIGC"))
         assertFalse("AboutCard must contain ZERO Generative AI", aboutSlice.contains("Generative AI"))

@@ -264,7 +264,6 @@ internal fun PrismOpticsCustomizationCard(
     val glassPerf = com.specttre404.lastxwave.ui.theme.fusion.GlassPerformanceMode.fromId(misc.glassPerformanceMode)
     val cornerScale = com.specttre404.lastxwave.ui.theme.fusion.PrismCornerScale.fromId(misc.prismCornerScale)
     val densityMode = com.specttre404.lastxwave.ui.theme.fusion.UiDensityMode.fromId(misc.uiDensityMode)
-    val symbioteSpeed = com.specttre404.lastxwave.ui.theme.fusion.SymbioteSpeedStyle.fromId(misc.symbioteSpeedStyle)
     val codecStyle = com.specttre404.lastxwave.ui.theme.fusion.CodecPillStyle.fromId(misc.codecPillStyle)
     val activeIcon = com.specttre404.lastxwave.ui.theme.AppIconStyle.fromId(misc.appIconStyle)
 
@@ -279,7 +278,7 @@ internal fun PrismOpticsCustomizationCard(
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Prism Optics & Icon Drip", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Haze 2.3 squircle glass, speed, density, accent wheel & 4 launcher icons", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Haze 2.3 squircle glass, reflections, density & 4 matched icons", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -296,16 +295,16 @@ internal fun PrismOpticsCustomizationCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Tap Caustic Ripples", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text("Specular Reflections & Depth", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                     Text(
-                        "Zero-alloc Srgb rings on deliberate taps (0% idle burn)",
+                        "Calibrated top-rim catchlight & diagonal sheen on floating chrome",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Switch(
-                    checked = misc.touchCausticRipplesEnabled,
-                    onCheckedChange = viewModel::setTouchCausticRipplesEnabled,
+                    checked = misc.prismReflectionsEnabled,
+                    onCheckedChange = viewModel::setPrismReflectionsEnabled,
                 )
             }
 
@@ -460,13 +459,6 @@ internal fun PrismOpticsCustomizationCard(
                 }
             }
 
-            Text("Symbiote Morph Speed", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            val speeds = com.specttre404.lastxwave.ui.theme.fusion.SymbioteSpeedStyle.entries
-            com.specttre404.lastxwave.ui.theme.fusion.ExpressiveConnectedButtonGroup(
-                items = speeds.map { it.algoLabel to (symbioteSpeed == it) },
-                onSelect = { idx -> viewModel.setSymbioteSpeedStyle(speeds[idx]) },
-            )
-
             Text("Font Family Vibe", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             val activeFont = com.specttre404.lastxwave.ui.theme.AppFontFamily.fromId(misc.selectedFontFamily)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -554,27 +546,22 @@ internal fun PrismOpticsCustomizationCard(
                 )
             }
 
-            Text("App Icon Drip (4 Adaptive Prism Crests)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text("App Icon Drip (4 Matched Acoustic Crests)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 com.specttre404.lastxwave.ui.theme.AppIconStyle.entries.forEach { iconStyle ->
                     val selected = activeIcon == iconStyle
-                    val bgPreview = when (iconStyle) {
-                        com.specttre404.lastxwave.ui.theme.AppIconStyle.PRISM_DEFAULT -> com.specttre404.lastxwave.ui.theme.fusion.safeLinearGradient(listOf(Color(0xFF14103B), Color(0xFF4C1D95), Color(0xFF0369A1)))
-                        com.specttre404.lastxwave.ui.theme.AppIconStyle.STEALTH_MONOCHROME -> com.specttre404.lastxwave.ui.theme.fusion.safeLinearGradient(listOf(Color(0xFF020204), Color(0xFF18181B)))
-                        com.specttre404.lastxwave.ui.theme.AppIconStyle.CYBER_CYAN -> com.specttre404.lastxwave.ui.theme.fusion.safeLinearGradient(listOf(Color(0xFF010D1A), Color(0xFF042A44), Color(0xFF00B4D8)))
-                        com.specttre404.lastxwave.ui.theme.AppIconStyle.OBSIDIAN_VENOM -> com.specttre404.lastxwave.ui.theme.fusion.safeLinearGradient(listOf(Color(0xFF030408), Color(0xFF29354A), Color(0xFF05070C)))
-                    }
-                    val ringBrush = when {
-                        selected -> com.specttre404.lastxwave.ui.theme.fusion.safeLinearGradient(listOf(MaterialTheme.colorScheme.primary, Color.White.copy(alpha = 0.85f), MaterialTheme.colorScheme.tertiary))
-                        else -> com.specttre404.lastxwave.ui.theme.fusion.safeLinearGradient(listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.06f)))
-                    }
-                    val fgTint = when (iconStyle) {
-                        com.specttre404.lastxwave.ui.theme.AppIconStyle.CYBER_CYAN -> Color(0xFF00F0FF)
-                        com.specttre404.lastxwave.ui.theme.AppIconStyle.OBSIDIAN_VENOM -> Color(0xFFE2E8F0)
-                        else -> Color.White
+                    val palette = com.specttre404.lastxwave.ui.theme.fusion.LocalPrismSurfacePalette.current
+                    val ringBrush = if (selected) {
+                        com.specttre404.lastxwave.ui.theme.fusion.safeLinearGradient(
+                            listOf(palette.accentFill, palette.accentInk),
+                        )
+                    } else {
+                        com.specttre404.lastxwave.ui.theme.fusion.safeLinearGradient(
+                            listOf(palette.inkSubtle.copy(alpha = 0.24f), Color.Transparent),
+                        )
                     }
                     Surface(
                         onClick = {
@@ -584,7 +571,7 @@ internal fun PrismOpticsCustomizationCard(
                         },
                         shape = com.specttre404.lastxwave.ui.theme.fusion.rememberPrismCornerShape(18.dp),
                         border = BorderStroke(if (selected) 2.dp else 1.dp, ringBrush),
-                        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.32f) else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.32f),
+                        color = if (selected) palette.s2 else palette.s1,
                         modifier = Modifier.weight(1f),
                     ) {
                         Column(
@@ -592,19 +579,30 @@ internal fun PrismOpticsCustomizationCard(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
+                            // 100% 1-to-1 preview: renders the EXACT adaptive bg + fg vectors used by <activity-alias>
                             Box(
                                 modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(com.specttre404.lastxwave.ui.theme.fusion.prismCornerShape(13.dp, com.specttre404.lastxwave.ui.theme.fusion.PrismCornerScale.PLUSH))
-                                    .background(bgPreview)
-                                    .border(1.dp, Color.White.copy(alpha = if (selected) 0.55f else 0.22f), com.specttre404.lastxwave.ui.theme.fusion.prismCornerShape(13.dp, com.specttre404.lastxwave.ui.theme.fusion.PrismCornerScale.PLUSH)),
+                                    .size(48.dp)
+                                    .clip(com.specttre404.lastxwave.ui.theme.fusion.prismCornerShape(14.dp, com.specttre404.lastxwave.ui.theme.fusion.PrismCornerScale.PLUSH)),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(Icons.Filled.GraphicEq, contentDescription = iconStyle.algoLabel, tint = fgTint, modifier = Modifier.size(22.dp))
+                                androidx.compose.foundation.Image(
+                                    painter = androidx.compose.ui.res.painterResource(iconStyle.backgroundRes),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                )
+                                androidx.compose.foundation.Image(
+                                    painter = androidx.compose.ui.res.painterResource(iconStyle.foregroundRes),
+                                    contentDescription = iconStyle.algoLabel,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                                )
                             }
                             Text(
                                 text = iconStyle.algoLabel,
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                color = palette.ink,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 maxLines = 1,
                                 textAlign = TextAlign.Center,

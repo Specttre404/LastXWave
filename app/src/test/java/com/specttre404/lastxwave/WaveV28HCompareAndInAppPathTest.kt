@@ -24,8 +24,8 @@ class WaveV28HCompareAndInAppPathTest {
         val html = projectFile("docs/index.html").readText()
         val required = listOf(
             "v2.8", "v2.0", "v1.7.0",
-            "Tap Caustic Ripples",
-            "UI Density Scale",
+            "Live DSP Telemetry",
+            "4-Hub Settings",
             "2 AM Night Rig",
             "AES-256-GCM",
             "Sovereign Offline",

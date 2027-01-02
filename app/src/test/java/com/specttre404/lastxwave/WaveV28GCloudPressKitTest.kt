@@ -27,10 +27,10 @@ class WaveV28GCloudPressKitTest {
         val mainSeeder = projectFile("app/src/main/java/com/specttre404/lastxwave/debug/PressKitDemoSeeder.kt")
         assertFalse("PressKitDemoSeeder.kt must NOT exist under app/src/main/", mainSeeder.exists())
 
-        val releaseSeeder = projectFile("app/src/release/java/com/lastwave/app/debug/PressKitDemoSeeder.kt")
+        val releaseSeeder = projectFile("app/src/release/java/com/specttre404/lastxwave/debug/PressKitDemoSeeder.kt")
         assertFalse("PressKitDemoSeeder.kt must NOT exist under app/src/release/", releaseSeeder.exists())
 
-        val releaseRegistry = projectFile("app/src/release/java/com/lastwave/app/debug/PressKitSeedRegistry.kt")
+        val releaseRegistry = projectFile("app/src/release/java/com/specttre404/lastxwave/debug/PressKitSeedRegistry.kt")
         assertTrue("Release no-op PressKitSeedRegistry.kt must exist", releaseRegistry.exists())
         val releaseText = releaseRegistry.readText()
         assertTrue("Release PressKitSeedRegistry must be a no-op", releaseText.contains("= Unit"))

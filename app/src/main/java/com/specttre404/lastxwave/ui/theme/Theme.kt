@@ -92,6 +92,12 @@ fun LastWaveTheme(
         else buildAppTypography(themeState.selectedFontFamily)
     }
 
+    val animatedBg = androidx.compose.animation.animateColorAsState(
+        targetValue = activePalette.bg,
+        animationSpec = androidx.compose.animation.core.tween(if (isReducedMotion) 0 else 180),
+        label = "prismUnifiedBgFade",
+    ).value
+
     MaterialTheme(
         colorScheme = activeColorScheme,
         typography = resolvedTypography,
@@ -99,7 +105,8 @@ fun LastWaveTheme(
     ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = activePalette.bg,
+            color = animatedBg,
+            contentColor = activePalette.ink,
         ) {
             CompositionLocalProvider(
                 LocalDensity provides calibratedDensity,
@@ -122,7 +129,6 @@ fun LastWaveTheme(
                 com.specttre404.lastxwave.ui.theme.fusion.LocalGlassPerformanceMode provides themeState.glassPerformanceMode,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalPrismCornerScale provides themeState.prismCornerScale,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalUiDensityMode provides themeState.uiDensityMode,
-                com.specttre404.lastxwave.ui.theme.fusion.LocalSymbioteSpeedStyle provides themeState.symbioteSpeedStyle,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalCodecPillStyle provides themeState.codecPillStyle,
                 dev.chrisbanes.haze.LocalHazePerformanceMode provides themeState.glassPerformanceMode.toHazePerformanceMode(),
             ) {

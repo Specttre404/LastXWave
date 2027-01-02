@@ -1097,10 +1097,6 @@ class SettingsViewModel @Inject constructor(
         com.specttre404.lastxwave.ui.theme.AppIconManager.applyAppIcon(context, style)
     }
 
-    fun setSymbioteSpeedStyle(style: com.specttre404.lastxwave.ui.theme.fusion.SymbioteSpeedStyle) = launchSettingsAction("update symbiote speed") {
-        settingsPreferences.setSymbioteSpeedStyle(style.id)
-    }
-
     fun setCustomAccentColorArgb(argb: Long) = launchSettingsAction("update custom accent color") {
         settingsPreferences.setCustomAccentColorArgb(argb)
     }

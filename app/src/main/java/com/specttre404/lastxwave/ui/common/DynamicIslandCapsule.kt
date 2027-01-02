@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 
 /**
  * DynamicIslandCapsule: Purged ghost notch element. Area under the hardware
- * camera cutout is 100% clean, seamless, and free of artifacts.
+ * camera cutout is 100% clean, flat, and free of artifacts.
  */
 @Suppress("UNUSED_PARAMETER")
 @Composable

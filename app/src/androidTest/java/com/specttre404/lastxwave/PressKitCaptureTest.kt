@@ -17,7 +17,7 @@ import java.io.FileOutputStream
  *
  * Invoke via:
  *  - `adb shell am instrument -w -e mode shots com.specttre404.lastxwave.test/com.specttre404.lastxwave.PressKitCaptureTest`
- *  - `adb shell am instrument -w -e mode venom com.specttre404.lastxwave.test/com.specttre404.lastxwave.PressKitCaptureTest`
+ *  - `adb shell am instrument -w -e mode flip com.specttre404.lastxwave.test/com.specttre404.lastxwave.PressKitCaptureTest`
  */
 class PressKitCaptureTest : Instrumentation() {
 
@@ -34,7 +34,7 @@ class PressKitCaptureTest : Instrumentation() {
         try {
             val mode = launchArgs.getString("mode") ?: "shots"
             when (mode.lowercase()) {
-                "venom" -> recordVenomSymbioteFlip()
+                "flip" -> recordThemeFlip()
                 else -> captureFiveUniversalShots()
             }
             result.putString("stream", "OK mode=$mode\n")
@@ -81,18 +81,18 @@ class PressKitCaptureTest : Instrumentation() {
         activity.finish()
     }
 
-    fun recordVenomSymbioteFlip() {
+    fun recordThemeFlip() {
         val activity = launchScene("shot1")
         SystemClock.sleep(1_200L)
         waitForIdleSync()
         SystemClock.sleep(500L)
 
-        // Trigger real outward Venom Symbiote Dark Prism -> Light Crystal morph.
-        dispatchScene(activity, "venom_to_light")
+        // Trigger Dark -> Light surface cross-fade.
+        dispatchScene(activity, "flip_to_light")
         SystemClock.sleep(2_200L)
 
-        // Trigger return outward Venom Symbiote Light Crystal -> Dark Prism morph.
-        dispatchScene(activity, "venom_to_dark")
+        // Trigger Light -> Dark surface cross-fade.
+        dispatchScene(activity, "flip_to_dark")
         SystemClock.sleep(1_800L)
         activity.finish()
     }

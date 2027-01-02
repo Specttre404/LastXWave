@@ -32,14 +32,9 @@ class WaveV24MasterGuardrailTest {
 
     @Test
     fun testCrashGuardsAndNoPerFrameSnapshotRecording() {
-        val symbioteText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must use CompositingStrategy.Offscreen", symbioteText.contains("CompositingStrategy.Offscreen"))
-        assertTrue("SymbioteThemeTransition must use capturedSnapshot", symbioteText.contains("capturedSnapshot"))
-        assertTrue("SymbioteThemeTransition must use PixelCopy", symbioteText.contains("PixelCopy"))
-        assertTrue("SymbioteThemeTransition must pass dstSize = to drawImage", symbioteText.contains("dstSize ="))
-        assertTrue("SymbioteThemeTransition must use androidx.lifecycle.compose.LocalLifecycleOwner", symbioteText.contains("androidx.lifecycle.compose.LocalLifecycleOwner"))
-        assertFalse("SymbioteThemeTransition must NOT record snapshot per frame", symbioteText.contains("oldSnapshotLayer.record"))
-        assertFalse("SymbioteThemeTransition must NOT cancel on LocalBackdropFrozen tap jitter", symbioteText.contains("LaunchedEffect(isBackdropFrozen)"))
+        assertFalse("SymbioteThemeTransition.kt must be purged", findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").exists())
+        val themeText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/Theme.kt").readText()
+        assertTrue("Theme.kt must perform clean non-blocking crossfade", themeText.contains("animateColorAsState"))
 
         val constellationsText = findFile("src/main/java/com/specttre404/lastxwave/ui/player/ConstellationsLyricsView.kt").readText()
         assertTrue("ConstellationsLyricsView must guard zero size width", constellationsText.contains("size.width < 1f"))
@@ -227,64 +222,9 @@ class WaveV24MasterGuardrailTest {
     }
 
     @Test
-    fun testSymbioteField1To1PhysicsMath() {
-        assertEquals(0f, com.specttre404.lastxwave.ui.theme.SymbioteField.smoothStep(0f), 0.001f)
-        assertEquals(0.5f, com.specttre404.lastxwave.ui.theme.SymbioteField.smoothStep(0.5f), 0.001f)
-        assertEquals(1.0f, com.specttre404.lastxwave.ui.theme.SymbioteField.smoothStep(1.0f), 0.001f)
-        assertTrue(com.specttre404.lastxwave.ui.theme.SymbioteField.boundaryRadius(100f, 100f, 360f, 640f, 0.5f) > 0f)
-
-        val fieldText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteField.kt").readText()
-        assertTrue("SymbioteField must contain cObsidianBody 0xFF040508", fieldText.contains("0xFF040508"))
-        assertTrue("SymbioteField must contain cDeepSlate 0xFF11151D", fieldText.contains("0xFF11151D"))
-        assertTrue("SymbioteField must contain cMidSteel 0xFF28313E", fieldText.contains("0xFF28313E"))
-        assertTrue("SymbioteField must contain cSpecularBand 0xFF627589", fieldText.contains("0xFF627589"))
-        assertTrue("SymbioteField must contain cRazorWet 0xFFC1D4E5", fieldText.contains("0xFFC1D4E5"))
-        assertTrue("SymbioteField must contain cBounceEdge 0xFF1B232E", fieldText.contains("0xFF1B232E"))
-        assertTrue("SymbioteField must contain cBackRimGlint 0xFF8E9BAE", fieldText.contains("0xFF8E9BAE"))
-        assertTrue("SymbioteField must contain trailOffset(", fieldText.contains("trailOffset("))
-        assertTrue("SymbioteField must contain startTrail for flush-rim attachment", fieldText.contains("startTrail"))
-        assertFalse("SymbioteField must NOT call drawLine(", fieldText.contains("drawLine("))
-        assertFalse("SymbioteField must NOT double-multiply density inside ribbon()", fieldText.contains("pr[idx] * (offset + half) * density"))
-        assertFalse("SymbioteField must NOT apply extra * 0.5f on widthFn", fieldText.contains("widthFn(idx) * 0.5f"))
-        assertFalse("SymbioteField must NOT double-invert retraction progress", fieldText.contains("if (spreading) t else (1f - t)"))
-        assertFalse("SymbioteField must NOT double-multiply scale in armLength", fieldText.contains("cos(i * 17.0f)) * scale"))
-
-        val mobileField = com.specttre404.lastxwave.ui.theme.SymbioteField(360f, 800f, 180f, 400f)
-        assertEquals(36, mobileField.armCount)
-        assertEquals(160, mobileField.segments)
-        val desktopField = com.specttre404.lastxwave.ui.theme.SymbioteField(1024f, 768f, 512f, 384f)
-        assertEquals(54, desktopField.armCount)
-        assertEquals(352, desktopField.segments)
-
-        for (i in 0 until mobileField.armCount) {
-            assertTrue("armLength[$i] must be > 0", mobileField.armLength[i] > 0f)
-            assertTrue("armSize[$i] must be > 0", mobileField.armSize[i] > 0f)
-            assertEquals(1f, hypot(mobileField.armDx[i], mobileField.armDy[i]), 0.001f)
-        }
-
-        // Verify 360-degree radial distribution and flush-rim attachment
-        var seenQ1 = false
-        var seenQ2 = false
-        var seenQ3 = false
-        var seenQ4 = false
-        for (i in 0 until mobileField.armCount) {
-            val (tx, ty) = mobileField.sampleTrail(dist = 200f, armIndex = i, wave = 1.5f, strength = mobileField.scale * 0.8f)
-            val dx = tx - mobileField.originX
-            val dy = ty - mobileField.originY
-            if (dx > 0f && dy > 0f) seenQ1 = true
-            if (dx < 0f && dy > 0f) seenQ2 = true
-            if (dx < 0f && dy < 0f) seenQ3 = true
-            if (dx > 0f && dy < 0f) seenQ4 = true
-            assertTrue("Arm $i trail must radiate past dist minus margin", hypot(dx, dy) > 150f)
-        }
-        assertTrue("trail must cover all 4 quadrants 360°", seenQ1 && seenQ2 && seenQ3 && seenQ4)
-
-        val transitionText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue("SymbioteThemeTransition must reuse cached SymbioteField", transitionText.contains("SymbioteFieldCache"))
-        assertTrue("SymbioteThemeTransition must invoke field.render directly", transitionText.contains("field.render("))
-        assertFalse("SymbioteThemeTransition must NOT allocate Path() per frame", transitionText.contains("val boundaryPath = Path()"))
-        assertFalse("SymbioteThemeTransition must NOT call SymbioteField.drawSymbiote per frame", transitionText.contains("SymbioteField.drawSymbiote("))
-        assertFalse("SymbioteThemeTransition must NOT call SymbioteField.buildBoundaryPath per frame", transitionText.contains("SymbioteField.buildBoundaryPath("))
+    fun testSymbiotePurgedAndDensityScaleRetained() {
+        assertFalse("SymbioteField.kt must be purged", findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteField.kt").exists())
+        assertFalse("SymbioteThemeTransition.kt must be purged", findFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").exists())
 
         val settingsText = (findFile("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsScreen.kt").readText() + findFile("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsAboutSection.kt").readText() + findFile("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsIntegrationsSection.kt").readText() + findFile("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsSystemDiagnosticsSection.kt").readText())
         assertTrue("SettingsScreen must contain UI Density Scale", settingsText.contains("UI Density Scale"))
@@ -305,7 +245,7 @@ class WaveV24MasterGuardrailTest {
 
         val readmeText = findFile("README.md").readText()
         assertTrue("README.md must contain >= 8 AlgoSpeak markers", countAlgoSpeakMarkers(readmeText) >= 8)
-        assertTrue("README.md must credit Vishal Kaithoju", readmeText.contains("Vishal Kaithoju"))
+        assertTrue("README.md must credit Antigravity", readmeText.contains("Antigravity"))
         assertFalse("README.md must contain ZERO AIGC", readmeText.contains("AIGC"))
         assertFalse("README.md must contain ZERO Generative AI", readmeText.contains("Generative AI"))
         assertFalse("README.md must contain ZERO standalone HDR", hdrPattern.containsMatchIn(readmeText))
@@ -323,7 +263,7 @@ class WaveV24MasterGuardrailTest {
 
         val docsHtml = docsBytes.toString(Charsets.UTF_8)
         assertTrue("docs/index.html must contain >= 8 AlgoSpeak markers", countAlgoSpeakMarkers(docsHtml) >= 8)
-        assertTrue("docs/index.html must credit Vishal Kaithoju", docsHtml.contains("Vishal Kaithoju"))
+        assertTrue("docs/index.html must credit Antigravity", docsHtml.contains("Antigravity"))
         assertFalse("docs/index.html must contain ZERO AIGC", docsHtml.contains("AIGC"))
         assertFalse("docs/index.html must contain ZERO Generative AI", docsHtml.contains("Generative AI"))
         assertFalse("docs/index.html must contain ZERO standalone HDR", hdrPattern.containsMatchIn(docsHtml))

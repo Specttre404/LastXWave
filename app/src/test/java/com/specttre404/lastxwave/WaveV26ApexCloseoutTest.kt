@@ -208,7 +208,7 @@ class WaveV26ApexCloseoutTest {
         assertTrue("LyricsView must resolve contrast-locked LocalPrismSurfacePalette", lyricsText.contains("LocalPrismSurfacePalette"))
 
         val glassText = findFile("src/main/java/com/specttre404/lastxwave/ui/theme/fusion/LiquidGlassEngine.kt").readText()
-        assertTrue("LiquidGlassEngine must apply extendedLuminanceColor", glassText.contains("extendedLuminanceColor"))
+        assertTrue("LiquidGlassEngine must apply calibrated PrismShaders specular rim", glassText.contains("PrismShaders.createSpecularRimBrush"))
 
         val ringtoneText = findFile("src/main/java/com/specttre404/lastxwave/ui/ringtone/RingtoneStudioSheet.kt").readText()
         assertTrue("RingtoneStudioSheet must guide online tracks to download first", ringtoneText.contains("Stash Offline First") || ringtoneText.contains("Download Now"))

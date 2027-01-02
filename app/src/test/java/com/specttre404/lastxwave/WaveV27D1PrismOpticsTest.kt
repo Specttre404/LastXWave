@@ -6,7 +6,6 @@ import com.specttre404.lastxwave.ui.theme.AppIconStyle
 import com.specttre404.lastxwave.ui.theme.fusion.CodecPillStyle
 import com.specttre404.lastxwave.ui.theme.fusion.GlassPerformanceMode
 import com.specttre404.lastxwave.ui.theme.fusion.PrismCornerScale
-import com.specttre404.lastxwave.ui.theme.fusion.SymbioteSpeedStyle
 import com.specttre404.lastxwave.ui.theme.fusion.UiDensityMode
 import dev.chrisbanes.haze.HazePerformanceMode
 import java.io.File
@@ -34,7 +33,7 @@ class WaveV27D1PrismOpticsTest {
             assertTrue("Selected alias must be true", plan[selected.aliasClassName] == true)
         }
         assertEquals(AppIconStyle.PRISM_DEFAULT, AppIconStyle.fromId("unknown_id"))
-        assertEquals(AppIconStyle.OBSIDIAN_VENOM, AppIconStyle.fromId("obsidian_venom"))
+        assertEquals(AppIconStyle.MONOCHROME_MATRIX, AppIconStyle.fromId("mono_matrix"))
     }
 
     @Test
@@ -65,11 +64,6 @@ class WaveV27D1PrismOpticsTest {
         assertEquals(20.0f, PrismCornerScale.BALANCED.scaledDp(20f), 0.01f)
         assertEquals(27.0f, PrismCornerScale.PLUSH.scaledDp(20f), 0.01f)
 
-        // SymbioteSpeedStyle durations (450 / 750 / 0 ms)
-        assertEquals(450f, SymbioteSpeedStyle.SNAPPY.durationMs, 0.01f)
-        assertEquals(750f, SymbioteSpeedStyle.CINEMATIC.durationMs, 0.01f)
-        assertEquals(0f, SymbioteSpeedStyle.INSTANT.durationMs, 0.01f)
-
         // UiDensityMode & CodecPillStyle
         assertTrue(UiDensityMode.COMPACT.rowVerticalPaddingDp < UiDensityMode.COZY.rowVerticalPaddingDp)
         assertEquals(4, CodecPillStyle.entries.size)
@@ -88,9 +82,10 @@ class WaveV27D1PrismOpticsTest {
             val shortName = "." + style.aliasClassName.substringAfterLast('.')
             assertTrue("Manifest must include $shortName", manifest.contains("android:name=\"$shortName\""))
         }
-        assertTrue(projectFile("src/main/res/mipmap-anydpi-v26/ic_launcher_stealth.xml").exists())
-        assertTrue(projectFile("src/main/res/mipmap-anydpi-v26/ic_launcher_cyber.xml").exists())
-        assertTrue(projectFile("src/main/res/mipmap-anydpi-v26/ic_launcher_venom.xml").exists())
+        assertTrue(projectFile("src/main/res/mipmap-anydpi-v26/ic_launcher_charcoal.xml").exists())
+        assertTrue(projectFile("src/main/res/mipmap-anydpi-v26/ic_launcher_obsidian.xml").exists())
+        assertTrue(projectFile("src/main/res/mipmap-anydpi-v26/ic_launcher_mono.xml").exists())
+        assertFalse(projectFile("src/main/res/mipmap-anydpi-v26/ic_launcher_venom.xml").exists())
 
         val glassText = projectFile("src/main/java/com/specttre404/lastxwave/ui/theme/fusion/LiquidGlassEngine.kt").readText()
         assertTrue(glassText.contains("ContinuousRoundedCornerShape"))
@@ -105,8 +100,7 @@ class WaveV27D1PrismOpticsTest {
         val coverFlowText = projectFile("src/main/java/com/specttre404/lastxwave/ui/common/PrismParallaxCoverFlow.kt").readText()
         assertTrue(coverFlowText.contains("carouselParallaxScrollEffect"))
 
-        val symbioteText = projectFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").readText()
-        assertTrue(symbioteText.contains("LocalSymbioteSpeedStyle"))
+        assertFalse(projectFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteThemeTransition.kt").exists())
         val serviceText = projectFile("src/main/java/com/specttre404/lastxwave/playback/MusicPlaybackService.kt").readText()
         assertTrue(serviceText.contains("lockscreenCoverBlurEnabled"))
         assertTrue(serviceText.contains("applyLockscreenCoverBlur"))

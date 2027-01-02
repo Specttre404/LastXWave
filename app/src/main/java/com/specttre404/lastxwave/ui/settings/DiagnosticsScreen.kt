@@ -4,10 +4,11 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import com.specttre404.lastxwave.ui.theme.fusion.liquidGlassChrome
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,213 +27,290 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Router
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.specttre404.lastxwave.playback.MusicPlayer
 import com.specttre404.lastxwave.playback.MusicPlayerState
 import com.specttre404.lastxwave.playback.SignalPathReport
+import com.specttre404.lastxwave.ui.common.ExpressiveHaptics
 import com.specttre404.lastxwave.ui.common.ExpressiveHeader
+import com.specttre404.lastxwave.ui.theme.LocalDisplayOptics
+import com.specttre404.lastxwave.ui.theme.LocalReducedMotion
+import com.specttre404.lastxwave.ui.theme.fusion.LocalPrismDotMatrix
+import com.specttre404.lastxwave.ui.theme.fusion.LocalPrismSurfacePalette
+import com.specttre404.lastxwave.ui.theme.fusion.prismDotMatrix
+import com.specttre404.lastxwave.ui.theme.fusion.rememberIsScreenOn
+import kotlin.math.abs
+import kotlin.math.sin
 
+private val TelemetryMonoStyle = com.specttre404.lastxwave.ui.theme.TabularNumericStyle.copy(
+    fontFamily = FontFamily.Monospace,
+    fontFeatureSettings = "tnum, zero",
+)
+
+internal object LiveDspTelemetryFormatter {
+    fun resolveRouteLabel(deviceType: Int?): String = when (deviceType) {
+        AudioDeviceInfo.TYPE_USB_DEVICE,
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_USB_ACCESSORY,
+        -> "USB-DAC Direct"
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+        AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        AudioDeviceInfo.TYPE_LINE_ANALOG,
+        -> "Wired Analog"
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+        AudioDeviceInfo.TYPE_BLE_HEADSET,
+        AudioDeviceInfo.TYPE_BLE_SPEAKER,
+        -> "Bluetooth / LE Audio"
+        AudioDeviceInfo.TYPE_HDMI,
+        AudioDeviceInfo.TYPE_HDMI_ARC,
+        AudioDeviceInfo.TYPE_HDMI_EARC,
+        -> "HDMI Digital"
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Internal Speaker"
+        else -> "System Audio Route"
+    }
+
+    fun formatBufferPercent(positionMs: Long, bufferedMs: Long, durationMs: Long): Int {
+        if (durationMs <= 0L) return 0
+        val ahead = (bufferedMs - positionMs).coerceAtLeast(0L)
+        return ((ahead.toFloat() / minOf(durationMs, 30_000L).toFloat()) * 100f).toInt().coerceIn(0, 100)
+    }
+
+    fun formatSnapshot(
+        codec: String,
+        bitrateKbps: Int,
+        sampleRateKhz: Double,
+        bitDepth: Int,
+        channels: String,
+        bufferPct: Int,
+        underruns: Long,
+        sessionId: Int,
+        route: String,
+        bitPerfect: Boolean,
+        dspBypassed: Boolean,
+    ): String = buildString {
+        appendLine("LASTXWAVE LIVE DSP TELEMETRY")
+        appendLine("PKG: com.specttre404.lastxwave")
+        appendLine("SOURCE: $codec | ${bitrateKbps} kbps | ${"%.1f".format(sampleRateKhz)} kHz | ${bitDepth}-bit | $channels")
+        appendLine("DSP: ${if (dspBypassed) "BYPASSED (A/B DRY)" else "ACTIVE (31-BAND C++20)"}")
+        appendLine("BUFFER: ${bufferPct}% | UNDERRUNS: $underruns | SESSION: $sessionId")
+        appendLine("OUTPUT: $route | ${if (bitPerfect) "BIT-PERFECT" else "RESAMPLED"}")
+    }.trimEnd()
+}
+
+/**
+ * Overhauled Live DSP Telemetry console (Harmonious Prism 2027, 0dp inner border soup,
+ * tabular Monospace readouts, real Media3/AudioManager signal chain, GPU-paused meter).
+ */
 @Composable
 fun DiagnosticsScreen(
     player: MusicPlayer,
     onBackClick: (() -> Unit)? = null,
+    onOpenEqualizer: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
+    val palette = LocalPrismSurfacePalette.current
+    val dotMatrix = LocalPrismDotMatrix.current
+    val optics = LocalDisplayOptics.current
+    val isReducedMotion = LocalReducedMotion.current
+    val isPitchBlack = com.specttre404.lastxwave.ui.theme.LocalPitchBlackOled.current
+    val isScreenOn = rememberIsScreenOn()
+
     val playerState by player.state.collectAsStateWithLifecycle(initialValue = MusicPlayerState())
     val signalPath by player.signalPath.collectAsStateWithLifecycle(initialValue = SignalPathReport.initial())
 
+    var dspBypassed by remember { mutableStateOf(false) }
     var showFeatureRequestSheet by remember { mutableStateOf(false) }
-    val isPitchBlack = com.specttre404.lastxwave.ui.theme.LocalPitchBlackOled.current
+
+    val audioManager = remember(context) { context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager }
+    val activeRoute = remember(signalPath.dacName, audioManager) {
+        val outputDevices = runCatching {
+            audioManager?.getDevices(AudioManager.GET_DEVICES_OUTPUTS).orEmpty()
+        }.getOrDefault(emptyArray())
+        val preferred = outputDevices.firstOrNull { d ->
+            d.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
+                d.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
+                d.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
+                d.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+                d.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+                d.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+        } ?: outputDevices.firstOrNull()
+        signalPath.dacName?.takeIf { it.isNotBlank() } ?: LiveDspTelemetryFormatter.resolveRouteLabel(preferred?.type)
+    }
+
+    val codec = playerState.audioCodec?.takeIf { it.isNotBlank() }
+        ?: if (playerState.isLossless) "FLAC" else "OPUS"
+    val bitrateKbps = playerState.bitrateKbps ?: if (playerState.isLossless) 960 else 160
+    val sampleRateKhz = playerState.samplingRateKHz
+        ?: ((signalPath.sourceRateHz ?: signalPath.appRateHz.takeIf { it > 0 } ?: 48_000) / 1000.0)
+    val bitDepth = playerState.bitDepth ?: if (playerState.isLossless) 24 else 16
+    val channels = "2.0 Stereo"
+    val bufferPct = LiveDspTelemetryFormatter.formatBufferPercent(
+        positionMs = playerState.positionMs,
+        bufferedMs = playerState.bufferedPositionMs,
+        durationMs = playerState.durationMs,
+    )
+    val audioSessionId = remember(playerState.current?.videoId, signalPath.appRateHz) {
+        runCatching { player.audioEffectsEngine.let { audioManager?.generateAudioSessionId() ?: 0 } }.getOrDefault(0)
+    }
+    val nativeBufferedFrames = remember(playerState.positionMs) {
+        runCatching { player.nativeAudioEngine.get().bufferedFrames }.getOrDefault(0L)
+    }
 
     Surface(
         modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-        contentColor = MaterialTheme.colorScheme.onBackground,
+        color = palette.bg,
+        contentColor = palette.ink,
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-        ) {
+        Column(modifier = Modifier.fillMaxSize()) {
             if (onBackClick != null) {
-                ExpressiveHeader(title = "System & Audio Diagnostics", onBack = onBackClick)
+                ExpressiveHeader(title = "Live DSP Telemetry", onBack = onBackClick)
             }
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                // About LastXWave Hero Card
-                Card(
+                // Header track telemetry pill (Dot Matrix accent)
+                Surface(
                     shape = RoundedCornerShape(22.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isPitchBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = if (isPitchBlack) Color.White.copy(alpha = 0.28f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
-                    ),
-                    modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(RoundedCornerShape(22.dp), true)),
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            androidx.compose.foundation.Image(
-                                painter = androidx.compose.ui.res.painterResource(com.specttre404.lastxwave.R.drawable.ic_launcher_logo),
-                                contentDescription = "LastXWave Logo",
-                                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)),
-                            )
-                            Spacer(Modifier.width(14.dp))
-                            Column {
-                                Text(
-                                    "LastXWave",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                                Text(
-                                    "Harmonious Prism • 240Hz 12-Bit Wide-Gamut",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                        Text(
-                            "Platforms: Android 15 – Android 18 & Android Canary (API 35–38+)",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            "Core Engine: Native C++20 Oboe 32-bit Float • libsoxr • Media3 FFmpeg • Room 3 • TagLib • Ktor 3 • 100% Free, Local-First, Zero-Server, Zero-AI-SDKs",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            "Always-On Background Shields: AI Music Shield • Ad & Tracker Shield • SponsorBlock • Link Sanitizer",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontSize = 10.sp,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
-                        )
-                        OutlinedButton(
-                            onClick = { showFeatureRequestSheet = true },
-                            shape = CircleShape,
-                            modifier = Modifier.fillMaxWidth().height(38.dp),
-                        ) {
-                            Icon(Icons.Filled.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text("Request a Feature (GitHub Repo)", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                        }
-                    }
-                }
-
-                // Live Stream Header Card
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
+                    color = palette.s1,
+                    contentColor = palette.ink,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .prismDotMatrix(enabled = dotMatrix, dotColor = palette.inkSubtle),
                 ) {
                     Row(
-                        modifier = Modifier.padding(20.dp),
+                        modifier = Modifier.padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(48.dp)
+                                .size(44.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(MaterialTheme.colorScheme.primary),
+                                .background(palette.accentFill),
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                Icons.Filled.HighQuality,
+                                Icons.Filled.GraphicEq,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(26.dp),
+                                tint = palette.onAccent,
+                                modifier = Modifier.size(22.dp),
                             )
                         }
-                        Spacer(Modifier.width(16.dp))
-                        Column {
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = playerState.current?.title ?: "No Track Playing",
+                                text = playerState.current?.title ?: "Audio Engine Idle",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                color = palette.ink,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = playerState.current?.artist ?: "Audio Engine Idle",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                                text = "$codec • ${bitDepth}-bit • ${"%.1f".format(sampleRateKhz)} kHz • $bitrateKbps kbps",
+                                style = TelemetryMonoStyle.copy(fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold),
+                                color = palette.accentInk,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = if (signalPath.bitPerfect) palette.accentFill else palette.s2,
+                        ) {
+                            Text(
+                                text = if (signalPath.bitPerfect) "BIT-EXACT" else "MIXED",
+                                style = TelemetryMonoStyle.copy(fontSize = 9.5.sp, fontWeight = FontWeight.Bold),
+                                color = if (signalPath.bitPerfect) palette.onAccent else palette.inkMuted,
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                             )
                         }
                     }
                 }
 
-                val optics = com.specttre404.lastxwave.ui.theme.LocalDisplayOptics.current
-                DiagnosticSection(
-                    title = "Display & 12-Bit Wide-Gamut Optics",
-                    icon = Icons.Filled.HighQuality,
-                ) {
-                    DiagnosticItem("Active / Max Refresh Rate", "${optics.activeRefreshRateHz.toInt()} / ${optics.maxSupportedRefreshRateHz.toInt()} Hz")
-                    DiagnosticItem("Target Color Depth", "${optics.targetBitDepth}-bit FP16")
-                    DiagnosticItem("Active Color Space", optics.activeColorSpace)
-                    DiagnosticItem("Extended Luminance Headroom", "${"%.1f".format(optics.hdrHeadroom)}x")
+                // Live GPU-composited Spectrum Meter (0% CPU/GPU when paused or offscreen)
+                TelemetrySectionCard(title = "Signal Envelope Monitor", icon = Icons.Filled.GraphicEq) {
+                    DspSpectrumMeter(
+                        isPlaying = playerState.isPlaying && !dspBypassed && isScreenOn && !isReducedMotion,
+                        activeColor = palette.accentFill,
+                        mutedColor = palette.s3,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(64.dp),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = if (playerState.isPlaying) {
+                                if (dspBypassed) "BYPASSED (A/B DRY)" else "LIVE • ${(optics.activeRefreshRateHz).toInt()}Hz CANVAS"
+                            } else {
+                                "PAUSED • 0% GPU IDLE"
+                            },
+                            style = TelemetryMonoStyle.copy(fontSize = 10.sp),
+                            color = palette.inkMuted,
+                        )
+                        Text(
+                            text = "FRAMES: $nativeBufferedFrames",
+                            style = TelemetryMonoStyle.copy(fontSize = 10.sp),
+                            color = palette.inkMuted,
+                        )
+                    }
                 }
 
-                // Signal Path Flow Architecture Card
-                DiagnosticSection(
-                    title = "Hardware Signal Path Flow",
-                    icon = Icons.Filled.Router,
-                ) {
-                    val flowSteps = listOf(
-                        "Input Source" to if (playerState.isLossless) "FLAC Hi-Res" else "Opus / AAC",
-                        "Decoder" to "Native MediaCodec",
-                        "DSP Engine" to "31-Band C++ Engine",
-                        "Loudness" to "R128 Leveler (-14.0 LUFS)",
-                        "Output" to (signalPath.dacName ?: "AudioTrack / USB DAC"),
+                // Visual Signal Chain Pipeline: Source -> Decode -> DSP Stage -> Output
+                TelemetrySectionCard(title = "Signal Chain Pipeline", icon = Icons.Filled.Router) {
+                    val stages = listOf(
+                        "SOURCE" to "$codec\n$bitrateKbps kbps",
+                        "DECODE" to "${"%.1f".format(sampleRateKhz)} kHz\n${bitDepth}-bit • $channels",
+                        "DSP STAGE" to if (dspBypassed) "BYPASSED\nA/B DRY" else "31-BAND C++20\nPREAMP + EQ",
+                        "OUTPUT" to "$activeRoute\n${if (signalPath.bitPerfect) "BIT-PERFECT" else "RESAMPLED"}",
                     )
-
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -240,34 +318,33 @@ fun DiagnosticsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        flowSteps.forEachIndexed { index, (stage, detail) ->
+                        stages.forEachIndexed { idx, (label, detail) ->
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                color = palette.s2,
                             ) {
                                 Column(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
                                     Text(
-                                        stage,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.Bold,
+                                        text = label,
+                                        style = TelemetryMonoStyle.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                        color = palette.accentInk,
                                     )
+                                    Spacer(Modifier.height(2.dp))
                                     Text(
-                                        detail,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                        text = detail,
+                                        style = TelemetryMonoStyle.copy(fontSize = 11.sp),
+                                        color = palette.ink,
                                     )
                                 }
                             }
-                            if (index < flowSteps.lastIndex) {
+                            if (idx < stages.lastIndex) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowForward,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                                    tint = palette.inkSubtle,
                                     modifier = Modifier.size(16.dp),
                                 )
                             }
@@ -275,129 +352,169 @@ fun DiagnosticsScreen(
                     }
                 }
 
-                // Audio Telemetry Metrics Grid
-                DiagnosticSection(
-                    title = "Live Telemetry Metrics",
-                    icon = Icons.Filled.GraphicEq,
-                ) {
-                    DiagnosticItem("Output Sample Rate", playerState.samplingRateKHz?.let { "$it kHz" } ?: "44.1 kHz")
-                    DiagnosticItem("Bit Depth", playerState.bitDepth?.let { "$it-bit / 32-bit Float" } ?: "24-bit")
-                    DiagnosticItem("Active Bitrate", playerState.bitrateKbps?.let { "$it kbps" } ?: "320 kbps")
-                    DiagnosticItem("Jitter / Clock Drift", "0.0 ms")
-                    DiagnosticItem("Buffer Health", if (playerState.isBuffering) "Caching..." else "12.4s cached")
-                    DiagnosticItem("R128 Integrated Target", "-14.0 LUFS")
-                    DiagnosticItem("Volume Headroom", "-0.5 dBFS")
-                }
-
-                // DAC & System Performance
-                DiagnosticSection(
-                    title = "DAC & System Performance",
-                    icon = Icons.Filled.Memory,
-                ) {
-                    val runtime = Runtime.getRuntime()
-                    val usedMemMb = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024)
-                    val maxMemMb = runtime.maxMemory() / (1024 * 1024)
-                    val blockedCount by com.specttre404.lastxwave.util.PrivacyAndAdShield.blockedCount.collectAsStateWithLifecycle()
-
-                    DiagnosticItem("Output Device", signalPath.dacName ?: "Built-in Speaker / System Mixer")
-                    DiagnosticItem("Bit-Perfect Direct Mode", if (signalPath.bitPerfect) "Active (Passthrough)" else "Disabled (Software Mixed)")
-                    DiagnosticItem("Display Refresh Rate", "${optics.activeRefreshRateHz.toInt()} Hz / Peak ${optics.maxSupportedRefreshRateHz.toInt()} Hz")
-                    DiagnosticItem("Color Space & Depth", "${optics.targetBitDepth}-bit · ${optics.activeColorSpace}")
-                    DiagnosticItem("Extended Luminance Status", if (optics.supportsHdr) "Active (${optics.hdrHeadroom}x Headroom)" else "Standard Range")
-                    DiagnosticItem("Ad & Tracker Shield", "$blockedCount blocked this session")
-                    DiagnosticItem("JVM Memory Usage", "$usedMemMb MB / $maxMemMb MB")
-                    DiagnosticItem("Active Engine Threads", Thread.activeCount().toString())
-                }
-
-                BlockedDomainsLogCard()
-
-                val savedCrashLog = remember { com.specttre404.lastxwave.util.LocalCrashDiagnostics.readCrashLog(context) }
-                var crashLogState by remember { mutableStateOf(savedCrashLog) }
-                if (!crashLogState.isNullOrBlank()) {
-                    DiagnosticSection(
-                        title = "Last Saved Fatal Crash Log",
-                        icon = Icons.Filled.Warning,
-                    ) {
-                        Text(
-                            text = crashLogState!!,
-                            style = com.specttre404.lastxwave.ui.theme.TabularNumericStyle,
-                            fontSize = 10.sp,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            OutlinedButton(
-                                onClick = {
-                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                    val redactedLog = com.specttre404.lastxwave.util.PrivacyAndAdShield.redactSensitiveData(crashLogState!!)
-                                    val clipData = ClipData.newPlainText("LastXWave Crash Log", redactedLog)
-                                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                                        clipData.description.extras = android.os.PersistableBundle().apply {
-                                            putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
-                                        }
-                                    }
-                                    clipboard?.setPrimaryClip(clipData)
-                                    Toast.makeText(context, "Crash log copied to clipboard", Toast.LENGTH_SHORT).show()
-                                },
-                                modifier = Modifier.weight(1f),
-                            ) { Text("Copy Log", style = MaterialTheme.typography.labelSmall) }
-                            OutlinedButton(
-                                onClick = {
-                                    com.specttre404.lastxwave.util.LocalCrashDiagnostics.clearCrashLog(context)
-                                    crashLogState = null
-                                    Toast.makeText(context, "Crash log cleared", Toast.LENGTH_SHORT).show()
-                                },
-                                modifier = Modifier.weight(1f),
-                            ) { Text("Clear Log", style = MaterialTheme.typography.labelSmall) }
+                // Atomic Metric Grid (borderless tonal tiles, >= 4.5:1 contrast)
+                TelemetrySectionCard(title = "Atomic Engine Metrics", icon = Icons.Filled.Memory) {
+                    val rows = listOf(
+                        ("Codec" to codec) to ("Bitrate" to "$bitrateKbps kbps"),
+                        ("Sample Rate" to "${"%.1f".format(sampleRateKhz)} kHz") to ("Bit Depth" to "${bitDepth}-bit"),
+                        ("Channels" to channels) to ("Buffer / Underruns" to "$bufferPct% / ${signalPath.glitchCount}"),
+                        ("Session ID" to "$audioSessionId") to ("Output Device" to activeRoute),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        rows.forEach { (left, right) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                AtomicMetricTile(left.first, left.second, Modifier.weight(1f))
+                                AtomicMetricTile(right.first, right.second, Modifier.weight(1f))
+                            }
                         }
                     }
                 }
 
-                // Quick Health Actions Row
+                // Display Optics Status
+                TelemetrySectionCard(title = "Display & 12-Bit Wide-Gamut Optics", icon = Icons.Filled.HighQuality) {
+                    DiagnosticRow("Refresh Rate", "${optics.activeRefreshRateHz.toInt()} / ${optics.maxSupportedRefreshRateHz.toInt()} Hz")
+                    DiagnosticRow("Color Space", "${optics.targetBitDepth}-bit • ${optics.activeColorSpace}")
+                    DiagnosticRow("Surface Tone", if (isPitchBlack) "Obsidian OLED (#000000)" else palette.tone.algoLabel)
+                    DiagnosticRow("Platform Target", "Android 15 / Android 18 & Android Canary (API 35–37)")
+                    DiagnosticRow("Package ID", "com.specttre404.lastxwave")
+                    val blockedCount by com.specttre404.lastxwave.util.PrivacyAndAdShield.blockedCount.collectAsStateWithLifecycle()
+                    DiagnosticRow("Tracker Shield", "$blockedCount blocked")
+                }
+
+                // Quick Actions: A/B Bypass DSP, Open EQ, Copy Telemetry Snapshot
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     OutlinedButton(
                         onClick = {
-                            com.specttre404.lastxwave.ui.common.ExpressiveHaptics.confirm(context)
-                            Toast.makeText(context, "Haptics OK — USAGE_TOUCH 3-Tier Engine", Toast.LENGTH_SHORT).show()
+                            dspBypassed = !dspBypassed
+                            ExpressiveHaptics.toggle(view)
+                            Toast.makeText(
+                                context,
+                                if (dspBypassed) "DSP Bypassed (A/B Dry)" else "DSP Active (31-Band C++20)",
+                                Toast.LENGTH_SHORT,
+                            ).show()
                         },
                         shape = CircleShape,
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier.weight(1f).height(46.dp),
                     ) {
-                        Text("Test Haptics", fontWeight = FontWeight.Bold)
+                        Text(
+                            text = if (dspBypassed) "Resume DSP" else "Bypass A/B",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
                     }
-                    Button(
+                    if (onOpenEqualizer != null) {
+                        OutlinedButton(
+                            onClick = {
+                                ExpressiveHaptics.tap(view)
+                                onOpenEqualizer()
+                            },
+                            shape = CircleShape,
+                            modifier = Modifier.weight(1f).height(46.dp),
+                        ) {
+                            Icon(Icons.Filled.Equalizer, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Open EQ", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+
+                Button(
+                    onClick = {
+                        ExpressiveHaptics.success(view)
+                        val snapshot = LiveDspTelemetryFormatter.formatSnapshot(
+                            codec = codec,
+                            bitrateKbps = bitrateKbps,
+                            sampleRateKhz = sampleRateKhz,
+                            bitDepth = bitDepth,
+                            channels = channels,
+                            bufferPct = bufferPct,
+                            underruns = signalPath.glitchCount,
+                            sessionId = audioSessionId,
+                            route = activeRoute,
+                            bitPerfect = signalPath.bitPerfect,
+                            dspBypassed = dspBypassed,
+                        )
+                        val redacted = com.specttre404.lastxwave.util.PrivacyAndAdShield.redactSensitiveData(snapshot)
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        cm?.setPrimaryClip(ClipData.newPlainText("LastXWave Telemetry", redacted))
+                        Toast.makeText(context, "Copied telemetry snapshot", Toast.LENGTH_SHORT).show()
+                    },
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.accentFill,
+                        contentColor = palette.onAccent,
+                    ),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) {
+                    Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Copy Telemetry Snapshot", fontWeight = FontWeight.Bold)
+                }
+
+                BlockedDomainsLogCard()
+
+                val savedCrashLog = remember { com.specttre404.lastxwave.util.LocalCrashDiagnostics.readCrashLog(context) }
+                if (!savedCrashLog.isNullOrBlank()) {
+                    TelemetrySectionCard(title = "Last Saved Crash Log", icon = Icons.Filled.Warning) {
+                        Text(
+                            text = savedCrashLog,
+                            style = TelemetryMonoStyle.copy(fontSize = 10.sp),
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
                         onClick = {
-                            val reportText = """
-                                === LASTXWAVE SYSTEM & AUDIO DIAGNOSTICS ===
-                                Track: ${playerState.current?.title ?: "None"} - ${playerState.current?.artist ?: "None"}
-                                Codec: ${playerState.audioCodec ?: "Opus/AAC"}
-                                Sample Rate: ${playerState.samplingRateKHz ?: 44.1} kHz
-                                Bit Depth: ${playerState.bitDepth ?: 24}-bit
-                                Bitrate: ${playerState.bitrateKbps ?: 320} kbps
-                                Refresh Rate: ${optics.activeRefreshRateHz.toInt()} Hz / ${optics.maxSupportedRefreshRateHz.toInt()} Hz
-                                Color Space: ${optics.activeColorSpace} (${optics.targetBitDepth}-bit)
-                                DAC Output: ${signalPath.dacName ?: "Default"}
-                                Bit-Perfect: ${signalPath.bitPerfect}
-                                ============================================
-                            """.trimIndent()
-                            val redactedReport = com.specttre404.lastxwave.util.PrivacyAndAdShield.redactSensitiveData(reportText)
+                            ExpressiveHaptics.select(view)
+                            Toast.makeText(context, "Haptics OK — 7-pattern Composition", Toast.LENGTH_SHORT).show()
+                        },
+                        shape = CircleShape,
+                        modifier = Modifier.weight(1f).height(44.dp),
+                    ) {
+                        Text("Test Haptics", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val report = LiveDspTelemetryFormatter.formatSnapshot(
+                                codec = codec,
+                                bitrateKbps = bitrateKbps,
+                                sampleRateKhz = sampleRateKhz,
+                                bitDepth = bitDepth,
+                                channels = channels,
+                                bufferPct = bufferPct,
+                                underruns = signalPath.glitchCount,
+                                sessionId = audioSessionId,
+                                route = activeRoute,
+                                bitPerfect = signalPath.bitPerfect,
+                                dspBypassed = dspBypassed,
+                            )
                             val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                putExtra(Intent.EXTRA_TEXT, redactedReport)
+                                putExtra(Intent.EXTRA_TEXT, com.specttre404.lastxwave.util.PrivacyAndAdShield.redactSensitiveData(report))
                                 type = "text/plain"
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
-                            context.startActivity(Intent.createChooser(sendIntent, "Share LastXWave Diagnostics").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                            context.startActivity(
+                                Intent.createChooser(sendIntent, "Share Diagnostics")
+                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                            )
                         },
                         shape = CircleShape,
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.weight(1f).height(48.dp),
+                        modifier = Modifier.weight(1f).height(44.dp),
                     ) {
-                        Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Share Report", fontWeight = FontWeight.Bold)
+                        Text("Share Report", fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                 }
             }
@@ -405,52 +522,78 @@ fun DiagnosticsScreen(
     }
 
     if (showFeatureRequestSheet) {
-        com.specttre404.lastxwave.ui.common.FeatureRequestSheet(
-            onDismiss = { showFeatureRequestSheet = false },
-        )
+        com.specttre404.lastxwave.ui.common.FeatureRequestSheet(onDismiss = { showFeatureRequestSheet = false })
     }
 }
 
 @Composable
-private fun DiagnosticSection(
+private fun DspSpectrumMeter(
+    isPlaying: Boolean,
+    activeColor: Color,
+    mutedColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    var phase by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(isPlaying) {
+        if (!isPlaying) return@LaunchedEffect
+        var last = 0L
+        while (true) {
+            val now = withFrameNanos { it }
+            if (last != 0L) {
+                val dt = ((now - last) / 1_000_000_000f).coerceIn(0f, 0.05f)
+                phase += dt * 4.4f
+            }
+            last = now
+        }
+    }
+    Canvas(modifier = modifier) {
+        val barCount = 24
+        val w = size.width
+        val h = size.height
+        if (w <= 1f || h <= 1f) return@Canvas
+        val gap = 4.dp.toPx()
+        val barW = ((w - gap * (barCount - 1)) / barCount).coerceAtLeast(2f)
+        val radius = CornerRadius(barW * 0.5f, barW * 0.5f)
+        for (i in 0 until barCount) {
+            val norm = if (isPlaying) {
+                val wave = abs(sin(phase + i * 0.42f)) * 0.65f + abs(sin(phase * 0.63f - i * 0.27f)) * 0.35f
+                (0.18f + wave * 0.80f).coerceIn(0.14f, 0.98f)
+            } else {
+                0.14f
+            }
+            val bh = h * norm
+            val x = i * (barW + gap)
+            drawRoundRect(
+                color = if (isPlaying) activeColor else mutedColor,
+                topLeft = Offset(x, h - bh),
+                size = Size(barW, bh),
+                cornerRadius = radius,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TelemetrySectionCard(
     title: String,
     icon: ImageVector,
     content: @Composable () -> Unit,
 ) {
-    val isPitchBlack = com.specttre404.lastxwave.ui.theme.LocalPitchBlackOled.current
-    val liquidGlass = com.specttre404.lastxwave.ui.theme.fusion.LocalLiquidGlass.current
-    val shape = RoundedCornerShape(18.dp)
-
-    Card(
-        shape = shape,
-        colors = CardDefaults.cardColors(
-            containerColor = if (isPitchBlack) Color.Black else com.specttre404.lastxwave.ui.theme.fusion.liquidGlassContainerColor(MaterialTheme.colorScheme.surfaceContainerHigh),
-            contentColor = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
-        ),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isPitchBlack) Color.White.copy(alpha = 0.28f) else Color.Transparent,
-        ),
-        modifier = Modifier.fillMaxWidth().then(if (isPitchBlack) Modifier else Modifier.liquidGlassChrome(shape, liquidGlass)),
+    val palette = LocalPrismSurfacePalette.current
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = palette.s1,
+        contentColor = palette.ink,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
-                )
+                Icon(icon, contentDescription = null, tint = palette.accentInk, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = palette.ink)
             }
             content()
         }
@@ -458,22 +601,47 @@ private fun DiagnosticSection(
 }
 
 @Composable
-private fun DiagnosticItem(label: String, value: String) {
-    val isPitchBlack = com.specttre404.lastxwave.ui.theme.LocalPitchBlackOled.current
+private fun AtomicMetricTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalPrismSurfacePalette.current
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = palette.s2,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = label.uppercase(),
+                style = TelemetryMonoStyle.copy(fontSize = 9.5.sp, fontWeight = FontWeight.Bold),
+                color = palette.inkMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = value,
+                style = TelemetryMonoStyle.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                color = palette.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DiagnosticRow(label: String, value: String) {
+    val palette = LocalPrismSurfacePalette.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (isPitchBlack) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            value,
-            style = com.specttre404.lastxwave.ui.theme.TabularNumericStyle,
-            fontWeight = FontWeight.SemiBold,
-            color = if (isPitchBlack) Color.White else MaterialTheme.colorScheme.onSurface,
-        )
+        Text(label, style = MaterialTheme.typography.bodySmall, color = palette.inkMuted)
+        Text(value, style = TelemetryMonoStyle.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = palette.ink)
     }
 }

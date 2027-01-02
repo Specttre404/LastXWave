@@ -63,21 +63,6 @@ enum class UiDensityMode(
     }
 }
 
-enum class SymbioteSpeedStyle(
-    val id: String,
-    val algoLabel: String,
-    val durationMs: Float,
-) {
-    SNAPPY("snappy", "Snappy 450ms", 450f),
-    CINEMATIC("cinematic", "Cinematic 750ms", 750f),
-    INSTANT("instant", "Instant Flip", 0f);
-
-    companion object {
-        fun fromId(id: String?): SymbioteSpeedStyle =
-            entries.firstOrNull { it.id == id } ?: CINEMATIC
-    }
-}
-
 enum class CodecPillStyle(
     val id: String,
     val algoLabel: String,
@@ -96,8 +81,9 @@ enum class CodecPillStyle(
 val LocalGlassPerformanceMode = compositionLocalOf { GlassPerformanceMode.BALANCED }
 val LocalPrismCornerScale = staticCompositionLocalOf { PrismCornerScale.BALANCED }
 val LocalUiDensityMode = staticCompositionLocalOf { UiDensityMode.COZY }
-val LocalSymbioteSpeedStyle = staticCompositionLocalOf { SymbioteSpeedStyle.CINEMATIC }
 val LocalCodecPillStyle = staticCompositionLocalOf { CodecPillStyle.FULL }
+val LocalPrismShadowsEnabled = compositionLocalOf { true }
+val LocalPrismAmbientBackdropEnabled = compositionLocalOf { true }
 
 /**
  * Returns a Haze 2.3.0 [ContinuousRoundedCornerShape] squircle scaled by [scale].

@@ -38,9 +38,7 @@ class WaveV27EFinalSealTest {
         assertFalse(projectFile("src/main/java/com/specttre404/lastxwave/ui/common/AlgoSpeakCopy.kt").exists())
         val hearPrint = projectFile("src/main/java/com/specttre404/lastxwave/data/audio/HearPrintEqEngine.kt").readText()
         assertFalse(hearPrint.contains("fun computeCompensated15BandEq("))
-        val symbiote = projectFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteField.kt").readText()
-        assertFalse(symbiote.contains("fun buildBoundaryPath("))
-        assertFalse(symbiote.contains("fun drawSymbiote("))
+        assertFalse("SymbioteField.kt must be purged", projectFile("src/main/java/com/specttre404/lastxwave/ui/theme/SymbioteField.kt").exists())
     }
 
     @Test
@@ -52,7 +50,7 @@ class WaveV27EFinalSealTest {
 
         val html = docsBytes.toString(Charsets.UTF_8)
         assertTrue(html.startsWith("<!DOCTYPE html>"))
-        listOf("v2.8", "Android 15", "Android 18", "Canary", "SHA-256", "Feature Matrix", "Changelog", "Vishal Kaithoju").forEach { token ->
+        listOf("v2.8", "Android 15", "Android 18", "Canary", "SHA-256", "Feature Matrix", "Changelog", "com.specttre404.lastxwave").forEach { token ->
             assertTrue("Website missing required token: $token", html.contains(token))
         }
         val hdrRegex = Regex("""\bHDR\b""")

@@ -189,4 +189,123 @@ class HarmoniousPrism2027OverhaulTest {
             assertTrue(steps.all { it.first.startsWith("com.specttre404.lastxwave.") })
         }
     }
+
+    @Test
+    fun settingsFourHubsHaveCleanStructureAndNoDuplicates() {
+        val settings = projectFile("app/src/main/java/com/specttre404/lastxwave/ui/settings/SettingsScreen.kt").readText()
+        assertTrue(settings.contains("""listOf("General", "Audio", "Appearance", "System")"""))
+        assertTrue("Audio hub must surface Live DSP Telemetry launch card", settings.contains("""title = "Live DSP Telemetry""""))
+        assertTrue("Appearance hub must render single unified ThemeModeSelectorCard", settings.contains("ThemeModeSelectorCard("))
+        assertFalse("Duplicate Dynamic Color bento card must be removed", settings.contains("""Text("Dynamic Color""""))
+        assertFalse("Duplicate OLED Black bento card must be removed", settings.contains("""Text("OLED Black""""))
+    }
+
+    @Test
+    fun nonXLauncherIconsHaveOneToOneDripParity() {
+        val fgFiles = listOf(
+            "app/src/main/res/drawable/ic_launcher_foreground.xml",
+            "app/src/main/res/drawable/ic_launcher_fg_charcoal.xml",
+            "app/src/main/res/drawable/ic_launcher_fg_obsidian.xml",
+            "app/src/main/res/drawable/ic_launcher_fg_mono.xml",
+            "app/src/main/res/drawable/ic_launcher_monochrome.xml",
+            "app/src/main/res/drawable/ic_splash_icon.xml",
+        )
+        fgFiles.forEach { path ->
+            val xml = projectFile(path).readText()
+            assertFalse("Old X-Prism diagonal path must not exist in $path", xml.contains("M29,31L46,54L29,77"))
+            assertFalse("Zero X-Prism comment allowed in $path", xml.contains("X-Prism"))
+        }
+        val appearance = projectFile("app/src/main/java/com/specttre404/lastxwave/ui/settings/SettingsAppearanceSection.kt").readText()
+        assertTrue("App Icon Drip must render exact backgroundRes", appearance.contains("iconStyle.backgroundRes"))
+        assertTrue("App Icon Drip must render exact foregroundRes", appearance.contains("iconStyle.foregroundRes"))
+        assertEquals(4, AppIconStyle.entries.map { it.foregroundRes }.toSet().size)
+        assertEquals(4, AppIconStyle.entries.map { it.backgroundRes }.toSet().size)
+    }
+
+    @Test
+    fun prismShadersCalibrationAndLiveDspTelemetryFormatter() {
+        assertEquals(0.38f, com.specttre404.lastxwave.ui.theme.fusion.PrismShaders.reflectionPeakAlpha(isDark = false, isOled = false), 0.001f)
+        assertEquals(0.14f, com.specttre404.lastxwave.ui.theme.fusion.PrismShaders.reflectionPeakAlpha(isDark = true, isOled = false), 0.001f)
+        assertEquals(0.18f, com.specttre404.lastxwave.ui.theme.fusion.PrismShaders.reflectionPeakAlpha(isDark = true, isOled = true), 0.001f)
+
+        val bufPct = com.specttre404.lastxwave.ui.settings.LiveDspTelemetryFormatter.formatBufferPercent(
+            positionMs = 10_000L,
+            bufferedMs = 25_000L,
+            durationMs = 180_000L,
+        )
+        assertEquals(50, bufPct)
+        val snap = com.specttre404.lastxwave.ui.settings.LiveDspTelemetryFormatter.formatSnapshot(
+            codec = "FLAC",
+            bitrateKbps = 1411,
+            sampleRateKhz = 96.0,
+            bitDepth = 24,
+            channels = "2.0 Stereo",
+            bufferPct = 50,
+            underruns = 0L,
+            sessionId = 42,
+            route = "USB-DAC Direct",
+            bitPerfect = true,
+            dspBypassed = false,
+        )
+        assertTrue(snap.contains("com.specttre404.lastxwave"))
+        assertTrue(snap.contains("FLAC | 1411 kbps | 96.0 kHz | 24-bit"))
+        assertTrue(snap.contains("BIT-PERFECT"))
+    }
+
+    @Test
+    fun zeroVenomZeroSlopZeroRootTapTrap() {
+        val mainActivity = projectFile("app/src/main/java/com/specttre404/lastxwave/MainActivity.kt").readText()
+        assertFalse("Root PointerEventPass.Initial tap trap must be gone", mainActivity.contains("PointerEventPass.Initial"))
+        assertFalse("SymbioteThemeTransition must be gone", mainActivity.contains("SymbioteThemeTransition"))
+
+        val canvas = projectFile("app/src/main/java/com/specttre404/lastxwave/ui/theme/fusion/HarmoniousPrismCanvas.kt").readText()
+        assertFalse("Fallback PointerEventPass.Initial trap must be gone", canvas.contains("PointerEventPass.Initial"))
+        assertFalse("Blank-screen haptic pulse must be gone", canvas.contains("ExpressiveHaptics.prismPulse"))
+
+        val feed = projectFile("app/src/main/java/com/specttre404/lastxwave/ui/feed/FeedScreen.kt").readText()
+        assertFalse(feed.contains("Crafted with passion"))
+        assertTrue(feed.contains("Engineered locally by Ishan"))
+    }
+
+    @Test
+    fun eyeComfortPreservesOledTrueBlackWhileWarmingInk() {
+        val cool = PrismThemeEngine.buildPalette(
+            tone = PrismSurfaceTone.OBSIDIAN_OLED,
+            systemIsDark = true,
+            seedHueDeg = 195f,
+            eyeComfortMode = EyeComfortMode.OFF,
+        )
+        val warm = PrismThemeEngine.buildPalette(
+            tone = PrismSurfaceTone.OBSIDIAN_OLED,
+            systemIsDark = true,
+            seedHueDeg = 195f,
+            eyeComfortMode = EyeComfortMode.WARM,
+        )
+        assertEquals(androidx.compose.ui.graphics.Color.Black, warm.bg)
+        assertTrue("Warm OLED foreground ink should lower blue channel", warm.ink.blue < cool.ink.blue)
+    }
+
+    @Test
+    fun solarScheduleResolvesDayNightWithoutGps() {
+        assertFalse(PrismThemeEngine.resolveEffectiveIsDark(PrismSurfaceTone.SOLAR_SCHEDULE, systemIsDark = true, hourOfDay = 12, sunriseHour = 6, sunsetHour = 19))
+        assertTrue(PrismThemeEngine.resolveEffectiveIsDark(PrismSurfaceTone.SOLAR_SCHEDULE, systemIsDark = false, hourOfDay = 22, sunriseHour = 6, sunsetHour = 19))
+        assertTrue(PrismThemeEngine.resolveEffectiveIsDark(PrismSurfaceTone.SOLAR_SCHEDULE, systemIsDark = false, hourOfDay = 4, sunriseHour = 6, sunsetHour = 19))
+    }
+
+    @Test
+    fun appIconManagerFromIdMigratesLegacyValuesSafely() {
+        assertEquals(AppIconStyle.TINTED_CHARCOAL, AppIconStyle.fromId("stealth_mono"))
+        assertEquals(AppIconStyle.OBSIDIAN_OLED, AppIconStyle.fromId("cyber_cyan"))
+        assertEquals(AppIconStyle.MONOCHROME_MATRIX, AppIconStyle.fromId("mono_matrix"))
+        assertEquals(AppIconStyle.PRISM_DEFAULT, AppIconStyle.fromId("legacy_removed_id"))
+    }
+
+    @Test
+    fun liveDspTelemetryResolvesAllAudioOutputRoutes() {
+        assertEquals("USB-DAC Direct", com.specttre404.lastxwave.ui.settings.LiveDspTelemetryFormatter.resolveRouteLabel(android.media.AudioDeviceInfo.TYPE_USB_DEVICE))
+        assertEquals("Wired Analog", com.specttre404.lastxwave.ui.settings.LiveDspTelemetryFormatter.resolveRouteLabel(android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES))
+        assertEquals("Bluetooth / LE Audio", com.specttre404.lastxwave.ui.settings.LiveDspTelemetryFormatter.resolveRouteLabel(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP))
+        assertEquals("Internal Speaker", com.specttre404.lastxwave.ui.settings.LiveDspTelemetryFormatter.resolveRouteLabel(android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER))
+        assertEquals("System Audio Route", com.specttre404.lastxwave.ui.settings.LiveDspTelemetryFormatter.resolveRouteLabel(null))
+    }
 }

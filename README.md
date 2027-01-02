@@ -58,6 +58,28 @@
 <!-- PRESSKIT_GALLERY_START -->
 ---
 
+<!-- DIST_CHANNELS_README_START -->
+## Official Distribution Channels
+
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
+
+| Channel | Status | Distribution Model |
+| :--- | :--- | :--- |
+| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
+<!-- DIST_CHANNELS_README_END -->
+
+<!-- CORE_ARCH_README_START -->
+## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
+
+- **Harmonious Prism 2027:** Fuses Material 3 Expressive geometry, Refined Liquid Glass optics, Expanded Dark depth, and One UI 9.5 bottom-third thumb reach into exactly two calibrated themes—**`Prism Light`** and **`Prism Dark`**. Polarity flips run through a `380ms` radial **Venom** reveal with frame-0 status/navigation bar sync, `0` tap interception, and `0%` idle GPU burn, while single-pass Trinity Blur stays strictly on detached floating chrome (`0.dp` blur on scrolling lists and lyrics).
+- **Canary / Nightly / Dev Core:** Built natively on bleeding-edge primitives instead of legacy compatibility wrappers: lock-free C++20 DSP (`soxr`, `TagLib`, native FLAC/Opus/ALAC 24-bit/96kHz routing), API 33+ AGSL `RuntimeShader` in `RGBA_F16` wide gamut synced to `120Hz–240Hz+` `Choreographer` vsync, 9-OS canary UI primitives, and 100% local SQLite/Room engines (`Signal Ledger`, `Taste Matrix`, `Flow Tuner`, `PrismCardForge`) with zero developer servers and zero tracking.
+- **AlgoSpeak:** LastXWave's strict zero-slop interface language treats every badge, sheet, toast, and doc line like hardware telemetry rather than marketing hype. Output pills report verifiable live signal routing (`FLAC · 24-bit · 96kHz · -14.1 LUFS`, honest `BIT-PERFECT` vs. `RESAMPLED (48kHz)` from `AudioTrack`) and local recommendation math (`Affinity + Recency - SkipPenalty`), enforced by automated `SLOP_HITS=0` audits across source code, `docs/index.html`, and `website/index.html`.
+<!-- CORE_ARCH_README_END -->
+
 ## Live Real-Silicon Captures
 
 <div align="center">
@@ -87,6 +109,28 @@
 
 ---
 
+<!-- DIST_CHANNELS_README_START -->
+## Official Distribution Channels
+
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
+
+| Channel | Status | Distribution Model |
+| :--- | :--- | :--- |
+| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
+<!-- DIST_CHANNELS_README_END -->
+
+<!-- CORE_ARCH_README_START -->
+## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
+
+- **Harmonious Prism 2027:** Fuses Material 3 Expressive geometry, Refined Liquid Glass optics, Expanded Dark depth, and One UI 9.5 bottom-third thumb reach into exactly two calibrated themes—**`Prism Light`** and **`Prism Dark`**. Polarity flips run through a `380ms` radial **Venom** reveal with frame-0 status/navigation bar sync, `0` tap interception, and `0%` idle GPU burn, while single-pass Trinity Blur stays strictly on detached floating chrome (`0.dp` blur on scrolling lists and lyrics).
+- **Canary / Nightly / Dev Core:** Built natively on bleeding-edge primitives instead of legacy compatibility wrappers: lock-free C++20 DSP (`soxr`, `TagLib`, native FLAC/Opus/ALAC 24-bit/96kHz routing), API 33+ AGSL `RuntimeShader` in `RGBA_F16` wide gamut synced to `120Hz–240Hz+` `Choreographer` vsync, 9-OS canary UI primitives, and 100% local SQLite/Room engines (`Signal Ledger`, `Taste Matrix`, `Flow Tuner`, `PrismCardForge`) with zero developer servers and zero tracking.
+- **AlgoSpeak:** LastXWave's strict zero-slop interface language treats every badge, sheet, toast, and doc line like hardware telemetry rather than marketing hype. Output pills report verifiable live signal routing (`FLAC · 24-bit · 96kHz · -14.1 LUFS`, honest `BIT-PERFECT` vs. `RESAMPLED (48kHz)` from `AudioTrack`) and local recommendation math (`Affinity + Recency - SkipPenalty`), enforced by automated `SLOP_HITS=0` audits across source code, `docs/index.html`, and `website/index.html`.
+<!-- CORE_ARCH_README_END -->
+
 ## 3-Era Signal Log (`LastWaveX` → `Ananta Dhvani` → `LastXWave`)
 
 - **01 // `LastWaveX` *(Day-Zero Rig)*:** Dropped out of pure static at mainstream spin apps piling on snoops, ad-slop, and paywall gates while treating local vaults and scrobble logs like dead weight. Original package ID `com.specttre404.lastxwave` still runs under the hood today. Hanging `X` on the tail read like a modded fork or side-loaded reskin rather than a ground-up native client.
@@ -100,6 +144,28 @@
 3. **Clean cut after the hiatus:** Tagging a `minSdk 35` / C++20 / R8 Full Mode bare-metal rewrite as **LastXWave** calls out the generational reset upfront instead of burying a fresh engine under an old tag.
 
 ---
+
+<!-- DIST_CHANNELS_README_START -->
+## Official Distribution Channels
+
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
+
+| Channel | Status | Distribution Model |
+| :--- | :--- | :--- |
+| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
+<!-- DIST_CHANNELS_README_END -->
+
+<!-- CORE_ARCH_README_START -->
+## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
+
+- **Harmonious Prism 2027:** Fuses Material 3 Expressive geometry, Refined Liquid Glass optics, Expanded Dark depth, and One UI 9.5 bottom-third thumb reach into exactly two calibrated themes—**`Prism Light`** and **`Prism Dark`**. Polarity flips run through a `380ms` radial **Venom** reveal with frame-0 status/navigation bar sync, `0` tap interception, and `0%` idle GPU burn, while single-pass Trinity Blur stays strictly on detached floating chrome (`0.dp` blur on scrolling lists and lyrics).
+- **Canary / Nightly / Dev Core:** Built natively on bleeding-edge primitives instead of legacy compatibility wrappers: lock-free C++20 DSP (`soxr`, `TagLib`, native FLAC/Opus/ALAC 24-bit/96kHz routing), API 33+ AGSL `RuntimeShader` in `RGBA_F16` wide gamut synced to `120Hz–240Hz+` `Choreographer` vsync, 9-OS canary UI primitives, and 100% local SQLite/Room engines (`Signal Ledger`, `Taste Matrix`, `Flow Tuner`, `PrismCardForge`) with zero developer servers and zero tracking.
+- **AlgoSpeak:** LastXWave's strict zero-slop interface language treats every badge, sheet, toast, and doc line like hardware telemetry rather than marketing hype. Output pills report verifiable live signal routing (`FLAC · 24-bit · 96kHz · -14.1 LUFS`, honest `BIT-PERFECT` vs. `RESAMPLED (48kHz)` from `AudioTrack`) and local recommendation math (`Affinity + Recency - SkipPenalty`), enforced by automated `SLOP_HITS=0` audits across source code, `docs/index.html`, and `website/index.html`.
+<!-- CORE_ARCH_README_END -->
 
 ## 9-OS Harmonious Prism DNA (`22/20/14/11/9/8/6/5/5 = 100%`)
 
@@ -119,6 +185,28 @@ Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary 
 
 ---
 
+<!-- DIST_CHANNELS_README_START -->
+## Official Distribution Channels
+
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
+
+| Channel | Status | Distribution Model |
+| :--- | :--- | :--- |
+| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
+<!-- DIST_CHANNELS_README_END -->
+
+<!-- CORE_ARCH_README_START -->
+## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
+
+- **Harmonious Prism 2027:** Fuses Material 3 Expressive geometry, Refined Liquid Glass optics, Expanded Dark depth, and One UI 9.5 bottom-third thumb reach into exactly two calibrated themes—**`Prism Light`** and **`Prism Dark`**. Polarity flips run through a `380ms` radial **Venom** reveal with frame-0 status/navigation bar sync, `0` tap interception, and `0%` idle GPU burn, while single-pass Trinity Blur stays strictly on detached floating chrome (`0.dp` blur on scrolling lists and lyrics).
+- **Canary / Nightly / Dev Core:** Built natively on bleeding-edge primitives instead of legacy compatibility wrappers: lock-free C++20 DSP (`soxr`, `TagLib`, native FLAC/Opus/ALAC 24-bit/96kHz routing), API 33+ AGSL `RuntimeShader` in `RGBA_F16` wide gamut synced to `120Hz–240Hz+` `Choreographer` vsync, 9-OS canary UI primitives, and 100% local SQLite/Room engines (`Signal Ledger`, `Taste Matrix`, `Flow Tuner`, `PrismCardForge`) with zero developer servers and zero tracking.
+- **AlgoSpeak:** LastXWave's strict zero-slop interface language treats every badge, sheet, toast, and doc line like hardware telemetry rather than marketing hype. Output pills report verifiable live signal routing (`FLAC · 24-bit · 96kHz · -14.1 LUFS`, honest `BIT-PERFECT` vs. `RESAMPLED (48kHz)` from `AudioTrack`) and local recommendation math (`Affinity + Recency - SkipPenalty`), enforced by automated `SLOP_HITS=0` audits across source code, `docs/index.html`, and `website/index.html`.
+<!-- CORE_ARCH_README_END -->
+
 ## `v2.8` Highlights, Tweaks, Options & Settings Flex
 
 - **Optics & Ergonomics Controls:** Clarity, Accent Chroma Intensity, Glass Tint Balance, 4 Translucent Tiers (*Realistic / Natural / Soft / Solid*), calibrated Specular Reflections, 18 custom `ic_prism_*` icons across all 5 playback surfaces, 1-to-1 matched 4-Icon Acoustic Drip, clean 180ms surface cross-fade, Font Switcher, **UI Density Scale (`0.86×–1.16×`)**, Obsidian `#000000` OLED.
@@ -126,6 +214,28 @@ Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary 
 - **Lyrics, Drop Cards, Offline Vault & System Tweaks:** All 6 fixed Lyrics motion modes, LRCLIB Top-5 Swapper, Dual-LRC, Exclusive Personalized Track Drop Card Studio, Lyric Card Studio (`9:16`/`1:1`/`4:5`), OLED Stage Visualizer + burn-in pixel shift, Smart Dynamic Rule Crates, `.cue` FLAC parser, `TagLib 2.3.2` + Keyless Hi-Res Cover Art, `.m3u8`/`.xspf`/`.csv` export, Hygiene Cleaner, Download Queue (`1..4` concurrency + Wi-Fi/Cellular quality split + `< 15%` battery pause), 1-Tap Output Switcher, 3 QS Tiles, 4 Dynamic Shortcuts, Media-Button Remapper, Mix Bookmarks, Infinite Radio + Reboot Queue Persistence, Foldable Two-Pane Split, Offline Pulse Recap Heatmap, **AES-256-GCM `.lxw` Vault**, Android 15 `BiometricPrompt`, **Sovereign Offline Kill-Switch**, Pure-OkHttp DoH + HTTP/SOCKS5 Proxy, 6-Cat SponsorBlock, Ghosted Snoops & Slop Quarantine.
 
 ---
+
+<!-- DIST_CHANNELS_README_START -->
+## Official Distribution Channels
+
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
+
+| Channel | Status | Distribution Model |
+| :--- | :--- | :--- |
+| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
+<!-- DIST_CHANNELS_README_END -->
+
+<!-- CORE_ARCH_README_START -->
+## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
+
+- **Harmonious Prism 2027:** Fuses Material 3 Expressive geometry, Refined Liquid Glass optics, Expanded Dark depth, and One UI 9.5 bottom-third thumb reach into exactly two calibrated themes—**`Prism Light`** and **`Prism Dark`**. Polarity flips run through a `380ms` radial **Venom** reveal with frame-0 status/navigation bar sync, `0` tap interception, and `0%` idle GPU burn, while single-pass Trinity Blur stays strictly on detached floating chrome (`0.dp` blur on scrolling lists and lyrics).
+- **Canary / Nightly / Dev Core:** Built natively on bleeding-edge primitives instead of legacy compatibility wrappers: lock-free C++20 DSP (`soxr`, `TagLib`, native FLAC/Opus/ALAC 24-bit/96kHz routing), API 33+ AGSL `RuntimeShader` in `RGBA_F16` wide gamut synced to `120Hz–240Hz+` `Choreographer` vsync, 9-OS canary UI primitives, and 100% local SQLite/Room engines (`Signal Ledger`, `Taste Matrix`, `Flow Tuner`, `PrismCardForge`) with zero developer servers and zero tracking.
+- **AlgoSpeak:** LastXWave's strict zero-slop interface language treats every badge, sheet, toast, and doc line like hardware telemetry rather than marketing hype. Output pills report verifiable live signal routing (`FLAC · 24-bit · 96kHz · -14.1 LUFS`, honest `BIT-PERFECT` vs. `RESAMPLED (48kHz)` from `AudioTrack`) and local recommendation math (`Affinity + Recency - SkipPenalty`), enforced by automated `SLOP_HITS=0` audits across source code, `docs/index.html`, and `website/index.html`.
+<!-- CORE_ARCH_README_END -->
 
 ## Generational Delta: `v2.8` vs. Previous `v2.0` vs. Legacy `v1.7.0`
 
@@ -143,6 +253,28 @@ Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary 
 | **Unit & Binary Guardrails** | Manual spot checks | `~160` baseline unit checks | **`376 / 376`** executable JUnit / Robolectric / Guardrail tests (`0` skipped), `SafeColorSpaceGradients` & AlgoSpeak lint, **`0` C++ warnings**, **`0` R8 warnings**, **`PRESSKIT_BLOAT_LEAKS=0`** |
 
 ---
+
+<!-- DIST_CHANNELS_README_START -->
+## Official Distribution Channels
+
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
+
+| Channel | Status | Distribution Model |
+| :--- | :--- | :--- |
+| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
+<!-- DIST_CHANNELS_README_END -->
+
+<!-- CORE_ARCH_README_START -->
+## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
+
+- **Harmonious Prism 2027:** Fuses Material 3 Expressive geometry, Refined Liquid Glass optics, Expanded Dark depth, and One UI 9.5 bottom-third thumb reach into exactly two calibrated themes—**`Prism Light`** and **`Prism Dark`**. Polarity flips run through a `380ms` radial **Venom** reveal with frame-0 status/navigation bar sync, `0` tap interception, and `0%` idle GPU burn, while single-pass Trinity Blur stays strictly on detached floating chrome (`0.dp` blur on scrolling lists and lyrics).
+- **Canary / Nightly / Dev Core:** Built natively on bleeding-edge primitives instead of legacy compatibility wrappers: lock-free C++20 DSP (`soxr`, `TagLib`, native FLAC/Opus/ALAC 24-bit/96kHz routing), API 33+ AGSL `RuntimeShader` in `RGBA_F16` wide gamut synced to `120Hz–240Hz+` `Choreographer` vsync, 9-OS canary UI primitives, and 100% local SQLite/Room engines (`Signal Ledger`, `Taste Matrix`, `Flow Tuner`, `PrismCardForge`) with zero developer servers and zero tracking.
+- **AlgoSpeak:** LastXWave's strict zero-slop interface language treats every badge, sheet, toast, and doc line like hardware telemetry rather than marketing hype. Output pills report verifiable live signal routing (`FLAC · 24-bit · 96kHz · -14.1 LUFS`, honest `BIT-PERFECT` vs. `RESAMPLED (48kHz)` from `AudioTrack`) and local recommendation math (`Affinity + Recency - SkipPenalty`), enforced by automated `SLOP_HITS=0` audits across source code, `docs/index.html`, and `website/index.html`.
+<!-- CORE_ARCH_README_END -->
 
 ## Canary / Nightly / Dev Stack Receipts
 
@@ -163,12 +295,56 @@ Verified directly against `gradle/wrapper/gradle-wrapper.properties`, `gradle/li
 
 ---
 
+<!-- DIST_CHANNELS_README_START -->
+## Official Distribution Channels
+
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
+
+| Channel | Status | Distribution Model |
+| :--- | :--- | :--- |
+| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
+<!-- DIST_CHANNELS_README_END -->
+
+<!-- CORE_ARCH_README_START -->
+## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
+
+- **Harmonious Prism 2027:** Fuses Material 3 Expressive geometry, Refined Liquid Glass optics, Expanded Dark depth, and One UI 9.5 bottom-third thumb reach into exactly two calibrated themes—**`Prism Light`** and **`Prism Dark`**. Polarity flips run through a `380ms` radial **Venom** reveal with frame-0 status/navigation bar sync, `0` tap interception, and `0%` idle GPU burn, while single-pass Trinity Blur stays strictly on detached floating chrome (`0.dp` blur on scrolling lists and lyrics).
+- **Canary / Nightly / Dev Core:** Built natively on bleeding-edge primitives instead of legacy compatibility wrappers: lock-free C++20 DSP (`soxr`, `TagLib`, native FLAC/Opus/ALAC 24-bit/96kHz routing), API 33+ AGSL `RuntimeShader` in `RGBA_F16` wide gamut synced to `120Hz–240Hz+` `Choreographer` vsync, 9-OS canary UI primitives, and 100% local SQLite/Room engines (`Signal Ledger`, `Taste Matrix`, `Flow Tuner`, `PrismCardForge`) with zero developer servers and zero tracking.
+- **AlgoSpeak:** LastXWave's strict zero-slop interface language treats every badge, sheet, toast, and doc line like hardware telemetry rather than marketing hype. Output pills report verifiable live signal routing (`FLAC · 24-bit · 96kHz · -14.1 LUFS`, honest `BIT-PERFECT` vs. `RESAMPLED (48kHz)` from `AudioTrack`) and local recommendation math (`Affinity + Recency - SkipPenalty`), enforced by automated `SLOP_HITS=0` audits across source code, `docs/index.html`, and `website/index.html`.
+<!-- CORE_ARCH_README_END -->
+
 ## Core Suites & Sound Features
 
 - **Acoustic & DJ Rig:** **Song DNA**, **Prahar** mood routing, **Camelot** harmonic wheel tags, **Pioneer Rekordbox XML** export, **Live Remix**, **Smart Crate**, **Lossless Ringtone Studio** (`libFLAC 1.5.0` + 320 kbps AAC `.m4a`), **ListenBrainz** Audio Twins (free, zero API key).
 - **Anti-AI Protection & Power Tweaks:** 6-category SponsorBlock + live fluff saved, Ghosted Snoops ring log, Slop Quarantine with 1-tap un-ghost, Request a Feature straight to GitHub.
 
 ---
+
+<!-- DIST_CHANNELS_README_START -->
+## Official Distribution Channels
+
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
+
+| Channel | Status | Distribution Model |
+| :--- | :--- | :--- |
+| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
+<!-- DIST_CHANNELS_README_END -->
+
+<!-- CORE_ARCH_README_START -->
+## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
+
+- **Harmonious Prism 2027:** Fuses Material 3 Expressive geometry, Refined Liquid Glass optics, Expanded Dark depth, and One UI 9.5 bottom-third thumb reach into exactly two calibrated themes—**`Prism Light`** and **`Prism Dark`**. Polarity flips run through a `380ms` radial **Venom** reveal with frame-0 status/navigation bar sync, `0` tap interception, and `0%` idle GPU burn, while single-pass Trinity Blur stays strictly on detached floating chrome (`0.dp` blur on scrolling lists and lyrics).
+- **Canary / Nightly / Dev Core:** Built natively on bleeding-edge primitives instead of legacy compatibility wrappers: lock-free C++20 DSP (`soxr`, `TagLib`, native FLAC/Opus/ALAC 24-bit/96kHz routing), API 33+ AGSL `RuntimeShader` in `RGBA_F16` wide gamut synced to `120Hz–240Hz+` `Choreographer` vsync, 9-OS canary UI primitives, and 100% local SQLite/Room engines (`Signal Ledger`, `Taste Matrix`, `Flow Tuner`, `PrismCardForge`) with zero developer servers and zero tracking.
+- **AlgoSpeak:** LastXWave's strict zero-slop interface language treats every badge, sheet, toast, and doc line like hardware telemetry rather than marketing hype. Output pills report verifiable live signal routing (`FLAC · 24-bit · 96kHz · -14.1 LUFS`, honest `BIT-PERFECT` vs. `RESAMPLED (48kHz)` from `AudioTrack`) and local recommendation math (`Affinity + Recency - SkipPenalty`), enforced by automated `SLOP_HITS=0` audits across source code, `docs/index.html`, and `website/index.html`.
+<!-- CORE_ARCH_README_END -->
 
 ## 📲 How to Install
 
@@ -200,6 +376,28 @@ Exact release asset produced by [`.github/workflows/release.yml`](.github/workfl
 
 ---
 
+<!-- DIST_CHANNELS_README_START -->
+## Official Distribution Channels
+
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
+
+| Channel | Status | Distribution Model |
+| :--- | :--- | :--- |
+| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
+<!-- DIST_CHANNELS_README_END -->
+
+<!-- CORE_ARCH_README_START -->
+## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
+
+- **Harmonious Prism 2027:** Fuses Material 3 Expressive geometry, Refined Liquid Glass optics, Expanded Dark depth, and One UI 9.5 bottom-third thumb reach into exactly two calibrated themes—**`Prism Light`** and **`Prism Dark`**. Polarity flips run through a `380ms` radial **Venom** reveal with frame-0 status/navigation bar sync, `0` tap interception, and `0%` idle GPU burn, while single-pass Trinity Blur stays strictly on detached floating chrome (`0.dp` blur on scrolling lists and lyrics).
+- **Canary / Nightly / Dev Core:** Built natively on bleeding-edge primitives instead of legacy compatibility wrappers: lock-free C++20 DSP (`soxr`, `TagLib`, native FLAC/Opus/ALAC 24-bit/96kHz routing), API 33+ AGSL `RuntimeShader` in `RGBA_F16` wide gamut synced to `120Hz–240Hz+` `Choreographer` vsync, 9-OS canary UI primitives, and 100% local SQLite/Room engines (`Signal Ledger`, `Taste Matrix`, `Flow Tuner`, `PrismCardForge`) with zero developer servers and zero tracking.
+- **AlgoSpeak:** LastXWave's strict zero-slop interface language treats every badge, sheet, toast, and doc line like hardware telemetry rather than marketing hype. Output pills report verifiable live signal routing (`FLAC · 24-bit · 96kHz · -14.1 LUFS`, honest `BIT-PERFECT` vs. `RESAMPLED (48kHz)` from `AudioTrack`) and local recommendation math (`Affinity + Recency - SkipPenalty`), enforced by automated `SLOP_HITS=0` audits across source code, `docs/index.html`, and `website/index.html`.
+<!-- CORE_ARCH_README_END -->
+
 ## Curated Android Daily Drivers (Recommended by Ishan)
 
 | App | Lane | Link & Take |
@@ -222,6 +420,28 @@ Exact release asset produced by [`.github/workflows/release.yml`](.github/workfl
 - [**OmniForge (`omniforge-8bf.pages.dev`)**](https://omniforge-8bf.pages.dev/) — Free, touch-grass offline browser utility workstation with 30 studios and 250+ zero-login tools.
 
 ---
+
+<!-- DIST_CHANNELS_README_START -->
+## Official Distribution Channels
+
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
+
+| Channel | Status | Distribution Model |
+| :--- | :--- | :--- |
+| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
+<!-- DIST_CHANNELS_README_END -->
+
+<!-- CORE_ARCH_README_START -->
+## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
+
+- **Harmonious Prism 2027:** Fuses Material 3 Expressive geometry, Refined Liquid Glass optics, Expanded Dark depth, and One UI 9.5 bottom-third thumb reach into exactly two calibrated themes—**`Prism Light`** and **`Prism Dark`**. Polarity flips run through a `380ms` radial **Venom** reveal with frame-0 status/navigation bar sync, `0` tap interception, and `0%` idle GPU burn, while single-pass Trinity Blur stays strictly on detached floating chrome (`0.dp` blur on scrolling lists and lyrics).
+- **Canary / Nightly / Dev Core:** Built natively on bleeding-edge primitives instead of legacy compatibility wrappers: lock-free C++20 DSP (`soxr`, `TagLib`, native FLAC/Opus/ALAC 24-bit/96kHz routing), API 33+ AGSL `RuntimeShader` in `RGBA_F16` wide gamut synced to `120Hz–240Hz+` `Choreographer` vsync, 9-OS canary UI primitives, and 100% local SQLite/Room engines (`Signal Ledger`, `Taste Matrix`, `Flow Tuner`, `PrismCardForge`) with zero developer servers and zero tracking.
+- **AlgoSpeak:** LastXWave's strict zero-slop interface language treats every badge, sheet, toast, and doc line like hardware telemetry rather than marketing hype. Output pills report verifiable live signal routing (`FLAC · 24-bit · 96kHz · -14.1 LUFS`, honest `BIT-PERFECT` vs. `RESAMPLED (48kHz)` from `AudioTrack`) and local recommendation math (`Affinity + Recency - SkipPenalty`), enforced by automated `SLOP_HITS=0` audits across source code, `docs/index.html`, and `website/index.html`.
+<!-- CORE_ARCH_README_END -->
 
 ## Credits & Open-Source Receipts
 

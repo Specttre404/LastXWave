@@ -65,15 +65,20 @@
   <g transform="translate(88, 138)">
     <g>
       <animateTransform attributeName="transform" type="translate" values="0 0; 0 -6; 0 0" dur="4.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-      <rect x="0" y="0" width="208" height="208" rx="44" fill="url(#launcherBgLight)" stroke="#0284C7" stroke-opacity="0.42" stroke-width="1.2"/>
+      <defs><clipPath id="tileClipLight"><rect x="0" y="0" width="208" height="208" rx="44"/></clipPath></defs>
+      <g clip-path="url(#tileClipLight)">
+        <rect x="0" y="0" width="208" height="208" fill="url(#launcherBgLight)"/>
+        <g transform="translate(-52,-52) scale(2.8889)">
+          <path d="M54,14m-40,0a40,40 0 1,0 80,0a40,40 0 1,0 -80,0" fill="#00D8EE" fill-opacity="0.149"/>
+          <path d="M31,45A4,4 0,0 1,35 49V59A4,4 0,0 1,31 63A4,4 0,0 1,27 59V49A4,4 0,0 1,31 45Z" fill="#FFFFFF" fill-opacity="0.851"/>
+          <path d="M43,31A4,4 0,0 1,47 35V73A4,4 0,0 1,43 77A4,4 0,0 1,39 73V35A4,4 0,0 1,43 31Z" fill="#FFFFFF"/>
+          <path d="M55,27A4,4 0,0 1,59 31V77A4,4 0,0 1,55 81A4,4 0,0 1,51 77V31A4,4 0,0 1,55 27Z" fill="#22D3EE"/>
+          <path d="M67,39A4,4 0,0 1,71 43V65A4,4 0,0 1,67 69A4,4 0,0 1,63 65V43A4,4 0,0 1,67 39Z" fill="#818CF8"/>
+          <path d="M76,41Q83.5,54 76,67" fill="none" stroke="#FFFFFF" stroke-opacity="0.902" stroke-width="3.6" stroke-linecap="round"/>
+        </g>
+      </g>
+      <rect x="0" y="0" width="208" height="208" rx="44" fill="none" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1.2"/>
       <line x1="24" y1="1.5" x2="184" y2="1.5" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"/>
-      <g transform="scale(1.926)">
-        <path d="M54,14m-40,0a40,40 0 1,0 80,0a40,40 0 1,0 -80,0" fill="#00D8EE" fill-opacity="0.149"/>
-        <path d="M31,45A4,4 0,0 1,35 49V59A4,4 0,0 1,31 63A4,4 0,0 1,27 59V49A4,4 0,0 1,31 45Z" fill="#FFFFFF" fill-opacity="0.851"/>
-        <path d="M43,31A4,4 0,0 1,47 35V73A4,4 0,0 1,43 77A4,4 0,0 1,39 73V35A4,4 0,0 1,43 31Z" fill="#FFFFFF"/>
-        <path d="M55,27A4,4 0,0 1,59 31V77A4,4 0,0 1,55 81A4,4 0,0 1,51 77V31A4,4 0,0 1,55 27Z" fill="#22D3EE"/>
-        <path d="M67,39A4,4 0,0 1,71 43V65A4,4 0,0 1,67 69A4,4 0,0 1,63 65V43A4,4 0,0 1,67 39Z" fill="#818CF8"/>
-        <path d="M76,41Q83.5,54 76,67" fill="none" stroke="#FFFFFF" stroke-opacity="0.902" stroke-width="3.6" stroke-linecap="round"/>
       </g>
     </g>
   </g>

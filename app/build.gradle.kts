@@ -201,11 +201,21 @@ android {
     buildTypes {
         release {
             isDebuggable = false
-            isMinifyEnabled = true
-            isShrinkResources = true
+            optimization {
+                enable = true
+            }
             signingConfig = signingConfigs.findByName("release")?.takeIf { it.storeFile?.exists() == true }
                 ?: signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        create("devFast") {
+            initWith(getByName("release"))
+            isMinifyEnabled = false
+            isShrinkResources = false
+            optimization {
+                enable = false
+            }
+            matchingFallbacks += listOf("release")
         }
         debug {
             isDebuggable = true

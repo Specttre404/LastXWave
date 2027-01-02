@@ -287,10 +287,16 @@ internal fun FullPlayerArtworkStage(
     var seekResetJob by remember(track.videoId, track.title) { mutableStateOf<Job?>(null) }
     val coroutineScope = rememberCoroutineScope()
 
-    BoxWithConstraints(
+    Column(
         modifier = modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.Center,
+        ) {
         val stagePalette = LocalPrismSurfacePalette.current
         val artworkSize = (minOf(maxWidth, maxHeight) - 12.dp)
             .coerceAtLeast(0.dp)
@@ -458,7 +464,7 @@ internal fun FullPlayerArtworkStage(
                     }
                 }
 
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = seekOverlayDirection == SeekDirection.REWIND,
                     enter = fadeIn(tween(100)) + scaleIn(ExpressiveMotion.spatialSpring(), initialScale = 0.88f),
                     exit = fadeOut(tween(200)),
@@ -510,7 +516,7 @@ internal fun FullPlayerArtworkStage(
                     }
                 }
 
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = seekOverlayDirection == SeekDirection.FORWARD,
                     enter = fadeIn(tween(100)) + scaleIn(ExpressiveMotion.spatialSpring(), initialScale = 0.88f),
                     exit = fadeOut(tween(200)),
@@ -595,13 +601,15 @@ internal fun FullPlayerArtworkStage(
             }
         }
 
+        } // End BoxWithConstraints — meters render cleanly below artwork, never overlapping
+
         if (showRealtimeAudioMeters) {
             RealtimeAudioMetersOverlay(
                 isPlaying = state.isPlaying,
                 pollMeters = player::getAudioMeters,
                 compact = true,
                 modifier = Modifier
-                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
                     .padding(horizontal = 8.dp, vertical = 4.dp)
                     .then(
                         if (isPitchBlackMeters) Modifier else Modifier.graphicsLayer { alpha = 0.94f },

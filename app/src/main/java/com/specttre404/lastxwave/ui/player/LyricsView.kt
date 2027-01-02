@@ -414,9 +414,11 @@ fun LyricsPanel(
                                             contentColor = MaterialTheme.colorScheme.onSurface,
                                         ) {
                                             Text(
-                                                text = "Import .LRC",
+                                                text = "Import",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                             )
                                         }
@@ -435,6 +437,8 @@ fun LyricsPanel(
                                                 text = "Edit",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                             )
                                         }
@@ -450,9 +454,11 @@ fun LyricsPanel(
                                             contentColor = if (showPhonetic) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                                         ) {
                                             Text(
-                                                text = "Romaji",
+                                                text = "Romanize",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                             )
                                         }
@@ -464,9 +470,11 @@ fun LyricsPanel(
                                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                         ) {
                                             Text(
-                                                text = lyricsAnimation.title,
+                                                text = "Fluid Karaoke",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Medium,
+                                                maxLines = 1,
+                                                softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                             )
                                         }
@@ -791,6 +799,10 @@ private fun SyncedLyricsList(
         else meaningfulLines.count { it.isRtl } > meaningfulLines.size / 2
     }
 
+    // Synchronous romanization pre-computation eliminates late 300ms pop-in on track load
+    val precomputedRomanized = remember(lines) {
+        com.specttre404.lastxwave.data.lyrics.OfflineRomanizer.precomputeBatch(lines.map { it.text })
+    }
     // Active line detection: exact millisecond vocal onset matching with 150ms lead
     val activeIndex = remember(lines, currentPositionMs) {
         lines.indexOfLast { it.timeMs <= currentPositionMs + LyricsSafety.LYRIC_VOCAL_LEAD_MS }
@@ -1005,13 +1017,13 @@ private fun SyncedLyricsList(
                 label = "lyricDepth_$index",
             )
 
-            // Alpha Floor (locked >= 0.45f for universal readability across all 5 surface tones)
+            // High-readability alpha floor (>= 0.68f across all 5 surface tones)
             val alphaTarget = when (animationStyle) {
-                LyricsAnimation.APPLE_FLUID -> if (isActive) 1f else if (distance == 1) 0.62f else 0.45f
-                LyricsAnimation.KINETIC_SLIDE -> if (isActive) 1f else 0.45f
-                LyricsAnimation.CINEMATIC_BLUR -> if (isActive) 1f else if (distance <= 1) 0.58f else 0.45f
-                LyricsAnimation.CARD_POP -> if (isActive) 1f else if (isPast) 0.54f else 0.45f
-                else -> if (isActive) 1f else 0.45f
+                LyricsAnimation.APPLE_FLUID -> if (isActive) 1f else if (distance == 1) 0.78f else 0.68f
+                LyricsAnimation.KINETIC_SLIDE -> if (isActive) 1f else 0.68f
+                LyricsAnimation.CINEMATIC_BLUR -> if (isActive) 1f else if (distance <= 1) 0.76f else 0.68f
+                LyricsAnimation.CARD_POP -> if (isActive) 1f else if (isPast) 0.74f else 0.68f
+                else -> if (isActive) 1f else 0.68f
             }
             val alpha by animateFloatAsState(
                 targetValue = alphaTarget,
@@ -1132,8 +1144,12 @@ private fun SyncedLyricsList(
                         )
                     }
 
-                    val romaji = remember(line.text, line.transliteration) {
-                        com.specttre404.lastxwave.data.lyrics.OfflineRomanizer.sanitizeTransliteration(line.text, line.transliteration)
+                    val romaji = remember(line.text, line.transliteration, precomputedRomanized) {
+                        if (!line.transliteration.isNullOrBlank()) {
+                            com.specttre404.lastxwave.data.lyrics.OfflineRomanizer.sanitizeTransliteration(line.text, line.transliteration)
+                        } else {
+                            precomputedRomanized[line.text.trim()]
+                        }
                     }
 
                     Column {
@@ -1154,9 +1170,9 @@ private fun SyncedLyricsList(
                         if (showPhonetic && !romaji.isNullOrBlank()) {
                             Spacer(Modifier.height(2.dp))
                             val romajiColor = when {
-                                isActive && animationStyle == LyricsAnimation.CARD_POP -> if (isDarkTheme) Color.White.copy(alpha = 0.82f) else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
-                                isActive -> MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-                                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.60f)
+                                isActive && animationStyle == LyricsAnimation.CARD_POP -> if (isDarkTheme) Color.White.copy(alpha = 0.82f) else lyricsPalette.ink.copy(alpha = 0.90f)
+                                isActive -> lyricsPalette.ink.copy(alpha = 0.90f)
+                                else -> lyricsPalette.ink.copy(alpha = 0.72f)
                             }
                             Text(
                                 text = romaji,

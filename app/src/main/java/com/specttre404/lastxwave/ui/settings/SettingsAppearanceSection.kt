@@ -278,7 +278,7 @@ internal fun PrismOpticsCustomizationCard(
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Prism Optics & Icon Drip", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Haze 2.3 squircle glass, reflections, density & 4 matched icons", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Optics, blur & 12-bit luminance controls", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -305,6 +305,25 @@ internal fun PrismOpticsCustomizationCard(
                 Switch(
                     checked = misc.prismReflectionsEnabled,
                     onCheckedChange = viewModel::setPrismReflectionsEnabled,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Venom Fluid Flip", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Smooth 380ms radial theme reveal with frame-0 bar sync",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = misc.venomFlipEnabled,
+                    onCheckedChange = viewModel::setVenomFlipEnabled,
                 )
             }
 
@@ -774,7 +793,7 @@ internal fun AudiophileThemePaletteCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                val palettes = listOf("Dynamic Monet", "Catppuccin", "Nord", "Dracula", "Tokyo Night", "OLED Black")
+                val palettes = listOf("Dynamic Monet", "Catppuccin", "Nord", "Dracula", "Tokyo Night", "Pure #000")
                 palettes.forEach { name ->
                     FilterChip(
                         selected = currentPalette.equals(name, ignoreCase = true),

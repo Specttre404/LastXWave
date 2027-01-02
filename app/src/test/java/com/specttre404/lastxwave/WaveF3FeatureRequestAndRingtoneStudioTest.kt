@@ -96,7 +96,7 @@ class WaveF3FeatureRequestAndRingtoneStudioTest {
 
         val lyricsText = findFile("src/main/java/com/specttre404/lastxwave/ui/player/LyricsView.kt").readText()
         assertTrue("LyricsView must render SYNC offset pill", lyricsText.contains("SYNC •"))
-        assertTrue("LyricsView must render Romaji pill", lyricsText.contains("Romaji"))
+        assertTrue("LyricsView must render Romanize pill", lyricsText.contains("Romanize"))
 
         val menuText = findFile("src/main/java/com/specttre404/lastxwave/ui/common/TrackContextMenuSheet.kt").readText()
         assertTrue("TrackContextMenuSheet must wire Ringtone Studio", menuText.contains("Ringtone Studio (Lossless FLAC)"))

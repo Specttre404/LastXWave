@@ -116,7 +116,7 @@ class WaveV28F1RippleAboutLineageTest {
             "अनन्त ध्वनि",
             "LastXWave",
             "com.specttre404.lastxwave",
-            "AGP 9.7.0-alpha02",
+            "AGP 9.7.0-alpha03",
             "Kotlin 2.5.20-Beta1",
             "Curated Android Daily Drivers",
             "Recommended by Ishan",

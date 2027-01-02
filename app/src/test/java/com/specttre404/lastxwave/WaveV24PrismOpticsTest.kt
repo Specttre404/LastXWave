@@ -150,7 +150,7 @@ class WaveV24PrismOpticsTest {
     @Test
     fun testCanaryBumpsAndDeadStubCleanup() {
         val tomlText = findFile("gradle/libs.versions.toml").readText()
-        assertTrue("libs.versions.toml must pin agp = 9.7.0-alpha02", tomlText.contains("agp = \"9.7.0-alpha02\""))
+        assertTrue("libs.versions.toml must pin agp = 9.7.0-alpha03", tomlText.contains("agp = \"9.7.0-alpha03\""))
         assertTrue("libs.versions.toml must pin haze = 2.3.0", tomlText.contains("haze = \"2.3.0\""))
 
         val cmakeText = findFile("src/main/cpp/CMakeLists.txt").readText()

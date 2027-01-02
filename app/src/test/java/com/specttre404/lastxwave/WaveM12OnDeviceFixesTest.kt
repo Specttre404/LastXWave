@@ -109,7 +109,7 @@ class WaveM12OnDeviceFixesTest {
         val playerHostFile = File("src/main/java/com/specttre404/lastxwave/ui/player/PlayerHost.kt")
         val playerHostText = (File("src/main/java/com/specttre404/lastxwave/ui/player/PlayerHost.kt").readText() + File("src/main/java/com/specttre404/lastxwave/ui/player/FullPlayerControlsAndDock.kt").readText() + File("src/main/java/com/specttre404/lastxwave/ui/player/FullPlayerTopAndArtworkStage.kt").readText()) +
             File("src/main/java/com/specttre404/lastxwave/ui/player/PlayerQueueSheet.kt").readText()
-        assertTrue("PlayerHost must use Color(0xFF93C5FD) for Shield badge", playerHostText.contains("Color(0xFF93C5FD)"))
+        assertTrue("PlayerHost must use contrast-safe pillAccentColor for Shield badge", playerHostText.contains("pillAccentColor"))
         assertTrue("PlayerHost QueuePanel must set opaque dark background", playerHostText.contains("""Color(0xE6080B14)"""))
     }
 

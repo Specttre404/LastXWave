@@ -279,7 +279,7 @@ class WaveV24MasterGuardrailTest {
 
         val readmeText = findFile("README.md").readText()
         assertTrue("README.md must reference 2.8", readmeText.contains("2.8"))
-        assertTrue("README.md must reference AGP 9.7.0-alpha02", readmeText.contains("9.7.0-alpha02"))
+        assertTrue("README.md must reference AGP 9.7.0-alpha03", readmeText.contains("9.7.0-alpha03"))
         assertTrue("README.md must reference Haze 2.3.0", readmeText.contains("2.3.0"))
         assertTrue("README.md must reference libFLAC 1.5.0", readmeText.contains("1.5.0"))
 

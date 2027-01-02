@@ -171,6 +171,7 @@ internal object SettingsPreferencesKeys {
     val LYRICS_BLUR_INACTIVE_LINES = booleanPreferencesKey("lw_lyrics_blur_inactive_lines")
     val GLASS_PERFORMANCE_MODE = stringPreferencesKey("lw_glass_performance_mode")
     val APP_ICON_STYLE = stringPreferencesKey("lw_app_icon_style")
+    val VENOM_FLIP_ENABLED = booleanPreferencesKey("lw_venom_flip_enabled")
     val CUSTOM_ACCENT_COLOR_ARGB = longPreferencesKey("lw_custom_accent_color_argb")
     val UI_DENSITY_MODE = stringPreferencesKey("lw_ui_density_mode")
     val PRISM_CORNER_SCALE = stringPreferencesKey("lw_prism_corner_scale")

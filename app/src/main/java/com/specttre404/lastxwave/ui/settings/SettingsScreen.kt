@@ -1715,6 +1715,11 @@ private fun ThemeModeSelectorCard(
 ) {
     val shape = groupShape(position)
     val liquidGlass = LocalLiquidGlass.current
+    val venomController = com.specttre404.lastxwave.ui.theme.LocalVenomToggleController.current
+    val venomEnabled = com.specttre404.lastxwave.ui.theme.LocalVenomFlipEnabled.current
+    val reducedMotion = com.specttre404.lastxwave.ui.theme.LocalReducedMotion.current
+    var cardOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Unspecified) }
+    var cardSize by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
 
     Card(
         shape = shape,
@@ -1723,6 +1728,10 @@ private fun ThemeModeSelectorCard(
         modifier = Modifier
             .fillMaxWidth()
             .wrapContentHeight()
+            .onGloballyPositioned { coords ->
+                cardOffset = coords.positionInWindow()
+                cardSize = coords.size
+            }
             .liquidGlassChrome(shape, liquidGlass),
     ) {
         Column(
@@ -1764,6 +1773,7 @@ private fun ThemeModeSelectorCard(
                 ThemeMode.OBSIDIAN_OLED -> 4
             }
             val view = LocalView.current
+            val systemDarkNow = androidx.compose.foundation.isSystemInDarkTheme()
             ConnectedButtonGroup(
                 items = items,
                 selectedIndex = selectedIdx,
@@ -1775,8 +1785,34 @@ private fun ThemeModeSelectorCard(
                         3 -> ThemeMode.DARK
                         else -> ThemeMode.OBSIDIAN_OLED
                     }
+                    val targetDark = when (mode) {
+                        ThemeMode.SYSTEM -> systemDarkNow
+                        ThemeMode.SOLAR_SCHEDULE -> com.specttre404.lastxwave.ui.theme.fusion.PrismThemeEngine.isNightHour(
+                            com.specttre404.lastxwave.ui.theme.fusion.PrismThemeEngine.currentLocalHour(),
+                        )
+                        ThemeMode.LIGHT -> false
+                        ThemeMode.DARK, ThemeMode.OBSIDIAN_OLED -> true
+                    }
                     com.specttre404.lastxwave.ui.common.ExpressiveHaptics.toggle(view)
-                    onSelectThemeMode(mode)
+                    if (venomController != null &&
+                        cardOffset != androidx.compose.ui.geometry.Offset.Unspecified &&
+                        cardSize != androidx.compose.ui.unit.IntSize.Zero
+                    ) {
+                        val origin = androidx.compose.ui.geometry.Offset(
+                            x = cardOffset.x + cardSize.width * ((idx + 0.5f) / 5f),
+                            y = cardOffset.y + cardSize.height * 0.72f,
+                        )
+                        venomController.captureAndFlip(
+                            view = view,
+                            tapOrigin = origin,
+                            targetIsDark = targetDark,
+                            enabled = venomEnabled,
+                            reducedMotion = reducedMotion,
+                            onSwitchTheme = { onSelectThemeMode(mode) },
+                        )
+                    } else {
+                        onSelectThemeMode(mode)
+                    }
                 },
             )
         }

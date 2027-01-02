@@ -1097,6 +1097,10 @@ class SettingsViewModel @Inject constructor(
         com.specttre404.lastxwave.ui.theme.AppIconManager.applyAppIcon(context, style)
     }
 
+    fun setVenomFlipEnabled(enabled: Boolean) = launchSettingsAction("update venom fluid flip") {
+        settingsPreferences.setVenomFlipEnabled(enabled)
+    }
+
     fun setCustomAccentColorArgb(argb: Long) = launchSettingsAction("update custom accent color") {
         settingsPreferences.setCustomAccentColorArgb(argb)
     }

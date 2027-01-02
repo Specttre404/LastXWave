@@ -544,9 +544,9 @@ private fun PrismDnaSheet(isPitchBlack: Boolean, onDismiss: () -> Unit) {
 @Composable
 private fun CanaryStackSheet(isPitchBlack: Boolean, onDismiss: () -> Unit) {
     val chips = listOf(
-        "Gradle 9.10-Nightly", "AGP 9.7.0-alpha02", "Kotlin 2.5.20-Beta1", "KSP 2.3.16",
+        "Gradle 9.10-Nightly", "AGP 9.7.0-alpha03", "Kotlin 2.5.20-Beta1", "KSP 2.3.16",
         "Android 15 to Android 18 & Canary", "Compose 2026.12.01", "M3 1.6.0-alpha03",
-        "AGSL GPU", "Haze 2.3.0", "Media3 1.12.0-rc02", "Room3 3.1-rc01",
+        "AGSL GPU", "Trinity Blur", "Media3 1.12.0-rc02", "Room3 3.1-rc01",
         "SQLite 2.8.0-rc01", "Nav3 1.3.0-alpha07", "Coroutines 1.12-rc01",
         "Ktor 3.6.3", "OkHttp 5.5.1", "Okio 3.19.0", "MediaRouter 1.9.1",
         "Oboe 1.11.2", "libFLAC 1.5.0", "TagLib 2.3.2", "NDK 31", "16 KB ELF",

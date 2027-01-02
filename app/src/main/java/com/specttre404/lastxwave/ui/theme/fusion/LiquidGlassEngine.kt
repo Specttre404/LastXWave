@@ -155,12 +155,17 @@ private fun rememberDynamicHazeGlassStyle(
         isDark = isDark,
         accentColor = vividPrimary,
     )
-    // Wide optical span driven by 9-OS Harmonious Prism DNA + user perf mode
+    // Single-pass Trinity Blur driven by PrismOpticsConfig + 4-tier preset + tint slider
+    val prismPreset = PrismMaterialPreset.fromTintSlider(safeTint)
+    val trinityBaseDp = PrismOpticsConfig.trinityBlurDp(
+        preset = prismPreset,
+        tintBalance = safeTint,
+        baseBlurDp = preset.blur,
+    )
     val dynamicBlurDp = (
-        prismOptics.blurDp *
-            (preset.blur / 12f).coerceIn(0.85f, 1.25f) *
+        maxOf(trinityBaseDp, prismOptics.blurDp * 0.85f) *
             perfMode.blurScale
-        ).coerceIn(4f, 34f)
+        ).coerceIn(0f, 34f)
     val glassAlpha = (prismOptics.tintColor.alpha + (opticsProfile.tintAlpha * 0.12f)).coerceIn(0.20f, 0.80f)
     val continuousShape = shape as? ContinuousRoundedCornerShape
     val roundedShape = shape as? RoundedCornerShape
@@ -231,7 +236,7 @@ private fun rememberDynamicHazeGlassStyle(
 }
 
 /**
- * Haze 2.3.0 press-merge container wrapper keeping Stealth OLED bypass intact.
+ * Single-pass Trinity Blur press-merge container wrapper keeping Stealth OLED bypass intact.
  */
 @Composable
 fun Modifier.prismGlassContainer(
@@ -244,7 +249,7 @@ fun Modifier.prismGlassContainer(
 }
 
 /**
- * Haze 2.3.0 live glass decoration with specular rim stroke.
+ * Single-pass Trinity Blur live glass decoration with specular rim stroke.
  * Short-circuits live blur cleanly on OLED Pitch Black, Reduce Transparency,
  * or during active flings (`LocalBackdropFrozen`) for locked 120/240Hz smoothness.
  */
@@ -613,7 +618,7 @@ object LiquidGlassEngine {
     }
 
     /**
-     * Haze 2.3.0 Progressive Glass Bridge.
+     * Single-pass Trinity Blur Progressive Optics Bridge.
      * Honors LocalReduceTransparency, LocalPitchBlackOled, and LocalBackdropFrozen.
      */
     @Composable

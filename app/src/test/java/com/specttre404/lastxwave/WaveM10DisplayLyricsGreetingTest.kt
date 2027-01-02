@@ -84,7 +84,7 @@ class WaveM10DisplayLyricsGreetingTest {
         assertTrue("PlayerHost must support FullPlayerTab.LYRICS", playerHostText.contains("FullPlayerTab.LYRICS"))
         assertTrue("PlayerHost must contain onTabChange with FullPlayerTab.LYRICS", playerHostText.contains("onTabChange(") && playerHostText.contains("FullPlayerTab.LYRICS"))
         assertTrue("PlayerHost must call fluidContentTransform", playerHostText.contains("fluidContentTransform("))
-        assertTrue("PlayerHost must read LocalDisplayOptics.current", playerHostText.contains("LocalDisplayOptics.current"))
+        assertTrue("PlayerHost must read LocalPrismSurfacePalette.current", playerHostText.contains("LocalPrismSurfacePalette.current"))
 
         val mainActivityFile = File("src/main/java/com/specttre404/lastxwave/MainActivity.kt")
         assertTrue("MainActivity.kt must exist", mainActivityFile.exists())

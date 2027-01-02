@@ -253,10 +253,18 @@ class HarmoniousPrism2027OverhaulTest {
     }
 
     @Test
-    fun zeroVenomZeroSlopZeroRootTapTrap() {
+    fun venomRestoredFluidNoTapTrapAndZeroSlop() {
         val mainActivity = projectFile("app/src/main/java/com/specttre404/lastxwave/MainActivity.kt").readText()
         assertFalse("Root PointerEventPass.Initial tap trap must be gone", mainActivity.contains("PointerEventPass.Initial"))
-        assertFalse("SymbioteThemeTransition must be gone", mainActivity.contains("SymbioteThemeTransition"))
+        assertFalse("Legacy SymbioteThemeTransition must stay purged", mainActivity.contains("SymbioteThemeTransition"))
+        assertTrue("MainActivity must wire repaired VenomThemeTransition", mainActivity.contains("VenomThemeTransition("))
+
+        val venomFile = projectFile("app/src/main/java/com/specttre404/lastxwave/ui/theme/VenomThemeTransition.kt").readText()
+        assertFalse("Venom overlay must never intercept screen taps", venomFile.contains(".pointerInput("))
+        assertTrue("Venom must sync WindowCompat polarity on frame 0", venomFile.contains("isAppearanceLightStatusBars"))
+
+        val appearance = projectFile("app/src/main/java/com/specttre404/lastxwave/ui/settings/SettingsAppearanceSection.kt").readText()
+        assertTrue("Appearance must expose Venom Fluid Flip toggle", appearance.contains("Venom Fluid Flip"))
 
         val canvas = projectFile("app/src/main/java/com/specttre404/lastxwave/ui/theme/fusion/HarmoniousPrismCanvas.kt").readText()
         assertFalse("Fallback PointerEventPass.Initial trap must be gone", canvas.contains("PointerEventPass.Initial"))
@@ -265,6 +273,59 @@ class HarmoniousPrism2027OverhaulTest {
         val feed = projectFile("app/src/main/java/com/specttre404/lastxwave/ui/feed/FeedScreen.kt").readText()
         assertFalse(feed.contains("Crafted with passion"))
         assertTrue(feed.contains("Engineered locally by Ishan"))
+    }
+
+    @Test
+    fun venomFlipMathAndDoubleTapCancel() {
+        assertTrue(com.specttre404.lastxwave.ui.theme.VenomFlipMath.FLIP_DURATION_MS <= 480)
+        assertTrue(com.specttre404.lastxwave.ui.theme.VenomFlipMath.computeMaxRadius(1080f, 2400f, 540f, 1200f) > 1300f)
+        assertTrue(com.specttre404.lastxwave.ui.theme.VenomFlipMath.shouldInstantCut(enabled = false, reducedMotion = false))
+        assertTrue(com.specttre404.lastxwave.ui.theme.VenomFlipMath.shouldInstantCut(enabled = true, reducedMotion = true))
+        assertFalse(com.specttre404.lastxwave.ui.theme.VenomFlipMath.shouldInstantCut(enabled = true, reducedMotion = false))
+        assertEquals(2, com.specttre404.lastxwave.ui.theme.VenomFlipMath.resolveNextGeneration(1))
+    }
+
+    @Test
+    fun opticsWiredZeroHazeJargonAndNoDoubleSplash() {
+        val blurRealistic = com.specttre404.lastxwave.ui.theme.fusion.PrismOpticsConfig.trinityBlurDp(
+            com.specttre404.lastxwave.ui.theme.fusion.PrismMaterialPreset.REALISTIC,
+            0.35f,
+            20f,
+        )
+        val blurSolid = com.specttre404.lastxwave.ui.theme.fusion.PrismOpticsConfig.trinityBlurDp(
+            com.specttre404.lastxwave.ui.theme.fusion.PrismMaterialPreset.SOLID,
+            0.35f,
+            20f,
+        )
+        assertTrue("Trinity blur must produce non-zero blur for REALISTIC preset", blurRealistic > 0f)
+        assertEquals(0f, blurSolid, 0.001f)
+        val glass = projectFile("app/src/main/java/com/specttre404/lastxwave/ui/theme/fusion/LiquidGlassEngine.kt").readText()
+        assertTrue("LiquidGlassEngine must invoke PrismOpticsConfig.trinityBlurDp", glass.contains("PrismOpticsConfig.trinityBlurDp"))
+
+        val splash = projectFile("app/src/main/java/com/specttre404/lastxwave/ui/splash/SplashScreen.kt").readText()
+        assertFalse("Double-splash 'Preparing your music' must be removed", splash.contains("Preparing your music", ignoreCase = true))
+
+        val uiDir = projectFile("app/src/main/java/com/specttre404/lastxwave/ui")
+        val hazeHits = uiDir.walkTopDown().filter { it.isFile && it.extension == "kt" }
+            .filter { it.readText().contains("Haze 2.3", ignoreCase = true) }
+            .map { it.name }.toList()
+        assertTrue("Zero user-facing Haze 2.3 jargon allowed: $hazeHits", hazeHits.isEmpty())
+    }
+
+    @Test
+    fun hindiSchwaDeletionAndPrecomputeBatch() {
+        val roman = com.specttre404.lastxwave.data.lyrics.OfflineRomanizer::transliterateHindiWithSchwaDeletion
+        assertEquals("kar", roman("कर"))
+        assertEquals("zid", roman("ज़िद"))
+        assertEquals("chaand", roman("चाँद"))
+        assertEquals("main", roman("मैं"))
+        assertEquals("dil", roman("दिल"))
+        assertEquals("farq", roman("फ़र्क़"))
+        assertEquals("har", roman("हर"))
+        val batch = com.specttre404.lastxwave.data.lyrics.OfflineRomanizer.precomputeBatch(listOf("दिल", "चाँद", "Hello"))
+        assertEquals("dil", batch["दिल"])
+        assertEquals("chaand", batch["चाँद"])
+        assertFalse(batch.containsKey("Hello"))
     }
 
     @Test

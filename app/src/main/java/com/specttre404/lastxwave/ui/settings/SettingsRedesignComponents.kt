@@ -163,7 +163,7 @@ fun LiquidGlassOpticsCard(
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text("Harmonious Prism & Glass Optics", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Tune live Haze 2.3.0 frost, bokeh vibe & 12-bit extended luminance — zero lag, zero fluff", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Optics, blur & 12-bit luminance controls — zero lag, zero fluff", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 

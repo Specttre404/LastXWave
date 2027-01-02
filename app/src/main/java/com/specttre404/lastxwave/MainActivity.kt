@@ -225,6 +225,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             var prismReflectionsEnabled by remember { androidx.compose.runtime.mutableStateOf(true) }
             var touchCausticRipplesEnabled by remember { androidx.compose.runtime.mutableStateOf(true) }
             var prismBokehDensity by remember { androidx.compose.runtime.mutableFloatStateOf(0.75f) }
+            var venomFlipEnabled by remember { androidx.compose.runtime.mutableStateOf(true) }
             var vaultLockAppEnabled by remember { androidx.compose.runtime.mutableStateOf(false) }
             var screenPrivacyLock by remember { androidx.compose.runtime.mutableStateOf(false) }
             var flagSecureAlwaysOn by remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -240,6 +241,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                             prismReflectionsEnabled = misc.prismReflectionsEnabled
                             touchCausticRipplesEnabled = misc.touchCausticRipplesEnabled
                             prismBokehDensity = misc.prismBokehDensity
+                            venomFlipEnabled = misc.venomFlipEnabled
                             vaultLockAppEnabled = misc.vaultLockAppEnabled
                             screenPrivacyLock = misc.screenPrivacyLock
                             flagSecureAlwaysOn = misc.flagSecureAlwaysOn
@@ -295,8 +297,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     }
                 }
             }
+            val venomController = remember { com.specttre404.lastxwave.ui.theme.VenomToggleController() }
             androidx.compose.runtime.CompositionLocalProvider(
                 com.specttre404.lastxwave.ui.theme.LocalDisplayOptics provides displayOptics,
+                com.specttre404.lastxwave.ui.theme.LocalVenomToggleController provides venomController,
+                com.specttre404.lastxwave.ui.theme.LocalVenomFlipEnabled provides venomFlipEnabled,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalPrismReflectionsEnabled provides prismReflectionsEnabled,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalTouchCausticRipplesEnabled provides false,
                 com.specttre404.lastxwave.ui.theme.fusion.LocalPrismBokehDensity provides prismBokehDensity,
@@ -306,7 +311,12 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 com.specttre404.lastxwave.ui.theme.fusion.LocalBackdropFrozen provides backdropFreezeState.isFrozen,
             ) {
                 LastWaveTheme(themeState = themeState) {
-                    val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
+                    com.specttre404.lastxwave.ui.theme.VenomThemeTransition(
+                        isDark = isDarkTheme,
+                        enabled = venomFlipEnabled,
+                        controller = venomController,
+                    ) {
+                        val backStack = androidx.navigation3.runtime.rememberNavBackStack(Screen.Splash)
                     val hasBottomNavigation = backStack.lastOrNull() == Screen.MainShell
                     val isReducedMotion = com.specttre404.lastxwave.ui.theme.LocalReducedMotion.current
 
@@ -429,6 +439,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

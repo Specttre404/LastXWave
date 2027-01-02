@@ -22,7 +22,7 @@
   <p align="center">
     <img src="https://img.shields.io/badge/Gradle-9.10--Nightly-02303A?style=flat-square&logo=gradle&logoColor=white" alt="Gradle 9.10 Nightly">
     &nbsp;
-    <img src="https://img.shields.io/badge/AGP-9.7.0--alpha02-3DDC84?style=flat-square&logo=android&logoColor=white" alt="AGP 9.7.0-alpha02">
+    <img src="https://img.shields.io/badge/AGP-9.7.0--alpha03-3DDC84?style=flat-square&logo=android&logoColor=white" alt="AGP 9.7.0-alpha03">
     &nbsp;
     <img src="https://img.shields.io/badge/Kotlin-2.5.20--Beta1-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.5.20-Beta1">
     &nbsp;
@@ -132,7 +132,7 @@ Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary 
 | Layer | Legacy `v1.7.0` | Previous `v2.0` | Current `v2.8` (**Antigravity**) |
 | :--- | :--- | :--- | :--- |
 | **Platform, ABI & 16 KB ELF** | `API 26–29`, multi-ABI bloat, legacy `4 KB` pages | `minSdk 29`, `arm64-v8a` transition, early V2/V3 signing | **`minSdk = 35`** (Android 15–18 & Canary), pure **`arm64-v8a`**, **`16 KB` (`0x4000`) ELF**, `~21.3 MB` Single-DEX R8 Full Mode (`0` R8 warnings) |
-| **Canary / Nightly / Dev Toolchain** | Older stable LTS stack & legacy Retrofit/Glance | AGP `9.7.0-alpha01`, Gradle `9.10-M3`, Ktor `3.6.3`, Room `3.1-rc01` | Gradle **`9.10.0-20261225021112+0000`**, AGP **`9.7.0-alpha02`**, Kotlin **`2.5.20-Beta1`**, KSP **`2.3.16`**, M3 **`1.6.0-alpha03`**, Media3 **`1.12.0-rc02`**, Room 3 **`3.1.0-rc01`**, Coroutines **`1.12.0-rc01`**, Okio **`3.19.0`**, MediaRouter **`1.9.1`**, Haze **`2.3.0`** |
+| **Canary / Nightly / Dev Toolchain** | Older stable LTS stack & legacy Retrofit/Glance | AGP `9.7.0-alpha01`, Gradle `9.10-M3`, Ktor `3.6.3`, Room `3.1-rc01` | Gradle **`9.10.0-20261225021112+0000`**, AGP **`9.7.0-alpha03`**, Kotlin **`2.5.20-Beta1`**, KSP **`2.3.16`**, M3 **`1.6.0-alpha03`**, Media3 **`1.12.0-rc02`**, Room 3 **`3.1.0-rc01`**, Coroutines **`1.12.0-rc01`**, Okio **`3.19.0`**, MediaRouter **`1.9.1`**, Haze **`2.3.0`** |
 | **C++20 Pro-Audio DSP** | Stock ExoPlayer + legacy Android `AudioEffect` | 15-band EQ, basic spatial/pitch & early Oboe link | Lock-free **Oboe `1.11.2`**, **16-Band PEQ + AutoEQ `.txt`**, `libsoxr` FFT Convolver + Pre-Delay, **2 AM Night Rig**, **Tube Warmth + Sub-Bass Harmonics**, **Vinyl Varispeed Lock**, Balance/Mono/Swap/Phase, Honest Signal-Path Inspector, Crossfade Curves, Micro-Fade & Per-Track Trim |
 | **9-OS Prism, Icons & Density** | Flat Material + stock 2014 triangle icons | Early Harmonic Glass & single density toggle | **Unified Harmonious Prism 2027 (`45/30/25` Trio)**, 4 Translucent Tiers, calibrated Specular Reflections, **18 `ic_prism_*` icons on 5 surfaces**, 1-to-1 non-X Acoustic 4-Icon Drip, clean 180ms cross-fade, **UI Density Scale (`0.86×–1.16×`)** & Font Switcher |
 | **Lyrics, Drop Cards & Stage** | Static synced text & raw link share | 4 lyrics styles & basic card view | **All 6 repaired Lyrics motion modes**, LRCLIB Top-5 Swapper, Dual-LRC, software `ARGB_8888` Lyric Card (`9:16`/`1:1`/`4:5`), **Exclusive Drop Card Studio** & OLED Stage Visualizer (`45s` burn-in shift) |
@@ -151,7 +151,7 @@ Verified directly against `gradle/wrapper/gradle-wrapper.properties`, `gradle/li
 | Layer | Component | Exact Version | Channel |
 | :--- | :--- | :--- | :--- |
 | **Build Engine** | Gradle Wrapper | `9.10.0-20261225021112+0000` | Release Nightly (`HTTP 200`) |
-| **Build Plugin** | AGP | `9.7.0-alpha02` | Alpha / Canary |
+| **Build Plugin** | AGP | `9.7.0-alpha03` | Alpha / Canary |
 | **Language** | Kotlin / KSP | `2.5.20-Beta1` / `2.3.16` | Beta / Dev (`JVM 21`) |
 | **Platform SDK** | `compileSdk` / `targetSdk` / `minSdk` | `37.2` / `37` / `35` | Android 15–18 & Canary |
 | **UI & Design** | Compose BOM / M3 Expressive / Core | `2026.12.01` / `1.6.0-alpha03` / `1.14.0-alpha03` | Canary / Alpha |

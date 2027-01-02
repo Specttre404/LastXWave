@@ -1313,7 +1313,6 @@ private fun FullPlayer(
                 val codecPillStyle = com.specttre404.lastxwave.ui.theme.fusion.LocalCodecPillStyle.current
                 val pillText = formatCodecTelemetryPill(state, codecPillStyle)
                 if (ambientBriefEnabled && !lyricsFullscreen && currentTab == FullPlayerTab.NOW_PLAYING && pillText != null) {
-                    val displayOptics = com.specttre404.lastxwave.ui.theme.LocalDisplayOptics.current
                     val signalPath by player.signalPath.collectAsStateWithLifecycle()
                     val pathText = if (signalPath.bitPerfect) "BIT-PERFECT DAC" else "C++20 DIRECT"
                     val displayLabel = when (codecPillStyle) {
@@ -1322,15 +1321,13 @@ private fun FullPlayer(
                         com.specttre404.lastxwave.ui.theme.fusion.CodecPillStyle.NETWORK_ONLY -> pillText
                         com.specttre404.lastxwave.ui.theme.fusion.CodecPillStyle.HIDDEN -> ""
                     }
+                    val pillPalette = com.specttre404.lastxwave.ui.theme.fusion.LocalPrismSurfacePalette.current
                     val pillBorderColor = if (pitchBlackMonochrome) {
                         Color.White.copy(alpha = 0.35f)
                     } else {
-                        com.specttre404.lastxwave.ui.theme.fusion.HarmoniousPrismMath.extendedLuminanceColor(
-                            base = Color(0xFF00E5FF).copy(alpha = sensing.borderContrastAlpha),
-                            headroomBoost = 1.28f,
-                            supportsHdr = displayOptics.supportsHdr,
-                        )
+                        pillPalette.accentInk.copy(alpha = 0.35f)
                     }
+                    val pillAccentColor = if (pitchBlackMonochrome) Color.White else pillPalette.accentInk
                     var showSignalInspector by remember { mutableStateOf(false) }
                     if (showSignalInspector) {
                         com.specttre404.lastxwave.ui.settings.SignalPathInspectorSheet(
@@ -1341,7 +1338,7 @@ private fun FullPlayer(
                     Surface(
                         onClick = { showSignalInspector = true },
                         shape = com.specttre404.lastxwave.ui.theme.fusion.rememberPrismCornerShape(20.dp),
-                        color = if (pitchBlackMonochrome) Color.Black else Color(0x33101727),
+                        color = if (pitchBlackMonochrome) Color.Black else pillPalette.s2,
                         border = BorderStroke(
                             width = 1.dp,
                             color = pillBorderColor,
@@ -1358,7 +1355,7 @@ private fun FullPlayer(
                             if (state.isPlaying) {
                                 PlayingWaveBars(
                                     isPlaying = true,
-                                    waveColor = if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF),
+                                    waveColor = pillAccentColor,
                                     containerColor = Color.Transparent,
                                     modifier = Modifier.size(18.dp, 14.dp),
                                 )
@@ -1367,13 +1364,13 @@ private fun FullPlayer(
                                     modifier = Modifier
                                         .size(6.dp)
                                         .clip(CircleShape)
-                                        .background(if (pitchBlackMonochrome) Color.White else Color(0xFF00E5FF)),
+                                        .background(pillAccentColor),
                                 )
                             }
                             Text(
                                 text = displayLabel,
                                 style = MicroBadgeStyle,
-                                color = if (pitchBlackMonochrome) Color.White else sensing.foregroundColor,
+                                color = if (pitchBlackMonochrome) Color.White else pillPalette.ink,
                                 maxLines = 1,
                                 softWrap = false,
                             )
@@ -1381,7 +1378,7 @@ private fun FullPlayer(
                                 com.specttre404.lastxwave.ui.common.RollingMetricBadge(
                                     value = "Shield: $sessionBlockedCount",
                                     style = MicroBadgeStyle,
-                                    color = if (pitchBlackMonochrome) Color.White else Color(0xFF93C5FD),
+                                    color = pillAccentColor,
                                     maxLines = 1,
                                 )
                             }

@@ -86,7 +86,28 @@ val LocalPrismShadowsEnabled = compositionLocalOf { true }
 val LocalPrismAmbientBackdropEnabled = compositionLocalOf { true }
 
 /**
- * Returns a Haze 2.3.0 [ContinuousRoundedCornerShape] squircle scaled by [scale].
+ * Single-pass Trinity Blur radius helper driven by material preset & tint slider (0f..1f).
+ * Returns 0f for Solid tier or full-tint opaque surfaces.
+ */
+object PrismOpticsConfig {
+    fun trinityBlurDp(
+        preset: PrismMaterialPreset,
+        tintBalance: Float,
+        baseBlurDp: Float = 12f,
+    ): Float {
+        if (preset == PrismMaterialPreset.SOLID || tintBalance >= 0.92f) return 0f
+        val scale = when (preset) {
+            PrismMaterialPreset.REALISTIC -> 1.15f
+            PrismMaterialPreset.NATURAL -> 0.95f
+            PrismMaterialPreset.SOFT -> 0.72f
+            PrismMaterialPreset.SOLID -> 0f
+        }
+        return (baseBlurDp * scale * (1f - tintBalance.coerceIn(0f, 1f) * 0.45f)).coerceIn(0f, 24f)
+    }
+}
+
+/**
+ * Returns a Trinity Blur [ContinuousRoundedCornerShape] squircle scaled by [scale].
  */
 fun prismCornerShape(
     baseDp: Dp,

@@ -44,6 +44,8 @@
       @keyframes sweep { 0% { transform: translateX(-140%); } 28%, 100% { transform: translateX(260%); } }
       @media (prefers-reduced-motion: reduce) { .glint-sweep { animation: none; } }
     </style>
+      <clipPath id="heroClipDark"><rect x="36" y="36" width="1208" height="368" rx="18"/></clipPath>
+    <clipPath id="tileClipDark"><rect x="0" y="0" width="208" height="208" rx="44"/></clipPath>
   </defs>
 
   <rect width="1280" height="440" rx="20" fill="url(#bgDark)"/>
@@ -57,7 +59,6 @@
   <line x1="348" y1="86" x2="348" y2="404" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
 
   <g clip-path="url(#heroClipDark)">
-    <clipPath id="heroClipDark"><rect x="36" y="36" width="1208" height="368" rx="18"/></clipPath>
     <rect x="36" y="36" width="320" height="368" fill="url(#glint)" class="glint-sweep" opacity="0.28"/>
   </g>
 
@@ -69,7 +70,6 @@
   <g transform="translate(88, 138)">
     <g>
       <animateTransform attributeName="transform" type="translate" values="0 0; 0 -6; 0 0" dur="4.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-      <defs><clipPath id="tileClipDark"><rect x="0" y="0" width="208" height="208" rx="44"/></clipPath></defs>
       <g clip-path="url(#tileClipDark)">
         <rect x="0" y="0" width="208" height="208" fill="url(#launcherBg)"/>
         <g transform="translate(-52,-52) scale(2.8889)">
@@ -85,6 +85,7 @@
       <line x1="24" y1="1.5" x2="184" y2="1.5" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"/>
     </g>
   </g>
+
 
   <!-- Main Copy Block -->
   <g transform="translate(384, 146)">

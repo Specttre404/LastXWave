@@ -43,6 +43,8 @@
       @keyframes sweep { 0% { transform: translateX(-140%); } 28%, 100% { transform: translateX(260%); } }
       @media (prefers-reduced-motion: reduce) { .glint-sweep { animation: none; } }
     </style>
+      <clipPath id="heroClipLight"><rect x="36" y="36" width="1208" height="368" rx="18"/></clipPath>
+    <clipPath id="tileClipLight"><rect x="0" y="0" width="208" height="208" rx="44"/></clipPath>
   </defs>
 
   <rect width="1280" height="440" rx="20" fill="url(#bgLight)"/>
@@ -55,7 +57,6 @@
   <line x1="348" y1="86" x2="348" y2="404" stroke="#0F172A" stroke-opacity="0.10" stroke-width="1"/>
 
   <g clip-path="url(#heroClipLight)">
-    <clipPath id="heroClipLight"><rect x="36" y="36" width="1208" height="368" rx="18"/></clipPath>
     <rect x="36" y="36" width="320" height="368" fill="url(#glintLight)" class="glint-sweep" opacity="0.50"/>
   </g>
 
@@ -65,7 +66,6 @@
   <g transform="translate(88, 138)">
     <g>
       <animateTransform attributeName="transform" type="translate" values="0 0; 0 -6; 0 0" dur="4.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1; 0.42 0 0.58 1"/>
-      <defs><clipPath id="tileClipLight"><rect x="0" y="0" width="208" height="208" rx="44"/></clipPath></defs>
       <g clip-path="url(#tileClipLight)">
         <rect x="0" y="0" width="208" height="208" fill="url(#launcherBgLight)"/>
         <g transform="translate(-52,-52) scale(2.8889)">
@@ -79,9 +79,9 @@
       </g>
       <rect x="0" y="0" width="208" height="208" rx="44" fill="none" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="1.2"/>
       <line x1="24" y1="1.5" x2="184" y2="1.5" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1"/>
-      </g>
     </g>
   </g>
+
 
   <g transform="translate(384, 146)">
     <text x="0" y="42" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="800" font-size="56" fill="#0F172A" letter-spacing="-1.8">LastXWave</text>

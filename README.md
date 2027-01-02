@@ -61,7 +61,7 @@
 
 > [!IMPORTANT]
 > **About LastXWave `v2.8` — Built with Antigravity (Not Another Music Wrapper)**  
-> LastXWave is a gatekeep-free, touch-grass offline-first sound rig engineered purely for **Android 15 through Android 18 & Android Canary (`minSdk = 35`, `arm64-v8a`, `16 KB` ELF `0x4000`)**. Zero trackers, un-alived snoops, zero cloud AI SDKs, zero plain-English toggle — every switch, meter, crate, and toast speaks fluent **AlgoSpeak**. Powered by lock-free **C++20 `Oboe 1.11.2` DSP**, **16-band Parametric EQ + AutoEQ `.txt`**, **static `libFLAC 1.5.0`**, **re-engineered 9-OS Harmonious Prism optics (`22/20/14/11/9/8/6/5/5 = 100%`)**, custom Harmonious Prism transport icons across all 5 playback surfaces, all 6 repaired Lyrics motion modes, reworked 5-stop UI Density Scale, **AES-256-GCM `.lxw` vault backups**, and a **Sovereign Offline Kill-Switch**. Verified by **376 / 376** passing unit & architectural guardrail tests (`0` skipped).
+> LastXWave is a gatekeep-free, touch-grass offline-first sound rig engineered purely for **Android 15 through Android 18 & Android Canary (`minSdk = 35`, `arm64-v8a`, `16 KB` ELF `0x4000`)**. Zero trackers, un-alived snoops, zero cloud AI SDKs, zero plain-English toggle — every switch, meter, crate, and toast speaks fluent **AlgoSpeak**. Powered by lock-free **C++20 `Oboe 1.11.2` DSP**, **16-band Parametric EQ + AutoEQ `.txt`**, **static `libFLAC 1.5.0`**, **re-engineered 9-OS Harmonious Prism optics (`21/13/11/17/9/4/14/7/4 = 100%`)**, custom Harmonious Prism transport icons across all 5 playback surfaces, all 6 repaired Lyrics motion modes, reworked 5-stop UI Density Scale, **AES-256-GCM `.lxw` vault backups**, and a **Sovereign Offline Kill-Switch**. Verified by **376 / 376** passing unit & architectural guardrail tests (`0` skipped).
 
 <!-- CORE_ARCH_README_START -->
 ## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
@@ -107,7 +107,7 @@
 
 - **01 // `LastWaveX` *(Day-Zero Rig)*:** Dropped out of pure static at mainstream spin apps piling on snoops, ad-slop, and paywall gates while treating local vaults and scrobble logs like dead weight. Original package ID `com.specttre404.lastxwave` still runs under the hood today. Hanging `X` on the tail read like a modded fork or side-loaded reskin rather than a ground-up native client.
 - **02 // `Ananta Dhvani` *(अनन्त ध्वनि — The Ethos Lock)*:** Sanskrit (*Ananta* = no ceiling, no walls; *Dhvani* = raw acoustic resonance). Cut the cord from throwaway app-store naming after commercial feeds crushed bops into low-bit background noise wrapped in snoop telemetry. Welded in the permanent rules still running the rig: stashed offline vaults over rented streams, honest bit-perfect signal over fake loudness tricks, zero snoops, zero ad-slop, zero cloud-AI bloat.
-- **03 // `LastXWave` *(Post-Hiatus Hard Reset)*:** Born after stepping off the keyboard for a break and returning to find legacy patches cooked — Android 15–18 locked in `16 KB` ELF alignment, Canary/Nightly/Dev toolchains sprinted ahead, and stock `AudioEffect` wrappers hit a hard wall. Kept the *Ananta Dhvani* rules welded in while rebuilding the full stack from bare metal: lock-free C++20 DSP (`Oboe`, `libsoxr`, 16-band PEQ), 9-OS Updated Harmonious Prism optics (`22/20/14/11/9/8/6/5/5 = 100%`), **Antigravity**, and **100% AlgoSpeak** on every screen.
+- **03 // `LastXWave` *(Post-Hiatus Hard Reset)*:** Born after stepping off the keyboard for a break and returning to find legacy patches cooked — Android 15–18 locked in `16 KB` ELF alignment, Canary/Nightly/Dev toolchains sprinted ahead, and stock `AudioEffect` wrappers hit a hard wall. Kept the *Ananta Dhvani* rules welded in while rebuilding the full stack from bare metal: lock-free C++20 DSP (`Oboe`, `libsoxr`, 16-band PEQ), 9-OS Updated Harmonious Prism optics (`21/13/11/17/9/4/14/7/4 = 100%`), **Antigravity**, and **100% AlgoSpeak** on every screen.
 
 ### Why `LastWaveX` Flipped to `LastXWave` *(Straight Receipts)*
 
@@ -117,24 +117,21 @@
 
 ---
 
-## 9-OS Harmonious Prism DNA (`22/20/14/11/9/8/6/5/5 = 100%`)
+## 9-OS Harmonious Prism DNA (`45/30/25` Trio · `21/13/11/17/9/4/14/7/4 = 100%`)
 
-Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary / Nightly / Dev** channels — zero filler percentages, every pillar owns real Compose/Haze/Motion math:
+Synced directly from `HarmoniousPrismDna.kt` — **`45% Precision / 30% Optical / 25% Motion`** across **9 Canary / Nightly / Dev OS pillars**:
 
 | Weight | OS & Canary / Dev Channel | Official UX / UI Language | Owned Subsystem in LastXWave |
-| :---: | :--- | :--- | :--- |
-| **`22%`** | **Android 18 Beta 2** (`API 38`) & **Canary `2612`** (`ZP11.261120.006`) | *Material 3 Expressive* | Structural/motion spine, `Spatial` vs. `Effects` springs, 35-shape morph, Nav 3 Shared-Axis, `Google Sans Flex`, API 38 output switcher & value-lock safety |
-| **`20%`** | **iOS 27.4 Dev Beta 1 v2** (`24D5036l`) & **macOS Golden Gate 27.4 Beta** | *Liquid Glass* | Primary optical refraction core, `concentricCornerDp(...)` nesting, uniform contrast refraction, Clear-to-Tinted appearance slider & `1px` specular rims |
-| **`14%`** | **OriginOS 7** (`Dec 2026 Wave`) | *Dynamic Translucent Material & Fluid Motion* | 3 calibrated translucent tiers (*Crystal Realistic / Prism Natural / Velvet Soft*), water-droplet merge, Light in Motion & GPU fling-freeze offload |
-| **`11%`** | **One UI 9.5 Beta 3 + Hotfix** | *One UI 9 / 9.5* | Bottom-weighted ergonomics, floating tab bars, glass button outlines, 4-step opacity discipline, dark scrims & album-tinted `WavySeekBar` |
-| **`9%`** | **ColorOS 17** (`Dec 29 Unified OPPO / OnePlus / realme`) | *Living Flow Design* | *Luminous Rendering* & *Laminar Flow* interruptible velocity, elastic press scale (`0.965f`) & continuous mini-to-full morph |
-| **`8%`** | **Nothing OS 5.0** (`Beta Hub V2.0` + `Dec 16 5.0`) | *Lucent* + *Geist* / *Gooey* / *Micrographics* | Anti-slop counterweight (`0.75dp` hairlines, tabular monospace telemetry, micrographic Stage meters, `#000000` Stealth OLED) |
-| **`6%`** | **HyperOS 4** (`Pilot/Beta 4.0.1.0.XPAINXM`) | *Effortless Aesthetics* (*Soft Light Glass*) | Breathing ambient color sensing, tap-to-glow / drag-to-flow light trails, content-adaptive transparency & variable clock typography |
-| **`5%`** | **MagicOS 11** (`Open Beta Wave 3 + Global`, `12` dev) | *Liquid Glass Interface* & *Evolved Magic Capsule* | *Luminous & Hummingbird* adaptive codec/link capsule pill & crisp detached context sheets |
-| **`5%`** | **HarmonyOS 7** (`7.0.0` / `Dev Beta API 26`) | *Harmony Design* | ArkGraphics 2D/3D spatial light bloom & pointer-origin caustic ripples on sliders, faders & transport controls |
-
----
-
+| :--- | :--- | :--- | :--- |
+| **$(@{Weight=21; Os=Android 18 Beta 2 & Canary 2612; Channel=; Language=Material 3 Expressive; Subsystem=4-step tonal surfaces, split accent contrast, Nav 3 Shared-Axis, tabular monospace & M3E wavy seekbar}.Weight)%** | **Android 18 Beta 2 & Canary 2612** | *Material 3 Expressive* | 4-step tonal surfaces, split accent contrast, Nav 3 Shared-Axis, tabular monospace & M3E wavy seekbar |
+| **$(@{Weight=13; Os=One UI 9.5 Beta 3 + Hotfix; Channel=; Language=One UI 9 / 9.5; Subsystem=Bottom-weighted transport dock, reachable sheets, search capsule & thick capsule seekbar}.Weight)%** | **One UI 9.5 Beta 3 + Hotfix** | *One UI 9 / 9.5* | Bottom-weighted transport dock, reachable sheets, search capsule & thick capsule seekbar |
+| **$(@{Weight=11; Os=Nothing OS 5.0; Channel=; Language=Lucent + Dot Matrix; Subsystem=Chroma=0 monochrome mode, optional header/telemetry dot matrix, Obsidian #000 OLED & dot seekbar}.Weight)%** | **Nothing OS 5.0** | *Lucent + Dot Matrix* | Chroma=0 monochrome mode, optional header/telemetry dot matrix, Obsidian #000 OLED & dot seekbar |
+| **$(@{Weight=17; Os=iOS 27.4 Dev Beta 1 & macOS 27.4; Channel=; Language=Liquid Glass; Subsystem=Max 1 blur layer/pixel on detached Mini-Player/nav/sheets, concentric radii & tactile glass seekbar}.Weight)%** | **iOS 27.4 Dev Beta 1 & macOS 27.4** | *Liquid Glass* | Max 1 blur layer/pixel on detached Mini-Player/nav/sheets, concentric radii & tactile glass seekbar |
+| **$(@{Weight=9; Os=OriginOS 7; Channel=; Language=Dynamic Translucent Material; Subsystem=Realistic / Natural / Soft / Solid tint slider sync, fling-freeze offload & elastic droplet seekbar}.Weight)%** | **OriginOS 7** | *Dynamic Translucent Material* | Realistic / Natural / Soft / Solid tint slider sync, fling-freeze offload & elastic droplet seekbar |
+| **$(@{Weight=4; Os=MagicOS 11; Channel=; Language=Liquid Glass Capsule; Subsystem=Single-line lossless telemetry pill, floating capsule geometry & double-bevel seekbar}.Weight)%** | **MagicOS 11** | *Liquid Glass Capsule* | Single-line lossless telemetry pill, floating capsule geometry & double-bevel seekbar |
+| **$(@{Weight=14; Os=ColorOS 17; Channel=; Language=Living Flow Design; Subsystem=0.972 elastic press recoil, directional swipe-to-skip, shared element morph & living waveform seekbar}.Weight)%** | **ColorOS 17** | *Living Flow Design* | 0.972 elastic press recoil, directional swipe-to-skip, shared element morph & living waveform seekbar |
+| **$(@{Weight=7; Os=HyperOS 4; Channel=; Language=Soft Light Aesthetics; Subsystem=Zero-idle-GPU light reactions, static ambient backdrop crossfade & glow-aura seekbar}.Weight)%** | **HyperOS 4** | *Soft Light Aesthetics* | Zero-idle-GPU light reactions, static ambient backdrop crossfade & glow-aura seekbar |
+| **$(@{Weight=4; Os=HarmonyOS 7; Channel=; Language=Harmony Design; Subsystem=Calibrated light shadows, dark/OLED specular rim, thumb micro-light & 3D groove seekbar}.Weight)%** | **HarmonyOS 7** | *Harmony Design* | Calibrated light shadows, dark/OLED specular rim, thumb micro-light & 3D groove seekbar |
 ## `v2.8` Highlights, Tweaks, Options & Settings Flex
 
 - **Optics & Ergonomics Controls:** Clarity, Accent Chroma Intensity, Glass Tint Balance, 4 Translucent Tiers (*Realistic / Natural / Soft / Solid*), calibrated Specular Reflections, 18 custom `ic_prism_*` icons across all 5 playback surfaces, 1-to-1 matched 4-Icon Acoustic Drip, clean 180ms surface cross-fade, Font Switcher, **UI Density Scale (`0.86×–1.16×`)**, Obsidian `#000000` OLED.

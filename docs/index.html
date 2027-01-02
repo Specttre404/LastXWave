@@ -331,8 +331,27 @@
       margin: 14px 0 10px;
     }
     .trio-p { width: 45%; background: #3ddc84; }
-    .trio-o { width: 32%; background: #2dd4ea; }
-    .trio-m { width: 23%; background: #f59e0b; }
+    .trio-o { width: 30%; background: #2dd4ea; }
+    .trio-m { width: 25%; background: #f59e0b; }
+        .dna-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .dna-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--s2);
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+    }
+    .dna-chip strong { color: var(--accent-ink); font-weight: 800; }
     .mono-row {
       display: flex;
       flex-wrap: wrap;
@@ -486,8 +505,8 @@
 
         <aside class="panel" aria-label="Harmonious Prism trio weights">
           <span class="eyebrow dot-target">HARMONIOUS PRISM 2027 WEB TRIO</span>
-          <h2 style="margin-top:6px;">45% Precision / 32% Optical / 23% Motion</h2>
-          <div class="trio-bar" role="img" aria-label="45 percent Precision, 32 percent Optical, 23 percent Motion">
+          <h2 style="margin-top:6px;">45% Precision / 30% Optical / 25% Motion</h2>
+          <div class="trio-bar" role="img" aria-label="45 percent Precision, 30 percent Optical, 25 percent Motion">
             <span class="trio-p"></span>
             <span class="trio-o"></span>
             <span class="trio-m"></span>
@@ -497,6 +516,19 @@
             <span>SPLIT ACCENT >= 4.5:1</span>
             <span>IDLE_RAF = 0</span>
           </div>
+<!-- PRISM_DNA_CHIPS_START -->
+          <div class="dna-chips" aria-label="9-OS Harmonious Prism DNA weights (21/13/11/17/9/4/14/7/4 = 100%)">
+            <span class="dna-chip"><strong>21%</strong> Android 18 Beta 2 &amp; Canary 2612</span>
+            <span class="dna-chip"><strong>13%</strong> One UI 9.5 Beta 3 + Hotfix</span>
+            <span class="dna-chip"><strong>11%</strong> Nothing OS 5.0</span>
+            <span class="dna-chip"><strong>17%</strong> iOS 27.4 Dev Beta 1 &amp; macOS 27.4</span>
+            <span class="dna-chip"><strong>9%</strong> OriginOS 7</span>
+            <span class="dna-chip"><strong>4%</strong> MagicOS 11</span>
+            <span class="dna-chip"><strong>14%</strong> ColorOS 17</span>
+            <span class="dna-chip"><strong>7%</strong> HyperOS 4</span>
+            <span class="dna-chip"><strong>4%</strong> HarmonyOS 7</span>
+          </div>
+<!-- PRISM_DNA_CHIPS_END -->
           <div class="panel-nested" style="margin-top:16px;">
             <div class="mono-row"><span>ACTIVE SEEKBAR</span><span id="activeSeekLabel">A18_M3E</span></div>
             <label style="display:block;margin-top:10px;font-family:var(--mono);font-size:0.72rem;color:var(--ink-muted);">
@@ -593,7 +625,7 @@
           </p>
         <div class="grid-3">
           <div class="panel-nested"><strong>Feature Matrix (v2.8 vs v2.0 vs v1.7.0)</strong><p style="color:var(--ink-muted);font-size:0.84rem;">16-band Parametric EQ + AutoEQ .txt, Tube Warmth, Vinyl Varispeed Lock, 2 AM Night Rig, 4-Hub Settings, Live DSP Telemetry Console, Foldable Two-Pane Split, AES-256-GCM .lxw vault, Sovereign Offline kill-switch, Ghosted Snoops &amp; Slop Quarantine.</p></div>
-          <div class="panel-nested"><strong>Canary / Nightly / Dev Stack</strong><p style="color:var(--ink-muted);font-size:0.84rem;">AGP 9.7.0-alpha03, Kotlin 2.5.20-Beta1, Android 15 to Android 18 &amp; Canary, 16 KB ELF aligned. 2027 Trio: 45% Precision / 32% Optical / 23% Motion (prior 9-OS archive: 22% / 20% / 14% / 11% / 9% / 8% / 6% / 5% / 5%).</p></div>
+          <div class="panel-nested"><strong>Canary / Nightly / Dev Stack</strong><p style="color:var(--ink-muted);font-size:0.84rem;">AGP 9.7.0-alpha03, Kotlin 2.5.20-Beta1, Android 15 to Android 18 &amp; Canary, 16 KB ELF aligned. 2027 Trio: 45% Precision / 30% Optical / 25% Motion (9-OS DNA: 21/13/11/17/9/4/14/7/4 = 100%).</p></div>
           <div class="panel-nested"><strong>Changelog &amp; Curated Android Daily Drivers (Recommended by Ishan)</strong><p style="color:var(--ink-muted);font-size:0.84rem;">1DM+, Brave Nightly, BetaScout, Expressive Clock, Morphe Patches, MeeTube, mpvRx, RecorderX, SD Maid 2/SE, TidyLink, XFiles, URLCheck.</p></div>
         </div>
       </section>

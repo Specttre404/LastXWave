@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -128,6 +129,9 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
     val playbackState by musicPlayer.chromeState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     var menuTrack by remember { mutableStateOf<GeneratedTrack?>(null) }
+    var selectedMood by remember { mutableStateOf<com.specttre404.lastxwave.data.generate.MoodActivityPill?>(null) }
+    var showFlowTuner by remember { mutableStateOf(false) }
+    var flowTunerState by remember { mutableStateOf(com.specttre404.lastxwave.data.generate.FlowTunerState()) }
     val playbackQueue = remember(state.tracks) { state.tracks.map(GeneratedTrack::toPlayableTrack) }
     val playFromDiscover: (GeneratedTrack) -> Unit = { track ->
         val index = state.tracks.indexOfFirst { it.key == track.key }.coerceAtLeast(0)
@@ -178,10 +182,56 @@ fun DiscoverScreen(onBack: (() -> Unit)? = null, viewModel: DiscoverViewModel = 
                 },
             onBack = onBack,
             actions = {
+                HeaderActionIcon(Icons.Filled.Tune, "Flow Tuner") { showFlowTuner = true }
                 HeaderActionIcon(Icons.Filled.BookmarkAdd, "Save as playlist", viewModel::saveAsPlaylist)
                 HeaderActionIcon(Icons.Filled.Shuffle, "Shuffle Recommendations", viewModel::surpriseMe)
             },
         )
+        com.specttre404.lastxwave.ui.common.MoodActivityPillStrip(
+            selectedMood = selectedMood,
+            onSelectMood = { next ->
+                selectedMood = next
+                if (next != null) {
+                    val ranked = com.specttre404.lastxwave.data.generate.FlowMoodEngine.rankForFlow(
+                        candidates = state.tracks.map { t ->
+                            com.specttre404.lastxwave.data.generate.FlowTrackCandidate(
+                                payload = t.toPlayableTrack(),
+                                key = t.key,
+                                isUnofficial = com.specttre404.lastxwave.data.local.UnofficialCatalogClassifier.isUnofficial(
+                                    com.specttre404.lastxwave.data.local.UnofficialCatalogClassifier.classify(t.name, t.album.orEmpty()),
+                                ),
+                            )
+                        },
+                        tuner = flowTunerState,
+                        mood = next,
+                    )
+                    if (ranked.isNotEmpty()) musicPlayer.playDiscoverQueue(ranked, 0)
+                }
+            },
+        )
+        if (showFlowTuner) {
+            com.specttre404.lastxwave.ui.common.FlowTunerSheet(
+                state = flowTunerState,
+                onUpdate = { flowTunerState = it },
+                onApply = {
+                    val ranked = com.specttre404.lastxwave.data.generate.FlowMoodEngine.rankForFlow(
+                        candidates = state.tracks.map { t ->
+                            com.specttre404.lastxwave.data.generate.FlowTrackCandidate(
+                                payload = t.toPlayableTrack(),
+                                key = t.key,
+                                isUnofficial = com.specttre404.lastxwave.data.local.UnofficialCatalogClassifier.isUnofficial(
+                                    com.specttre404.lastxwave.data.local.UnofficialCatalogClassifier.classify(t.name, t.album.orEmpty()),
+                                ),
+                            )
+                        },
+                        tuner = flowTunerState,
+                        mood = selectedMood,
+                    )
+                    if (ranked.isNotEmpty()) musicPlayer.playDiscoverQueue(ranked, 0)
+                },
+                onDismiss = { showFlowTuner = false },
+            )
+        }
 
         Box(Modifier.fillMaxSize().safeHorizontalContentPadding()) {
             val bottomPadding = FloatingNavDefaults.contentBottomPadding() + 16.dp

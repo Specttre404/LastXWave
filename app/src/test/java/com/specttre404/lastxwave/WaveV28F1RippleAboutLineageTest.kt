@@ -120,7 +120,7 @@ class WaveV28F1RippleAboutLineageTest {
             "Kotlin 2.5.20-Beta1",
             "Curated Android Daily Drivers",
             "Recommended by Ishan",
-            "22%", "20%", "14%", "11%", "9%", "8%", "6%", "5%",
+            "21%", "13%", "11%", "17%", "9%", "4%", "14%", "7%",
         )
         requiredInBoth.forEach { token ->
             assertTrue("docs/index.html missing $token", html.contains(token))

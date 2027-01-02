@@ -327,6 +327,25 @@ internal fun PrismOpticsCustomizationCard(
                 )
             }
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Animated Cover / Loop Canvas", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "Opt-in local artwork motion; paused in Battery Saver, Lyrics & screen-off",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = misc.motionCoverEnabled,
+                    onCheckedChange = viewModel::setMotionCoverEnabled,
+                )
+            }
+
             Text("Corner Curvature Scale", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             val cornerScales = com.specttre404.lastxwave.ui.theme.fusion.PrismCornerScale.entries
             com.specttre404.lastxwave.ui.theme.fusion.ExpressiveConnectedButtonGroup(

@@ -28,46 +28,34 @@ enum class AccentMode(val storageValue: String) {
 }
 
 /**
- * Compatibility bridge mapping legacy binary theme values cleanly onto the
- * 5-state [PrismSurfaceTone] contract.
+ * Unified 2-theme bridge (`Prism Light` <-> `Prism Dark`).
+ * Legacy persisted values migrate deterministically without crashing or resetting other prefs.
  */
 enum class ThemeMode(val storageValue: String) {
-    SYSTEM("system"),
-    SOLAR_SCHEDULE("solar_schedule"),
-    LIGHT("tinted_light"),
-    DARK("tinted_charcoal"),
-    OBSIDIAN_OLED("obsidian_oled");
+    PRISM_LIGHT("prism_light"),
+    PRISM_DARK("prism_dark");
 
     fun toSurfaceTone(): PrismSurfaceTone = when (this) {
-        SYSTEM -> PrismSurfaceTone.SYSTEM
-        SOLAR_SCHEDULE -> PrismSurfaceTone.SOLAR_SCHEDULE
-        LIGHT -> PrismSurfaceTone.TINTED_LIGHT
-        DARK -> PrismSurfaceTone.TINTED_CHARCOAL
-        OBSIDIAN_OLED -> PrismSurfaceTone.OBSIDIAN_OLED
+        PRISM_LIGHT -> PrismSurfaceTone.PRISM_LIGHT
+        PRISM_DARK -> PrismSurfaceTone.PRISM_DARK
     }
 
     companion object {
-        fun fromStorage(value: String?): ThemeMode = when (value?.lowercase()) {
-            "light", "tinted_light" -> LIGHT
-            "dark", "tinted_charcoal" -> DARK
-            "solar", "solar_schedule" -> SOLAR_SCHEDULE
-            "oled", "obsidian_oled" -> OBSIDIAN_OLED
-            else -> SYSTEM
+        fun fromStorage(value: String?): ThemeMode = when (value?.trim()?.lowercase()) {
+            "light", "tinted_light", "prism_light", "day", "paper", "soft_light" -> PRISM_LIGHT
+            else -> PRISM_DARK
         }
 
         fun fromTone(tone: PrismSurfaceTone): ThemeMode = when (tone) {
-            PrismSurfaceTone.SYSTEM -> SYSTEM
-            PrismSurfaceTone.SOLAR_SCHEDULE -> SOLAR_SCHEDULE
-            PrismSurfaceTone.TINTED_LIGHT -> LIGHT
-            PrismSurfaceTone.TINTED_CHARCOAL -> DARK
-            PrismSurfaceTone.OBSIDIAN_OLED -> OBSIDIAN_OLED
+            PrismSurfaceTone.PRISM_LIGHT -> PRISM_LIGHT
+            PrismSurfaceTone.PRISM_DARK -> PRISM_DARK
         }
     }
 }
 
 data class ThemePrefs(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val surfaceTone: PrismSurfaceTone = PrismSurfaceTone.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.PRISM_DARK,
+    val surfaceTone: PrismSurfaceTone = PrismSurfaceTone.PRISM_DARK,
     val accentColor: String = "#00D8EE",
     val accentLight: String = "#5EEBFF",
     val accentMode: AccentMode = AccentMode.MANUAL,
@@ -125,7 +113,7 @@ class ThemePreferences @Inject constructor(
                 accentColor = p.readSafely(Keys.ACCENT_COLOR) ?: "#00D8EE",
                 accentLight = p.readSafely(Keys.ACCENT_LIGHT) ?: "#5EEBFF",
                 accentMode = AccentMode.fromStorage(p.readSafely(Keys.ACCENT_MODE)),
-                amoled = tone == PrismSurfaceTone.OBSIDIAN_OLED || (p.readSafely(Keys.AMOLED) ?: false),
+                amoled = tone == PrismSurfaceTone.PRISM_DARK && (p.readSafely(Keys.AMOLED) ?: false),
                 liquidGlass = p.readSafely(Keys.LIQUID_GLASS) ?: true,
                 prismMonochrome = p.readSafely(Keys.PRISM_MONO) ?: false,
                 eyeComfortMode = EyeComfortMode.fromStorage(p.readSafely(Keys.EYE_COMFORT)),
@@ -150,7 +138,7 @@ class ThemePreferences @Inject constructor(
         dataStore.edit {
             it[Keys.SURFACE_TONE] = tone.storageValue
             it[Keys.THEME_MODE] = ThemeMode.fromTone(tone).storageValue
-            it[Keys.AMOLED] = tone == PrismSurfaceTone.OBSIDIAN_OLED
+            it[Keys.AMOLED] = false
         }
     }
 
@@ -170,8 +158,8 @@ class ThemePreferences @Inject constructor(
         dataStore.edit {
             it[Keys.AMOLED] = enabled
             if (enabled) {
-                it[Keys.SURFACE_TONE] = PrismSurfaceTone.OBSIDIAN_OLED.storageValue
-                it[Keys.THEME_MODE] = ThemeMode.OBSIDIAN_OLED.storageValue
+                it[Keys.SURFACE_TONE] = PrismSurfaceTone.PRISM_DARK.storageValue
+                it[Keys.THEME_MODE] = ThemeMode.PRISM_DARK.storageValue
             }
         }
     }

@@ -38,8 +38,8 @@ import javax.inject.Singleton
 data class ThemeUiState(
     val darkColorScheme: ColorScheme,
     val lightColorScheme: ColorScheme,
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val surfaceTone: PrismSurfaceTone = PrismSurfaceTone.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.PRISM_DARK,
+    val surfaceTone: PrismSurfaceTone = PrismSurfaceTone.PRISM_DARK,
     val colorScheme: ColorScheme,
     val amoled: Boolean,
     val mode: AccentMode,
@@ -63,12 +63,12 @@ data class ThemeUiState(
     val solarSunriseHour: Int = 6,
     val solarSunsetHour: Int = 19,
     val darkPalette: PrismSurfacePalette = PrismThemeEngine.buildPalette(
-        tone = PrismSurfaceTone.TINTED_CHARCOAL,
+        tone = PrismSurfaceTone.PRISM_DARK,
         systemIsDark = true,
         seedHueDeg = 188f,
     ),
     val lightPalette: PrismSurfacePalette = PrismThemeEngine.buildPalette(
-        tone = PrismSurfaceTone.TINTED_LIGHT,
+        tone = PrismSurfaceTone.PRISM_LIGHT,
         systemIsDark = false,
         seedHueDeg = 188f,
     ),
@@ -172,10 +172,9 @@ class ThemeRepository @Inject constructor(
             PrismThemeEngine.hueFromHex(seedHex, prefs.customSeedHueDeg)
         }
         val effectiveMono = prefs.prismMonochrome || prefs.accentMode == AccentMode.MONOCHROME
-        val effectiveOled = prefs.surfaceTone == PrismSurfaceTone.OBSIDIAN_OLED || misc.pitchBlackMonochrome
-        val darkTone = if (effectiveOled) PrismSurfaceTone.OBSIDIAN_OLED else PrismSurfaceTone.TINTED_CHARCOAL
+        val effectiveOled = effectiveMono && prefs.surfaceTone == PrismSurfaceTone.PRISM_DARK
         val darkPalette = PrismThemeEngine.buildPalette(
-            tone = darkTone,
+            tone = PrismSurfaceTone.PRISM_DARK,
             systemIsDark = true,
             seedHueDeg = seedHueDeg,
             tintChroma = prefs.tintChroma,
@@ -186,7 +185,7 @@ class ThemeRepository @Inject constructor(
             sunsetHour = prefs.solarSunsetHour,
         )
         val lightPalette = PrismThemeEngine.buildPalette(
-            tone = PrismSurfaceTone.TINTED_LIGHT,
+            tone = PrismSurfaceTone.PRISM_LIGHT,
             systemIsDark = false,
             seedHueDeg = seedHueDeg,
             tintChroma = prefs.tintChroma,
@@ -203,8 +202,8 @@ class ThemeRepository @Inject constructor(
             darkColorScheme = darkScheme,
             lightColorScheme = lightScheme,
             themeMode = prefs.themeMode,
-            surfaceTone = if (effectiveOled) PrismSurfaceTone.OBSIDIAN_OLED else prefs.surfaceTone,
-            colorScheme = darkScheme,
+            surfaceTone = prefs.surfaceTone,
+            colorScheme = if (prefs.surfaceTone == PrismSurfaceTone.PRISM_LIGHT) lightScheme else darkScheme,
             amoled = effectiveOled,
             mode = prefs.accentMode,
             accentColorHex = seedHex,
@@ -242,15 +241,15 @@ class ThemeRepository @Inject constructor(
         applicationScope,
         SharingStarted.Eagerly,
         run {
-            val dp = PrismThemeEngine.buildPalette(PrismSurfaceTone.TINTED_CHARCOAL, true, 188f)
-            val lp = PrismThemeEngine.buildPalette(PrismSurfaceTone.TINTED_LIGHT, false, 188f)
+            val dp = PrismThemeEngine.buildPalette(PrismSurfaceTone.PRISM_DARK, true, 188f)
+            val lp = PrismThemeEngine.buildPalette(PrismSurfaceTone.PRISM_LIGHT, false, 188f)
             val ds = PrismThemeEngine.toColorScheme(dp)
             val ls = PrismThemeEngine.toColorScheme(lp)
             ThemeUiState(
                 darkColorScheme = ds,
                 lightColorScheme = ls,
-                themeMode = ThemeMode.SYSTEM,
-                surfaceTone = PrismSurfaceTone.SYSTEM,
+                themeMode = ThemeMode.PRISM_DARK,
+                surfaceTone = PrismSurfaceTone.PRISM_DARK,
                 colorScheme = ds,
                 amoled = false,
                 mode = AccentMode.MANUAL,
@@ -264,7 +263,7 @@ class ThemeRepository @Inject constructor(
     suspend fun setThemeMode(mode: ThemeMode) = themePreferences.setThemeMode(mode)
     suspend fun setSurfaceTone(tone: PrismSurfaceTone) {
         themePreferences.setSurfaceTone(tone)
-        settingsPreferences.setPitchBlackMonochrome(tone == PrismSurfaceTone.OBSIDIAN_OLED)
+        settingsPreferences.setPitchBlackMonochrome(false)
     }
     suspend fun setPrismMonochrome(enabled: Boolean) = themePreferences.setPrismMonochrome(enabled)
     suspend fun setEyeComfortMode(mode: EyeComfortMode) = themePreferences.setEyeComfortMode(mode)

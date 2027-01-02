@@ -383,7 +383,16 @@ fun SettingsScreen(
     var showHearPrintSheet by remember { mutableStateOf(false) }
     var showLyricsAnimationSheet by remember { mutableStateOf(false) }
     var showSeekbarStyleSheet by remember { mutableStateOf(false) }
-    var showThemeParkSheet by remember { mutableStateOf(false) }
+    var showSignalLedgerSheet by remember { mutableStateOf(false) }
+    var ledgerWindow by remember { mutableStateOf(com.specttre404.lastxwave.data.stats.LedgerWindow.ALL_TIME) }
+    var showRecapCardForge by remember { mutableStateOf(false) }
+    val signalLedgerStore = remember { com.specttre404.lastxwave.data.stats.SignalLedgerStore(context.applicationContext) }
+    val ledgerEntries by signalLedgerStore.entries.collectAsStateWithLifecycle()
+    val ledgerExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        uri?.let { viewModel.writeTextToUri(it, signalLedgerStore.exportLedgerJson(), "Signal Ledger JSON") }
+    }
     var showSyncPlaylistsSheet by remember { mutableStateOf(false) }
     var showYtLibraryVisibilitySheet by remember { mutableStateOf(false) }
     var showYtDisconnectConfirm by remember { mutableStateOf(false) }
@@ -587,20 +596,11 @@ fun SettingsScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionLabel(stringResource(R.string.settings_section_appearance), domain = com.specttre404.lastxwave.ui.theme.fusion.ExpressiveDomain.APPEARANCE)
-                    SettingsGroup(rowCount = 3) { index, position ->
+                    SettingsGroup(rowCount = 2) { index, position ->
                         when (index) {
                             0 -> ThemeModeSelectorCard(
                                 currentThemeMode = theme.themeMode,
                                 onSelectThemeMode = viewModel::setThemeMode,
-                                position = position,
-                            )
-                            1 -> SettingsActionCard(
-                                icon = Icons.Filled.Palette,
-                                iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                title = "Harmonious Prism Theme Park",
-                                subtitle = "${theme.surfaceTone.algoLabel} • ${theme.materialPreset.algoLabel} • Mono=${if (theme.prismMonochrome) "ON" else "OFF"} • Dots=${if (theme.dotMatrixEnabled) "ON" else "OFF"}",
-                                onClick = { showThemeParkSheet = true },
                                 position = position,
                             )
                             else -> SettingsActionCard(
@@ -1352,11 +1352,54 @@ fun SettingsScreen(
                             onShowAiShieldManagerSheet = { showAiShieldManagerSheet = true },
                             onOpenFeatureRequest = { showFeatureRequestSheet = true },
                         )
+                item(key = "wave1_signal_ledger_card") {
+                    SettingsActionCard(
+                        icon = Icons.Filled.Palette,
+                        iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                        iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        title = "Signal Ledger & Recap",
+                        subtitle = "${ledgerEntries.size} verified plays • All-Time / Annual / Seasonal / Monthly • JSON backup",
+                        onClick = { showSignalLedgerSheet = true },
+                        position = GroupPosition.SINGLE,
+                    )
+                }
             }
         }
     }
 }
 }
+
+    if (showSignalLedgerSheet) {
+        val summary = remember(ledgerEntries, ledgerWindow) {
+            com.specttre404.lastxwave.data.stats.SignalLedgerMath.aggregate(ledgerEntries, ledgerWindow)
+        }
+        com.specttre404.lastxwave.ui.common.SignalLedgerRecapSheet(
+            summary = summary,
+            onSelectWindow = { ledgerWindow = it },
+            onExportJson = { ledgerExportLauncher.launch("lastxwave_signal_ledger.json") },
+            onOpenRecapCard = {
+                showSignalLedgerSheet = false
+                showRecapCardForge = true
+            },
+            onDismiss = { showSignalLedgerSheet = false },
+        )
+    }
+
+    if (showRecapCardForge) {
+        val summary = remember(ledgerEntries, ledgerWindow) {
+            com.specttre404.lastxwave.data.stats.SignalLedgerMath.aggregate(ledgerEntries, ledgerWindow)
+        }
+        val top = summary.topTracks.firstOrNull()
+        com.specttre404.lastxwave.ui.common.PrismCardForgeSheet(
+            content = com.specttre404.lastxwave.ui.common.PrismCardContent(
+                title = "${summary.window.algoLabel} Recap · ${summary.totalPlays} Plays",
+                artist = "${"%.1f".format(summary.totalHours)}h • ${summary.losslessRatioPct}% Lossless • Peak ${summary.peakHourWindow}",
+                album = top?.let { "Top: ${it.name} (${it.plays}x)" },
+            ),
+            initialTab = com.specttre404.lastxwave.ui.common.CardFrameTab.TRACK,
+            onDismiss = { showRecapCardForge = false },
+        )
+    }
 
     // -- Custom color wheel dialog (par 8.4) --
     if (state.showColorWheel) {
@@ -1577,16 +1620,6 @@ fun SettingsScreen(
         )
     }
 
-    // -- Harmonious Prism 2027 Theme Park Sheet --
-    if (showThemeParkSheet) {
-        val themeVm: com.specttre404.lastxwave.ui.theme.ThemeViewModel = hiltViewModel()
-        PrismThemeParkSheet(
-            themeState = theme,
-            themeViewModel = themeVm,
-            onDismiss = { showThemeParkSheet = false },
-        )
-    }
-
     // -- Selective Playlist Sync sheet --
     if (showSyncPlaylistsSheet) {
         SyncPlaylistsSheet(
@@ -1759,47 +1792,25 @@ private fun ThemeModeSelectorCard(
             }
             Spacer(Modifier.height(14.dp))
             val items = listOf(
-                ConnectedButtonItem("System", Icons.Filled.BrightnessAuto),
-                ConnectedButtonItem("Solar", Icons.Filled.BrightnessAuto),
-                ConnectedButtonItem("Light", Icons.Filled.LightMode),
-                ConnectedButtonItem("Charcoal", Icons.Filled.DarkMode),
-                ConnectedButtonItem("OLED", Icons.Filled.Contrast),
+                ConnectedButtonItem("Prism Light", Icons.Filled.LightMode),
+                ConnectedButtonItem("Prism Dark", Icons.Filled.DarkMode),
             )
-            val selectedIdx = when (currentThemeMode) {
-                ThemeMode.SYSTEM -> 0
-                ThemeMode.SOLAR_SCHEDULE -> 1
-                ThemeMode.LIGHT -> 2
-                ThemeMode.DARK -> 3
-                ThemeMode.OBSIDIAN_OLED -> 4
-            }
+            val selectedIdx = if (currentThemeMode == ThemeMode.PRISM_LIGHT) 0 else 1
             val view = LocalView.current
-            val systemDarkNow = androidx.compose.foundation.isSystemInDarkTheme()
             ConnectedButtonGroup(
                 items = items,
                 selectedIndex = selectedIdx,
                 onSelect = { idx ->
-                    val mode = when (idx) {
-                        0 -> ThemeMode.SYSTEM
-                        1 -> ThemeMode.SOLAR_SCHEDULE
-                        2 -> ThemeMode.LIGHT
-                        3 -> ThemeMode.DARK
-                        else -> ThemeMode.OBSIDIAN_OLED
-                    }
-                    val targetDark = when (mode) {
-                        ThemeMode.SYSTEM -> systemDarkNow
-                        ThemeMode.SOLAR_SCHEDULE -> com.specttre404.lastxwave.ui.theme.fusion.PrismThemeEngine.isNightHour(
-                            com.specttre404.lastxwave.ui.theme.fusion.PrismThemeEngine.currentLocalHour(),
-                        )
-                        ThemeMode.LIGHT -> false
-                        ThemeMode.DARK, ThemeMode.OBSIDIAN_OLED -> true
-                    }
+                    val mode = if (idx == 0) ThemeMode.PRISM_LIGHT else ThemeMode.PRISM_DARK
+                    if (mode == currentThemeMode) return@ConnectedButtonGroup
+                    val targetDark = mode == ThemeMode.PRISM_DARK
                     com.specttre404.lastxwave.ui.common.ExpressiveHaptics.toggle(view)
                     if (venomController != null &&
                         cardOffset != androidx.compose.ui.geometry.Offset.Unspecified &&
                         cardSize != androidx.compose.ui.unit.IntSize.Zero
                     ) {
                         val origin = androidx.compose.ui.geometry.Offset(
-                            x = cardOffset.x + cardSize.width * ((idx + 0.5f) / 5f),
+                            x = cardOffset.x + cardSize.width * ((idx + 0.5f) / 2f),
                             y = cardOffset.y + cardSize.height * 0.72f,
                         )
                         venomController.captureAndFlip(

@@ -351,6 +351,33 @@ fun LyricCardSheet(
     initialSelectedLines: List<String> = emptyList(),
     onDismiss: () -> Unit,
 ) {
+    com.specttre404.lastxwave.ui.common.PrismCardForgeSheet(
+        content = com.specttre404.lastxwave.ui.common.PrismCardContent(
+            title = songTitle,
+            artist = artistName,
+            artworkUrl = artworkUrl,
+            lyricLines = lyricsLines,
+            plainLyrics = plainLyrics,
+            initialSelectedLines = initialSelectedLines,
+        ),
+        initialTab = com.specttre404.lastxwave.ui.common.CardFrameTab.LYRIC,
+        onDismiss = onDismiss,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+@Suppress("UNUSED", "UNUSED_PARAMETER")
+private fun LegacyLyricCardSheetUnused(
+    lyricsLines: List<LyricLine>,
+    plainLyrics: String?,
+    songTitle: String,
+    artistName: String,
+    artworkUrl: String?,
+    forceDark: Boolean = false,
+    initialSelectedLines: List<String> = emptyList(),
+    onDismiss: () -> Unit,
+) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()

@@ -143,7 +143,7 @@ object PressKitSeedRegistry {
 
         LaunchedEffect(flipCounter, requestedDark) {
             val targetDark = requestedDark ?: return@LaunchedEffect
-            val targetMode = if (targetDark) ThemeMode.DARK else ThemeMode.LIGHT
+            val targetMode = if (targetDark) ThemeMode.PRISM_DARK else ThemeMode.PRISM_LIGHT
             if (targetDark == isDarkTheme) return@LaunchedEffect
             onSetThemeMode(targetMode)
         }

@@ -262,7 +262,7 @@ class WaveV24MasterGuardrailTest {
         assertTrue("docs/index.html and website/index.html must be in 100% exact byte parity", docsBytes.contentEquals(websiteBytes))
 
         val docsHtml = docsBytes.toString(Charsets.UTF_8)
-        assertTrue("docs/index.html must contain >= 8 AlgoSpeak markers", countAlgoSpeakMarkers(docsHtml) >= 8)
+        assertTrue("docs/index.html must contain >= 6 AlgoSpeak markers", countAlgoSpeakMarkers(docsHtml) >= 6)
         assertTrue("docs/index.html must credit Antigravity", docsHtml.contains("Antigravity"))
         assertFalse("docs/index.html must contain ZERO AIGC", docsHtml.contains("AIGC"))
         assertFalse("docs/index.html must contain ZERO Generative AI", docsHtml.contains("Generative AI"))

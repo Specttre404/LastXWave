@@ -19,27 +19,23 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * 5-State Orthogonal Surface Tone replacing binary Light/Dark everywhere.
+ * Unified 2-Theme Harmonious Prism 2027 Contract:
+ * - [PRISM_LIGHT]: Sole Light replacement (tinted tonal paper + Soft Light Glass).
+ * - [PRISM_DARK]: Sole Dark replacement (expanded OLED-safe dark charcoal/obsidian + specular rim).
  */
 enum class PrismSurfaceTone(
     val storageValue: String,
     val algoLabel: String,
     val subtitle: String,
 ) {
-    SYSTEM("system", "System", "Tracks Android uiMode automatically"),
-    SOLAR_SCHEDULE("solar_schedule", "Solar Schedule", "Local sunrise & sunset hours, zero GPS"),
-    TINTED_LIGHT("tinted_light", "Tinted Light", "Hue-infused paper surface (L=0.968)"),
-    TINTED_CHARCOAL("tinted_charcoal", "Tinted Charcoal", "Hue-infused charcoal night (L=0.140)"),
-    OBSIDIAN_OLED("obsidian_oled", "Obsidian OLED", "Pure #000000 void + #09090B tonal cards");
+    PRISM_LIGHT("prism_light", "Prism Light", "Tinted tonal light + soft glass paper (L=0.968)"),
+    PRISM_DARK("prism_dark", "Prism Dark", "OLED-safe dark obsidian-charcoal + top specular rim");
 
     companion object {
-        /** Safe DataStore migration from legacy binary theme strings. */
-        fun fromStorage(value: String?): PrismSurfaceTone = when (value?.lowercase()) {
-            "light", "tinted_light" -> TINTED_LIGHT
-            "dark", "tinted_charcoal" -> TINTED_CHARCOAL
-            "solar", "solar_schedule" -> SOLAR_SCHEDULE
-            "oled", "obsidian_oled" -> OBSIDIAN_OLED
-            else -> SYSTEM
+        /** Lossless DataStore migration from legacy 5-state / binary theme strings. */
+        fun fromStorage(value: String?): PrismSurfaceTone = when (value?.trim()?.lowercase()) {
+            "light", "tinted_light", "prism_light", "day", "paper", "soft_light" -> PRISM_LIGHT
+            else -> PRISM_DARK
         }
     }
 }
@@ -62,7 +58,7 @@ enum class EyeComfortMode(
 }
 
 /**
- * Theme Park seed source.
+ * Accent seed source.
  */
 enum class PrismSeedMode(
     val storageValue: String,
@@ -130,7 +126,7 @@ data class PrismSurfacePalette(
 
 val LocalPrismSurfacePalette = staticCompositionLocalOf {
     PrismThemeEngine.buildPalette(
-        tone = PrismSurfaceTone.TINTED_CHARCOAL,
+        tone = PrismSurfaceTone.PRISM_DARK,
         systemIsDark = true,
         seedHueDeg = 188f,
         tintChroma = 0.55f,
@@ -141,7 +137,7 @@ val LocalPrismSurfacePalette = staticCompositionLocalOf {
     )
 }
 
-val LocalPrismSurfaceTone = compositionLocalOf { PrismSurfaceTone.SYSTEM }
+val LocalPrismSurfaceTone = compositionLocalOf { PrismSurfaceTone.PRISM_DARK }
 val LocalPrismDotMatrix = compositionLocalOf { false }
 val LocalPrismEyeComfortActive = compositionLocalOf { false }
 val LocalPrismCapsuleRadiusDp = compositionLocalOf { 24f }
@@ -176,11 +172,8 @@ object PrismThemeEngine {
         sunriseHour: Int = 6,
         sunsetHour: Int = 19,
     ): Boolean = when (tone) {
-        PrismSurfaceTone.SYSTEM -> systemIsDark
-        PrismSurfaceTone.SOLAR_SCHEDULE -> isNightHour(hourOfDay, sunriseHour, sunsetHour)
-        PrismSurfaceTone.TINTED_LIGHT -> false
-        PrismSurfaceTone.TINTED_CHARCOAL -> true
-        PrismSurfaceTone.OBSIDIAN_OLED -> true
+        PrismSurfaceTone.PRISM_LIGHT -> false
+        PrismSurfaceTone.PRISM_DARK -> true
     }
 
     fun isEyeComfortActive(
@@ -265,12 +258,12 @@ object PrismThemeEngine {
         sunsetHour: Int = 19,
     ): PrismSurfacePalette {
         val isDark = resolveEffectiveIsDark(tone, systemIsDark, hourOfDay, sunriseHour, sunsetHour)
-        val isOled = tone == PrismSurfaceTone.OBSIDIAN_OLED
+        val isOled = isDark && monochrome
         val safeHue = ((seedHueDeg % 360f) + 360f) % 360f
         val safeChroma = if (monochrome) 0f else tintChroma.coerceIn(0f, 1f)
         val comfortActive = isEyeComfortActive(eyeComfortMode, hourOfDay, sunriseHour, sunsetHour)
 
-        val surfaceSat = if (monochrome || isOled) 0f else (0.04f + safeChroma * 0.14f).coerceIn(0f, 0.18f)
+        val surfaceSat = if (monochrome) 0f else (0.04f + safeChroma * 0.14f).coerceIn(0f, 0.18f)
 
         val rawBg: Color
         val rawS1: Color
@@ -287,21 +280,21 @@ object PrismThemeEngine {
                 rawS2 = Color(0xFF141417)
                 rawS3 = Color(0xFF1E1E24)
                 rawInk = Color(0xFFF4F4F6)
-                rawInkMuted = Color(0xFFA1A1AA)
-                rawInkSubtle = Color(0xFF71717A)
+                rawInkMuted = Color(0xFFB4B4BC)
+                rawInkSubtle = Color(0xFF8A8A94)
             }
             isDark -> {
-                // Tinted Charcoal L = 0.140 low-halation default night
-                rawBg = hslToSrgb(safeHue, surfaceSat, 0.140f)
-                rawS1 = hslToSrgb(safeHue, surfaceSat, 0.178f)
-                rawS2 = hslToSrgb(safeHue, surfaceSat, 0.218f)
-                rawS3 = hslToSrgb(safeHue, surfaceSat, 0.262f)
+                // Unified Prism Dark: deep OLED-safe obsidian-charcoal ladder (0dp inner borders)
+                rawBg = hslToSrgb(safeHue, surfaceSat * 0.72f, 0.068f)
+                rawS1 = hslToSrgb(safeHue, surfaceSat * 0.85f, 0.112f)
+                rawS2 = hslToSrgb(safeHue, surfaceSat, 0.158f)
+                rawS3 = hslToSrgb(safeHue, surfaceSat, 0.205f)
                 rawInk = Color(0xFFF4F4F6)
-                rawInkMuted = Color(0xFFC2C6D0)
-                rawInkSubtle = Color(0xFF949AA8)
+                rawInkMuted = Color(0xFFC8CCD6)
+                rawInkSubtle = Color(0xFF9AA0AE)
             }
             else -> {
-                // Tinted Light L = 0.968 hue-infused paper
+                // Unified Prism Light: tinted tonal paper (L=0.968) + soft glass elevation
                 rawBg = hslToSrgb(safeHue, surfaceSat, 0.968f)
                 rawS1 = hslToSrgb(safeHue, surfaceSat, 0.938f)
                 rawS2 = hslToSrgb(safeHue, surfaceSat, 0.902f)

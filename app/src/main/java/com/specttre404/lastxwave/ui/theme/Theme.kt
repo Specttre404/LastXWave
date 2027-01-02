@@ -33,8 +33,8 @@ val LocalPitchBlackOled = staticCompositionLocalOf { false }
 
 /**
  * Harmonious Prism 2027 Root Theme:
- * 5-state orthogonal Surface Tone (`SYSTEM`, `SOLAR_SCHEDULE`, `TINTED_LIGHT`,
- * `TINTED_CHARCOAL`, `OBSIDIAN_OLED`) + independent Monochrome / Eye-Comfort / Dot Matrix.
+ * Unified 2-theme system (`PRISM_LIGHT` <-> `PRISM_DARK`) with independent
+ * Monochrome / Eye-Comfort / Dot Matrix orthogonal modifiers.
  */
 @Composable
 fun LastWaveTheme(

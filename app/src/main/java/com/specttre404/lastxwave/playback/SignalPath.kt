@@ -318,6 +318,55 @@ fun evaluateSignalPath(i: SignalPathInput): SignalPathReport {
     )
 }
 
+data class HardwareTruthBadge(
+    val formatLine: String,
+    val routeVerdict: String,
+    val isBitPerfect: Boolean,
+)
+
+/**
+ * Pure Hardware-Truth audio badge formatter.
+ * Never claims BIT-PERFECT when routing through Bluetooth A2DP/SBC/AAC or when
+ * the platform mixer rate differs from source/app output rate.
+ */
+fun resolveHardwareTruthBadge(
+    codec: String,
+    bitDepth: Int?,
+    sampleRateHz: Int?,
+    lufs: Float? = null,
+    isBluetoothLossy: Boolean = false,
+    appOutputRateHz: Int = 0,
+    platformMixerRateHz: Int = 48_000,
+    platformBitPerfectConfigured: Boolean = false,
+): HardwareTruthBadge {
+    val cleanCodec = codec.trim().uppercase().ifBlank { "OPUS" }
+    val parts = mutableListOf(cleanCodec)
+    if (bitDepth != null && bitDepth > 0) parts += "${bitDepth}-bit"
+    if (sampleRateHz != null && sampleRateHz > 0) {
+        val khz = sampleRateHz / 1000.0
+        parts += if (sampleRateHz % 1000 == 0) "${khz.toInt()}kHz" else "${"%.1f".format(khz)}kHz"
+    }
+    if (lufs != null && lufs.isFinite()) parts += "${"%.1f".format(lufs)} LUFS"
+
+    val ratesMatch = sampleRateHz != null && sampleRateHz > 0 &&
+        (appOutputRateHz <= 0 || appOutputRateHz == sampleRateHz) &&
+        platformMixerRateHz == sampleRateHz
+    val bitPerfect = !isBluetoothLossy && (platformBitPerfectConfigured || ratesMatch)
+    val verdict = when {
+        isBluetoothLossy -> "RESAMPLED (BT)"
+        bitPerfect -> "BIT-PERFECT"
+        else -> {
+            val khz = (platformMixerRateHz.coerceAtLeast(44_100) / 1000)
+            "RESAMPLED (${khz}kHz)"
+        }
+    }
+    return HardwareTruthBadge(
+        formatLine = parts.joinToString(" • "),
+        routeVerdict = verdict,
+        isBitPerfect = bitPerfect,
+    )
+}
+
 /**
  * Playback-clock health from ExoPlayer position vs wall clock. Measures the
  * effective stream rate (reveals resampling/speed anomalies) and counts

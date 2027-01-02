@@ -79,6 +79,7 @@ import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
@@ -571,19 +572,56 @@ fun TrackContextMenuSheet(
         )
     }
 
+    var showTasteBreakdown by remember { mutableStateOf(false) }
+    val tasteStore = remember { com.specttre404.lastxwave.data.generate.TasteMatrixStore(context.applicationContext) }
+    val tasteSnapshot by tasteStore.snapshot.collectAsStateWithLifecycle()
+
+    if (showTasteBreakdown && target is TrackMenuTarget.Track) {
+        val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
+        val tKey = playable.videoId ?: "${target.artist}|${target.name}"
+        val breakdown = com.specttre404.lastxwave.data.generate.TasteMatrixMath.evaluateTrack(
+            trackKey = tKey,
+            artist = target.artist,
+            album = playable.album.orEmpty(),
+            folder = playable.playbackUrl.orEmpty(),
+            genre = "",
+            snapshot = tasteSnapshot,
+        )
+        com.specttre404.lastxwave.ui.common.TasteBreakdownDialog(
+            trackLabel = "${target.name} — ${target.artist}",
+            breakdown = breakdown,
+            onSnooze30d = { tasteStore.snooze30Days(tKey, target.name) },
+            onExclude = { tasteStore.addExclusion(com.specttre404.lastxwave.data.generate.TasteExclusionKind.TRACK, tKey, target.name) },
+            onDismiss = { showTasteBreakdown = false },
+        )
+    }
+
     if (showShareCardSheet && target is TrackMenuTarget.Track) {
         val playable = playableTrack ?: PlayableTrack(title = target.name, artist = target.artist)
         val playerState by musicPlayer.state.collectAsStateWithLifecycle()
-        val codecBadge = playerState.audioCodec?.takeIf { it.isNotBlank() }
-        com.specttre404.lastxwave.ui.common.TrackShareCardSheet(
-            track = com.specttre404.lastxwave.ui.common.ShareCardTarget(
+        val signalPath by musicPlayer.signalPath.collectAsStateWithLifecycle()
+        val badge = com.specttre404.lastxwave.playback.resolveHardwareTruthBadge(
+            codec = playerState.audioCodec?.takeIf { it.isNotBlank() } ?: "OPUS",
+            bitDepth = if (playerState.audioCodec?.contains("FLAC", ignoreCase = true) == true) 24 else null,
+            sampleRateHz = signalPath.sourceRateHz ?: 48_000,
+            isBluetoothLossy = signalPath.dacName == null && !signalPath.bitPerfect,
+            appOutputRateHz = signalPath.appRateHz,
+            platformMixerRateHz = signalPath.platformRateHz.takeIf { it > 0 } ?: 48_000,
+            platformBitPerfectConfigured = signalPath.bitPerfect,
+        )
+        PrismCardForgeSheet(
+            content = PrismCardContent(
                 title = target.name,
                 artist = target.artist,
                 album = playable.album,
                 artworkUrl = playable.artworkUrl,
-                videoId = playable.videoId,
-                codecBadge = codecBadge,
+                codecBadge = badge.formatLine,
+                bitPerfect = badge.isBitPerfect,
+                mixerRateHz = signalPath.platformRateHz.takeIf { it > 0 } ?: 48_000,
+                positionMs = playerState.positionMs,
+                durationMs = playerState.durationMs,
             ),
+            initialTab = CardFrameTab.TRACK,
             onDismiss = { showShareCardSheet = false },
         )
     }
@@ -890,11 +928,24 @@ fun TrackContextMenuSheet(
                 // 4. SHARE & EXTERNAL
                 val shareRows = buildList<@Composable (GroupPosition) -> Unit> {
                     add { pos ->
-                        MenuActionRow(Icons.Rounded.Share, "Drop Custom Track Card", position = pos) {
+                        MenuActionRow(Icons.Rounded.QueryStats, "Taste Breakdown", position = pos) {
+                            showTasteBreakdown = true
+                        }
+                    }
+                    add { pos ->
+                        val tKey = playable.videoId ?: "${t.artist}|${t.name}"
+                        MenuActionRow(Icons.Rounded.VisibilityOff, "30-Day Snooze", position = pos) {
+                            tasteStore.snooze30Days(tKey, t.name)
+                            android.widget.Toast.makeText(context, "Snoozed for 30 days", android.widget.Toast.LENGTH_SHORT).show()
+                            onDismiss()
+                        }
+                    }
+                    add { pos ->
+                        MenuActionRow(Icons.Rounded.Share, "Track Frame", position = pos) {
                             showShareCardSheet = true
                         }
                     }
-                    add { pos -> MenuActionRow(Icons.Filled.FormatQuote, "Drop Lyric Card", position = pos) { showLyricCardSheet = true } }
+                    add { pos -> MenuActionRow(Icons.Filled.FormatQuote, "Lyric Frame", position = pos) { showLyricCardSheet = true } }
                     if (capabilities.showCopyActions) {
                         add { pos -> MenuActionRow(Icons.Filled.ContentCopy, "Copy Spin", position = pos) { clipboard.setText(AnnotatedString("${t.name} \u2014 ${t.artist}")); onDismiss() } }
                     }

@@ -39,7 +39,7 @@ class WaveM11DAuditClosureTest {
         val prismEngineFile = File("src/main/java/com/specttre404/lastxwave/ui/theme/fusion/PrismThemeEngine.kt")
         assertTrue("PrismThemeEngine.kt must exist", prismEngineFile.exists())
         val prismEngineText = prismEngineFile.readText()
-        assertTrue("PrismThemeEngine must preserve true black OLED_BLACK mode", prismEngineText.contains("PrismSurfaceTone.OBSIDIAN_OLED") && prismEngineText.contains("OLED_BLACK"))
+        assertTrue("PrismThemeEngine must preserve true black OLED_BLACK mode", prismEngineText.contains("PrismSurfaceTone.PRISM_DARK") && prismEngineText.contains("OLED_BLACK"))
         assertTrue("Theme.kt must select typography using useCustomFont", themeText.contains("if (!themeState.useCustomFont) SystemTypography") && themeText.contains("buildAppTypography(themeState.selectedFontFamily)"))
 
         val settingsComponentsFile = File("src/main/java/com/specttre404/lastxwave/ui/settings/SettingsRedesignComponents.kt")

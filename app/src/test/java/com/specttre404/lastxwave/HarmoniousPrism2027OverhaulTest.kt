@@ -70,13 +70,14 @@ class HarmoniousPrism2027OverhaulTest {
 
         // Bright yellow (60°), lime (100°), cyan (185°), violet (275°)
         val testHues = listOf(60f, 100f, 185f, 275f)
+        assertEquals(2, PrismSurfaceTone.entries.size)
         for (tone in PrismSurfaceTone.entries) {
             for (hue in testHues) {
                 for (mono in listOf(false, true)) {
                     for (comfort in EyeComfortMode.entries) {
                         val pal = PrismThemeEngine.buildPalette(
                             tone = tone,
-                            systemIsDark = tone != PrismSurfaceTone.TINTED_LIGHT,
+                            systemIsDark = tone == PrismSurfaceTone.PRISM_DARK,
                             seedHueDeg = hue,
                             tintChroma = 0.85f,
                             monochrome = mono,
@@ -94,9 +95,9 @@ class HarmoniousPrism2027OverhaulTest {
                             "accentInk contrast failed ($inkRatio) on tone=$tone hue=$hue mono=$mono",
                             inkRatio >= 4.5f,
                         )
-                        if (tone == PrismSurfaceTone.OBSIDIAN_OLED) {
+                        if (tone == PrismSurfaceTone.PRISM_DARK && mono) {
                             assertEquals(
-                                "OLED bg must remain pure #000000 even with Eye-Comfort",
+                                "OLED-safe mono Prism Dark bg must remain pure #000000 even with Eye-Comfort",
                                 androidx.compose.ui.graphics.Color.Black,
                                 pal.bg,
                             )
@@ -331,15 +332,17 @@ class HarmoniousPrism2027OverhaulTest {
     @Test
     fun eyeComfortPreservesOledTrueBlackWhileWarmingInk() {
         val cool = PrismThemeEngine.buildPalette(
-            tone = PrismSurfaceTone.OBSIDIAN_OLED,
+            tone = PrismSurfaceTone.PRISM_DARK,
             systemIsDark = true,
             seedHueDeg = 195f,
+            monochrome = true,
             eyeComfortMode = EyeComfortMode.OFF,
         )
         val warm = PrismThemeEngine.buildPalette(
-            tone = PrismSurfaceTone.OBSIDIAN_OLED,
+            tone = PrismSurfaceTone.PRISM_DARK,
             systemIsDark = true,
             seedHueDeg = 195f,
+            monochrome = true,
             eyeComfortMode = EyeComfortMode.WARM,
         )
         assertEquals(androidx.compose.ui.graphics.Color.Black, warm.bg)
@@ -347,10 +350,16 @@ class HarmoniousPrism2027OverhaulTest {
     }
 
     @Test
-    fun solarScheduleResolvesDayNightWithoutGps() {
-        assertFalse(PrismThemeEngine.resolveEffectiveIsDark(PrismSurfaceTone.SOLAR_SCHEDULE, systemIsDark = true, hourOfDay = 12, sunriseHour = 6, sunsetHour = 19))
-        assertTrue(PrismThemeEngine.resolveEffectiveIsDark(PrismSurfaceTone.SOLAR_SCHEDULE, systemIsDark = false, hourOfDay = 22, sunriseHour = 6, sunsetHour = 19))
-        assertTrue(PrismThemeEngine.resolveEffectiveIsDark(PrismSurfaceTone.SOLAR_SCHEDULE, systemIsDark = false, hourOfDay = 4, sunriseHour = 6, sunsetHour = 19))
+    fun twoThemePrismResolvesBinaryPolarityAndMigratesLegacyValues() {
+        assertFalse(PrismThemeEngine.resolveEffectiveIsDark(PrismSurfaceTone.PRISM_LIGHT, systemIsDark = true))
+        assertTrue(PrismThemeEngine.resolveEffectiveIsDark(PrismSurfaceTone.PRISM_DARK, systemIsDark = false))
+        assertEquals(PrismSurfaceTone.PRISM_LIGHT, PrismSurfaceTone.fromStorage("tinted_light"))
+        assertEquals(PrismSurfaceTone.PRISM_LIGHT, PrismSurfaceTone.fromStorage("light"))
+        assertEquals(PrismSurfaceTone.PRISM_DARK, PrismSurfaceTone.fromStorage("system"))
+        assertEquals(PrismSurfaceTone.PRISM_DARK, PrismSurfaceTone.fromStorage("solar_schedule"))
+        assertEquals(PrismSurfaceTone.PRISM_DARK, PrismSurfaceTone.fromStorage("tinted_charcoal"))
+        assertEquals(PrismSurfaceTone.PRISM_DARK, PrismSurfaceTone.fromStorage("obsidian_oled"))
+        assertEquals(PrismSurfaceTone.PRISM_DARK, PrismSurfaceTone.fromStorage("theme_park"))
     }
 
     @Test

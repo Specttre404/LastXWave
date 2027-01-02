@@ -1101,6 +1101,14 @@ class SettingsViewModel @Inject constructor(
         settingsPreferences.setVenomFlipEnabled(enabled)
     }
 
+    fun setMotionCoverEnabled(enabled: Boolean) = launchSettingsAction("update animated cover") {
+        settingsPreferences.setMotionCoverEnabled(enabled)
+    }
+
+    fun setSmartCacheCeilingGb(gb: Int) = launchSettingsAction("update smart cache ceiling") {
+        settingsPreferences.setSmartCacheCeilingGb(gb)
+    }
+
     fun setCustomAccentColorArgb(argb: Long) = launchSettingsAction("update custom accent color") {
         settingsPreferences.setCustomAccentColorArgb(argb)
     }

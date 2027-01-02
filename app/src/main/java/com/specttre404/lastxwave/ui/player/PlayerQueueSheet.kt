@@ -481,6 +481,43 @@ internal fun QueuePanel(
             }
         }
 
+        // Wave 1 Queue Tuning ("Up Next") chips
+        if (!showHistoryTab && state.queue.size > state.currentIndex + 2) {
+            var activeTuningChip by remember { mutableStateOf<com.specttre404.lastxwave.data.generate.QueueTuningChip?>(null) }
+            com.specttre404.lastxwave.ui.common.QueueTuningChipsRow(
+                activeChip = activeTuningChip,
+                onSelectChip = { chip ->
+                    com.specttre404.lastxwave.ui.common.ExpressiveHaptics.tick(view)
+                    activeTuningChip = chip
+                    val candidates = state.queue.mapIndexed { idx, t ->
+                        com.specttre404.lastxwave.data.generate.FlowTrackCandidate(
+                            payload = idx,
+                            key = t.videoId ?: "${t.artist}|${t.title}|$idx",
+                            isUnofficial = com.specttre404.lastxwave.data.local.UnofficialCatalogClassifier.isUnofficial(
+                                com.specttre404.lastxwave.data.local.UnofficialCatalogClassifier.classify(t.title, t.album.orEmpty()),
+                            ),
+                        )
+                    }
+                    val targetOrder = com.specttre404.lastxwave.data.generate.FlowMoodEngine.tuneUpcomingQueue(
+                        queue = candidates,
+                        currentIndex = state.currentIndex,
+                        chip = chip,
+                        shuffleSeed = (System.currentTimeMillis() and 0x7FFFFFFF).toInt(),
+                    )
+                    val curOrder = state.queue.indices.toMutableList()
+                    for (dst in (state.currentIndex + 1) until targetOrder.size) {
+                        val wantedOrig = targetOrder[dst]
+                        val src = curOrder.indexOf(wantedOrig)
+                        if (src > dst) {
+                            player.moveQueueItem(src, dst)
+                            val moved = curOrder.removeAt(src)
+                            curOrder.add(dst, moved)
+                        }
+                    }
+                },
+            )
+        }
+
         // Animated Undo Clear Banner
         AnimatedVisibility(visible = !showHistoryTab && lastCleared.isNotEmpty()) {
             Surface(

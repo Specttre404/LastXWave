@@ -384,6 +384,8 @@ data class MiscSettings(
     val glassPerformanceMode: String = "balanced",
     val appIconStyle: String = "prism_default",
     val venomFlipEnabled: Boolean = true,
+    val motionCoverEnabled: Boolean = false,
+    val smartCacheCeilingGb: Int = 8,
     val customAccentColorArgb: Long = 0L,
     val uiDensityMode: String = "cozy",
     val prismCornerScale: String = "balanced",
@@ -683,6 +685,10 @@ class SettingsPreferences @Inject constructor(
                 glassPerformanceMode = p.readSafely(Keys.GLASS_PERFORMANCE_MODE) ?: "balanced",
                 appIconStyle = p.readSafely(Keys.APP_ICON_STYLE) ?: "prism_default",
                 venomFlipEnabled = p.readSafely(Keys.VENOM_FLIP_ENABLED) ?: true,
+                motionCoverEnabled = p.readSafely(Keys.MOTION_COVER_ENABLED) ?: false,
+                smartCacheCeilingGb = com.specttre404.lastxwave.data.download.SmartDownloadCachePolicy.clampCeilingGb(
+                    p.readSafely(Keys.SMART_CACHE_CEILING_GB) ?: 8,
+                ),
                 customAccentColorArgb = p.readSafely(Keys.CUSTOM_ACCENT_COLOR_ARGB) ?: 0L,
                 uiDensityMode = p.readSafely(Keys.UI_DENSITY_MODE) ?: "cozy",
                 prismCornerScale = p.readSafely(Keys.PRISM_CORNER_SCALE) ?: "balanced",
@@ -1501,6 +1507,15 @@ class SettingsPreferences @Inject constructor(
 
     suspend fun setVenomFlipEnabled(enabled: Boolean) {
         dataStore.edit { it[Keys.VENOM_FLIP_ENABLED] = enabled }
+    }
+
+    suspend fun setMotionCoverEnabled(enabled: Boolean) {
+        dataStore.edit { it[Keys.MOTION_COVER_ENABLED] = enabled }
+    }
+
+    suspend fun setSmartCacheCeilingGb(gb: Int) {
+        val clamped = com.specttre404.lastxwave.data.download.SmartDownloadCachePolicy.clampCeilingGb(gb)
+        dataStore.edit { it[Keys.SMART_CACHE_CEILING_GB] = clamped }
     }
 
     suspend fun setCustomAccentColorArgb(argb: Long) {

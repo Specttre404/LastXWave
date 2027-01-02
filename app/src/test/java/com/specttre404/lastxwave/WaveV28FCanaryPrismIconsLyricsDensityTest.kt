@@ -188,7 +188,7 @@ class WaveV28FCanaryPrismIconsLyricsDensityTest {
 
         val requiredInSite = listOf(
             "com.specttre404.lastxwave",
-            "45% Precision / 32% Optical / 23% Motion",
+            "45% Precision / 30% Optical / 25% Motion",
             "A18_M3E", "iOS27_Glass", "Nothing5_Dots", "OneUI95_Pill",
             "Origin7_Droplet", "Hyper41_Glow", "Color17_Wave", "Magic11_Capsule", "Harmony7_3D",
             "SHA-256", "apksigner", "LastWave-v2.8-universal.apk",

@@ -461,6 +461,13 @@ fun FeedScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    item(key = "wave1_mood_pills") {
+                        var selectedMood by remember { mutableStateOf<com.specttre404.lastxwave.data.generate.MoodActivityPill?>(null) }
+                        com.specttre404.lastxwave.ui.common.MoodActivityPillStrip(
+                            selectedMood = selectedMood,
+                            onSelectMood = { selectedMood = it },
+                        )
+                    }
                     val shelfMap = LinkedHashMap<HomeSection, LazyListScope.() -> Unit>()
                     shelfMap[HomeSection.HERO] = {
                     if (isSectionVisible(HomeSection.HERO) && activeFilter == FeedCategoryFilter.ALL) {

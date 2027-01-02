@@ -368,6 +368,26 @@ fun TrackShareCardSheet(
     track: ShareCardTarget,
     onDismiss: () -> Unit,
 ) {
+    PrismCardForgeSheet(
+        content = PrismCardContent(
+            title = track.title,
+            artist = track.artist,
+            album = track.album,
+            artworkUrl = track.artworkUrl,
+            codecBadge = track.codecBadge,
+        ),
+        initialTab = CardFrameTab.TRACK,
+        onDismiss = onDismiss,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+@Suppress("UNUSED")
+private fun LegacyTrackShareCardSheetUnused(
+    track: ShareCardTarget,
+    onDismiss: () -> Unit,
+) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()

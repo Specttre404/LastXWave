@@ -63,6 +63,10 @@ data class SmartCrateTrackCandidate(
     val playCount: Int = 0,
     val playCountLast30d: Int = 0,
     val addedAtMs: Long = 0L,
+    val skipCount: Int = 0,
+    val lastPlayedMs: Long = 0L,
+    val releaseYear: Int = 0,
+    val genre: String = "",
 )
 
 object SmartCrateRuleEngine {
@@ -111,4 +115,52 @@ object SmartCrateRuleEngine {
                 .sortedBy { it.durationMs }
         }
     }
+
+    /**
+     * Evaluates declarative custom Smart Playlist rules across codec, bit depth,
+     * sample rate, play/skip counts, last-played recency, duration, release year,
+     * genre, folder, and Official/Unofficial catalog classification.
+     */
+    fun evaluateCustomRuleSet(
+        rules: SmartPlaylistRuleSet,
+        candidates: List<SmartCrateTrackCandidate>,
+        nowMs: Long = System.currentTimeMillis(),
+    ): List<SmartCrateTrackCandidate> {
+        if (candidates.isEmpty()) return emptyList()
+        return candidates.distinctBy { it.key }.filter { c ->
+            val fmtOk = rules.codecs.isEmpty() || rules.codecs.any { c.formatBadge.contains(it, ignoreCase = true) }
+            val bitOk = c.bitDepth >= rules.minBitDepth
+            val rateOk = c.sampleRateHz >= rules.minSampleRateHz
+            val playOk = c.playCount in rules.minPlayCount..rules.maxPlayCount
+            val skipOk = c.skipCount <= rules.maxSkipCount
+            val durOk = c.durationMs <= 0L || c.durationMs in rules.minDurationMs..rules.maxDurationMs
+            val yearOk = c.releaseYear == 0 || c.releaseYear in rules.minYear..rules.maxYear
+            val genreOk = rules.genres.isEmpty() || rules.genres.any { c.genre.equals(it, ignoreCase = true) }
+            val folderOk = rules.folderPrefix.isBlank() || c.filePathOrUri.orEmpty().startsWith(rules.folderPrefix, ignoreCase = true)
+            val recencyOk = rules.maxDaysSinceLastPlayed == null || c.lastPlayedMs <= 0L ||
+                (nowMs - c.lastPlayedMs) <= rules.maxDaysSinceLastPlayed * 24L * 60L * 60L * 1000L
+            val variant = UnofficialCatalogClassifier.classify(c.title, c.album, c.filePathOrUri.orEmpty())
+            val variantOk = rules.allowedVariants.isEmpty() || variant in rules.allowedVariants
+            fmtOk && bitOk && rateOk && playOk && skipOk && durOk && yearOk && genreOk && folderOk && recencyOk && variantOk
+        }
+    }
 }
+
+@Serializable
+data class SmartPlaylistRuleSet(
+    val name: String,
+    val codecs: Set<String> = emptySet(),
+    val minBitDepth: Int = 0,
+    val minSampleRateHz: Int = 0,
+    val minPlayCount: Int = 0,
+    val maxPlayCount: Int = Int.MAX_VALUE,
+    val maxSkipCount: Int = Int.MAX_VALUE,
+    val maxDaysSinceLastPlayed: Int? = null,
+    val minDurationMs: Long = 0L,
+    val maxDurationMs: Long = Long.MAX_VALUE,
+    val minYear: Int = 0,
+    val maxYear: Int = 9999,
+    val genres: Set<String> = emptySet(),
+    val folderPrefix: String = "",
+    val allowedVariants: Set<CatalogVariant> = setOf(CatalogVariant.OFFICIAL),
+)

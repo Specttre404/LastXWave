@@ -386,7 +386,7 @@ fun SettingsScreen(
     var showSignalLedgerSheet by remember { mutableStateOf(false) }
     var ledgerWindow by remember { mutableStateOf(com.specttre404.lastxwave.data.stats.LedgerWindow.ALL_TIME) }
     var showRecapCardForge by remember { mutableStateOf(false) }
-    val signalLedgerStore = remember { com.specttre404.lastxwave.data.stats.SignalLedgerStore(context.applicationContext) }
+    val signalLedgerStore = remember { com.specttre404.lastxwave.data.stats.SignalLedgerStore.shared(context.applicationContext) }
     val ledgerEntries by signalLedgerStore.entries.collectAsStateWithLifecycle()
     val ledgerExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),

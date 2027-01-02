@@ -61,10 +61,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -886,7 +887,7 @@ private fun shareCardPng(context: Context, bitmap: Bitmap, caption: String) {
         putExtra(Intent.EXTRA_TEXT, caption)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    runCatching { context.startActivity(Intent.createChooser(intent, "Share Prism Card")) }
+    val _ = runCatching { context.startActivity(Intent.createChooser(intent, "Share Prism Card")) }
 }
 
 private fun copyCardPngToClipboard(context: Context, bitmap: Bitmap): Boolean = runCatching {
@@ -920,7 +921,10 @@ fun PrismCardForgeSheet(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
     val isAppDark = LocalIsDarkTheme.current
     var config by remember {
         mutableStateOf(
@@ -938,7 +942,11 @@ fun PrismCardForgeSheet(
         if (!url.isNullOrBlank()) {
             withContext(Dispatchers.IO) {
                 runCatching {
-                    val req = ImageRequest.Builder(context).data(url).allowHardware(false).build()
+                    val req = ImageRequest.Builder(context)
+                        .data(url)
+                        .size(1024)
+                        .allowHardware(false)
+                        .build()
                     val result = context.imageLoader.execute(req)
                     toSoftwareArgb8888((result as? SuccessResult)?.image?.toBitmap())
                 }.getOrNull()?.let { loadedArtwork = it }

@@ -1314,10 +1314,19 @@ private fun FullPlayer(
                 val pillText = formatCodecTelemetryPill(state, codecPillStyle)
                 if (ambientBriefEnabled && !lyricsFullscreen && currentTab == FullPlayerTab.NOW_PLAYING && pillText != null) {
                     val signalPath by player.signalPath.collectAsStateWithLifecycle()
-                    val pathText = if (signalPath.bitPerfect) "BIT-PERFECT DAC" else "C++20 DIRECT"
+                    val hardwareBadge = com.specttre404.lastxwave.playback.resolveHardwareTruthBadge(
+                        codec = state.audioCodec?.takeIf { it.isNotBlank() } ?: "OPUS",
+                        bitDepth = if (state.audioCodec?.contains("FLAC", ignoreCase = true) == true) 24 else null,
+                        sampleRateHz = signalPath.sourceRateHz ?: 48_000,
+                        isBluetoothLossy = signalPath.dacName == null && !signalPath.bitPerfect,
+                        appOutputRateHz = signalPath.appRateHz,
+                        platformMixerRateHz = signalPath.platformRateHz.takeIf { it > 0 } ?: 48_000,
+                        platformBitPerfectConfigured = signalPath.bitPerfect,
+                    )
+                    val pathText = hardwareBadge.routeVerdict
                     val displayLabel = when (codecPillStyle) {
                         com.specttre404.lastxwave.ui.theme.fusion.CodecPillStyle.FULL -> "$pathText • $pillText"
-                        com.specttre404.lastxwave.ui.theme.fusion.CodecPillStyle.CODEC_ONLY -> pillText
+                        com.specttre404.lastxwave.ui.theme.fusion.CodecPillStyle.CODEC_ONLY -> hardwareBadge.formatLine
                         com.specttre404.lastxwave.ui.theme.fusion.CodecPillStyle.NETWORK_ONLY -> pillText
                         com.specttre404.lastxwave.ui.theme.fusion.CodecPillStyle.HIDDEN -> ""
                     }

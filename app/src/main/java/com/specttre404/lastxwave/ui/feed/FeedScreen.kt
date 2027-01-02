@@ -465,7 +465,28 @@ fun FeedScreen(
                         var selectedMood by remember { mutableStateOf<com.specttre404.lastxwave.data.generate.MoodActivityPill?>(null) }
                         com.specttre404.lastxwave.ui.common.MoodActivityPillStrip(
                             selectedMood = selectedMood,
-                            onSelectMood = { selectedMood = it },
+                            onSelectMood = { next ->
+                                selectedMood = next
+                                if (next != null) {
+                                    val pool = state.feedData.quickPicks.distinctBy { it.videoId }
+                                    val ranked = com.specttre404.lastxwave.data.generate.FlowMoodEngine.rankForFlow(
+                                        candidates = pool.map { t ->
+                                            com.specttre404.lastxwave.data.generate.FlowTrackCandidate(
+                                                payload = t,
+                                                key = t.videoId,
+                                                isUnofficial = com.specttre404.lastxwave.data.local.UnofficialCatalogClassifier.isUnofficial(
+                                                    com.specttre404.lastxwave.data.local.UnofficialCatalogClassifier.classify(t.title, t.album.orEmpty()),
+                                                ),
+                                            )
+                                        },
+                                        tuner = com.specttre404.lastxwave.data.generate.FlowTunerState(),
+                                        mood = next,
+                                    )
+                                    if (ranked.isNotEmpty()) {
+                                        viewModel.playTracksQueue(ranked, 0, next.label)
+                                    }
+                                }
+                            },
                         )
                     }
                     val shelfMap = LinkedHashMap<HomeSection, LazyListScope.() -> Unit>()

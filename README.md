@@ -61,7 +61,7 @@
 
 > [!IMPORTANT]
 > **About LastXWave `v2.8` — Built with Antigravity (Not Another Music Wrapper)**  
-> LastXWave is a gatekeep-free, touch-grass offline-first sound rig engineered purely for **Android 15 through Android 18 & Android Canary (`minSdk = 35`, `arm64-v8a`, `16 KB` ELF `0x4000`)**. Zero trackers, un-alived snoops, zero cloud AI SDKs, zero plain-English toggle — every switch, meter, crate, and toast speaks fluent **AlgoSpeak**. Powered by lock-free **C++20 `Oboe 1.11.2` DSP**, **16-band Parametric EQ + AutoEQ `.txt`**, **static `libFLAC 1.5.0`**, **re-engineered 9-OS Harmonious Prism optics (`21/13/11/17/9/4/14/7/4 = 100%`)**, custom Harmonious Prism transport icons across all 5 playback surfaces, all 6 repaired Lyrics motion modes, reworked 5-stop UI Density Scale, **AES-256-GCM `.lxw` vault backups**, and a **Sovereign Offline Kill-Switch**. Verified by **376 / 376** passing unit & architectural guardrail tests (`0` skipped).
+> LastXWave is a gatekeep-free, touch-grass offline-first sound rig engineered purely for **Android 15 through Android 18 & Android Canary (`minSdk = 35`, `arm64-v8a`, `16 KB` ELF `0x4000`)**. Zero trackers, un-alived snoops, zero cloud AI SDKs, zero plain-English toggle — every switch, meter, crate, and toast speaks fluent **AlgoSpeak**. Powered by lock-free **C++20 `Oboe 1.11.2` DSP**, **16-band Parametric EQ + AutoEQ `.txt`**, **static `libFLAC 1.5.0`**, **re-engineered 9-OS Harmonious Prism optics (`21/13/11/17/9/4/14/7/4 = 100%`)**, custom Harmonious Prism transport icons across all 5 playback surfaces, all 6 repaired Lyrics motion modes, reworked 5-stop UI Density Scale, **AES-256-GCM `.lxw` vault backups**, and a **Sovereign Offline Kill-Switch**. Verified by **404 / 404** passing unit & architectural guardrail tests (`0` skipped).
 
 <!-- CORE_ARCH_README_START -->
 ## Core Architecture: Harmonious Prism · Canary Core · AlgoSpeak
@@ -153,7 +153,7 @@ Synced directly from `HarmoniousPrismDna.kt` — **`45% Precision / 30% Optical 
 | **System Tiles & Foldable UX** | Single notification & phone-only UI | Basic MediaSession + initial glance/shortcut hooks | 1-Tap Output Switcher, **3 QS Tiles**, **4 Dynamic Shortcuts**, Media-Button Remapper, Mix Bookmarks, Infinite Radio + Reboot Queue Persistence, **Foldable Two-Pane Split (`>= 720dp`)** & Nav Rail |
 | **Sovereign Privacy & `.lxw`** | Plaintext prefs & unencrypted JSON exports | Tink vault bootstrap & basic ad host blocklist | Android 15 **`BiometricPrompt`**, Tink AEAD + **AES-256-GCM `.lxw` Vault**, **Sovereign Offline Kill-Switch**, Pure-OkHttp DoH + HTTP/SOCKS5 Proxy, 6-Cat SponsorBlock, **Ghosted Snoops** & **Slop Quarantine** |
 | **Voice, Branding & Lineage** | Plain corporate strings | Transitional LastWave branding | **100% AlgoSpeak-Only** (zero English fallback), strict **Antigravity** (`0` legacy branding / slop clichés) & **3-Era Signal Log** (`LastWaveX → Ananta Dhvani → LastXWave`) |
-| **Unit & Binary Guardrails** | Manual spot checks | `~160` baseline unit checks | **`376 / 376`** executable JUnit / Robolectric / Guardrail tests (`0` skipped), `SafeColorSpaceGradients` & AlgoSpeak lint, **`0` C++ warnings**, **`0` R8 warnings**, **`PRESSKIT_BLOAT_LEAKS=0`** |
+| **Unit & Binary Guardrails** | Manual spot checks | `~160` baseline unit checks | **`404 / 404`** executable JUnit / Robolectric / Guardrail tests (`0` skipped), `SafeColorSpaceGradients` & AlgoSpeak lint, **`0` C++ warnings**, **`0` R8 warnings**, **`PRESSKIT_BLOAT_LEAKS=0`** |
 
 ---
 

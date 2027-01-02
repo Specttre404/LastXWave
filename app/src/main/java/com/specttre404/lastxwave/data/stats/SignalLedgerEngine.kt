@@ -225,10 +225,13 @@ object SignalLedgerMath {
 }
 
 @Singleton
-class SignalLedgerStore @Inject constructor(
-    @ApplicationContext private val context: Context,
+class SignalLedgerStore private constructor(
+    private val file: File,
 ) {
-    private val file = File(context.filesDir, "signal_ledger_v1.json")
+    @Inject constructor(
+        @ApplicationContext context: Context,
+    ) : this(File(context.applicationContext.filesDir, FILE_NAME))
+
     private val _entries = MutableStateFlow(loadFromDisk())
     val entries: StateFlow<List<LedgerPlayEntry>> = _entries.asStateFlow()
 
@@ -236,11 +239,16 @@ class SignalLedgerStore @Inject constructor(
         if (file.exists()) SignalLedgerMath.importJson(file.readText()) else emptyList()
     }.getOrDefault(emptyList())
 
+    @Synchronized
     private fun persist(list: List<LedgerPlayEntry>) {
-        runCatching {
-            val tmp = File(context.filesDir, "signal_ledger_v1.json.tmp")
+        val _ = runCatching {
+            file.parentFile?.mkdirs()
+            val tmp = File(file.parentFile, "${file.name}.tmp")
             tmp.writeText(SignalLedgerMath.exportJson(list))
-            tmp.renameTo(file)
+            if (!tmp.renameTo(file)) {
+                file.writeText(SignalLedgerMath.exportJson(list))
+                val _ = tmp.delete()
+            }
         }
     }
 
@@ -265,6 +273,69 @@ class SignalLedgerStore @Inject constructor(
 
     fun clearAll() {
         _entries.value = emptyList()
-        runCatching { file.delete() }
+        val _ = runCatching { file.delete() }
+    }
+
+    companion object {
+        private const val FILE_NAME = "signal_ledger_v1.json"
+
+        @Volatile
+        private var sharedInstance: SignalLedgerStore? = null
+
+        fun shared(context: Context): SignalLedgerStore =
+            sharedInstance ?: synchronized(this) {
+                sharedInstance ?: SignalLedgerStore(context.applicationContext).also { sharedInstance = it }
+            }
+
+        /** Creates a file-backed store instance for deterministic process-death tests. */
+        fun forFile(file: File): SignalLedgerStore = SignalLedgerStore(file)
+    }
+}
+
+/**
+ * Shared runtime hook invoked off the main thread by MusicPlayer on every track
+ * transition to persist verified plays and Taste Matrix weights/snoozes.
+ */
+object Wave1PlaybackTelemetryHook {
+    fun recordTransition(
+        context: Context,
+        trackKey: String,
+        title: String,
+        artist: String,
+        album: String?,
+        playbackUrl: String?,
+        codec: String,
+        playedMs: Long,
+        durationMs: Long,
+        wasSkip: Boolean,
+        isGhostSession: Boolean,
+    ) {
+        val isLossless = codec.contains("FLAC", ignoreCase = true) ||
+            codec.contains("ALAC", ignoreCase = true) ||
+            codec.contains("WAV", ignoreCase = true)
+        val variantTag = com.specttre404.lastxwave.data.local.UnofficialCatalogClassifier
+            .classify(title, album.orEmpty(), playbackUrl.orEmpty()).id
+        SignalLedgerStore.shared(context).recordPlay(
+            entry = LedgerPlayEntry(
+                trackKey = trackKey,
+                title = title,
+                artist = artist,
+                album = album.orEmpty().ifBlank { variantTag },
+                playedAtMs = System.currentTimeMillis(),
+                playedMs = playedMs,
+                durationMs = durationMs,
+                codec = codec,
+                isLossless = isLossless,
+            ),
+            isGhostSession = isGhostSession,
+        )
+        val playedRatio = if (durationMs > 0L) playedMs.toDouble() / durationMs.toDouble() else 1.0
+        val taste = com.specttre404.lastxwave.data.generate.TasteMatrixStore.shared(context)
+        taste.pruneExpiredSnoozes()
+        taste.recordPlayOrSkip(
+            trackKey = trackKey,
+            isSkip = wasSkip && playedMs < 30_000L && playedRatio < 0.5,
+            isGhostSession = isGhostSession,
+        )
     }
 }

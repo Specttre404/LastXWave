@@ -457,6 +457,29 @@ class TrackDownloadManager @Inject constructor(
                 _queuedOrder.update { it - key }
                 return@launch
             }
+            // Enforce SmartDownloadCachePolicy 2–32 GB ceiling with deterministic LRU eviction on Dispatchers.IO
+            val _ = runCatching {
+                val maxBytes = SmartDownloadCachePolicy.ceilingBytes(gateMisc.smartCacheCeilingGb)
+                val cachedEntities = downloadedTrackDao.getAllList()
+                val victims = SmartDownloadCachePolicy.planLruEvictions(
+                    entries = cachedEntities.map { e ->
+                        CachedTrackEntry(
+                            trackKey = e.trackKey.ifBlank { e.id.toString() },
+                            sizeBytes = e.fileSizeBytes,
+                            lastAccessedMs = e.downloadedAtMillis,
+                            isPinned = false,
+                        )
+                    },
+                    maxBytes = maxBytes,
+                    incomingBytes = 32L * 1024L * 1024L,
+                ).toSet()
+                if (victims.isNotEmpty()) {
+                    cachedEntities.filter { (it.trackKey.ifBlank { it.id.toString() }) in victims }.forEach { old ->
+                        runCatching { java.io.File(old.filePath).delete() }
+                        downloadedTrackDao.deleteById(old.id)
+                    }
+                }
+            }
             // Already downloaded? Skip re-downloading entirely rather than
             // re-fetching the file and inserting a duplicate DB row or (1).flac file.
             val existing = runCatching {

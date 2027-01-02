@@ -552,6 +552,9 @@ class MusicPlayer @Inject constructor(
         } else 1.0
         val completedNaturally = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || playedRatio >= 0.85
         val wasSkip = !completedNaturally
+        val isGhost = !com.specttre404.lastxwave.security.GhostSessionPolicy.shouldRecordActivity(currentMisc.isIncognitoMode)
+        val activeCodec = _state.value.audioCodec?.takeIf { it.isNotBlank() } ?: "OPUS"
+        val trackKey = previousTrack.videoId ?: "${previousTrack.artist}|${previousTrack.title}"
         applicationScope.launch(Dispatchers.IO) {
             val repo = songPlayStatsRepository.get()
             repo.recordListenedMs(
@@ -562,9 +565,8 @@ class MusicPlayer @Inject constructor(
                 listenedMs = previousPositionMs,
                 completed = completedNaturally,
             )
-            if (wasSkip) {
-                repo.recordSkip(previousTrack.title, previousTrack.artist, previousTrack.videoId)
-            }
+            if (wasSkip) repo.recordSkip(previousTrack.title, previousTrack.artist, previousTrack.videoId)
+            com.specttre404.lastxwave.data.stats.Wave1PlaybackTelemetryHook.recordTransition(appContext, trackKey, previousTrack.title, previousTrack.artist, previousTrack.album, previousTrack.playbackUrl, activeCodec, previousPositionMs, previousDurationMs, wasSkip, isGhost)
         }
     }
 

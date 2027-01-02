@@ -140,10 +140,13 @@ object TasteMatrixMath {
 }
 
 @Singleton
-class TasteMatrixStore @Inject constructor(
-    @ApplicationContext private val context: Context,
+class TasteMatrixStore private constructor(
+    private val file: File,
 ) {
-    private val file = File(context.filesDir, "taste_matrix_v1.json")
+    @Inject constructor(
+        @ApplicationContext context: Context,
+    ) : this(File(context.applicationContext.filesDir, FILE_NAME))
+
     private val _snapshot = MutableStateFlow(load())
     val snapshot: StateFlow<TasteMatrixSnapshot> = _snapshot.asStateFlow()
 
@@ -151,12 +154,17 @@ class TasteMatrixStore @Inject constructor(
         if (file.exists()) TasteMatrixMath.importJson(file.readText()) else TasteMatrixSnapshot()
     }.getOrDefault(TasteMatrixSnapshot())
 
+    @Synchronized
     private fun save(next: TasteMatrixSnapshot) {
         _snapshot.value = next
         runCatching {
-            val tmp = File(context.filesDir, "taste_matrix_v1.json.tmp")
+            file.parentFile?.mkdirs()
+            val tmp = File(file.parentFile, "${file.name}.tmp")
             tmp.writeText(TasteMatrixMath.exportJson(next))
-            tmp.renameTo(file)
+            if (!tmp.renameTo(file)) {
+                file.writeText(TasteMatrixMath.exportJson(next))
+                val _ = tmp.delete()
+            }
         }
     }
 
@@ -174,15 +182,20 @@ class TasteMatrixStore @Inject constructor(
         save(_snapshot.value.copy(exclusions = _snapshot.value.exclusions.filterNot { it.kind == kind && it.normalizedValue == norm }))
     }
 
-    fun snooze30Days(key: String, label: String) {
-        val now = System.currentTimeMillis()
+    fun snooze30Days(key: String, label: String, nowMs: Long = System.currentTimeMillis()) {
         val cur = _snapshot.value
         val norm = TasteMatrixMath.normalize(key)
-        val active = TasteMatrixMath.activeSnoozes(cur.snoozes, now).filterNot { it.key == norm }
-        save(cur.copy(snoozes = active + TasteMatrixMath.createSnooze(key, label, now)))
+        val active = TasteMatrixMath.activeSnoozes(cur.snoozes, nowMs).filterNot { it.key == norm }
+        save(cur.copy(snoozes = active + TasteMatrixMath.createSnooze(key, label, nowMs)))
     }
 
-    fun recordPlayOrSkip(trackKey: String, isSkip: Boolean, isGhostSession: Boolean) {
+    fun pruneExpiredSnoozes(nowMs: Long = System.currentTimeMillis()) {
+        val cur = _snapshot.value
+        val active = TasteMatrixMath.activeSnoozes(cur.snoozes, nowMs)
+        if (active.size != cur.snoozes.size) save(cur.copy(snoozes = active))
+    }
+
+    fun recordPlayOrSkip(trackKey: String, isSkip: Boolean, isGhostSession: Boolean, nowMs: Long = System.currentTimeMillis()) {
         if (isGhostSession) return
         val norm = TasteMatrixMath.normalize(trackKey)
         val cur = _snapshot.value
@@ -190,12 +203,27 @@ class TasteMatrixStore @Inject constructor(
         val nextRec = if (isSkip) {
             prev.copy(skipCount = prev.skipCount + 1)
         } else {
-            prev.copy(playCount = prev.playCount + 1, lastPlayedMs = System.currentTimeMillis())
+            prev.copy(playCount = prev.playCount + 1, lastPlayedMs = nowMs)
         }
         save(cur.copy(weights = cur.weights + (norm to nextRec)))
     }
 
     fun resetWeights() {
         save(_snapshot.value.copy(weights = emptyMap()))
+    }
+
+    companion object {
+        private const val FILE_NAME = "taste_matrix_v1.json"
+
+        @Volatile
+        private var sharedInstance: TasteMatrixStore? = null
+
+        fun shared(context: Context): TasteMatrixStore =
+            sharedInstance ?: synchronized(this) {
+                sharedInstance ?: TasteMatrixStore(context.applicationContext).also { sharedInstance = it }
+            }
+
+        /** Creates a file-backed store instance for deterministic process-death tests. */
+        fun forFile(file: File): TasteMatrixStore = TasteMatrixStore(file)
     }
 }

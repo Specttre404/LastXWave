@@ -573,7 +573,7 @@ fun TrackContextMenuSheet(
     }
 
     var showTasteBreakdown by remember { mutableStateOf(false) }
-    val tasteStore = remember { com.specttre404.lastxwave.data.generate.TasteMatrixStore(context.applicationContext) }
+    val tasteStore = remember { com.specttre404.lastxwave.data.generate.TasteMatrixStore.shared(context.applicationContext) }
     val tasteSnapshot by tasteStore.snapshot.collectAsStateWithLifecycle()
 
     if (showTasteBreakdown && target is TrackMenuTarget.Track) {

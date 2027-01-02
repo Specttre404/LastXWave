@@ -1,16 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="140" height="140" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 76 76" width="512" height="512" fill="none">
   <defs>
-    <linearGradient id="anantaWave" x1="18" y1="54" x2="90" y2="54" gradientUnits="userSpaceOnUse">
-      <stop offset="0.0" stop-color="#00F0FF" />
-      <stop offset="0.5" stop-color="#7F52FF" />
-      <stop offset="1.0" stop-color="#FF2E93" />
+    <clipPath id="lxwAdaptiveSquircle">
+      <rect x="16" y="16" width="76" height="76" rx="18" ry="18"/>
+    </clipPath>
+    <linearGradient id="lxwLauncherBg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="108" y2="108">
+      <stop offset="0" stop-color="#0E1324"/>
+      <stop offset="0.52" stop-color="#12233B"/>
+      <stop offset="1" stop-color="#0B3547"/>
     </linearGradient>
   </defs>
-  <path
-    d="M 18,54 C 28,54 30,22 42,22 C 54,22 52,86 66,86 C 78,86 80,54 90,54"
-    stroke="url(#anantaWave)"
-    stroke-width="8.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
+  <g clip-path="url(#lxwAdaptiveSquircle)">
+    <path d="M0,0h108v108h-108z" fill="url(#lxwLauncherBg)"/>
+    <path d="M54,14m-40,0a40,40 0 1,0 80,0a40,40 0 1,0 -80,0" fill="#00D8EE" fill-opacity="0.149"/>
+    <path d="M31,45A4,4 0,0 1,35 49V59A4,4 0,0 1,31 63A4,4 0,0 1,27 59V49A4,4 0,0 1,31 45Z" fill="#FFFFFF" fill-opacity="0.851"/>
+    <path d="M43,31A4,4 0,0 1,47 35V73A4,4 0,0 1,43 77A4,4 0,0 1,39 73V35A4,4 0,0 1,43 31Z" fill="#FFFFFF"/>
+    <path d="M55,27A4,4 0,0 1,59 31V77A4,4 0,0 1,55 81A4,4 0,0 1,51 77V31A4,4 0,0 1,55 27Z" fill="#22D3EE"/>
+    <path d="M67,39A4,4 0,0 1,71 43V65A4,4 0,0 1,67 69A4,4 0,0 1,63 65V43A4,4 0,0 1,67 39Z" fill="#818CF8"/>
+    <path d="M76,41Q83.5,54 76,67" fill="none" stroke="#FFFFFF" stroke-opacity="0.902" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
 </svg>

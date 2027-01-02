@@ -26,11 +26,19 @@
     &nbsp;
     <img src="https://img.shields.io/badge/Kotlin-2.5.20--Beta1-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.5.20-Beta1">
     &nbsp;
-    <img src="https://img.shields.io/badge/Haze-2.3.0-0284C7?style=flat-square" alt="Haze 2.3.0">
+    <img src="https://img.shields.io/badge/Themes-Prism%20Light%20%7C%20Dark%20%2B%20Venom-0284C7?style=flat-square" alt="Prism Light and Dark with Venom">
     &nbsp;
     <img src="https://img.shields.io/badge/Media3-1.12.0--rc02-EA4335?style=flat-square" alt="Media3 1.12.0-rc02">
     &nbsp;
     <img src="https://img.shields.io/badge/16%20KB%20ELF-0x4000-0F766E?style=flat-square&logo=linux&logoColor=white" alt="16 KB ELF Aligned">
+  </p>
+
+  <p align="center">
+    <a href="https://lastxwave.en.uptodown.com/android"><img src="https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=flat-square" alt="Published on Uptodown"></a>
+    &nbsp;
+    <a href="https://rookieenough.github.io/Orion-Data/app/?id=lastxwave"><img src="https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=flat-square" alt="Published on Orion Store"></a>
+    &nbsp;
+    <a href="https://github.com/Specttre404/LastXWave/releases/latest"><img src="https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=flat-square" alt="GitHub Releases"></a>
   </p>
 
   <br />
@@ -61,14 +69,14 @@
 <!-- DIST_CHANNELS_README_START -->
 ## Official Distribution Channels
 
-[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
-[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://lastxwave.en.uptodown.com/android)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)
 [![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
 
 | Channel | Status | Distribution Model |
 | :--- | :--- | :--- |
-| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
-| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[Uptodown](https://lastxwave.en.uptodown.com/android)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
 | **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
 <!-- DIST_CHANNELS_README_END -->
 
@@ -112,14 +120,14 @@
 <!-- DIST_CHANNELS_README_START -->
 ## Official Distribution Channels
 
-[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
-[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://lastxwave.en.uptodown.com/android)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)
 [![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
 
 | Channel | Status | Distribution Model |
 | :--- | :--- | :--- |
-| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
-| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[Uptodown](https://lastxwave.en.uptodown.com/android)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
 | **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
 <!-- DIST_CHANNELS_README_END -->
 
@@ -148,14 +156,14 @@
 <!-- DIST_CHANNELS_README_START -->
 ## Official Distribution Channels
 
-[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
-[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://lastxwave.en.uptodown.com/android)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)
 [![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
 
 | Channel | Status | Distribution Model |
 | :--- | :--- | :--- |
-| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
-| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[Uptodown](https://lastxwave.en.uptodown.com/android)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
 | **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
 <!-- DIST_CHANNELS_README_END -->
 
@@ -188,14 +196,14 @@ Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary 
 <!-- DIST_CHANNELS_README_START -->
 ## Official Distribution Channels
 
-[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
-[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://lastxwave.en.uptodown.com/android)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)
 [![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
 
 | Channel | Status | Distribution Model |
 | :--- | :--- | :--- |
-| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
-| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[Uptodown](https://lastxwave.en.uptodown.com/android)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
 | **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
 <!-- DIST_CHANNELS_README_END -->
 
@@ -218,14 +226,14 @@ Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary 
 <!-- DIST_CHANNELS_README_START -->
 ## Official Distribution Channels
 
-[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
-[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://lastxwave.en.uptodown.com/android)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)
 [![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
 
 | Channel | Status | Distribution Model |
 | :--- | :--- | :--- |
-| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
-| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[Uptodown](https://lastxwave.en.uptodown.com/android)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
 | **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
 <!-- DIST_CHANNELS_README_END -->
 
@@ -257,14 +265,14 @@ Re-engineered in `HarmoniousPrismDna.kt` on verified **December 30, 2026 Canary 
 <!-- DIST_CHANNELS_README_START -->
 ## Official Distribution Channels
 
-[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
-[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://lastxwave.en.uptodown.com/android)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)
 [![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
 
 | Channel | Status | Distribution Model |
 | :--- | :--- | :--- |
-| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
-| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[Uptodown](https://lastxwave.en.uptodown.com/android)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
 | **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
 <!-- DIST_CHANNELS_README_END -->
 
@@ -298,14 +306,14 @@ Verified directly against `gradle/wrapper/gradle-wrapper.properties`, `gradle/li
 <!-- DIST_CHANNELS_README_START -->
 ## Official Distribution Channels
 
-[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
-[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://lastxwave.en.uptodown.com/android)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)
 [![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
 
 | Channel | Status | Distribution Model |
 | :--- | :--- | :--- |
-| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
-| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[Uptodown](https://lastxwave.en.uptodown.com/android)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
 | **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
 <!-- DIST_CHANNELS_README_END -->
 
@@ -327,14 +335,14 @@ Verified directly against `gradle/wrapper/gradle-wrapper.properties`, `gradle/li
 <!-- DIST_CHANNELS_README_START -->
 ## Official Distribution Channels
 
-[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
-[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://lastxwave.en.uptodown.com/android)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)
 [![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
 
 | Channel | Status | Distribution Model |
 | :--- | :--- | :--- |
-| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
-| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[Uptodown](https://lastxwave.en.uptodown.com/android)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
 | **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
 <!-- DIST_CHANNELS_README_END -->
 
@@ -379,14 +387,14 @@ Exact release asset produced by [`.github/workflows/release.yml`](.github/workfl
 <!-- DIST_CHANNELS_README_START -->
 ## Official Distribution Channels
 
-[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
-[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://lastxwave.en.uptodown.com/android)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)
 [![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
 
 | Channel | Status | Distribution Model |
 | :--- | :--- | :--- |
-| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
-| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[Uptodown](https://lastxwave.en.uptodown.com/android)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
 | **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
 <!-- DIST_CHANNELS_README_END -->
 
@@ -424,14 +432,14 @@ Exact release asset produced by [`.github/workflows/release.yml`](.github/workfl
 <!-- DIST_CHANNELS_README_START -->
 ## Official Distribution Channels
 
-[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://your-exact-uptodown-url)
-[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://your-exact-orion-url)
+[![Published on Uptodown](https://img.shields.io/badge/Published%20on-Uptodown-00AAD5?style=for-the-badge)](https://lastxwave.en.uptodown.com/android)
+[![Published on Orion Store](https://img.shields.io/badge/Published%20on-Orion%20Store-111827?style=for-the-badge)](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)
 [![GitHub Releases](https://img.shields.io/badge/Direct%20APK-GitHub%20Releases-2dd4ea?style=for-the-badge)](https://github.com/Specttre404/LastXWave/releases/latest)
 
 | Channel | Status | Distribution Model |
 | :--- | :--- | :--- |
-| **[Uptodown](https://your-exact-uptodown-url)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
-| **[Orion Store](https://your-exact-orion-url)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
+| **[Uptodown](https://lastxwave.en.uptodown.com/android)** | **Published** | Official Android listing (`com.specttre404.lastxwave`) with security scan receipts & version archive |
+| **[Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=lastxwave)** | **Published** | Serverless FOSS Android store pulling signed releases directly from GitHub with local APK verification |
 | **[GitHub Releases](https://github.com/Specttre404/LastXWave/releases/latest)** | **Primary** | Direct `4096-bit` RSA signed `arm64-v8a` APK + SHA-256 verification checksums |
 <!-- DIST_CHANNELS_README_END -->
 
